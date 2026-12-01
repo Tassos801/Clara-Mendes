@@ -729,7 +729,13 @@ test('storefront: staged family products stay hidden; released ones join the art
       (p) =>
         p.artistId === 'katsushika-hokusai' && !SUPPLIED_LABELS.has(p.family),
     );
-  assert.equal(products.length, 6 * 6, 'six works as prints and five families');
+  // Red Fuji (Museum Masterpieces) is a seventh work: a print entry whose
+  // other products are all supplied families.
+  assert.equal(
+    products.length,
+    6 * 6 + 1,
+    'six works as prints and five families, and Red Fuji as a print',
+  );
   const view = shops.artistShopView(
     products.filter((p) => p.artworkId === 'met-39799'),
     new URLSearchParams(),

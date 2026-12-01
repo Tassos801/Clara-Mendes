@@ -2417,6 +2417,276 @@
           "note": "Owner approved in chat on 2026-11-23 (\"Approve, release\") after reviewing the board of designs and room photos."
         }
       }
+    },
+    {
+      "id": "cma-1953.329",
+      "artistId": "william-morris",
+      "title": "Violet and Columbine",
+      "shortTitle": "Violet and Columbine",
+      "date": "1883",
+      "medium": "Jacquard loom woven weft-faced twill, double cloth; wool and mohair",
+      "dimensions": "Overall: 122.6 x 180.7 cm (48 1/4 x 71 1/8 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1953.329",
+        "accessionNumber": "1953.329",
+        "objectUrl": "https://clevelandart.org/art/1953.329",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1953.329",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1953.329/1953.329_full.tif",
+        "artistDisplayName": "William Morris",
+        "artistPrefix": "",
+        "creditLine": "Gift of Mrs. Philip White",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1953.329.json",
+        "fetchedAt": "2026-12-01T12:25:16.888Z",
+        "metadataSha256": "ac1813fc6dc7b3080ac00087f9df4592eff0167ae2ecaf45bbf29f946c46e0af"
+      },
+      "original": {
+        "fileName": "cma-1953.329.tif",
+        "sha256": "f1b64106def75d5f864d5c4a039351b928165340643936f55a052869c190828a",
+        "bytes": 473096662,
+        "contentType": "image/tiff",
+        "width": 15132,
+        "height": 10421
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1937.699",
+      "artistId": "william-morris",
+      "title": "Marigold",
+      "shortTitle": "Marigold",
+      "date": "20th century",
+      "medium": "Plain weave cotton, printed",
+      "dimensions": "Overall: 91.4 x 92.7 cm (36 x 36 1/2 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1937.699",
+        "accessionNumber": "1937.699",
+        "objectUrl": "https://clevelandart.org/art/1937.699",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1937.699",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1937.699/1937.699_full.tif",
+        "artistDisplayName": "William Morris",
+        "artistPrefix": "",
+        "creditLine": "Gift of Mrs. Henry Chisholm",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1937.699.json",
+        "fetchedAt": "2026-12-01T12:26:05.472Z",
+        "metadataSha256": "e9b3095e1d8a36cc37b7ae8f14f690474752b93503f63309a55d4c2baf89c23c"
+      },
+      "original": {
+        "fileName": "cma-1937.699.tif",
+        "sha256": "301e9f5d65ab623b9c6a404f5bd2499a1949f71f4b40184f37a4a8b6eb5e9fca",
+        "bytes": 402186560,
+        "contentType": "image/tiff",
+        "width": 8585,
+        "height": 15615
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "met-384022",
+      "artistId": "william-morris",
+      "title": "Willow Bough",
+      "shortTitle": "Willow Bough",
+      "date": "1887",
+      "medium": "Block-printed in distemper colors",
+      "dimensions": "Sheet: 27 x 21 1/2 in. (68.6 x 54.6 cm)",
+      "source": {
+        "museum": "met",
+        "institution": "The Metropolitan Museum of Art",
+        "objectId": "384022",
+        "accessionNumber": "23.163.4k",
+        "objectUrl": "https://www.metmuseum.org/art/collection/search/384022",
+        "apiUrl": "https://collectionapi.metmuseum.org/public/collection/v1/objects/384022",
+        "imageUrl": "https://images.metmuseum.org/CRDImages/dp/original/DP306734.jpg",
+        "artistDisplayName": "William Morris",
+        "artistPrefix": "",
+        "creditLine": "Purchase, Edward C. Moore Jr. Gift, 1923",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Met Open Access (CC0)",
+          "evidenceUrl": "https://github.com/metmuseum/openaccess"
+        },
+        "evidenceFile": "data/museum-evidence/met-384022.json",
+        "fetchedAt": "2026-12-01T12:26:46.402Z",
+        "metadataSha256": "fb6387353048605f1f80f6acbe98c83a44acb8e5de6b90a8e8a0a20cae4a3475"
+      },
+      "original": {
+        "fileName": "met-384022.jpg",
+        "sha256": "786deaa7f60622523b3ff3bb3340b1e42181ae8914699f987ac8abf4eee6355f",
+        "bytes": 2343373,
+        "contentType": "image/jpeg",
+        "width": 2985,
+        "height": 3860
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "met-384020",
+      "artistId": "william-morris",
+      "title": "Trellis",
+      "shortTitle": "Trellis",
+      "date": "1864",
+      "medium": "Block-printed in distemper colors",
+      "dimensions": "Sheet: 27 x 21 1/2 in. (68.6 x 54.6 cm)",
+      "source": {
+        "museum": "met",
+        "institution": "The Metropolitan Museum of Art",
+        "objectId": "384020",
+        "accessionNumber": "23.163.4h",
+        "objectUrl": "https://www.metmuseum.org/art/collection/search/384020",
+        "apiUrl": "https://collectionapi.metmuseum.org/public/collection/v1/objects/384020",
+        "imageUrl": "https://images.metmuseum.org/CRDImages/dp/original/DP306738.jpg",
+        "artistDisplayName": "William Morris",
+        "artistPrefix": "",
+        "creditLine": "Purchase, Edward C. Moore Jr. Gift, 1923",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Met Open Access (CC0)",
+          "evidenceUrl": "https://github.com/metmuseum/openaccess"
+        },
+        "evidenceFile": "data/museum-evidence/met-384020.json",
+        "fetchedAt": "2026-12-01T12:26:48.706Z",
+        "metadataSha256": "a95870e1ca37c983319995ca19c97c93f7063e3790c8db9c3c7147a14814af85"
+      },
+      "original": {
+        "fileName": "met-384020.jpg",
+        "sha256": "cefc83b06ed7d25f3f85e7b517ff2d453254cb9b2d285d04df3841e381bbdc5e",
+        "bytes": 2222603,
+        "contentType": "image/jpeg",
+        "width": 3069,
+        "height": 3857
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1930.189",
+      "artistId": "katsushika-hokusai",
+      "title": "South Wind, Clear Sky, from Thirty-Six Views of Mount Fuji",
+      "shortTitle": "South Wind, Clear Sky (Red Fuji)",
+      "date": "early 1830s",
+      "medium": "Color woodblock print",
+      "dimensions": "25.6 x 37.5 cm (10 1/16 x 14 3/4 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1930.189",
+        "accessionNumber": "1930.189",
+        "objectUrl": "https://clevelandart.org/art/1930.189",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1930.189",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1930.189/1930.189_full.tif",
+        "artistDisplayName": "Katsushika Hokusai",
+        "artistPrefix": "",
+        "creditLine": "Bequest of Edward L. Whittemore",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1930.189.json",
+        "fetchedAt": "2026-12-01T12:26:50.554Z",
+        "metadataSha256": "49d0561bd479263b73c2d25d50d982c3e6fe80a00bde14d033850b7864b56bf2"
+      },
+      "original": {
+        "fileName": "cma-1930.189.tif",
+        "sha256": "342776b8cc414c2c894cb67d5c09cd5f377026d58afd1d984e7b9f61a44b7d63",
+        "bytes": 311451570,
+        "contentType": "image/tiff",
+        "width": 12310,
+        "height": 8433
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "met-436524",
+      "artistId": "vincent-van-gogh",
+      "title": "Sunflowers",
+      "shortTitle": "Sunflowers",
+      "date": "1887",
+      "medium": "Oil on canvas",
+      "dimensions": "17 x 24 in. (43.2 x 61 cm)",
+      "source": {
+        "museum": "met",
+        "institution": "The Metropolitan Museum of Art",
+        "objectId": "436524",
+        "accessionNumber": "49.41",
+        "objectUrl": "https://www.metmuseum.org/art/collection/search/436524",
+        "apiUrl": "https://collectionapi.metmuseum.org/public/collection/v1/objects/436524",
+        "imageUrl": "https://images.metmuseum.org/CRDImages/ep/original/DP-41223-001.jpg",
+        "artistDisplayName": "Vincent van Gogh",
+        "artistPrefix": "",
+        "creditLine": "Rogers Fund, 1949",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Met Open Access (CC0)",
+          "evidenceUrl": "https://github.com/metmuseum/openaccess"
+        },
+        "evidenceFile": "data/museum-evidence/met-436524.json",
+        "fetchedAt": "2026-12-01T12:27:22.767Z",
+        "metadataSha256": "fa0ba8fb400fb2e244ba8ca21aaebffcc5c441fc748ec9f7b23f6b30f75b0b88"
+      },
+      "original": {
+        "fileName": "met-436524.jpg",
+        "sha256": "ba7160774025633fab2891c33840d8316af28e5c1eba8f79a48115a065391f3c",
+        "bytes": 6066623,
+        "contentType": "image/jpeg",
+        "width": 4000,
+        "height": 2826
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
     }
   ]
 }

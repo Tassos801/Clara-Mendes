@@ -3182,3 +3182,117 @@ has one). Checked against the live feeds: same items in the same order,
 and no other column changes. Product pages are unchanged. Details in
 [fulfillment](modules/fulfillment.md); the next-sale question in
 [open questions](open-questions.md) is updated.
+
+## 2026-12-01 — Six more Museum Masterpieces works staged (blanket, cushion, mug); a pattern can run edge to edge
+
+Six works join Museum Masterpieces as prints 15 to 20, each with a throw
+blanket, a cushion (four variants) and a mug: 18 products, `CM-MM-15` to
+`CM-MM-20`, at the collection's existing prices.
+
+- Four William Morris patterns, cut edge to edge: Willow Bough (The Met
+  384022, wallpaper, 1887), Trellis (The Met 384020, wallpaper, printed
+  1864), Violet and Columbine (Cleveland 1953.329, woven wool and mohair,
+  1883) and Marigold (Cleveland 1937.699, printed cotton, 20th century).
+- Two pictures on the off-white mount, as before: Hokusai's South Wind,
+  Clear Sky (Red Fuji) (Cleveland 1930.189) and Van Gogh's Sunflowers of
+  1887 (The Met 436524).
+- State: Shopify **Drafts** (tracked at 0, DENY, pending tags, not on the
+  online store), files in the Printful library, all 36 variants synced and
+  recorded (`mapped`, every file matched by md5). `status` says "owner
+  reviews → release". Nothing is released, and there are no room photos yet
+  (`media`).
+- Still the owner's: the rights and master reviews of the six works; the
+  approval of the six printed areas in `data/museum-crops.json`
+  (`approval.approved` is false); a ppi exception for five files (below);
+  the William Morris curator's note (below); "Fulfil with Prodigi" off on
+  the 18 listings; the shipping profiles (the app token cannot read them);
+  the release; then Merchant Center and the ad product groups.
+
+### Cover: a pattern fills the product
+
+The first five Morris patterns sit on the off-white mount like a painting,
+which leaves bands of mount above and below a cloth (a fifth of the Tulip
+cushion). The four new patterns are wider or taller still, so the supplied
+files' build (`<launch>/museum/seven-products-mm/scripts/build_supplied.py`)
+has a second layout:
+
+- `--cover=<work ids>`: per shape, the largest centred crop of the printed
+  area in the shape's ratio, with no mount and one band on the mug. The
+  block is not scaled down first, so the export is the one resampling.
+  Pixels are only cut.
+- `cover-boxes.json` beside the files gives a shape its own box where the
+  centre would cut a motif in half (Trellis cushion and mug, Marigold
+  cushion). A box must lie inside the area and have the shape's ratio
+  within 0.5%.
+- The log of each file (`provenance.aiFill` in the catalog) says
+  `fit: "cover"`, the crop box in the original's pixels and, for a boxed
+  shape, the box as given and as used. A work not named in `--cover` comes
+  out byte for byte as before (checked on Tulip against the live files).
+- Copy follows the log: `isCoverProduct` (`app/lib/artProductCatalog.ts`)
+  switches the reproduction sentence ("The pattern runs edge to edge across
+  the print …") and the mug's bullet and detail ("A band of the pattern
+  printed round the mug …"), so a cover product never says "the whole work"
+  or "a plain margin was added". The change alters no existing text: the
+  generated copy of all 231 earlier products was compared before and after.
+- The browser's slim catalog has no file records, so it carries the same
+  fact as `fit` (`artProductCatalogForBrowser`). Without it the product
+  page would render one text on the server and another in the browser.
+- The steps are in the [runbook](../add-products-runbook.md) ("A pattern
+  can run edge to edge").
+
+### What cover costs
+
+A cover crop uses fewer source pixels than the mount layout. The two Met
+wallpaper images are about 3000 × 3860 px and the Met Sunflowers is 4000 ×
+2826 px. Five files are below their family's 150 ppi floor: `prepare`
+reports them, and `release` refuses until the owner records a
+`ppiExceptions` entry for each.
+
+| Product | Native ppi |
+| --- | --- |
+| `willow-bough-cushion` | 130.6 |
+| `trellis-cushion` | 126.8 |
+| `willow-bough-blanket` | 57.5 |
+| `trellis-blanket` | 55.6 |
+| `sunflowers-blanket` | 65 |
+
+On the mount the two cushions would have been about 169 and 152 ppi.
+Printful's record of each file says "ok" at the file's own 150 dpi: it
+cannot see that a file was scaled up.
+
+### Seen on the way
+
+- Trellis blanket: the centred crop keeps a bird cut by the top edge, its
+  head missing, in the top-left corner. A box that avoids it would lower the
+  blanket to about 50 ppi. Kept as it is, for the owner to see.
+- Violet and Columbine: the museum photograph is darker on its left half
+  than on its right (about 12% over the printed area, 16% at the left
+  edge). The pattern is mirrored about the centre, so the difference shows
+  on a product.
+- Marigold: the copy gives no design year, because sources disagree.
+- The William Morris curator's note says blankets, cushions and mugs "keep
+  the full composition of the printed pattern … set on a plain off-white
+  mount". That is not true of the four new patterns. The note belongs to
+  the artist approval, so it is the owner's to change before the release.
+- The collection texts changed, now that a woodblock print and two
+  wallpapers join. `copy` and `collectionCopy`: "a Clara Mendes selection of
+  pictures from Vermeer to Klimt" (was "paintings"). `note`: "… Renoir and
+  Degas, Hokusai’s Red Fuji, and William Morris patterns …" (was "… Renoir
+  and Degas, and William Morris textiles …"). The 42 released Museum
+  Masterpieces products keep "paintings" in their Shopify descriptions,
+  written when they were staged; no pipeline step rewrites them.
+- `displayArtworkDate` reads a date by decade (Cleveland's "early 1830s"
+  for Red Fuji) as it reads one by century.
+- The six new blanket Drafts have the collection's price and no compare-at
+  price. The released blankets were given a reduced visible price on
+  1 December by a script that reads Active products only, so it does not
+  list the Drafts.
+- The blanket files of Marigold and Violet and Columbine needed
+  `--min-quality=72` to fit Printful's 20 MB upload (JPEG quality 78 and
+  74). The build now prints each file's quality and size and says when one
+  is still too large.
+
+Tests: `scripts/artSuppliedFamilies.node-test.mjs` (cover copy, the
+browser's copy, a product with one cover file of two, `fit` refused in the
+data file), `scripts/artworkDate.node-test.mjs` (decades) and
+`scripts/artProductPipeline.node-test.mjs` (Hokusai has a seventh work).
