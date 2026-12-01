@@ -192,6 +192,11 @@ export type ArtFamilySpec = {
   bullets: string[];
   /** Product-page details, in order. */
   details: Array<{label: string; text: string}>;
+  /**
+   * Bullets and details of a cover product (isCoverProduct), for a family
+   * whose own say something untrue of a pattern cut edge to edge.
+   */
+  cover?: {bullets: string[]; details: Array<{label: string; text: string}>};
   seoSuffix: string;
   shippingReach: ShippingReach;
 };
@@ -202,6 +207,14 @@ const COLOURS = 'Printed to order; screen and print colours can vary slightly.';
 /** How a supplied (margin-filled) file was made, for the artwork credit. */
 const SUPPLIED_REPRODUCTION =
   'Printed from a public-domain museum image. The work itself is unchanged; where the shape needs more room, a plain margin was added around it, or on some prints more of a calm sky or sea, filled in digitally.';
+
+/**
+ * The same, for a cover file (isCoverProduct): a repeating pattern cut to the
+ * product's shape with no margin, so the product shows a part of the cloth
+ * or wallpaper sheet and never the whole of it.
+ */
+const COVER_REPRODUCTION =
+  'Printed from a public-domain museum image. The pattern runs edge to edge across the print: it is cropped to the part of the cloth or wallpaper sheet that fits the product, and nothing is redrawn or filled in.';
 
 /**
  * The same, for an edition file with words set on the work (editionFiles):
@@ -703,6 +716,20 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
         text: `White glossy ceramic mug, 11 oz (9.6 cm tall, 8.2 cm across). The whole work is printed on it; an upright work is printed twice, once on each side. Dishwasher and microwave safe. ${COLOURS}`,
       },
     ],
+    // A pattern is printed once, as one band: neither whole nor twice.
+    cover: {
+      bullets: [
+        'White glossy ceramic mug, 11 oz',
+        'A band of the pattern printed round the mug, from one side of the handle to the other',
+        'Dishwasher and microwave safe',
+      ],
+      details: [
+        {
+          label: 'Mug',
+          text: `White glossy ceramic mug, 11 oz (9.6 cm tall, 8.2 cm across). A band of the pattern is printed round it, from one side of the handle to the other; it shows part of the cloth or wallpaper sheet. Dishwasher and microwave safe. ${COLOURS}`,
+        },
+      ],
+    },
     seoSuffix:
       'On an 11 oz white glossy mug, from a public-domain museum image.',
     shippingReach: 'selected',
@@ -994,6 +1021,12 @@ export type ArtFamilyProduct = {
   /** The print-catalog collection the artwork is sold in. */
   collection: string;
   family: ArtProductFamily;
+  /**
+   * Only in the browser's copy of the catalog, which has no file records
+   * (artProductCatalogForBrowser): 'cover' when isCoverProduct says so of
+   * the whole record. The data file never carries it.
+   */
+  fit?: 'cover';
   handle: string;
   orientation: 'landscape' | 'portrait';
   /** The print-catalog print (slug) the product is derived from. */
@@ -1656,7 +1689,7 @@ export function artProductPage(
   // A family with one variant and no picker shows its size by the price.
   const only = product.variants.length === 1 ? product.variants[0] : null;
   return {
-    details: spec.details,
+    details: familyDetails(product),
     family: product.family,
     printfulTechnique: spec.printfulTechnique ?? null,
     shippingReach: spec.shippingReach,
@@ -1676,13 +1709,52 @@ export function reproductionSentence(
   return FAMILY_SPECS['framed-print'].reproduction;
 }
 
-/** How a family product's image was made: an edition adds its lettering. */
+/**
+ * Whether a product's supplied files are cover crops: a repeating pattern
+ * cut edge to edge with no margin, as every file's own log says (`fit:
+ * cover` in masters/assembly.json, kept as the file's provenance). Such a
+ * product shows a part of the work, so the copy that says "the whole work"
+ * or "a plain margin was added" is not true of it. The browser's copy of the
+ * catalog has no file records and carries the answer as `fit`.
+ */
+export function isCoverProduct(
+  product: Partial<Pick<ArtFamilyProduct, 'assets' | 'fit'>>,
+): boolean {
+  if (!product.assets) return product.fit === 'cover';
+  const files = Object.values(product.assets.files ?? {});
+  return (
+    files.length > 0 &&
+    files.every((file) => file.provenance?.aiFill?.fit === 'cover')
+  );
+}
+
+type CoverCopyProduct = Pick<ArtFamilyProduct, 'family'> &
+  Partial<Pick<ArtFamilyProduct, 'assets' | 'fit'>>;
+
+/** The spec-sheet bullets of a product: a cover product's own, if any. */
+export function familyBullets(product: CoverCopyProduct) {
+  const spec = FAMILY_SPECS[product.family];
+  return (isCoverProduct(product) && spec.cover?.bullets) || spec.bullets;
+}
+
+/** The product-page details of a product: a cover product's own, if any. */
+export function familyDetails(product: CoverCopyProduct) {
+  const spec = FAMILY_SPECS[product.family];
+  return (isCoverProduct(product) && spec.cover?.details) || spec.details;
+}
+
+/**
+ * How a family product's image was made: an edition adds its lettering, and
+ * a cover product is cropped where the others are given a margin.
+ */
 export function familyReproduction(
-  product: Pick<ArtFamilyProduct, 'artworkId' | 'collection' | 'family'>,
+  product: Pick<ArtFamilyProduct, 'artworkId' | 'collection' | 'family'> &
+    Partial<Pick<ArtFamilyProduct, 'assets' | 'fit'>>,
   catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
 ) {
-  return editionFileOf(product, catalog)
-    ? EDITION_REPRODUCTION
+  if (editionFileOf(product, catalog)) return EDITION_REPRODUCTION;
+  return isCoverProduct(product)
+    ? COVER_REPRODUCTION
     : FAMILY_SPECS[product.family].reproduction;
 }
 
@@ -1974,6 +2046,10 @@ export function validateArtProductCatalog(
       );
     if (typeof product.released !== 'boolean')
       problems.push(`${at}: released must be true or false`);
+    if (product.fit !== undefined)
+      problems.push(
+        `${at}: fit is read from the files' own logs (and kept only in the browser copy); remove it`,
+      );
 
     const config = collections.get(product.collection)?.families[
       product.family

@@ -48,6 +48,18 @@ Sources: [Launch readiness](../launch-readiness.md), [README](../../README.md),
   Until it is known: should `release` leave already-released products alone?
   Today it untracks every selected product, so the next Art & Words release
   untracks the first three.
+- The William Morris curator's note (`data/art-registry.json`) says throw
+  blankets, cushions and mugs "keep the full composition of the printed
+  pattern … set on a plain off-white mount". Four patterns staged on
+  2026-12-01 are cut edge to edge and show a part of the cloth or sheet
+  (log 2026-12-01). What should the note say, and will the owner approve
+  the artist again before those products are released?
+- Are the measures the mug preview is drawn to right for a printed mug?
+  `PRINTFUL_MUG_MM` in `scripts/lib/art-product-assets.mjs` has a print of
+  228.6 × 88.9 mm on a mug 96 mm tall and 82 mm across: about 3.5 mm of
+  white at the rim and the foot, and about 29 mm unprinted round the
+  handle. With a pattern that fills the band (2026-12-01) the edges of the
+  print show; no printed mug has been compared with the preview.
 
 Sources: [Shopify Admin cleanup](../shopify-admin-cleanup.md),
 [Original Art Launch](../original-art-launch.md).

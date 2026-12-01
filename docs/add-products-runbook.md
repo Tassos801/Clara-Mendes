@@ -254,6 +254,48 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      `previewRenderer` 2). A preview renderer change makes released products'
      assets stale: run `prepare <collection> --family <f>` in every
      collection that offers the family, then `media`.
+   - **A pattern can run edge to edge (cover).** A painting's mug, cushion
+     and blanket files keep the whole work on a plain off-white mount. A
+     repeating pattern (a cloth, a wallpaper) looks wrong with bands of
+     mount, so its files may fill the product instead. Build them with the
+     script that lives with the files,
+     `<launchDir>/<suppliedFiles>/scripts/build_supplied.py <repo>
+     <originals> <out> <work ids> --cover=<work id>[,<work id>]`:
+     - Each shape (square, blanket, mug band) is the largest centred crop
+       of the work's printed `area` in the shape's ratio, with no mount; the
+       mug gets one band, never two copies. Pixels are only cut, and the
+       export to the product's size is the one resampling.
+     - Where a centred crop cuts a bird or a row of flowers in half, give
+       that shape its own box in `<launchDir>/<suppliedFiles>/cover-boxes.json`:
+       `{"<work id>": {"square" | "blanket" | "mug": {left, top, right,
+       bottom}}}`, fractions of the original less its trim (the convention
+       of the area). A box must lie inside the area and have the shape's
+       ratio within 0.5%; inside that limit the build trims it to the exact
+       ratio, outside it the build stops before writing anything.
+     - Record the `area` in `data/museum-crops.json` first, and make it
+       tight: with no mount, a selvedge, a maker's line or a strip of
+       backdrop left inside it prints at the product's edge.
+     - What is recorded: the files' own log says `fit: "cover"`, the crop
+       box in the original's pixels and, for a boxed shape, the box as given
+       and as used; `prepare` copies the log into the catalog as the file's
+       `provenance`. `spec.json` in the files' folder also keeps the source
+       pixels per printed inch of every product, which the build prints. A
+       cover crop uses fewer source pixels than the mount layout: a small
+       original can fall below a floor it met on a mount (the owner's
+       `ppiExceptions` then decide, as for any supplied file).
+     - Copy follows the files, not a setting. A product whose files all say
+       `fit: "cover"` (`isCoverProduct` in `app/lib/artProductCatalog.ts`)
+       says "The pattern runs edge to edge across the print … cropped to
+       the part of the cloth or wallpaper sheet that fits the product"
+       where the others say a plain margin was added, and its mug says "A
+       band of the pattern printed round the mug" where the others say the
+       whole work is printed on it. The browser's copy of the catalog has
+       no file records and carries the same fact as `fit`
+       (`artProductCatalogForBrowser`). A Draft's description is written
+       once, when `stage --apply` creates it: build and `prepare` first.
+     - A blanket file that stays over the upload limit at JPEG quality 80
+       (the build says so) is exported again with
+       `--export-only --min-quality=<NN>`.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful

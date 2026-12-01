@@ -14,6 +14,7 @@ import {
   casePrintUrlPath,
   EDITION_CHECK,
   FAMILY_SPECS,
+  familyBullets,
   familyCrop,
   familyFileSize,
   familyHandle,
@@ -749,10 +750,10 @@ export function familyDescription(
   const print = collection.prints.find((entry) => entry.slug === product.print);
   const {artist, artwork} = museumSource(print, registry);
   const {source} = artwork;
-  const spec = FAMILY_SPECS[product.family];
   const dates = lifeDatesLabel(artist);
-  // An edition's file carries words: say so where the credit says how the
-  // image was made.
+  // An edition's file carries words, and a cover file is a pattern cut edge
+  // to edge: say so where the credit says how the image was made, and in
+  // the bullets that would otherwise claim the whole work.
   const reproduction = familyReproduction(product, {
     collections: [artCollection],
   });
@@ -760,7 +761,9 @@ export function familyDescription(
     `<p>${escapeHtml(print.description)}</p>`,
     `<p>${escapeHtml(artist.name)}${dates ? ` (${escapeHtml(dates)})` : ''}, <em>${escapeHtml(artwork.title)}</em>, ${escapeHtml(artwork.date)}. ${escapeHtml(artwork.medium)}.</p>`,
     `<p>${escapeHtml(artCollection.copy)}</p>`,
-    `<ul>${spec.bullets.map((bullet) => `<li>${escapeHtml(bullet)}</li>`).join('')}</ul>`,
+    `<ul>${familyBullets(product)
+      .map((bullet) => `<li>${escapeHtml(bullet)}</li>`)
+      .join('')}</ul>`,
     `<p>${escapeHtml(reproduction)} Source: ${escapeHtml(sourceCredit(source))}, object ${escapeHtml(source.objectId)} (<a href="${escapeHtml(source.objectUrl)}">museum record</a>). ${escapeHtml(MUSEUMS[source.museum].rightsDesignation)}. Clara Mendes is not affiliated with or endorsed by the museum.</p>`,
     '<p>Printed to order. Screen and print colours can vary slightly.</p>',
   ].join('\n');
