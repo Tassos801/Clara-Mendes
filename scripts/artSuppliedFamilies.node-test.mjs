@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import test from 'node:test';
 import * as family from '../app/lib/artProductCatalog.ts';
+import {artProductCatalogForBrowser} from '../app/lib/artProductCatalogForBrowser.ts';
 import * as registryModule from '../app/lib/artRegistry.ts';
 import {MUSEUM_CROPS} from '../app/lib/museumCrops.ts';
 import {PRINT_CATALOG} from '../app/lib/printCatalog.ts';
@@ -9,6 +10,7 @@ import {
   buildFamilyProductInput,
   expectedFamilyProduct,
   familyAssetPlan,
+  familyDescription,
   familyHandoffRows,
   familyReadbackIssues,
   familyStatus,
@@ -884,5 +886,105 @@ test('the owner can approve the supplied files of a work with no approved crop',
   assert.match(
     family.validateArtProductCatalog(catalog).join('\n'),
     /suppliedApprovals aic-8983 records who approved, when and why/,
+  );
+});
+
+test('a cover product, a pattern cut edge to edge, never claims the whole work or a margin', () => {
+  const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  const fw = artCollectionOf('floating-world', catalog);
+  const describe = (product) =>
+    familyDescription(product, {artCollection: fw, collection: FW});
+  const products = ['printful-mug', 'cushion', 'blanket'].map((kind) =>
+    productOf(catalog, WAVE, kind),
+  );
+  const [mug, cushion, blanket] = products;
+
+  // As recorded, the Great Wave is whole on a filled margin: the family's
+  // own copy, to the letter.
+  for (const product of products) {
+    const spec = family.FAMILY_SPECS[product.family];
+    assert.equal(family.isCoverProduct(product), false, product.handle);
+    assert.equal(family.familyBullets(product), spec.bullets);
+    assert.equal(family.familyDetails(product), spec.details);
+    assert.equal(family.familyReproduction(product, catalog), spec.reproduction);
+    assert.match(describe(product), /a plain margin was added around it/);
+  }
+  assert.match(
+    describe(mug),
+    /<li>The whole work printed on the mug; an upright work is printed twice, once on each side<\/li>/,
+  );
+
+  // The files' own log says they are cover crops (`fit`, written by the
+  // supplied files' build for a repeating pattern).
+  for (const product of products)
+    for (const file of Object.values(product.assets.files))
+      file.provenance.aiFill.fit = 'cover';
+  for (const product of products) {
+    assert.equal(family.isCoverProduct(product), true, product.handle);
+    const text = describe(product);
+    assert.match(text, /The pattern runs edge to edge across the print/);
+    assert.match(text, /part of the cloth or wallpaper sheet/);
+    assert.match(text, /nothing is redrawn or filled in/);
+    assert.doesNotMatch(
+      text,
+      /plain margin|whole work|printed twice|work itself is unchanged/,
+    );
+  }
+  assert.match(
+    describe(mug),
+    /<li>A band of the pattern printed round the mug, from one side of the handle to the other<\/li>/,
+  );
+  // Cushion and blanket bullets say nothing of the layout, so they stay.
+  assert.equal(
+    family.familyBullets(cushion),
+    family.FAMILY_SPECS.cushion.bullets,
+  );
+  assert.equal(
+    family.familyBullets(blanket),
+    family.FAMILY_SPECS.blanket.bullets,
+  );
+  assert.deepEqual(family.validateArtProductCatalog(catalog), []);
+
+  // The product page answers the same from the browser's copy, which has no
+  // file records and carries `fit` instead.
+  const slim = artProductCatalogForBrowser(catalog);
+  for (const product of products) {
+    const copy = slim.products.find((entry) => entry.handle === product.handle);
+    assert.equal(copy.assets, undefined);
+    assert.equal(copy.fit, 'cover');
+    assert.deepEqual(
+      family.artProductPage(product.handle, slim),
+      family.artProductPage(product.handle, catalog),
+    );
+    assert.equal(
+      family.reproductionSentence(product.handle, slim),
+      family.reproductionSentence(product.handle, catalog),
+    );
+    assert.match(
+      family.reproductionSentence(product.handle, slim),
+      /edge to edge across the print/,
+    );
+  }
+  const [mugDetail] = family.artProductPage(mug.handle, slim).details;
+  assert.match(mugDetail.text, /A band of the pattern is printed round it/);
+  assert.doesNotMatch(mugDetail.text, /whole work|printed twice/);
+  // No other product of the copy gained a `fit`.
+  const covered = (copy) => copy.products.filter((entry) => entry.fit).length;
+  assert.equal(
+    covered(slim),
+    covered(artProductCatalogForBrowser(family.ART_PRODUCT_CATALOG)) + 3,
+  );
+
+  // One file that is not a cover crop, and the product is not one.
+  const hanger = productOf(catalog, WAVE, 'hanger-print');
+  const [first, second] = Object.values(hanger.assets.files);
+  first.provenance.aiFill.fit = 'cover';
+  assert.ok(second);
+  assert.equal(family.isCoverProduct(hanger), false);
+  // `fit` is read from the logs, never typed into the data file.
+  mug.fit = 'cover';
+  assert.match(
+    family.validateArtProductCatalog(catalog).join('\n'),
+    /the-great-wave-off-kanagawa-mug: fit is read from the files' own logs/,
   );
 });

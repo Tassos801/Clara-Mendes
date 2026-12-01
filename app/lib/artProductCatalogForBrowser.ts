@@ -3,8 +3,9 @@ import type {ArtProductCatalog} from './artProductCatalog.ts';
 
 /**
  * What the browser needs of data/art-product-catalog.json: each product's
- * identity and release state, and its variants' options (a single-variant
- * product shows its one size). That is all the storefront reads to list,
+ * identity and release state, its variants' options (a single-variant
+ * product shows its one size) and whether its files are cover crops (`fit`,
+ * which changes its copy). That is all the storefront reads to list,
  * rank and describe family products. The pipeline's records (SKUs, supplier
  * mappings, file provenance and hashes, Shopify ids, inventory, prices) stay
  * in the server bundle and the scripts; the orders/paid webhook, which reads
@@ -21,6 +22,16 @@ export function artProductCatalogForBrowser(
       artworkId: product.artworkId,
       collection: product.collection,
       family: product.family,
+      // The one fact kept of the file records: a pattern cut edge to edge is
+      // described differently (isCoverProduct reads `fit` where a product
+      // has no assets). The same rule as there, written out so this module
+      // stays free of the catalog for vite.config.ts.
+      ...(Object.values(product.assets?.files ?? {}).length > 0 &&
+      Object.values(product.assets?.files ?? {}).every(
+        (file) => file.provenance?.aiFill?.fit === 'cover',
+      )
+        ? {fit: 'cover'}
+        : {}),
       handle: product.handle,
       orientation: product.orientation,
       print: product.print,

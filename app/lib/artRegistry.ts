@@ -206,7 +206,7 @@ const MONTHS =
  * British day-month order, and no calendar-cycle prefix.
  * "ca. 1830–32" → "c. 1830–32", "c 1936" → "c. 1936",
  * "snake year 1857" → "1857", "January 18, 1911" → "18 January 1911",
- * "Early 20th century" → "early 20th century".
+ * "Early 20th century" → "early 20th century", "Early 1830s" → "early 1830s".
  */
 export function displayArtworkDate(date: string): string;
 export function displayArtworkDate(date: string | null | undefined): string | null;
@@ -216,10 +216,11 @@ export function displayArtworkDate(date: string | null | undefined) {
     .trim()
     .replace(/^(?:ca\.?|c\.?|circa)\s*(?=\d)/i, 'c. ')
     .replace(/^[a-z]+ year (?=\d{4}\b)/i, '')
-    // A cloth dated by century ("Early 20th century") reads on after the
-    // artist's name in a caption, so its first word is lower case.
+    // A work dated by century ("Early 20th century") or by decade ("early
+    // 1830s") reads on after the artist's name in a caption, so its first
+    // word is lower case.
     .replace(
-      /^(early|mid|late)(?= \d{1,2}(?:st|nd|rd|th) century$)/i,
+      /^(early|mid|late)(?= (?:\d{1,2}(?:st|nd|rd|th) century|\d{3}0s)$)/i,
       (word) => word.toLowerCase(),
     )
     .replace(new RegExp(`^(${MONTHS}) (\\d{1,2}), (\\d{4})$`), '$2 $1 $3');
