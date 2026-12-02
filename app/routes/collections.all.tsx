@@ -102,9 +102,9 @@ export type CollectionLink = {
 export const SHOP_PRODUCT_TYPES: readonly string[] = shopProductTypes();
 
 /**
- * Types a museum collection sells beyond its prints: every museum work is
- * also a framed print, canvas, card, postcard and phone case, so those tabs
- * keep a museum collection selected. Studio capsules are prints only.
+ * Types a museum collection sells beyond its prints: a museum work is also
+ * a framed print, a canvas, a phone case and more, so those tabs keep a
+ * museum collection selected. Studio capsules are prints only.
  */
 const MUSEUM_PRODUCT_TYPES: ReadonlySet<string> = new Set([
   'Art Prints',

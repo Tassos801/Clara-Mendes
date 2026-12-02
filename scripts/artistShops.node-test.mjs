@@ -439,17 +439,24 @@ test('artist shop types are named as on the cards and the Shop All tabs', () => 
       ['prints', 'Art Prints', 4],
       ['framed-prints', 'Framed Art', 4],
       ['canvas', 'Canvas Art', 4],
-      ['cards', 'Cards', 4],
-      ['postcards', 'Postcards', 4],
       ['phone-cases', 'Phone Cases', 4],
-      ['hanger-prints', 'Hanger Prints', 4],
-      ['acrylic-prints', 'Acrylic Prints', 4],
-      ['metal-prints', 'Metal Prints', 4],
       ['mugs', 'Mugs', 4],
       ['cushions', 'Cushions', 4],
       ['blankets', 'Blankets', 4],
     ],
   );
+  // The five formats retired on 2026-12-02 are not offered, even at zero.
+  const offered = shops.artistFamilies(
+    floatingWorldRange('utagawa-hiroshige'),
+  );
+  for (const retired of [
+    'Cards',
+    'Postcards',
+    'Hanger prints',
+    'Acrylic prints',
+    'Metal prints',
+  ])
+    assert.ok(!offered.includes(retired), retired);
 });
 
 test('artist shop Featured lists one section per type, in family order', () => {
@@ -461,25 +468,21 @@ test('artist shop Featured lists one section per type, in family order', () => {
       ['prints', 4],
       ['framed-prints', 4],
       ['canvas', 4],
-      ['cards', 4],
-      ['postcards', 4],
       ['phone-cases', 4],
-      ['hanger-prints', 4],
-      ['acrylic-prints', 4],
-      ['metal-prints', 4],
       ['mugs', 4],
       ['cushions', 4],
       ['blankets', 4],
     ],
   );
-  assert.ok(
-    view.sections.every((section) =>
-      section.products.every(
-        (product) =>
-          shops.ARTIST_PRODUCT_FAMILIES.indexOf(product.family) ===
-          view.sections.indexOf(section),
-      ),
-    ),
+  // One type per section, in the order of ARTIST_PRODUCT_FAMILIES.
+  const sectionFamilies = view.sections.map((section) => {
+    const families = [...new Set(section.products.map((p) => p.family))];
+    assert.equal(families.length, 1, section.value);
+    return shops.ARTIST_PRODUCT_FAMILIES.indexOf(families[0]);
+  });
+  assert.deepEqual(
+    sectionFamilies,
+    [...sectionFamilies].sort((a, b) => a - b),
   );
   // The flat list is the sections in order, for counts and the cards.
   assert.deepEqual(
@@ -493,21 +496,26 @@ test('artist shop Featured lists one section per type, in family order', () => {
   );
   assert.deepEqual(
     portrait.sections.map((section) => section.products.length),
-    [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3],
+    [3, 3, 3, 3, 3, 3, 3],
   );
   // A chosen type, or another sort, lists one grid.
-  for (const query of ['type=cards', 'type=cards&type=postcards', 'sort=title'])
+  for (const query of ['type=canvas', 'type=canvas&type=mugs', 'sort=title'])
     assert.equal(
       shops.artistShopView(range, new URLSearchParams(query)).sections,
       null,
       query,
     );
+  // An old link to a retired type is a stale value: it shows everything.
+  const stale = shops.artistShopView(range, new URLSearchParams('type=cards'));
+  assert.equal(stale.activeCount, 0);
+  assert.deepEqual(stale.products, view.products);
 });
 
 test('artist shop drops groups that cannot narrow it, and their URL values', () => {
   const range = floatingWorldRange('katsushika-hokusai');
-  // Six works × twelve product types.
-  assert.equal(range.length, 72);
+  // Six works × seven product types (twelve before the five formats were
+  // retired on 2026-12-02).
+  assert.equal(range.length, 42);
   // Every Hokusai is a landscape Fuji view of Floating World.
   const view = shops.artistShopView(
     range,
@@ -520,7 +528,7 @@ test('artist shop drops groups that cannot narrow it, and their URL values', () 
     ['type'],
   );
   assert.equal(view.activeCount, 0);
-  assert.equal(view.products.length, 72);
+  assert.equal(view.products.length, 42);
 });
 
 test('artist shop filters AND across groups, OR within one, and drop stale values', () => {
@@ -850,14 +858,15 @@ test('an artist page title leads with the first type the shop lists', () => {
     'Vasily Kandinsky: art prints and more | Clara Mendes',
   );
   assert.equal(
-    shops.artistPageTitle(artist, ['Hanger prints', 'Cushions']),
-    'Vasily Kandinsky: hanger prints and more | Clara Mendes',
+    shops.artistPageTitle(artist, ['Cushions', 'Blankets']),
+    'Vasily Kandinsky: cushions and more | Clara Mendes',
   );
   assert.equal(
     shops.artistPageTitle(artist, ['Mugs']),
     'Vasily Kandinsky: mugs | Clara Mendes',
   );
-  // The shipped data: Line and Colour has no paper prints on sale yet.
+  // The shipped data: Line and Colour has no paper prints on sale yet, and
+  // its hanger, acrylic and metal prints were retired on 2026-12-02.
   const titles = Object.fromEntries(
     shops
       .publicArtists()
@@ -867,7 +876,8 @@ test('an artist page title leads with the first type the shop lists', () => {
       ]),
   );
   assert.match(titles.hokusai, /: art prints and more \|/);
-  assert.match(titles.kandinsky, /: hanger prints and more \|/);
+  assert.match(titles.kandinsky, /: cushions and more \|/);
+  assert.match(titles.mondrian, /: cushions and more \|/);
 });
 
 // A note names products by their running-copy words; each must be on sale.

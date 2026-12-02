@@ -27,6 +27,7 @@ import {
   filterGalleryImagesForSize,
   selectedPrintSize,
 } from './productSizePresentation.ts';
+import {isRetiredProductHandle} from './retiredProducts.ts';
 import {APPAREL_PRODUCT_TYPES} from './storefrontBasics.ts';
 
 // Merchant Center product feeds as tab-separated text, two per market:
@@ -153,6 +154,9 @@ const PAPER = 'Archival matte paper';
 // blanket or cushion has no table yet and stays out of the feeds. Their
 // materials are the Printful pieces': a polyester throw, a polyester cushion
 // cover (and insert), a ceramic mug, as each product page states.
+// Hanger, acrylic and metal prints, cards and postcards were retired on
+// 2026-12-02: their rows stay for a return, and no retired product reaches
+// them (merchantFeedRows).
 const MUSEUM: Record<string, [FixedRateLine | 'printful', string, string]> = {
   'Art Prints': ['print', ART, PAPER],
   'Hanger Prints': ['print', ART, `${PAPER} with wooden hanger`],
@@ -524,6 +528,9 @@ export function merchantFeedRows(
   const currency = FEED_CURRENCY[market];
   const rows: FeedRow[] = [];
   for (const p of products) {
+    // A product the owner took off sale leaves the feeds with the deploy,
+    // not only once Shopify stops publishing it.
+    if (isRetiredProductHandle(p.handle)) continue;
     for (const v of p.variants.nodes) {
       const options = Object.fromEntries(
         v.selectedOptions.map((s) => [s.name, s.value]),

@@ -4,6 +4,7 @@ import {
   ART_PRODUCT_FAMILIES,
   FAMILY_SPECS,
   artProductByHandle,
+  isArtProductOnSale,
   type ArtProductCatalog,
   type ArtProductFamily,
   type ShippingReach,
@@ -126,7 +127,7 @@ export function museumProductFacts(
 
   const product = artProductByHandle(key, artProducts);
   if (product) {
-    if (product.released !== true) return null;
+    if (!isArtProductOnSale(product, artProducts)) return null;
     const collection = catalog.collections.find(
       (entry) => entry.slug === product.collection,
     );
@@ -321,7 +322,8 @@ export function releasedMuseumFamilies({
     : [];
   const families = ART_PRODUCT_FAMILIES.flatMap((family) => {
     const released = artProducts.products.filter(
-      (product) => product.family === family && product.released === true,
+      (product) =>
+        product.family === family && isArtProductOnSale(product, artProducts),
     );
     if (!released.length) return [];
     const spec = FAMILY_SPECS[family];

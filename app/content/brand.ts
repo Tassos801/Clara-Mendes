@@ -82,7 +82,7 @@ export const BRAND = {
     heading: "Everything we've made so far",
     eyebrow: 'Our own work, borrowed masterpieces, curious objects',
     description:
-      'Shop Clara Mendes: our own art prints, museum masterpieces, canvas, cards, phone cases, ceramic plant pots, book nook kits and activewear.',
+      'Shop Clara Mendes: our own art prints, museum masterpieces, canvas, phone cases, ceramic plant pots, book nook kits and activewear.',
     printsOnlyDescription:
       'Shop our own Clara Mendes art prints, from quiet geometry to cinematic imagined worlds.',
     collectionFallback: 'A Clara Mendes collection: art on things worth living with.',

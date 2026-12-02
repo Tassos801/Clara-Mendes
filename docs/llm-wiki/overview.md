@@ -26,6 +26,11 @@ production Storefront API. They were activated even though the selected
 Standard shipping method fails the documented landed-cost gate, Prodigi
 billing is not configured, and no physical samples have been inspected.
 
+This snapshot is of the July 2026 launch. The lines added since, and the
+five formats the owner retired on 2026-12-02 (hanger, acrylic and metal
+prints, greeting cards and postcards), are in
+[Catalog And Products](modules/catalog-and-products.md).
+
 | Metric                   | Value |
 | ------------------------ | ----: |
 | Product count            |    15 |

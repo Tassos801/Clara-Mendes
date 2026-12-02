@@ -25,7 +25,7 @@ import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 export const meta: Route.MetaFunction = ({data}) => {
   return buildSeoMeta({
     description:
-      'Search Clara Mendes art and museum prints, canvas, cards, clothing, phone cases, plant pots and book nooks.',
+      'Search Clara Mendes art and museum prints, canvas, clothing, phone cases, plant pots and book nooks.',
     noIndex: true,
     title: 'Search | Clara Mendes',
     url: data?.seoUrl ?? `${STOREFRONT_ORIGIN}/search`,

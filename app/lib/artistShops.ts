@@ -19,6 +19,7 @@ import {
 import {
   ART_PRODUCT_CATALOG,
   FAMILY_SPECS,
+  isArtProductOnSale,
   reproductionSentence,
   type ArtProductCatalog,
 } from './artProductCatalog.ts';
@@ -50,7 +51,9 @@ import {DANGLING_END} from './textCut.ts';
 /**
  * Product families an artist shop can filter by, in display order: the
  * print catalog's prints, then the family products of
- * data/art-product-catalog.json (one per artwork per type).
+ * data/art-product-catalog.json (one per artwork per type). A shop offers
+ * only the types it has on sale (artistFamilies), so a retired type keeps
+ * its place here and shows nowhere.
  */
 export const ARTIST_PRODUCT_FAMILIES = [
   'Prints',
@@ -78,6 +81,7 @@ export type ArtistProduct = {
   /** Committed web artwork, for the artists index. */
   image: string;
   orientation: Orientation;
+  /** On sale: released and, for a family product, its family not retired. */
   released: boolean;
   /** The work as printed, for the artists index (see `printSheetImage`). */
   sheet: {height: number; src: string; width: number};
@@ -157,7 +161,8 @@ export function artistProducts({
         handle: product.handle,
         image: printImagePath(shown.collection, shown.print),
         orientation: product.orientation,
-        released: product.released === true,
+        // On sale: a product of a retired family is not listed anywhere.
+        released: isArtProductOnSale(product, artProducts),
         sheet: printSheetImage(shown.collection, shown.print),
         title: product.title,
       },
@@ -380,8 +385,8 @@ export function firstSentence(text: string) {
 
 /**
  * An artist page's title, led by the first product type the shop lists for
- * them: "art prints and more", or "hanger prints and more" while an
- * artist's paper prints are not released.
+ * them: "art prints and more", or "cushions and more" while an artist's
+ * paper prints are not released.
  */
 export function artistPageTitle(
   artist: Pick<Artist, 'name'>,

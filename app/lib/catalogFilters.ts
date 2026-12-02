@@ -131,11 +131,26 @@ export const EXTENSION_RELEASE_FLAGS: Record<string, boolean> = {
   // (DE/CY), owner approved €8/€6 retail and waived the physical sample,
   // billing + 24h order-edit window re-verified, dedicated letter-post
   // shipping profile created in Admin.
-  'fine-art-greeting-card': true,
-  'fine-art-postcard': true,
+  // RETIRED 2026-12-02 (owner: "Archive all 81"; RETIRED_STUDIO_PRODUCTS
+  // below). false keeps them off every listing, feed, search and the
+  // sitemap even while still published.
+  'fine-art-greeting-card': false,
+  'fine-art-postcard': false,
   'large-fine-art-print-16x20': false,
   'stretched-canvas-art-16x20': true,
 };
+
+/**
+ * Studio products the owner took off sale (2026-12-02, "Archive all 81"):
+ * the Fine Art Greeting Card and the Fine Art Postcard. Their release flags
+ * above are false; their pages redirect to the shop page
+ * (app/lib/retiredProducts.ts). To bring one back, set its flag to true and
+ * remove it from this list.
+ */
+export const RETIRED_STUDIO_PRODUCTS: readonly string[] = [
+  'fine-art-greeting-card',
+  'fine-art-postcard',
+];
 
 /**
  * Handles retired by an in-place rename (a calendar edition roll). The live
@@ -181,7 +196,9 @@ export function releasedExtensionProductTypes(
  * The shop's Product tabs, in this order: wall art (prints, framed,
  * canvas), then paper, then objects. A released type missing here keeps
  * its release order after these, so a new family is never left without a
- * tab.
+ * tab. This is only an order: a tab exists while something of its type is
+ * on sale, so the types retired on 2026-12-02 (hanger, acrylic and metal
+ * prints, cards, postcards) keep their place and have no tab.
  */
 export const SHOP_PRODUCT_TYPE_ORDER: readonly string[] = [
   'Art Prints',

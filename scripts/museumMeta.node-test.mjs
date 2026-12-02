@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   ART_PRODUCT_CATALOG,
   ART_PRODUCT_FAMILIES,
+  isArtProductOnSale,
 } from '../app/lib/artProductCatalog.ts';
 import {
   clipAtWord,
@@ -33,11 +34,11 @@ const LEADS = {
   print: /^Art print, 8 × 10, 16 × 20 or 20 × 24 in: /,
 };
 
-/** Released museum handles, one per family (and art print). */
-function releasedSamples() {
+/** Museum handles on sale, one per family (and art print). */
+function releasedSamples(artProducts = ART_PRODUCT_CATALOG) {
   const samples = new Map();
-  for (const product of ART_PRODUCT_CATALOG.products)
-    if (product.released && !samples.has(product.family))
+  for (const product of artProducts.products)
+    if (isArtProductOnSale(product, artProducts) && !samples.has(product.family))
       samples.set(product.family, product.handle);
   for (const collection of PRINT_CATALOG.collections)
     if (collection.kind === 'museum')
@@ -54,12 +55,37 @@ function assertGoodDescription(description, label) {
   assert.doesNotMatch(description, /\.\.\.$/);
 }
 
-test('every released museum family leads with type, size, work and artist', () => {
-  const samples = releasedSamples();
+/** The shipped catalog with no family retired. */
+function everyFamilyOffered() {
+  const artProducts = structuredClone(ART_PRODUCT_CATALOG);
+  for (const collection of artProducts.collections)
+    for (const config of Object.values(collection.families))
+      delete config.retired;
+  return artProducts;
+}
+
+test('every museum family on sale leads with type, size, work and artist', () => {
+  // On sale since 2026-12-02: six families and the art prints.
+  assert.deepEqual(
+    [...releasedSamples().keys()].sort(),
+    [
+      'blanket',
+      'canvas',
+      'cushion',
+      'framed-print',
+      'phone-case',
+      'print',
+      'printful-mug',
+    ],
+  );
+  // The five retired families keep their lead: checked with their retired
+  // records removed, as they would read if the owner brought them back.
+  const artProducts = everyFamilyOffered();
+  const samples = releasedSamples(artProducts);
   assert.ok(samples.size >= 12, `only ${samples.size} families released`);
   for (const [family, handle] of samples) {
-    const description = museumMetaDescription(handle);
-    const facts = museumProductFacts(handle);
+    const description = museumMetaDescription(handle, {artProducts});
+    const facts = museumProductFacts(handle, {artProducts});
     assert.ok(description, `${family}: no description`);
     assert.match(description, LEADS[family], `${family}: ${description}`);
     assert.ok(description.includes(`${facts.work} by ${facts.artist}`), family);
@@ -88,10 +114,10 @@ test('the Great Wave blanket says it is a 50 × 60 in throw blanket', () => {
   assertGoodDescription(description, 'blanket');
 });
 
-test('every released museum product gets a description within limits', () => {
+test('every museum product on sale gets a description within limits', () => {
   let count = 0;
   for (const product of ART_PRODUCT_CATALOG.products) {
-    if (!product.released) continue;
+    if (!isArtProductOnSale(product)) continue;
     assertGoodDescription(
       museumMetaDescription(product.handle),
       product.handle,
@@ -106,6 +132,16 @@ test('unreleased, studio and unknown handles keep their own copy', () => {
     (product) => !product.released,
   );
   assert.equal(museumMetaDescription(unreleased.handle), null);
+  // A product of a retired family is described as nothing: its page
+  // redirects (retiredProducts.ts).
+  for (const handle of [
+    'the-great-wave-off-kanagawa-metal-print',
+    'the-great-wave-off-kanagawa-postcard',
+    'lozenge-composition-hanger-print',
+  ]) {
+    assert.equal(museumMetaDescription(handle), null, handle);
+    assert.equal(museumProductFacts(handle), null, handle);
+  }
   assert.equal(museumMetaDescription('orbital-silence-art-print'), null);
   assert.equal(museumMetaDescription('no-such-product'), null);
   assert.equal(museumMetaDescription(null), null);

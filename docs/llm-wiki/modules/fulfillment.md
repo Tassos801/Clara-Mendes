@@ -298,7 +298,8 @@ cards EUR 2.90):
   at most EUR 21 (118 countries, including JP and SG at EUR 20.32).
 - Plant pots: EUR 11.99 where the pot costs at most EUR 21 (173
   countries), never the US (Prodigi cannot quote it).
-- Cards and postcards: EU only (letter post).
+- Cards and postcards: EU only (letter post). The owner retired both on
+  2026-12-02; the profile and its rate stay for a return.
 - Book nooks: delivery included in every market country
   (`deliversWorldwide` in `data/curated-products.json`; the CY/DE
   `verifiedDeliveryCountries` stay the verified lanes).

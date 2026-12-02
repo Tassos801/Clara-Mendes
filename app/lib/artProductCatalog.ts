@@ -50,6 +50,11 @@ import {TOUGH_CASE_PHONES} from './toughCase.ts';
  * the rights and master reviews are cleared, the crops are approved, the
  * assets are current, Shopify ids exist and every variant's fulfilment
  * mapping is verified against the current file.
+ *
+ * A family the owner takes off sale in a collection gets a `retired` record
+ * on its entry there (FamilyRetirement). Its products are then not on sale
+ * (isArtProductOnSale) whatever their own `released` says, and every
+ * storefront reader asks that question, never `released` alone.
  */
 
 export const ART_PRODUCT_FAMILIES = [
@@ -1168,6 +1173,23 @@ export function editionFileOf(
   );
 }
 
+/**
+ * A family the owner took off sale in one collection: who decided, when
+ * (YYYY-MM-DD) and in what words. While the record stands the family's
+ * products are not on sale: they are in no listing, feed or sitemap, their
+ * pages redirect (app/lib/retiredProducts.ts) and no pipeline step stages,
+ * maps or releases them. Each product keeps its own record (`released`,
+ * Shopify ids, mappings, files), so removing this record is the whole of
+ * bringing the family back (docs/add-products-runbook.md, "Retiring a
+ * family"). Only the owner retires a family or brings one back.
+ */
+export type FamilyRetirement = {
+  at: string;
+  by: string;
+  /** The reason, quoting the owner. */
+  note: string;
+};
+
 export type ArtFamilyConfig = {
   /**
    * The owner-approved price. Absent while it waits for a supplier quote
@@ -1188,6 +1210,8 @@ export type ArtFamilyConfig = {
   providerSettings?: string;
   /** Owner exceptions to the family's ppi floor, by artwork id. */
   ppiExceptions?: Record<string, PpiException>;
+  /** Set while the owner has the family off sale in this collection. */
+  retired?: FamilyRetirement;
 };
 
 export type ArtProductCollection = {
@@ -1614,24 +1638,65 @@ export function variantMappingCurrent(
   return mapping.printUrlPath === casePrintUrlPath(product);
 }
 
+/**
+ * The retirement record of a product's family in its collection, or null
+ * while the family is offered there.
+ */
+export function familyRetirement(
+  product: Pick<ArtFamilyProduct, 'collection' | 'family'>,
+  catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
+): FamilyRetirement | null {
+  return (
+    catalog.collections.find((entry) => entry.slug === product.collection)
+      ?.families[product.family]?.retired ?? null
+  );
+}
+
+/**
+ * Whether the shop sells a product: released, and its family not retired
+ * in its collection. Every listing, page, feed and text of the storefront
+ * asks this, so a retired family leaves all of them at once.
+ */
+export function isArtProductOnSale(
+  product: Pick<ArtFamilyProduct, 'collection' | 'family' | 'released'>,
+  catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
+) {
+  return product.released === true && !familyRetirement(product, catalog);
+}
+
+/**
+ * Products that were on sale until their family was retired. Their pages
+ * were public, so their addresses redirect (app/lib/retiredProducts.ts).
+ */
+export function retiredArtProducts(
+  catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
+) {
+  return catalog.products.filter(
+    (product) =>
+      product.released === true && familyRetirement(product, catalog) !== null,
+  );
+}
+
+/** Handles of the family products on sale (released, family not retired). */
 export function releasedArtProductHandles(
   catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
 ) {
   return catalog.products
-    .filter((product) => product.released === true)
+    .filter((product) => isArtProductOnSale(product, catalog))
     .map((product) => product.handle);
 }
 
 /**
- * Shopify product types of the released family products, in family order,
- * so the shop's type filter offers a family the day it releases.
+ * Shopify product types of the family products on sale, in family order,
+ * so the shop's type filter offers a family the day it releases and drops
+ * it the day its last collection retires it.
  */
 export function releasedArtProductTypes(
   catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
 ) {
   const released = new Set(
     catalog.products
-      .filter((product) => product.released === true)
+      .filter((product) => isArtProductOnSale(product, catalog))
       .map((product) => product.family),
   );
   return [
@@ -1643,7 +1708,10 @@ export function releasedArtProductTypes(
   ];
 }
 
-/** Staged family handles stay out of listings and sitemaps if published. */
+/**
+ * Staged and retired family handles stay out of listings and sitemaps even
+ * while Shopify still has them published.
+ */
 export function isUnreleasedArtProductHandle(
   handle?: string | null,
   catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
@@ -1651,7 +1719,8 @@ export function isUnreleasedArtProductHandle(
   const key = handle?.toLowerCase();
   if (!key) return false;
   return catalog.products.some(
-    (product) => product.handle === key && product.released !== true,
+    (product) =>
+      product.handle === key && !isArtProductOnSale(product, catalog),
   );
 }
 
@@ -1678,13 +1747,13 @@ export type ArtProductPage = {
   size: string | null;
 };
 
-/** Product-page copy for a released family product; null otherwise. */
+/** Product-page copy for a family product on sale; null otherwise. */
 export function artProductPage(
   handle?: string | null,
   catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
 ): ArtProductPage | null {
   const product = artProductByHandle(handle, catalog);
-  if (!product?.released) return null;
+  if (!product || !isArtProductOnSale(product, catalog)) return null;
   const spec = FAMILY_SPECS[product.family];
   // A family with one variant and no picker shows its size by the price.
   const only = product.variants.length === 1 ? product.variants[0] : null;
@@ -1767,7 +1836,8 @@ export type ArtCaseLine = {
 /**
  * The Prodigi item for a paid museum phone-case line, by Shopify SKU: only
  * for released products whose API route is verified, so a staged Draft can
- * never reach Prodigi through the webhook.
+ * never reach Prodigi through the webhook. A retirement does not change
+ * this: an order that is already paid is still made.
  */
 export function artCaseLineForSku(
   sku?: string | null,
@@ -1800,6 +1870,7 @@ export function artCaseLineForSku(
 const PRICE = /^\d+\.\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA256 = /^[0-9a-f]{64}$/;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
  * Everything that would make the family catalog unsafe to ship. Run by the
@@ -1864,6 +1935,17 @@ export function validateArtProductCatalog(
         );
       if (!config?.providerSku?.trim())
         problems.push(`${at}: ${family} missing providerSku`);
+      if (config?.retired !== undefined) {
+        const retired = config.retired;
+        if (
+          !retired?.by?.trim() ||
+          !ISO_DAY.test(retired.at ?? '') ||
+          !retired.note?.trim()
+        )
+          problems.push(
+            `${at}: ${family} retired records who retired it, when (YYYY-MM-DD) and why`,
+          );
+      }
       for (const [artworkId, exception] of Object.entries(
         config?.ppiExceptions ?? {},
       )) {
@@ -2187,7 +2269,11 @@ export function validateArtProductCatalog(
       problems.push(
         `${at}: staged or released without an approved ${product.family} price`,
       );
-    if (product.released === true)
+    // The release checks guard what is on sale. A retired family's products
+    // are not, so a later renderer, crop or review change cannot block the
+    // catalog on files nobody is asked to keep current; every check applies
+    // again the moment the family's `retired` record is removed.
+    if (isArtProductOnSale(product, catalog))
       problems.push(
         ...familyReleaseIssues(product, {catalog, crops, registry}).map(
           (issue) => `${at}: released without ${issue}`,

@@ -2,6 +2,7 @@
 import {
   ART_PRODUCT_CATALOG,
   editionFileOf,
+  isArtProductOnSale,
   type ArtProductCatalog,
   type ShippingReach,
 } from './artProductCatalog.ts';
@@ -195,7 +196,8 @@ function museumCollections(sources: Sources): MuseumCollection[] {
       ...artProducts.products
         .filter(
           (product) =>
-            product.released === true && product.collection === collection.slug,
+            isArtProductOnSale(product, artProducts) &&
+            product.collection === collection.slug,
         )
         .map((product) => product.print),
     ]);
@@ -251,7 +253,7 @@ function exampleProduct(family: string, sources: Sources) {
   // The plain product of a work names the type best; an edition (Art & Words)
   // is the example only when the type has nothing else released.
   const released = artProducts.products.filter(
-    (entry) => entry.family === family && entry.released === true,
+    (entry) => entry.family === family && isArtProductOnSale(entry, artProducts),
   );
   const product =
     released.find((entry) => !editionFileOf(entry, artProducts)) ??
@@ -337,10 +339,9 @@ export function buildLlmsTxt({
     '> on 200gsm Enhanced Matte Art paper in 8 × 10, 16 × 20, and 20 × 24 in.',
     `> Around the art: public-domain museum works by ${museumNames} as`,
     `> ${joinAnd([...new Set(families.map((family) => family.label))])};`,
-    '> our own works on greeting cards, postcards, stretched canvas and tough',
-    '> phone cases; personalised star maps, clothing, ceramic plant pots and',
-    '> DIY book nook kits. Ships to the EU and most countries; not the United',
-    '> Kingdom.',
+    '> our own works on stretched canvas and tough phone cases; personalised',
+    '> star maps, clothing, ceramic plant pots and DIY book nook kits. Ships to',
+    '> the EU and most countries; not the United Kingdom.',
     '',
     'Key facts',
     '',
@@ -350,10 +351,9 @@ export function buildLlmsTxt({
     `- Prints are made to order and dispatched within ${DISPATCH_WINDOW_BUSINESS_DAYS} business days; delivery`,
     `  is estimated at ${DELIVERY_EU_BUSINESS_DAYS} business days after dispatch across the EU and ${DELIVERY_INTERNATIONAL_BUSINESS_DAYS}`,
     '  elsewhere. Canvas and framed pieces ship outside the EU to selected',
-    '  countries; cards and postcards ship within the EU only.',
-    '- United States: prints (including hanger, acrylic and metal prints),',
-    `  canvas, phone cases and unframed Your Sky maps are estimated at ${DELIVERY_US_BUSINESS_DAYS}`,
-    '  business days after dispatch.',
+    '  countries.',
+    '- United States: prints, canvas, phone cases and unframed Your Sky maps',
+    `  are estimated at ${DELIVERY_US_BUSINESS_DAYS} business days after dispatch.`,
     '- Each museum product type has its own dispatch time and reach, listed',
     '  under "Museum product types" below.',
     '- Other lines have their own timings and rates, shown on each product page',
@@ -473,8 +473,7 @@ export function buildLlmsTxt({
     '## Beyond the wall',
     '',
     '- [Art for Everyday Living](https://shopclaramendes.com/collections/clara-mendes-art-living):',
-    '  the five founding capsules on greeting cards, postcards and stretched',
-    '  canvas.',
+    '  the five founding capsules on stretched canvas.',
     '- [Art Tough Phone Case](https://shopclaramendes.com/products/art-tough-phone-case):',
     `  all ${numberWord(ownWorks)} of our own works on a matte, dual-layer case for iPhone,`,
     '  Samsung Galaxy and Google Pixel.',

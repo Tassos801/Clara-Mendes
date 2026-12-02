@@ -79,7 +79,9 @@ Sources: [Shopify Admin cleanup](../shopify-admin-cleanup.md),
 - Should the card families stay on Prodigi's Budget (untracked) service with
   the storefront saying so, or move back to Standard (tracked, ≈€3.25 more per
   order)? The Shopify shipping-policy page still promises tracked delivery for
-  everything either way.
+  everything either way. (The owner retired the cards and postcards on
+  2026-12-02, so the question waits for a return; the policy page should
+  still be read for what it says about them.)
 
 Sources: [Art for Everyday Living](../art-product-extensions.md).
 

@@ -168,11 +168,26 @@ test('the shipped family catalog is valid: 50 released products, 10 per family',
     },
   ]);
   // Released 2026-10-14: validation above also proves every release gate.
+  // The cards and postcards were retired on 2026-12-02: they keep their
+  // records and are not on sale; the other three families are.
+  const retired = ['greeting-card', 'postcard'];
   for (const product of floatingWorld) {
     assert.equal(product.released, true, product.handle);
     assert.deepEqual(family.familyReleaseIssues(product), [], product.handle);
     assert.ok(product.assets, `${product.handle} has current assets`);
     assert.ok(familyStatus(product).current, `${product.handle} is current`);
+    assert.equal(
+      family.isArtProductOnSale(product),
+      !retired.includes(product.family),
+      product.handle,
+    );
+    assert.equal(
+      familyStatus(product).next,
+      retired.includes(product.family)
+        ? 'none: family retired 2026-12-02'
+        : 'verify',
+      product.handle,
+    );
   }
   const wave = (kind) => productOf(family.ART_PRODUCT_CATALOG, WAVE, kind);
   assert.equal(wave('framed-print').handle, `${WAVE}-framed-print`);
@@ -1047,9 +1062,11 @@ test("curator's notes say which products keep the whole composition", () => {
   assert.ok(notes.length >= 2);
   for (const note of notes) {
     assert.doesNotMatch(note, /every print keeps/i);
+    // No note names a format the owner retired on 2026-12-02.
+    assert.doesNotMatch(note, /hanger|acrylic|metal|cards/i);
     assert.match(
       note,
-      /(Prints(, framed prints and mugs| and framed prints)|Hanger, acrylic and metal prints, cushions and blankets|Throw blankets, cushions and mugs) keep the full composition .* set on (a white border|white|a plain off-white mount)(; (cards, postcards, )?canvas and phone cases use a chosen detail)?\.$/,
+      /(Prints(, framed prints and mugs| and framed prints)|Cushions and blankets|Throw blankets, cushions and mugs) keep the full composition .* set on (a white border|white|a plain off-white mount)(; canvas and phone cases use a chosen detail)?\.$/,
     );
   }
 });

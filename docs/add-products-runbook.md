@@ -368,9 +368,65 @@ artist has a released print that is Active and published. Nothing else is
 edited by hand. Prodigi must still be checked for landscape files (the
 museum sheet for 8 × 10 is 3000 × 2400) when mapping.
 
+### Retiring a family
+
+When the owner takes a product type off sale in a collection, the catalogue
+records it and the storefront follows. Nothing is deleted: the products keep
+their `released` flag, Shopify ids, mappings and files. First use, 2 December
+2026 (owner: "Archive all 81"): hanger, acrylic and metal prints in Floating
+World and Line and Colour, and greeting cards and postcards in Floating World.
+
+1. **Data (one change).** Add a `retired` record to the family's entry in the
+   collection (`collections[].families.<family>` in
+   [data/art-product-catalog.json](../data/art-product-catalog.json)):
+   `"retired": {"at": "YYYY-MM-DD", "by": "<owner>", "note": "<the owner's words>"}`.
+   Only the owner decides it; the note quotes him. The validator refuses a
+   record without all three.
+2. **What follows by itself.** The family's products are not on sale
+   (`isArtProductOnSale` in `app/lib/artProductCatalog.ts`), whatever their own
+   `released` says. They leave the shop page and its Product type filter (no
+   empty tab is left), the artist shops and their type filter, "Pair with",
+   search, the gift page, the sitemap, `llms.txt` and the Merchant Center and
+   Meta feeds, also while Shopify still publishes them. The page of each
+   product that was on sale answers 301 (`app/lib/retiredProducts.ts`): to the
+   art print of the same artwork when that print is released, otherwise to the
+   artist's shop, otherwise to `/collections/all`. The query string is kept.
+   A Draft of the family was never public and keeps answering 404.
+3. **Pipeline.** `status <collection> --families` shows the family as retired,
+   with no next step. `release`, `prepare`, `stage`, `handoff`, `mapped`,
+   `media` and `printful` refuse it when it is named (`--family <f>`) and skip
+   it with `--families`. `verify` checks that its pages redirect and are not
+   in the sitemap. The release checks are not applied to a retired family's
+   products (their files may go stale); they apply again when it comes back.
+4. **Copy.** Find the public texts that name the type as sold, and change only
+   the words that became untrue: the curator's notes of the artists concerned
+   (`data/art-registry.json`; the artist approval is not recorded again),
+   `app/lib/llmsTxt.ts`, `app/routes/our-story.tsx`, the Christmas line labels
+   (`app/lib/christmasDelivery.ts`) and hand-picked lists
+   (`app/lib/giftPage.ts`). `scripts/artistShops.node-test.mjs` fails while a
+   note names a type the artist's shop does not list. The policies kept in
+   Shopify Admin are not in this repository: read them too.
+5. **Shopify, after the change is live** (the owner, or on his word): archive
+   the products in Admin. The feeds stop listing them with the deploy (a feed
+   answer is cached for up to six hours); Merchant Center and Meta drop the
+   rows on their next fetch. Do not delete the products, their media or their
+   print files: a family may come back, and print media is shared.
+6. **Bringing a family back.** The owner decides. Remove the `retired` record
+   (the whole data change), set the products Active again in Admin and check
+   their shipping profile, run `status` and `verify`, and restore the copy. If
+   `status` shows missing or stale files, run
+   `prepare <collection> --family <f>` first.
+
+The two studio extension products retired the same day (Fine Art Greeting
+Card, Fine Art Postcard) are not pipeline families. Their
+`EXTENSION_RELEASE_FLAGS` are `false` and `RETIRED_STUDIO_PRODUCTS`
+(`app/lib/catalogFilters.ts`) lists them, which gives their pages the
+redirect to the shop page. To bring one back, set its flag to `true` and take
+it off that list.
+
 ## Gates that need a person
 
-- **Owner:** accepts any print `prepare` flags (below 150 PPI native, or cropped); approves prices; merges the release PR.
+- **Owner:** accepts any print `prepare` flags (below 150 PPI native, or cropped); approves prices; merges the release PR; retires a family or brings one back.
 - **Prodigi mapping** is dashboard-only. Per row in the handoff: provider SKU as listed, **Standard** shipping, **100% full bleed**, quality **Excellent**, "Fulfilled by Prodigi automatically" on a fresh load. Record the channel product id Prodigi shows for the row.
 - **Publishing** is automatic only when the Admin token has `read_publications` + `write_publications`. Without them `release` activates the products, prints the Admin clicks (Products → filter tag = collection title → select all → ⋯ → Include in sales channels), and is simply re-run afterwards. Google and Facebook & Instagram are deliberately not in `publications`.
 

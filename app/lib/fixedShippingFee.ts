@@ -12,7 +12,9 @@ import type {ShippingFee} from './printfulShipping.ts';
  * rest of the EU €16, cards €2.90), and only for EU buyers. US buyers pay a
  * USD conversion that moves with the exchange rate and is not in the
  * table; phone cases, plant pots and Your Sky have no checked row. Those
- * get no line, and checkout prices them.
+ * get no line, and checkout prices them. The types retired on 2026-12-02
+ * (hanger, acrylic and metal prints, cards, postcards) keep their rows for
+ * a return; no page of theirs is served to read them.
  */
 const LINE_BY_TYPE: Record<string, FixedRateLine> = {
   'Art Prints': 'print',

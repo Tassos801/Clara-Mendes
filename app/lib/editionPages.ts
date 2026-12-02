@@ -3,6 +3,7 @@
 import {
   ART_PRODUCT_CATALOG,
   artProductByHandle,
+  isArtProductOnSale,
   type ArtProductCatalog,
 } from './artProductCatalog.ts';
 import {
@@ -64,7 +65,10 @@ export function getEditionPage(
   if (!key || !content || !collection || !isEditionCollection(collection))
     return null;
   const handles = artProducts.products
-    .filter((product) => product.collection === key && product.released === true)
+    .filter(
+      (product) =>
+        product.collection === key && isArtProductOnSale(product, artProducts),
+    )
     .map((product) => product.handle);
   if (handles.length === 0) return null;
   return {...content, handles, slug: key, title: collection.title};
@@ -82,7 +86,9 @@ export function editionPageForProduct(
   sources: Sources = {},
 ): EditionPage | null {
   const product = artProductByHandle(handle, sources.artProducts);
-  return product?.released ? getEditionPage(product.collection, sources) : null;
+  return product && isArtProductOnSale(product, sources.artProducts)
+    ? getEditionPage(product.collection, sources)
+    : null;
 }
 
 export function editionPagePath(slug: string) {

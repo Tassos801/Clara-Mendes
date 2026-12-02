@@ -55,7 +55,7 @@ Source: local Shopify Hydrogen storefront repository at
 - [Clothing Destination Guide](../clothing-destination.md) - Operator steps to add a garment or capsule in Shopify Admin without code, the exact inclusion rule, and what still needs code.
 - [Clothing Catalogue Audit](../audits/clothing-catalog-2026-10-08.md) - 8 Oct 2026 read-only snapshot: product types, uncategorised garments, empty and duplicate collections, and prepared (not applied) Shopify changes.
 
-- [Adding prints runbook](../add-products-runbook.md) - One catalog file and `npm run product` steps for artwork, room images, Draft staging, supplier handoff, release, and live verification.
+- [Adding prints runbook](../add-products-runbook.md) - One catalog file and `npm run product` steps for artwork, room images, Draft staging, supplier handoff, release, and live verification; also how a product family is retired and brought back ("Retiring a family", first used 2026-12-02).
 - [Sci-fi & Cinema Print Staging](../scifi-cinema-prints.md) - Four Draft designs, disabled storefront release flags, export candidates and remaining provider work.
 - [Light & Silence Print Launch](../light-and-silence-launch.md) - Five monochrome nature designs, three-size exports, room scenes, and print-quality release gate.
 

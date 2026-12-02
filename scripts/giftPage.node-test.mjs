@@ -16,6 +16,8 @@ import {
   groupGifts,
   roundLimit,
 } from '../app/lib/giftPage.ts';
+import {isArtProductOnSale} from '../app/lib/artProductCatalog.ts';
+import {isRetiredProductHandle} from '../app/lib/retiredProducts.ts';
 import {CUSTOM_SITEMAP_PATHS} from '../app/lib/sitemap.ts';
 import {lineRailEntries} from '../app/lib/lineRail.ts';
 
@@ -47,21 +49,39 @@ test('the query spans every curated handle type', () => {
     cushion: 'Cushions',
     'framed-print': 'Framed Art',
     'phone-case': 'Phone Cases',
-    'hanger-print': 'Hanger Prints',
     canvas: 'Canvas Art',
-    'metal-print': 'Metal Prints',
-    'greeting-card': 'Cards',
   };
-  // Every curated museum product exists in the catalog, released, of a queried type.
+  // Every curated museum product exists in the catalog, on sale (released,
+  // its family not retired), of a queried type.
   for (const handle of GIFT_HANDLES) {
     const product = catalog.products.find((p) => p.handle === handle);
     if (!product) continue; // studio prints, nooks, Your Sky, the tough case
-    assert.equal(product.released, true, `${handle} released`);
+    assert.equal(isArtProductOnSale(product, catalog), true, `${handle} on sale`);
     assert.ok(
       GIFT_PRODUCT_TYPES.includes(typeByFamily[product.family]),
       handle,
     );
   }
+});
+
+test('the edit holds no retired product, section or product type', () => {
+  // Hanger and metal prints and the greeting card left the edit on
+  // 2026-12-02, with the Cards section that held only the card.
+  for (const handle of GIFT_HANDLES)
+    assert.equal(isRetiredProductHandle(handle), false, handle);
+  assert.ok(GIFT_SECTIONS.every((section) => section.handles.length > 0));
+  assert.ok(!GIFT_SECTIONS.some((section) => section.key === 'cards'));
+  for (const type of ['Hanger Prints', 'Metal Prints', 'Acrylic Prints', 'Cards', 'Postcards'])
+    assert.ok(!GIFT_PRODUCT_TYPES.includes(type), type);
+  // Wall art is still there: a canvas and two art prints.
+  assert.deepEqual(
+    GIFT_SECTIONS.find((section) => section.key === 'wall-art').handles,
+    [
+      'the-great-wave-off-kanagawa-canvas',
+      'the-great-wave-off-kanagawa-art-print',
+      'quiet-form-i-art-print',
+    ],
+  );
 });
 
 test('limits: EUR 30/60; other currencies convert by the price ratio', () => {

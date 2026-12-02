@@ -3332,3 +3332,53 @@ Open after this entry: `verify` on the live site, Merchant Center and the
 ad product groups, and the visible price of the six new blankets (the
 other blankets carry a reduced price with a compare-at price; `release`
 needs the catalogue price, so the change comes after it).
+
+## 2026-12-02 — Five formats retired: hanger, acrylic and metal prints, cards and postcards (81 products)
+
+The owner retired these formats in chat on 2 December ("Archive all 81").
+Counts: Floating World greeting cards 10, postcards 10, hanger prints 10,
+acrylic prints 10, metal prints 10; Line and Colour hanger prints 9 (the
+tenth, Chrysanthemum, was a Draft), acrylic prints 10, metal prints 10; and
+the studio's Fine Art Greeting Card and Fine Art Postcard.
+
+- **Catalogue.** Eight `retired` records (`at`, `by`, `note`) on the
+  families' entries in `data/art-product-catalog.json`. The 79 products keep
+  `released: true` and every other record. A product is on sale when it is
+  released and its family is not retired (`isArtProductOnSale`).
+- **Storefront.** The products are in no listing, filter, artist shop,
+  "Pair with", search, sitemap, `llms.txt` or feed. Product tabs: Art
+  Prints, Framed Art, Canvas Art, Phone Cases, Mugs, Cushions, Blankets,
+  Plant Pots, Book Nooks. Kandinsky's and Mondrian's shops list cushions and
+  blankets.
+- **Old pages.** `/products/<handle>` of the 81 answers 301
+  (`app/lib/retiredProducts.ts`): 50 to the art print of the same artwork,
+  29 to `/artists/kandinsky` or `/artists/mondrian` (Line and Colour's art
+  prints are Drafts), 2 to `/collections/all`. The query string is kept.
+- **Studio products.** `EXTENSION_RELEASE_FLAGS` false for
+  `fine-art-greeting-card` and `fine-art-postcard`; `RETIRED_STUDIO_PRODUCTS`
+  lists them.
+- **Pipeline.** `status --families` shows a retired family with no next
+  step; every other step refuses it by name and skips it with `--families`;
+  `verify` checks its redirects.
+- **Copy** (only the words that became untrue): the curator's notes of
+  Hokusai and Hiroshige ("canvas and phone cases use a chosen detail") and
+  of Kandinsky and Mondrian ("Cushions and blankets keep the full
+  composition"); `llms.txt`; Our Story; the Shop All and search meta
+  descriptions; the Christmas label "Prints, framed and wall art, and Your
+  Sky"; the gift edit lost two hanger prints, a metal print and the greeting
+  card. The artist approvals were not recorded again.
+- **Left in code** for a return: family specs, shipping and fee tables, the
+  feed's type table and the tab order. The monthly fee rebuild keeps the
+  last US fee of a fixed line it has no published product to quote on (the
+  `mounted` line once the acrylic and metal prints are archived); that path
+  has not run yet.
+
+Runbook: [Retiring a family](../add-products-runbook.md#retiring-a-family).
+Wiki: [Catalog And Products](modules/catalog-and-products.md), "Five formats
+retired". Tests: `scripts/retiredProducts.node-test.mjs` and the tests that
+listed these families.
+
+Open after this entry: the check of redirects, listings, sitemap and feeds
+on the live site; then the 81 products are archived in Shopify Admin (not
+deleted). The shipping policy in Shopify Admin may still name cards and
+postcards.
