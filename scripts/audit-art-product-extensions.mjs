@@ -10,7 +10,10 @@ import {
   getRequiredEnv,
   normalizeShopDomain,
 } from './lib/env.mjs';
-import {EXTENSION_RELEASE_FLAGS} from '../app/lib/catalogFilters.ts';
+import {
+  EXTENSION_RELEASE_FLAGS,
+  RETIRED_STUDIO_PRODUCTS,
+} from '../app/lib/catalogFilters.ts';
 import {
   expectedVariantCount as manifestVariantCount,
   variantIssues,
@@ -72,10 +75,13 @@ function validateProduct(product, family) {
   const expectedCount = expectedVariantCount(family);
 
   if (!product) issues.push('missing from Shopify');
-  // Released families are live (ACTIVE); everything else must stay DRAFT.
+  // Released families are live (ACTIVE); a family the owner retired is
+  // archived in Shopify; everything else must stay DRAFT.
   const expectedStatus = EXTENSION_RELEASE_FLAGS[family.handle]
     ? 'ACTIVE'
-    : 'DRAFT';
+    : RETIRED_STUDIO_PRODUCTS.includes(family.handle)
+      ? 'ARCHIVED'
+      : 'DRAFT';
   if (product?.status !== expectedStatus) {
     issues.push(
       `status is ${product?.status || 'missing'}, expected ${expectedStatus}`,

@@ -41,7 +41,9 @@ const MUSEUM_ORDER = FAMILIES.flatMap((family) =>
 
 /**
  * Shopify lists newest first: the release created prints, then families.
- * Staged Drafts are never listed, so only released families are here.
+ * Staged Drafts are never listed, so only released families are here. The
+ * five families retired on 2026-12-02 keep their rank (the order is drawn
+ * from the catalogs, released or not); the shop no longer lists them.
  */
 const NEWEST_FIRST = [
   ...SEQUENCE.map((slug) => `${slug}-art-print`),
@@ -158,6 +160,16 @@ test('artist shops list museum works by type, then artwork sequence', () => {
   ]).filter((handle) => hokusai.some((entry) => entry.handle === handle));
   for (const handles of Object.values(later))
     for (const handle of handles) assert.ok(expected.includes(handle), handle);
+  // Six Floating World works as seven types, and the four later products:
+  // no card, postcard, hanger, acrylic or metal print since 2026-12-02.
+  assert.equal(expected.length, 6 * 7 + 4);
+  assert.ok(
+    !expected.some((handle) =>
+      /-(greeting-card|postcard|hanger-print|acrylic-print|metal-print)$/.test(
+        handle,
+      ),
+    ),
+  );
   // Whatever order the products arrive in, Featured shows the same list.
   for (const input of [hokusai, [...hokusai].reverse()]) {
     const view = shops.artistShopView(input, new URLSearchParams());

@@ -541,7 +541,7 @@ function staged(kind) {
 }
 
 test('each variant is verified on its own file; Printful needs its sync ids', () => {
-  const {product} = staged('hanger-print');
+  const {catalog, product} = staged('hanger-print');
   const a3 = product.assets.files['hanger-a3'].sha256;
   for (const variant of product.variants)
     variant.mapping = {
@@ -557,8 +557,14 @@ test('each variant is verified on its own file; Printful needs its sync ids', ()
     [true, true, true, false, false, false],
   );
   assert.equal(familyStatus(product).mapped, false);
+  // Hanger prints are retired in Floating World: no step is next.
+  assert.equal(familyStatus(product).next, 'none: family retired 2026-12-02');
+  // Offered again (the record removed), the next step is the mapping.
+  delete artCollectionOf('floating-world', catalog).families['hanger-print']
+    .retired;
+  assert.equal(familyStatus(product, {catalog}).retired, null);
   assert.equal(
-    familyStatus(product).next,
+    familyStatus(product, {catalog}).next,
     'handoff → map in Prodigi → mapped --family',
   );
 

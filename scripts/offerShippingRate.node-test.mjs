@@ -36,16 +36,16 @@ const PRODUCTS = [
     variant('CM-FW-01-8X10', {Size: '8 × 10 in'}, '26.99'),
     variant('CM-FW-01-20X24', {Size: '20 × 24 in'}, '44.99'),
   ]),
-  product(
-    'the-great-wave-off-kanagawa-acrylic-print',
-    'Acrylic Prints',
-    MUSEUM,
-    [variant('CM-FW-01-ACRY8X12', {Size: '8 × 12 in'}, '89.99')],
-  ),
+  // Acrylic prints and cards were retired on 2026-12-02 (their pages
+  // redirect and no feed lists them). Their rate tables stay for a return,
+  // so two stand-in products keep the page and the feed compared on them.
+  product('stand-in-acrylic-print', 'Acrylic Prints', MUSEUM, [
+    variant('CM-FW-01-ACRY8X12', {Size: '8 × 12 in'}, '89.99'),
+  ]),
   product('the-great-wave-off-kanagawa-canvas', 'Canvas Art', MUSEUM, [
     variant('CM-FW-01-CAN16X20', {Size: '16 × 20 in'}, '69.99'),
   ]),
-  product('the-great-wave-off-kanagawa-greeting-card', 'Cards', MUSEUM, [
+  product('stand-in-greeting-card', 'Cards', MUSEUM, [
     variant('CM-FW-01-CARD', {Size: '5 × 7 in'}, '6.99'),
   ]),
   product(
@@ -171,7 +171,7 @@ test('Cyprus and the rest of the EU are separate shipping blocks', () => {
   );
   assert.equal(rest.shippingRate.value, '16.00');
   assert.equal(rest.shippingDestination.length, 26);
-  // Cards pay one EU-wide rate: one block.
+  // The card line pays one EU-wide rate: one block.
   const card = schemaFor(PRODUCTS[3]).offers.shippingDetails;
   assert.equal(card.shippingRate.value, '2.90');
   assert.equal(card.shippingDestination.length, 27);

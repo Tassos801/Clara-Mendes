@@ -304,10 +304,25 @@ test('Your Sky and the art phone case show the line too, from their own loaders'
   }
 });
 
-test('US buyers are not told about framed prints or cards', () => {
-  assert.match(christmasLineLabel('prodigi-art', 'eu'), /framed/);
-  assert.doesNotMatch(christmasLineLabel('prodigi-art', 'us'), /framed|cards/);
+test('US buyers are not told about framed prints; no label names a retired format', () => {
+  assert.equal(
+    christmasLineLabel('prodigi-art', 'eu'),
+    'Prints, framed and wall art, and Your Sky',
+  );
+  assert.equal(
+    christmasLineLabel('prodigi-art', 'us'),
+    'Prints, wall art and Your Sky',
+  );
   assert.equal(christmasLineLabel('printful-home', 'us'), 'Blankets and mugs');
+  // Cards, postcards, hanger, acrylic and metal prints were retired on
+  // 2026-12-02: the gift page and llms.txt no longer promise them a date.
+  for (const line of CHRISTMAS_LINE_ORDER)
+    for (const region of ['eu', 'us'])
+      assert.doesNotMatch(
+        christmasLineLabel(line, region),
+        /cards|hanger|acrylic|metal/i,
+        `${line} ${region}`,
+      );
 });
 
 test('a feed link pinning another market shows a date only for the same region', async () => {

@@ -37,7 +37,7 @@ const STUDIO_CAPSULES = SHOP_CAPSULES.filter(
 const RANGE = [
   {
     name: 'Art for Everyday Living',
-    note: 'The founding capsules on greeting cards, postcards and stretched canvas.',
+    note: 'The founding capsules on stretched canvas.',
     released: [
       'fine-art-greeting-card',
       'fine-art-postcard',
@@ -60,7 +60,7 @@ const RANGE = [
   ...SHOP_CAPSULES.filter((capsule) => capsule.kind === 'museum').map(
     (capsule) => ({
       name: capsule.title,
-      note: `${capsule.note}, as prints, wall art, cards, phone cases and gifts.`,
+      note: `${capsule.note}, as prints, wall art, phone cases and gifts.`,
       released: true,
       to: shopCapsulePath(capsule.slug),
     }),
@@ -390,7 +390,7 @@ export default function OurStory() {
           <div>
             <dt>Beyond prints</dt>
             <dd>
-              Cards, canvas, phone cases, plant pots and clothing are made to
+              Canvas, phone cases, plant pots and clothing are made to
               order too. Book nook kits ship ready to build from our fulfilment
               partner.
             </dd>

@@ -19,6 +19,7 @@ import {
   orderShopProductTypes,
   PRODUCT_RELEASE_FLAGS,
   releasedExtensionProductTypes,
+  RETIRED_STUDIO_PRODUCTS,
   shopProductTypes,
   SKY_PRODUCT_HANDLE,
 } from '../app/lib/catalogFilters.ts';
@@ -55,6 +56,14 @@ const greetingCard = {
   productType: 'Cards',
   tags: ['Clara Mendes Original', 'Art for Everyday Living'],
   title: 'Fine Art Greeting Card',
+  vendor: 'Clara Mendes',
+};
+
+const stretchedCanvas = {
+  handle: 'stretched-canvas-art-16x20',
+  productType: 'Canvas Art',
+  tags: ['Clara Mendes Original', 'Art for Everyday Living'],
+  title: 'Stretched Canvas Art — 16 × 20 in',
   vendor: 'Clara Mendes',
 };
 
@@ -98,21 +107,33 @@ assert.equal(isDemoProduct(phoneCase), true);
 // become sellable while the three-size frame-only replacement is unresolved.
 assert.equal(isReleasedExtensionHandle(BLANKET_HANDLE), false);
 assert.equal(isReleasedExtensionHandle(FRAME_HANDLE), false);
-// Cards and postcards released 2026-09-01; canvas released 2026-09-23.
+// Canvas released 2026-09-23. Cards and postcards were released on
+// 2026-09-01 and retired on 2026-12-02 (owner: "Archive all 81").
 assert.equal(hasReleasedExtensions(), true);
-assert.equal(isReleasedExtensionHandle('fine-art-greeting-card'), true);
-assert.equal(isReleasedExtensionHandle('fine-art-postcard'), true);
 assert.equal(isReleasedExtensionHandle('stretched-canvas-art-16x20'), true);
 // A released family is sellable on the storefront (PDP, search, grid)…
-assert.equal(isStoreThemeProduct(greetingCard), true);
-assert.equal(isDemoProduct(greetingCard), false);
-assert.equal(isUnreleasedExtensionHandle('fine-art-greeting-card'), false);
-// …and its product type is offered by the shop's type filter.
+assert.equal(isStoreThemeProduct(stretchedCanvas), true);
+assert.equal(isDemoProduct(stretchedCanvas), false);
+assert.equal(isUnreleasedExtensionHandle('stretched-canvas-art-16x20'), false);
+// …a retired one is not, even while Shopify still publishes it…
+assert.deepEqual(RETIRED_STUDIO_PRODUCTS, [
+  'fine-art-greeting-card',
+  'fine-art-postcard',
+]);
+for (const handle of RETIRED_STUDIO_PRODUCTS) {
+  assert.equal(isReleasedExtensionHandle(handle), false, handle);
+  assert.equal(isUnreleasedExtensionHandle(handle), true, handle);
+  assert.equal(isStoreThemeProduct({...greetingCard, handle}), false, handle);
+  assert.equal(isListedProduct({...greetingCard, handle}), false, handle);
+}
+assert.deepEqual(filterDemoProducts([greetingCard, stretchedCanvas]), [
+  stretchedCanvas,
+]);
+// …and only a released family's product type is offered by the shop's type
+// filter: no "Cards" or "Postcards" tab is left behind.
 // The Art Tough Phone Case (released 2026-09-30) is a standalone product,
 // not an extension family, but the shop's type filter offers it too.
 assert.deepEqual(releasedExtensionProductTypes(), [
-  'Cards',
-  'Postcards',
   'Canvas Art',
   'Phone Cases',
   'Plant Pots',
@@ -147,7 +168,8 @@ assert.equal(isRetiredExtensionHandle('clara-mendes-art-calendar-2027'), false);
 const releasedCount = Object.values(EXTENSION_RELEASE_FLAGS).filter(
   Boolean,
 ).length;
-assert.equal(releasedCount, 3);
+// Only the stretched canvas since the cards were retired.
+assert.equal(releasedCount, 1);
 
 // The launch prints are unaffected by the staging machinery.
 assert.equal(isStoreThemeProduct(print), true);
@@ -201,8 +223,8 @@ assert.equal(
   true,
 );
 
-// The released card families keep the handle-only pre-query guard open, but
-// an explicit empty Storefront API result must still redirect instead of
+// The released canvas keeps the handle-only pre-query guard open, but an
+// explicit empty Storefront API result must still redirect instead of
 // exposing an indexable zero-product collection.
 assert.equal(isDemoCollection({handle: EXTENSION_COLLECTION_HANDLE}), false);
 assert.equal(
@@ -223,7 +245,8 @@ withFlags({[BLANKET_HANDLE]: true}, () => {
   assert.equal(isDemoCollection({handle: EXTENSION_COLLECTION_HANDLE}), false);
 });
 // The helper restored the real state.
-assert.equal(isReleasedExtensionHandle('fine-art-greeting-card'), true);
+assert.equal(isReleasedExtensionHandle('stretched-canvas-art-16x20'), true);
+assert.equal(isReleasedExtensionHandle('fine-art-greeting-card'), false);
 assert.equal(isReleasedExtensionHandle(BLANKET_HANDLE), false);
 
 // Quiet Current is retired (2026-11-06): its collection stays hidden even
@@ -403,28 +426,20 @@ assert.equal(
   assert.equal(staged.includes('Framed Art'), false);
   assert.deepEqual(releasedArtProductTypes(stagedArtProducts()), []);
   const live = shopProductTypes();
+  // Hanger, acrylic and metal prints, cards and postcards were retired on
+  // 2026-12-02: no family, extension or tab offers their types.
   assert.deepEqual(releasedArtProductTypes(), [
     'Framed Art',
     'Canvas Art',
-    'Cards',
-    'Postcards',
     'Phone Cases',
-    'Hanger Prints',
-    'Acrylic Prints',
-    'Metal Prints',
     'Mugs',
     'Cushions',
     'Blankets',
   ]);
-  assert.deepEqual(live.slice(0, 14), [
+  assert.deepEqual(live, [
     'Art Prints',
     'Framed Art',
     'Canvas Art',
-    'Hanger Prints',
-    'Acrylic Prints',
-    'Metal Prints',
-    'Cards',
-    'Postcards',
     'Phone Cases',
     'Mugs',
     'Cushions',
@@ -432,6 +447,34 @@ assert.equal(
     'Plant Pots',
     'Book Nooks',
   ]);
+  for (const type of [
+    'Hanger Prints',
+    'Acrylic Prints',
+    'Metal Prints',
+    'Cards',
+    'Postcards',
+  ])
+    assert.ok(!live.includes(type), `${type} has no tab`);
+  // Every family released again (no retired record) brings its tab back.
+  const released = stagedArtProducts();
+  for (const product of released.products) product.released = true;
+  assert.deepEqual(
+    shopProductTypes({artProducts: released}).slice(0, 12),
+    [
+      'Art Prints',
+      'Framed Art',
+      'Canvas Art',
+      'Hanger Prints',
+      'Acrylic Prints',
+      'Metal Prints',
+      'Cards',
+      'Postcards',
+      'Phone Cases',
+      'Mugs',
+      'Cushions',
+      'Blankets',
+    ],
+  );
   assert.equal(new Set(live).size, live.length);
   for (const type of releasedExtensionProductTypes())
     assert.ok(live.includes(type), `${type} has a tab`);

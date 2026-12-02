@@ -89,8 +89,12 @@ test('every Printful family names its technique, and only those do', () => {
     'sublimation',
   );
   assert.equal(
-    artProductPage('the-great-wave-off-kanagawa-hanger-print')
-      ?.printfulTechnique,
+    artProductPage('the-great-wave-off-kanagawa-canvas')?.printfulTechnique,
+    null,
+  );
+  // A product of a retired family (hanger prints, 2026-12-02) has no page.
+  assert.equal(
+    artProductPage('the-great-wave-off-kanagawa-hanger-print'),
     null,
   );
 });

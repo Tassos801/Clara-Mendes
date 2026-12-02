@@ -32,6 +32,7 @@ import {
   PRINTFUL_SHIPPING_FEES,
   US_FIXED_SHIPPING_FEES,
 } from '../app/lib/printfulShippingFees.ts';
+import {retiredProductRedirects} from '../app/lib/retiredProducts.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
@@ -101,12 +102,37 @@ const CATALOG = [
       ),
     ],
   ),
+  // The card, hanger and mounted lines stay in the feed code so that a
+  // retired format can come back. The "stand-in" products are not products
+  // of the shop: they keep those lines covered.
+  product(
+    'stand-in-postcard',
+    'Fine Art Postcard',
+    'Postcards',
+    [STUDIO],
+    [variant('CM-QF-POST-7X5', {Artwork: 'Quiet Form'}, '5.4')],
+  ),
+  // Retired on 2026-12-02. Shopify may still publish them: no feed lists
+  // them (see the retired-product test below).
   product(
     'fine-art-postcard',
     'Fine Art Postcard',
     'Postcards',
     [STUDIO],
-    [variant('CM-QF-POST-7X5', {Artwork: 'Quiet Form'}, '5.4')],
+    [variant('CM-RETIRED-POST', {Artwork: 'Quiet Form'}, '5.4')],
+  ),
+  product(
+    'the-great-wave-off-kanagawa-hanger-print',
+    'The Great Wave off Kanagawa Hanger Print',
+    'Hanger Prints',
+    MUSEUM,
+    [
+      variant(
+        'CM-RETIRED-HANG',
+        {Size: 'A3 (42 × 29.7 cm)', Hanger: 'Black'},
+        '39.99',
+      ),
+    ],
   ),
   product(
     'your-sky-star-map',
@@ -134,7 +160,7 @@ const CATALOG = [
     [variant('CM-POT-BLUSH', {Size: '90 x 102 mm'})],
   ),
   product(
-    'the-great-wave-off-kanagawa-hanger-print',
+    'stand-in-hanger-print',
     'The Great Wave off Kanagawa Hanger Print',
     'Hanger Prints',
     MUSEUM,
@@ -277,6 +303,60 @@ test('the fixed feed lists every fixed-rate line and nothing else', () => {
     'CM-FW-01-HANG-A3-BLK',
     'CM-FW-01-CFP16X20',
   ]);
+});
+
+test('a retired product is in no feed, even while Shopify still publishes it', () => {
+  const handles = ['fine-art-postcard', 'the-great-wave-off-kanagawa-hanger-print'];
+  for (const market of ['CY', 'US'])
+    for (const feed of ['fixed', 'printful']) {
+      const rows = merchantFeedRows(
+        market === 'US' ? inUsd(CATALOG) : CATALOG,
+        feed,
+        market,
+        {withUnavailable: true},
+      );
+      assert.ok(rows.length, `${market} ${feed}`);
+      for (const row of rows) {
+        assert.doesNotMatch(row.id, /RETIRED/, `${market} ${feed}`);
+        assert.ok(!handles.includes(row.item_group_id), row.item_group_id);
+      }
+    }
+  // The Meta country feed is built from the same rows.
+  const meta = metaCountryFeedTsv(
+    merchantFeedRows(inUsd(CATALOG), 'fixed', 'US', {withUnavailable: true}),
+    'US',
+  );
+  assert.doesNotMatch(
+    meta,
+    /RETIRED|\/products\/(fine-art-postcard|the-great-wave-off-kanagawa-hanger-print)\?/,
+  );
+  // All 81 retired products, as any feed line Shopify could return them on.
+  const retired = [...retiredProductRedirects().keys()];
+  assert.equal(retired.length, 81);
+  for (const [type, tags, options] of [
+    ['Metal Prints', MUSEUM, {Size: '8 × 12 in'}],
+    ['Cards', MUSEUM, {Size: '5 × 7 in'}],
+    ['Postcards', [STUDIO], {Artwork: 'Quiet Form'}],
+  ]) {
+    const published = retired.map((handle) =>
+      product(handle, 'Title', type, tags, [variant(`SKU-${handle}`, options)]),
+    );
+    assert.deepEqual(merchantFeedRows(published, 'fixed'), [], type);
+    assert.deepEqual(merchantFeedRows(published, 'printful'), [], type);
+  }
+  // The same products under handles that are not retired are listed: the
+  // rule is the handle, nothing else.
+  assert.equal(
+    merchantFeedRows(
+      [
+        product('stand-in-metal-print', 'Title', 'Metal Prints', MUSEUM, [
+          variant('SKU-STAND-IN', {Size: '8 × 12 in'}),
+        ]),
+      ],
+      'fixed',
+    ).length,
+    1,
+  );
 });
 
 test('the Printful feed lists mugs, cushions, blankets and listed clothing', () => {
@@ -996,8 +1076,10 @@ test('the routes answer 503 rather than an empty feed, each for its market', () 
 
 test('US zones: acrylic and metal pay the upper General rate, canvas its own', () => {
   const catalog = [
+    // A stand-in: the shop's acrylic prints were retired on 2026-12-02 and
+    // the mounted line stays in the tables for a return.
     product(
-      'the-great-wave-off-kanagawa-acrylic-print',
+      'stand-in-acrylic-print',
       'The Great Wave off Kanagawa Acrylic Print',
       'Acrylic Prints',
       MUSEUM,

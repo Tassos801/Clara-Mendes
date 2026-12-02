@@ -42,6 +42,19 @@ const xml = [
   ),
   entry('https://shopclaramendes.com/products/clara-mendes-art-calendar-2027'),
   entry('https://shopclaramendes.com/products/clara-mendes-art-calendar-2026'),
+  entry(
+    'https://shopclaramendes.com/products/the-great-wave-off-kanagawa-canvas',
+  ),
+  entry(
+    'https://shopclaramendes.com/products/the-great-wave-off-kanagawa-metal-print',
+  ),
+  entry(
+    'https://shopclaramendes.com/products/the-great-wave-off-kanagawa-greeting-card',
+  ),
+  entry(
+    'https://shopclaramendes.com/products/lozenge-composition-acrylic-print',
+  ),
+  entry('https://shopclaramendes.com/products/lozenge-composition-cushion'),
   entry('https://shopclaramendes.com/collections/clara-mendes-art-living'),
   '</urlset>',
 ].join('\n');
@@ -65,8 +78,29 @@ assert.ok(
 // Released extension families are kept; every dark family is stripped —
 // including the calendar's retired previous handle, which may still be the
 // live Shopify handle until the in-place rename runs.
-assert.ok(filtered.includes('/products/fine-art-greeting-card'));
-assert.ok(filtered.includes('/products/fine-art-postcard'));
+// The studio cards and postcards were retired on 2026-12-02: they leave
+// the sitemap with the deploy, while Shopify may still publish them.
+assert.ok(
+  !filtered.includes('/products/fine-art-greeting-card'),
+  'retired greeting card leaked into the sitemap',
+);
+assert.ok(
+  !filtered.includes('/products/fine-art-postcard'),
+  'retired postcard leaked into the sitemap',
+);
+// So do the museum products of a retired family; the families still on
+// sale stay.
+for (const retired of [
+  'the-great-wave-off-kanagawa-metal-print',
+  'the-great-wave-off-kanagawa-greeting-card',
+  'lozenge-composition-acrylic-print',
+])
+  assert.ok(
+    !filtered.includes(`/products/${retired}`),
+    `${retired} leaked into the sitemap`,
+  );
+assert.ok(filtered.includes('/products/the-great-wave-off-kanagawa-canvas'));
+assert.ok(filtered.includes('/products/lozenge-composition-cushion'));
 assert.ok(!filtered.includes('/products/large-fine-art-print-16x20'));
 assert.ok(filtered.includes('/products/stretched-canvas-art-16x20'));
 assert.ok(
@@ -81,7 +115,7 @@ assert.ok(
   !filtered.includes('/products/clara-mendes-art-calendar-2026'),
   'retired calendar handle leaked into the sitemap',
 );
-// The Everyday collection is now populated with three released families.
+// The Everyday collection still holds a released family (the canvas).
 assert.ok(
   filtered.includes('/collections/clara-mendes-art-living'),
   'populated Everyday collection missing from the sitemap',

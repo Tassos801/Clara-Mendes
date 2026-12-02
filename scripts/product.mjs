@@ -77,6 +77,7 @@ import {borderedLayout, PILOT_TARGET_PPI} from './lib/museum-layout.mjs';
 import {createFamilySteps} from './lib/art-product-steps.mjs';
 import {
   ART_CATALOG_PATH,
+  familiesForStep,
   findArtCollection,
   selectFamilies,
 } from './lib/art-product-pipeline.mjs';
@@ -1236,20 +1237,30 @@ async function runFamilyStep() {
     throw new Error(`${slug}: family products are for museum collections`);
   const launchDir = path.join(local.launchRoot, collection.slug);
   mkdirSync(launchDir, {recursive: true});
-  const offered = Object.keys(
-    findArtCollection(
-      JSON.parse(readFileSync(ART_CATALOG_PATH, 'utf8')),
-      collection.slug,
-    ).families,
+  const artCollection = findArtCollection(
+    JSON.parse(readFileSync(ART_CATALOG_PATH, 'utf8')),
+    collection.slug,
   );
+  // A family the owner retired is shown by `status`, checked off the site
+  // by `verify`, and left alone by every other step.
+  const {families, skipped} = familiesForStep(
+    step,
+    artCollection,
+    selectFamilies({
+      all: flags.has('--families'),
+      family: option('family'),
+      offered: Object.keys(artCollection.families),
+    }),
+    {all: flags.has('--families')},
+  );
+  if (skipped.length)
+    console.log(
+      `Retired in ${collection.slug}, left alone: ${skipped.join(', ')} (data/art-product-catalog.json; npm run product -- status ${collection.slug} --families).`,
+    );
   const familySteps = createFamilySteps({
     apply,
     collection,
-    families: selectFamilies({
-      all: flags.has('--families'),
-      family: option('family'),
-      offered,
-    }),
+    families,
     helpers: {
       addToCart,
       adminClient,
@@ -1717,6 +1728,8 @@ async function page(url) {
   });
   return {
     body: response.status === 200 ? await response.text() : '',
+    // Where a redirect points, for the retired-product checks.
+    location: response.headers.get('location') ?? '',
     status: response.status,
   };
 }

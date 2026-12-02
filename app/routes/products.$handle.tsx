@@ -155,6 +155,7 @@ import {
 } from '~/lib/storefrontBasics';
 import {parseApparelDescription} from '~/lib/apparelCopy';
 import {isClothingProduct, isRetiredClothingHandle} from '~/lib/clothing';
+import {retiredProductLocation} from '~/lib/retiredProducts';
 import {clothingSwatchBackground} from '~/lib/clothingPresentation';
 import {imagesForColour, isColourOptionName} from '~/lib/garmentColours';
 import {fixedShippingFee} from '~/lib/fixedShippingFee';
@@ -435,6 +436,18 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   // whether or not its products are still published.
   if (isRetiredClothingHandle('product', handle)) {
     throw redirect('/clothing', 301);
+  }
+
+  // A product the owner took off sale (a retired museum family, the studio
+  // cards) sends its page to the closest page still on sale, query string
+  // intact. It is answered before Shopify is asked, so it holds whether the
+  // product is still published or already archived.
+  const retiredLocation = retiredProductLocation(
+    handle,
+    new URL(request.url).search,
+  );
+  if (retiredLocation) {
+    throw redirect(retiredLocation, 301);
   }
 
   // Feature-page products (Your Sky) are sold on their own page; the old

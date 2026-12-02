@@ -2,6 +2,14 @@
 
 Updated: 2026-09-01
 
+> 2026-12-02: the owner retired the Fine Art Greeting Card and the Fine Art
+> Postcard ("Archive all 81"). Their release flags are false, they are listed
+> in `RETIRED_STUDIO_PRODUCTS` (`app/lib/catalogFilters.ts`), their pages
+> redirect to the shop page, and the products are archived in Shopify Admin,
+> not deleted. See "Retiring a family" in
+> [add-products-runbook.md](add-products-runbook.md#retiring-a-family). The
+> text below is the record up to September 2026.
+
 ## Collection Shape
 
 The Clara Mendes original-art range now has a Draft product architecture for

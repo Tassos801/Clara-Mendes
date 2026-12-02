@@ -11,7 +11,10 @@ import {
   validateGoogleAttributeReadback,
   validateGooglePublicationReadiness,
 } from './lib/google-commerce-audit.mjs';
-import {EXTENSION_RELEASE_FLAGS} from '../app/lib/catalogFilters.ts';
+import {
+  EXTENSION_RELEASE_FLAGS,
+  RETIRED_STUDIO_PRODUCTS,
+} from '../app/lib/catalogFilters.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -330,11 +333,13 @@ async function main() {
   }
 
   // Released extension families are ACTIVE by design and may reach Google;
-  // every other family must still be DRAFT and excluded.
+  // a family the owner retired is archived in Shopify; every other family
+  // must still be DRAFT and excluded.
   for (const extension of extensions) {
     const issues = [];
     const released = Boolean(EXTENSION_RELEASE_FLAGS[extension.handle]);
-    const expectedStatus = released ? 'ACTIVE' : 'DRAFT';
+    const retired = RETIRED_STUDIO_PRODUCTS.includes(extension.handle);
+    const expectedStatus = released ? 'ACTIVE' : retired ? 'ARCHIVED' : 'DRAFT';
     if (extension.status !== expectedStatus) {
       issues.push(`status is ${extension.status}, expected ${expectedStatus}`);
     }
@@ -345,7 +350,9 @@ async function main() {
           ? `: ${issues.join('; ')}`
           : released
             ? ' (released)'
-            : ' (Draft and excluded)'
+            : retired
+              ? ' (retired and archived)'
+              : ' (Draft and excluded)'
       }`,
     );
   }

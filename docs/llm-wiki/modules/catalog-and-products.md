@@ -490,6 +490,9 @@ collection picker, filters and sort share the second (tablets too). The
 picker groups Clara Mendes capsules, museum collections and the public
 artists' shops. In a museum collection, the tabs of types it sells keep the
 collection selected; other tabs leave it, as studio capsules always did.
+Since 2026-12-02 no tab is offered for Hanger Prints, Acrylic Prints, Metal
+Prints, Cards or Postcards: the owner retired those formats (see "Five
+formats retired" below). Their places in `SHOP_PRODUCT_TYPE_ORDER` stay.
 
 The collection route's handle-only guard admits `quiet-current` when any
 member product is released; its post-query guard still hides an empty
@@ -805,3 +808,81 @@ Check a page with Search Console → URL inspection → Test live URL →
 "Merchant listings". Test: `scripts/productSchema.node-test.mjs`.
 
 Sources: `app/lib/seo.ts`, `app/lib/productVariantFragment.ts`.
+
+## 2026-12-02 - Five formats retired
+
+The owner retired five formats ("Archive all 81"): hanger, acrylic and metal
+prints (Floating World and Line and Colour), greeting cards and postcards
+(Floating World), and the studio's Fine Art Greeting Card and Fine Art
+Postcard. That is 81 products: 79 museum family products and the two studio
+extension products. Nothing was deleted.
+
+What the shop sells after it: art prints (the studio capsules and Floating
+World), framed prints, canvas, tough phone cases, mugs, cushions, throw
+blankets (the Art & Words ones too), Your Sky, clothing, plant pots and book
+nook kits. The shop's Product tabs are Art Prints, Framed Art, Canvas Art,
+Phone Cases, Mugs, Cushions, Blankets, Plant Pots and Book Nooks.
+
+- **The record.** Each retired family has `retired: {at, by, note}` on its
+  entry in the collection (`collections[].families.<family>` in
+  `data/art-product-catalog.json`; eight records). The products keep
+  `released: true`, their Shopify ids, mappings and files.
+- **On sale** means released and not retired: `isArtProductOnSale` in
+  `app/lib/artProductCatalog.ts`. `releasedArtProductHandles`,
+  `releasedArtProductTypes`, `isUnreleasedArtProductHandle` and
+  `artProductPage` answer by it, and so do the artist shops
+  (`artistProducts`), the museum facts and meta descriptions, the edition
+  pages and `llms.txt`. `filterDemoProducts` / `isListedProduct` therefore
+  drop a retired product from every listing, the search and the sitemap
+  while Shopify still publishes it. The orders/paid webhook
+  (`artCaseLineForSku`) keeps reading `released` alone: an order that is
+  already paid is still made.
+- **Feeds.** The feed rows had no release gate of their own (they list what
+  the Storefront API returns), so `merchantFeedRows` skips retired handles
+  (`isRetiredProductHandle`). The Meta country feed is built from the same
+  rows.
+- **Old pages.** `app/lib/retiredProducts.ts` derives the 81 redirects from
+  the catalogues: the art print of the same artwork when it is released (the
+  50 Floating World products), otherwise the artist's shop (the 29 Line and
+  Colour products go to `/artists/kandinsky` or `/artists/mondrian`),
+  otherwise `/collections/all` (the two studio products).
+  `app/routes/products.$handle.tsx` answers 301 before it asks Shopify, with
+  the query string kept, so the redirect holds once the products are
+  archived. The one Draft of a retired family (`chrysanthemum-hanger-print`)
+  was never public and has no redirect.
+- **Studio products.** `fine-art-greeting-card` and `fine-art-postcard`:
+  `EXTENSION_RELEASE_FLAGS` false, listed in `RETIRED_STUDIO_PRODUCTS`
+  (`app/lib/catalogFilters.ts`). The Everyday collection keeps the stretched
+  canvas. The two extension audits expect these products to be ARCHIVED.
+- **Pipeline.** `familyStatus` reports `retired` and "none: family retired";
+  `familiesForStep` (`scripts/lib/art-product-pipeline.mjs`) makes every step
+  but `status` and `verify` refuse a retired family named with `--family`
+  and skip it with `--families`; `verify` checks the redirects and the
+  sitemap. The catalogue validator does not apply the release checks to a
+  retired family's products; it applies them again when the record is
+  removed.
+- **Left in code** for a return: the family specs, the shipping and fee
+  tables (the card and mounted lines of `FIXED_RATES`, `LINE_BY_TYPE`,
+  `PRODIGI_TYPES`), the feed's type table, the tab order
+  (`SHOP_PRODUCT_TYPE_ORDER`), the artist-shop type list, the letter-post
+  wording of the product page and the curated descriptions of the two studio
+  products. None of it is shown while nothing of the type is on sale. The
+  Black Friday 2026 texts name the formats as they were in that sale and
+  show only for dates inside it. Once the products are archived nothing
+  published ships on the `mounted` line, so the monthly fee rebuild
+  (`scripts/build-shipping-fees.mjs`) has nothing to quote there: it keeps
+  the line's last US fee in `US_FIXED_SHIPPING_FEES` instead of dropping it
+  (this path has not run yet; the next scheduled run is the first).
+- **Copy changed** so that it stays true: four curator's notes
+  (`data/art-registry.json`), `llms.txt`, Our Story, the Shop All and search
+  meta descriptions, the Christmas label of the Prodigi art line and the
+  gift edit's hand-picked handles. The shipping policy lives in Shopify
+  Admin and was not read here.
+
+How to retire a family or bring one back:
+[Adding prints runbook, "Retiring a family"](../../add-products-runbook.md#retiring-a-family).
+Tests: `scripts/retiredProducts.node-test.mjs`.
+
+Sources: `app/lib/artProductCatalog.ts`, `app/lib/retiredProducts.ts`,
+`app/lib/catalogFilters.ts`, `app/lib/merchantFeed.ts`,
+`scripts/lib/art-product-pipeline.mjs`, `data/art-product-catalog.json`.

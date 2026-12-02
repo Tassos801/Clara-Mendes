@@ -21,12 +21,22 @@
         "greeting-card": {
           "priceEUR": "7.20",
           "providerSku": "GLOBAL-GRE-MOH-7X5-BLA",
-          "providerSettings": "Four-panel 6117×2161 file at 100%, position 0/0 (front panel second from left, as the live cards); Budget shipping (letter post); fulfilled automatically"
+          "providerSettings": "Four-panel 6117×2161 file at 100%, position 0/0 (front panel second from left, as the live cards); Budget shipping (letter post); fulfilled automatically",
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
+          }
         },
         "postcard": {
           "priceEUR": "5.40",
           "providerSku": "GLOBAL-POST-MOH-7X5",
-          "providerSettings": "Two-sided 4323×1559 file at 100%, position 0/0 (artwork on the right half, as the live postcards); Budget shipping (letter post); fulfilled automatically"
+          "providerSettings": "Two-sided 4323×1559 file at 100%, position 0/0 (artwork on the right half, as the live postcards); Budget shipping (letter post); fulfilled automatically",
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
+          }
         },
         "phone-case": {
           "priceEUR": "35.99",
@@ -101,6 +111,11 @@
               "minPpi": 96,
               "note": "Owner accepted the supplied hanger print files below 150 ppi as they are, in chat (lowest file 96 ppi)."
             }
+          },
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
           }
         },
         "acrylic-print": {
@@ -124,6 +139,11 @@
               "minPpi": 141,
               "note": "Owner accepted the supplied acrylic print files below 150 ppi as they are, in chat (lowest file 141 ppi)."
             }
+          },
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
           }
         },
         "metal-print": {
@@ -131,7 +151,12 @@
             "8x12": "79.99"
           },
           "providerSku": "MOU-DI-20X30",
-          "providerSettings": "Dibond, matt finish; print area 100%, position 0/0, no Prodigi border; Standard shipping; fulfilled automatically. Sent from the UK or US, not the EU (owner kept it, 16 Oct 2026)"
+          "providerSettings": "Dibond, matt finish; print area 100%, position 0/0, no Prodigi border; Standard shipping; fulfilled automatically. Sent from the UK or US, not the EU (owner kept it, 16 Oct 2026)",
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
+          }
         },
         "printful-mug": {
           "prices": {
@@ -315,6 +340,11 @@
               "minPpi": 89,
               "note": "Owner accepted the supplied hanger print files below 150 ppi as they are, in chat (lowest file 89 ppi)."
             }
+          },
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
           }
         },
         "acrylic-print": {
@@ -356,6 +386,11 @@
               "minPpi": 136,
               "note": "Owner accepted the supplied acrylic print files below 150 ppi as they are, in chat (lowest file 136 ppi)."
             }
+          },
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
           }
         },
         "metal-print": {
@@ -363,7 +398,12 @@
             "8x12": "79.99"
           },
           "providerSku": "MOU-DI-20X30",
-          "providerSettings": "Dibond, matt finish; print area 100%, position 0/0, no Prodigi border; Standard shipping; fulfilled automatically. Sent from the UK or US, not the EU (owner kept it, 16 Oct 2026)"
+          "providerSettings": "Dibond, matt finish; print area 100%, position 0/0, no Prodigi border; Standard shipping; fulfilled automatically. Sent from the UK or US, not the EU (owner kept it, 16 Oct 2026)",
+          "retired": {
+            "at": "2026-12-02",
+            "by": "Tassos",
+            "note": "The owner retired this format: \"Archive all 81\"."
+          }
         },
         "cushion": {
           "prices": {

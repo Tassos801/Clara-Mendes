@@ -28,7 +28,8 @@
  * It stops without writing when two EU probe countries disagree, when
  * products of one group are charged different fees (the group map in
  * printfulShipping.ts needs a change then), or when a fixed line is charged
- * two US rates.
+ * two US rates. A fixed line with no published product to quote (a retired
+ * format) keeps its last quoted US fee.
  */
 import {writeFileSync, readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -39,6 +40,9 @@ const {PRINTFUL_FEE_REGIONS, PRINTFUL_SHIPPING_GROUPS, printfulShippingGroup} =
   await import('../app/lib/printfulShipping.ts');
 const {fixedRateLineFor} = await import('../app/lib/merchantFeed.ts');
 const {FIXED_RATES} = await import('../app/lib/merchantFeedShipping.ts');
+// The table as it stands, for a fixed line this run has nothing to quote on.
+const {US_FIXED_SHIPPING_FEES: LAST_US_FIXED} =
+  await import('../app/lib/printfulShippingFees.ts');
 
 // The fixed lines with a US rate (in EUR) in the feeds' table.
 const US_FIXED_LINES = Object.entries(FIXED_RATES)
@@ -279,7 +283,20 @@ for (const [region, {probes}] of Object.entries(PRINTFUL_FEE_REGIONS)) {
           where: item.handle,
           fee: fees.get(`${item.handle}#${item.group}`),
         }));
-      if (!quotes.length) continue;
+      if (!quotes.length) {
+        // No published product ships on this line, so there is nothing to
+        // quote (the mounted line since acrylic and metal prints were
+        // retired on 2026-12-02). Keep its last quoted fee: the table still
+        // prices the line if the format returns, and it is quoted again as
+        // soon as a product is published on it.
+        if (LAST_US_FIXED[line]) {
+          usFixed[line] = {...LAST_US_FIXED[line]};
+          console.error(
+            `No published product on the ${line} line: kept its last US fee, ${show(usFixed[line])}`,
+          );
+        }
+        continue;
+      }
       const first = quotes[0].fee;
       const odd = quotes.filter((quote) => !same(quote.fee, first));
       if (odd.length)

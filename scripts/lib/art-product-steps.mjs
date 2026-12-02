@@ -39,9 +39,11 @@ import {
   casePrintUrlPath,
   editionRecordKey,
   FAMILY_SPECS,
+  familyRetirement,
   validateArtProductCatalog,
   variantFile,
 } from '../../app/lib/artProductCatalog.ts';
+import {retiredProductRedirects} from '../../app/lib/retiredProducts.ts';
 import {findArtwork, masterSize} from '../../app/lib/artRegistry.ts';
 import toughCaseManifest from '../../data/art-tough-phone-case.json' with {type: 'json'};
 import {
@@ -80,6 +82,7 @@ import {
   printfulMappingFromReadback,
   printfulSyncPlan,
   recordFamilyIds,
+  retiredFamilyNotice,
   selectFamilyProducts,
   suppliedAssetPlan,
   syncFamilyProducts,
@@ -218,11 +221,16 @@ export function createFamilySteps({
       return;
     }
     console.log(`\n${collection.title} (${collection.slug}) — families`);
-    console.table(familySummary(products));
+    console.table(
+      familySummary(products).map((row) => ({
+        ...row,
+        retired: artCollection.families[row.family]?.retired?.at ?? '',
+      })),
+    );
     console.table(
       products.map((product) => {
         const onDisk = assetsOnDisk(product);
-        const state = familyStatus(product);
+        const state = familyStatus(product, {catalog: artCatalog});
         return {
           handle: product.handle,
           ppi: product.assets?.ppi ?? '',
@@ -230,10 +238,19 @@ export function createFamilySteps({
           staged: state.staged,
           mapped: state.mapped,
           released: state.released,
-          next: state.current && !onDisk ? 'prepare --families' : state.next,
+          retired: state.retired?.at ?? '',
+          next:
+            !state.retired && state.current && !onDisk
+              ? 'prepare --families'
+              : state.next,
         };
       }),
     );
+    // A retired family is off sale whatever `released` says of its products.
+    for (const family of families) {
+      const notice = retiredFamilyNotice(artCollection, family);
+      if (notice) console.log(notice);
+    }
   }
 
   // -------------------------------------------------------------- prepare --
@@ -2003,7 +2020,14 @@ export function createFamilySteps({
       '',
     );
     const products = selected();
-    const released = products.filter((product) => product.released);
+    // A retired family is checked off the site: the pages of its products
+    // that were on sale redirect, and its Drafts are not served.
+    const retired = products.filter((product) =>
+      familyRetirement(product, artCatalog),
+    );
+    const released = products.filter(
+      (product) => product.released && !retired.includes(product),
+    );
     const staged = products.filter((product) => !product.released);
     const checks = [];
     const check = (subject, name, ok, detail = '') =>
@@ -2100,6 +2124,23 @@ export function createFamilySteps({
             .join('; '),
         );
       }
+    }
+    const redirects = retiredProductRedirects({artProducts: artCatalog});
+    for (const product of retired.filter((entry) => entry.released)) {
+      const target = redirects.get(product.handle);
+      const pdp = await helpers.page(`${origin}/products/${product.handle}`);
+      check(
+        product.handle,
+        `retired: page redirects to ${target}`,
+        pdp.status === 301 &&
+          new URL(pdp.location || '/', origin).pathname === target,
+        `HTTP ${pdp.status}${pdp.location ? ` to ${pdp.location}` : ''}`,
+      );
+      check(
+        product.handle,
+        'retired: not in sitemap',
+        !sitemap.some((url) => url.endsWith(`/products/${product.handle}`)),
+      );
     }
     for (const product of staged) {
       const pdp = await helpers.page(`${origin}/products/${product.handle}`);

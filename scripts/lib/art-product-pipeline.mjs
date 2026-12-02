@@ -24,6 +24,7 @@ import {
   familyPpiFloor,
   familyReleaseIssues,
   familyReproduction,
+  familyRetirement,
   familySku,
   familySourceSignature,
   familyTitle,
@@ -100,6 +101,39 @@ export function findArtCollection(artCatalog, slug) {
       `data/art-product-catalog.json has no collection "${slug}" (families are configured per museum collection)`,
     );
   return entry;
+}
+
+/** Why a retired family is left alone, and the one data change back. */
+export function retiredFamilyNotice(artCollection, family) {
+  const record = artCollection.families[family]?.retired;
+  if (!record) return null;
+  return `${family} is retired in ${artCollection.slug} (${record.by}, ${record.at}: ${record.note}) No step changes it. To bring it back, which only the owner decides, remove its "retired" record from the collection's families in data/art-product-catalog.json (docs/add-products-runbook.md, "Retiring a family").`;
+}
+
+/**
+ * The families a step works on, given the collection's `retired` records
+ * (FamilyRetirement). `status` and `verify` only read, so they keep every
+ * family: one shows a retired family as retired, the other checks it is off
+ * the site. Every other step leaves a retired family alone: `--families`
+ * skips it (`skipped`), and naming it with `--family` is refused with the
+ * record and the way back.
+ */
+export function familiesForStep(step, artCollection, families, {all}) {
+  const retired = families.filter(
+    (family) => artCollection.families[family]?.retired,
+  );
+  if (step === 'status' || step === 'verify' || !retired.length)
+    return {families, skipped: []};
+  if (!all)
+    throw new Error(
+      retired
+        .map((family) => retiredFamilyNotice(artCollection, family))
+        .join('\n'),
+    );
+  return {
+    families: families.filter((family) => !retired.includes(family)),
+    skipped: retired,
+  };
 }
 
 /**
@@ -1012,8 +1046,11 @@ export function familyStatus(
     variantMappingCurrent(product, variant, sources),
   );
   const route = FAMILY_SPECS[product.family].route;
+  // A retired family has no next step, wherever its product stood.
+  const retired = familyRetirement(product, catalog ?? ART_PRODUCT_CATALOG);
   let next = 'verify';
-  if (!current) next = 'prepare --families';
+  if (retired) next = `none: family retired ${retired.at}`;
+  else if (!current) next = 'prepare --families';
   else if (!staged) next = 'stage --families';
   else if (!mapped)
     next =
@@ -1023,7 +1060,14 @@ export function familyStatus(
           ? 'handoff → sync in Printful → mapped --family'
           : 'mapped --family phone-case';
   else if (!product.released) next = 'owner reviews → release --family';
-  return {current, mapped, next, released: product.released === true, staged};
+  return {
+    current,
+    mapped,
+    next,
+    released: product.released === true,
+    retired,
+    staged,
+  };
 }
 
 /** Alt text of a product's preview image. */

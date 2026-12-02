@@ -8,6 +8,7 @@ import {
   ART_PRODUCT_CATALOG,
   FAMILY_SPECS,
   editionFileOf,
+  isArtProductOnSale,
 } from '../app/lib/artProductCatalog.ts';
 import {publicArtists} from '../app/lib/artistShops.ts';
 import {CLOTHING_ARTISTS} from '../app/lib/clothingArtists.ts';
@@ -53,21 +54,25 @@ test('llms.txt is a route, not a static file that goes stale', () => {
   assert.ok(existsSync(path.join(ROOT, 'app/routes/[llms.txt].tsx')));
 });
 
-test('every released museum product family is listed with an example product', () => {
+test('every museum product family on sale is listed with an example product', () => {
   const released = new Set(
     ART_PRODUCT_CATALOG.products
-      .filter((product) => product.released === true)
+      .filter((product) => isArtProductOnSale(product))
       .map((product) => product.family),
   );
-  assert.ok(released.size > 0);
+  // Framed prints, canvas, phone cases, mugs, cushions and blankets.
+  assert.deepEqual(
+    [...released].sort(),
+    ['blanket', 'canvas', 'cushion', 'framed-print', 'phone-case', 'printful-mug'],
+  );
   const families = releasedMuseumFamilies();
   for (const family of released) {
     const facts = families.find((entry) => entry.family === family);
     assert.ok(facts, `${family} missing from releasedMuseumFamilies`);
     const bullet = familyBullet(text, facts.label);
-    // The first released plain product; an edition only when there is none.
+    // The first plain product on sale; an edition only when there is none.
     const examples = ART_PRODUCT_CATALOG.products.filter(
-      (product) => product.family === family && product.released === true,
+      (product) => product.family === family && isArtProductOnSale(product),
     );
     const example =
       examples.find((product) => !editionFileOf(product)) ?? examples[0];
@@ -83,6 +88,41 @@ test('every released museum product family is listed with an example product', (
       collection.prints.some((print) => print.released === true),
   );
   if (prints.length) assert.match(text, /^- Art prints \(/m);
+});
+
+test('the formats retired on 2026-12-02 are not offered anywhere in llms.txt', () => {
+  // Hanger, acrylic and metal prints, greeting cards and postcards: no
+  // product type, collection line, artist line or hand-written sentence
+  // names them, and no retired product is linked.
+  assert.doesNotMatch(text, /hanger|acrylic|metal|greeting|postcards?|\bcards\b/i);
+  const retired = ART_PRODUCT_CATALOG.products.filter(
+    (product) => product.released === true && !isArtProductOnSale(product),
+  );
+  assert.equal(retired.length, 79);
+  for (const product of retired)
+    assert.ok(
+      !text.includes(`/products/${product.handle})`),
+      `${product.handle} is linked`,
+    );
+  assert.ok(!text.includes('/products/fine-art-greeting-card'));
+  assert.ok(!text.includes('/products/fine-art-postcard'));
+  // The collection and artist lines list only what is left.
+  assert.match(
+    text,
+    /Early twentieth-century paintings by Kandinsky and Mondrian; ten works as\n {2}cushions and throw blankets\./,
+  );
+  assert.match(
+    text,
+    /\[Vasily Kandinsky\]\([^)]+\) \([^)]+\): five works as\n {2}cushions and throw blankets\./,
+  );
+  // A family comes back with one data change: its retired record removed.
+  const artProducts = structuredClone(ART_PRODUCT_CATALOG);
+  delete artProducts.collections.find(
+    (collection) => collection.slug === 'floating-world',
+  ).families['metal-print'].retired;
+  const back = buildLlmsTxt({artProducts});
+  assert.match(familyBullet(back, 'metal prints'), /\(Floating World\)/);
+  assert.match(back, /\[Utagawa Hiroshige\][^\n]+\n[^\n]*metal prints/);
 });
 
 test('the throw blanket, the first real sale, is named with its size', () => {
@@ -111,7 +151,7 @@ test('each museum product type shows its lowest released price from the catalog'
         : ART_PRODUCT_CATALOG.products
             .filter(
               (product) =>
-                product.family === family.family && product.released === true,
+                product.family === family.family && isArtProductOnSale(product),
             )
             .flatMap((product) =>
               product.variants.map((variant) => variant.priceEUR),
@@ -177,7 +217,7 @@ test('lowestPriceEUR keeps the catalog spelling and skips pending prices', () =>
 test('an edition is the type example only when no plain product is released', () => {
   // Catalog order puts the Art & Words blankets before the plain ones.
   const blankets = ART_PRODUCT_CATALOG.products.filter(
-    (product) => product.family === 'blanket' && product.released === true,
+    (product) => product.family === 'blanket' && isArtProductOnSale(product),
   );
   assert.ok(editionFileOf(blankets[0]), 'an edition leads the catalog');
   assert.ok(blankets.some((product) => !editionFileOf(product)));

@@ -87,18 +87,10 @@ export const GIFT_SECTIONS = [
     key: 'wall-art',
     label: 'Wall art',
     handles: [
-      'the-great-wave-off-kanagawa-hanger-print',
-      'composition-with-red-yellow-and-blue-hanger-print',
       'the-great-wave-off-kanagawa-canvas',
-      'the-great-wave-off-kanagawa-metal-print',
       'the-great-wave-off-kanagawa-art-print',
       'quiet-form-i-art-print',
     ],
-  },
-  {
-    key: 'cards',
-    label: 'Cards',
-    handles: ['the-great-wave-off-kanagawa-greeting-card'],
   },
 ] as const;
 
@@ -116,11 +108,8 @@ export const GIFT_PRODUCT_TYPES = [
   'Phone Cases',
   'Book Nooks',
   'Personalised Art',
-  'Hanger Prints',
   'Canvas Art',
-  'Metal Prints',
   'Art Prints',
-  'Cards',
 ] as const;
 
 export function giftProductQuery() {

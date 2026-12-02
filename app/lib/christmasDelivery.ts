@@ -101,11 +101,12 @@ type LineSpec = {
 };
 
 export const CHRISTMAS_LINES: Record<ChristmasLine, LineSpec> = {
-  // Prints, framed, canvas, hanger, acrylic and metal prints, cards,
-  // postcards and Your Sky: Prodigi Standard, EU 5–10, US 7–15.
+  // Prints, framed prints, canvas and Your Sky: Prodigi Standard, EU 5–10,
+  // US 7–15. (The retired hanger, acrylic and metal prints, cards and
+  // postcards shipped on this line too; PRODIGI_TYPES still knows them.)
   'prodigi-art': {
-    label: 'Prints, framed and wall art, cards and Your Sky',
-    // Framed prints, cards and postcards don't ship to the US.
+    label: 'Prints, framed and wall art, and Your Sky',
+    // Framed prints don't ship to the US.
     usLabel: 'Prints, wall art and Your Sky',
     unit: 'business',
     dispatch: PRODIGI_DISPATCH,
