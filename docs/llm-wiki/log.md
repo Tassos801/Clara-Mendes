@@ -3382,3 +3382,22 @@ Open after this entry: the check of redirects, listings, sitemap and feeds
 on the live site; then the 81 products are archived in Shopify Admin (not
 deleted). The shipping policy in Shopify Admin may still name cards and
 postcards.
+
+## 2026-12-02 — Shipping policy: the retired formats taken out; the 81 products archived
+
+The owner asked for the shipping policy to follow the retirement of the
+five formats (previous entry).
+
+- **Shopify Admin.** Settings > Policies > Shipping policy, five edits in
+  the HTML view, saved: the sentence that greeting cards and postcards ship
+  within the European Union only; the "Greeting cards and postcards" line
+  of the cost list; "prints with hangers, acrylic and metal prints" in the
+  two United States paragraphs; "greeting cards, postcards" in the list of
+  what does not ship to the United States. Nothing else in the policy
+  changed.
+- **Check.** The Storefront API's `shop.shippingPolicy.body` and the live
+  `/policies/shipping-policy` page both equal the block in
+  `docs/shopify-policies-drafts.md`, which carries the same five edits.
+- **Products.** The 81 products are Archived in Shopify (not deleted); all
+  81 old product addresses answer 301 on the live site, and no listing,
+  sitemap or feed names them.

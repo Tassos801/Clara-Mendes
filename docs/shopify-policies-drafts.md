@@ -16,6 +16,10 @@ policy is Shopify's generated template and is not drafted here.
 
 ## Shipping Policy
 
+On 2026-12-02 the owner retired greeting cards, postcards, prints with
+hangers, acrylic prints and metal prints; their lines were taken out of
+this block and the same edit was saved in Admin.
+
 Paste into: **Shipping policy** (live version 2026-10-06: worldwide except
 the UK; the "Orders to the United States" and "Counter-Diagonal clothing"
 sections added 2026-11-05 (docs/us-market; Counter-Diagonal fees read from
@@ -36,7 +40,7 @@ constants in `app/lib/storefrontBasics.ts`; change them together.)
 <p>Unless a product-specific untracked method is stated below, we ship via standard tracked delivery. Tracking details are sent by email once your order leaves our fulfillment center. You can check your order status using the tracking link when provided.</p>
 
 <h2>Shipping destinations</h2>
-<p>We ship to every European Union country and to most countries worldwide. We do not currently ship to the United Kingdom. Greeting cards and postcards ship within the European Union only, and stretched canvas and framed pieces ship outside the European Union to selected countries. Checkout shows whether each item can be delivered to your address.</p>
+<p>We ship to every European Union country and to most countries worldwide. We do not currently ship to the United Kingdom. Stretched canvas and framed pieces ship outside the European Union to selected countries. Checkout shows whether each item can be delivered to your address.</p>
 
 <h2>Shipping costs</h2>
 <p>Shipping is calculated at checkout from your delivery address and the items in your order:</p>
@@ -44,7 +48,6 @@ constants in `app/lib/storefrontBasics.ts`; change them together.)
 <li>Art prints and unframed Your Sky maps: Cyprus EUR 3.99; other EU countries EUR 16.00; Switzerland, Norway, Iceland and several other non-EU European countries EUR 9.99; most other countries EUR 17.99; a few remote destinations EUR 39.99.</li>
 <li>Stretched canvas and framed Your Sky maps: Cyprus EUR 3.99; other EU countries EUR 16.00; selected countries outside the EU EUR 29.99.</li>
 <li>Phone cases: Cyprus EUR 3.99; other EU countries EUR 4.95; Switzerland, Norway and a few other non-EU European countries EUR 6.99; other countries EUR 12.99.</li>
-<li>Greeting cards and postcards: EUR 2.90 by letter post, EU only.</li>
 <li>Pastel Forms plant pots: EUR 6.99 across the EU; EUR 11.99 to most other countries (not the United States).</li>
 <li>DIY book nook kits: delivery included.</li>
 <li>Quiet Current activewear: Cyprus EUR 3.99; other EU countries, the United States and Japan EUR 4.95; Canada, Australia, New Zealand and several other non-EU European countries EUR 6.99; Switzerland, Norway, Iceland and Liechtenstein EUR 9.99; other countries EUR 12.99. One fee per order, however many activewear pieces it holds.</li>
@@ -75,9 +78,9 @@ constants in `app/lib/storefrontBasics.ts`; change them together.)
 
 <h2>Orders to the United States</h2>
 <p>US orders are priced and charged in US dollars, converted from our euro prices at the current exchange rate. Prices exclude any US sales tax, which checkout adds where it applies.</p>
-<p>Art prints, prints with hangers, acrylic and metal prints, stretched canvas, unframed Your Sky maps and phone cases for US orders are printed in our print partner's US lab, and Quiet Current and Counter-Diagonal clothing is printed and finished in our clothing partner's US facility, so no import duties apply to them. Printed products are dispatched within 2–4 business days; clothing follows the times on each product page. After dispatch, delivery within the United States is estimated at 7–15 business days.</p>
-<p>US shipping, charged in US dollars at checkout: art prints, prints with hangers, acrylic and metal prints and unframed Your Sky maps EUR 13.99 when these items total under EUR 79 and EUR 23.99 from EUR 79; stretched canvas EUR 23.99; phone cases EUR 7.99; Quiet Current activewear EUR 4.95 per order (the euro rates are converted at checkout). Counter-Diagonal clothing currently ships at USD 4.69 for caps, beanies and totes, USD 4.95 for tees and long sleeves and USD 8.79 for hoodies and sweatshirts; pieces of one kind share a fee, and each product page shows it. Checkout confirms the fee for your address.</p>
-<p>DIY book nook kits ship from China with delivery included, and US import duties may apply. Framed pieces, greeting cards, postcards and Pastel Forms plant pots do not currently ship to the United States.</p>
+<p>Art prints, stretched canvas, unframed Your Sky maps and phone cases for US orders are printed in our print partner's US lab, and Quiet Current and Counter-Diagonal clothing is printed and finished in our clothing partner's US facility, so no import duties apply to them. Printed products are dispatched within 2–4 business days; clothing follows the times on each product page. After dispatch, delivery within the United States is estimated at 7–15 business days.</p>
+<p>US shipping, charged in US dollars at checkout: art prints and unframed Your Sky maps EUR 13.99 when these items total under EUR 79 and EUR 23.99 from EUR 79; stretched canvas EUR 23.99; phone cases EUR 7.99; Quiet Current activewear EUR 4.95 per order (the euro rates are converted at checkout). Counter-Diagonal clothing currently ships at USD 4.69 for caps, beanies and totes, USD 4.95 for tees and long sleeves and USD 8.79 for hoodies and sweatshirts; pieces of one kind share a fee, and each product page shows it. Checkout confirms the fee for your address.</p>
+<p>DIY book nook kits ship from China with delivery included, and US import duties may apply. Framed pieces and Pastel Forms plant pots do not currently ship to the United States.</p>
 
 <h2>Lost or delayed shipments</h2>
 <p>If your order has not arrived within 15 business days of the ship date (25 business days outside the European Union), please contact us at <a href="mailto:hello@shopclaramendes.com">hello@shopclaramendes.com</a> with your order number and we will investigate promptly.</p>
