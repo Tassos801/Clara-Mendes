@@ -3296,3 +3296,39 @@ Tests: `scripts/artSuppliedFamilies.node-test.mjs` (cover copy, the
 browser's copy, a product with one cover file of two, `fit` refused in the
 data file), `scripts/artworkDate.node-test.mjs` (decades) and
 `scripts/artProductPipeline.node-test.mjs` (Hokusai has a seventh work).
+
+## 2026-12-02 — The six Museum Masterpieces works of 1 December released (18 products)
+
+Willow Bough, Trellis, Violet and Columbine, Marigold, South Wind, Clear Sky
+(Red Fuji) and Sunflowers are released as throw blanket, cushion and mug.
+The owner approved the release in chat on 2 December ("Approve, release")
+after reviewing the board of flat previews and room photos, and asked for
+the records to be written on his behalf.
+
+- Recorded by "Tassos": rights and master review for the six works
+  (`data/art-registry.json`), the six printed areas
+  (`data/museum-crops.json`) and five `ppiExceptions`
+  (`data/art-product-catalog.json`): cushions Willow Bough (130.6 ppi) and
+  Trellis (126.8 ppi); blankets Willow Bough (57.5 ppi), Trellis (55.6 ppi)
+  and Sunflowers (65.0 ppi).
+- Two curator's notes changed so that they stay true. William Morris: the
+  four new patterns "are cut edge to edge and show a part of the cloth or
+  wallpaper sheet"; the other five keep the full composition on the
+  off-white mount. Vincent van Gogh: the first sentence now ends "and one
+  from Paris, the two cut sunflower heads of 1887". The artist approvals
+  were not recorded again.
+- Shopify: the 18 products are Active and published to the Clara Mendes and
+  Clara Mendes Headless channels; "Fulfil with Prodigi" is off on all 18;
+  Printful assigned every variant to its shipping profile by itself, as in
+  the last wave. Each gallery is the flat preview, then a room photo.
+- The room photos are generated rooms with the product's own print file
+  placed by code. An independent review at full size failed six of the
+  first build for compositing defects; they were repaired by code and all
+  18 passed a second review.
+- `scripts/museumListingOrder.node-test.mjs`: the Hokusai shop now lists
+  Red Fuji after the Floating World products of each type.
+
+Open after this entry: `verify` on the live site, Merchant Center and the
+ad product groups, and the visible price of the six new blankets (the
+other blankets carry a reduced price with a compare-at price; `release`
+needs the catalogue price, so the change comes after it).

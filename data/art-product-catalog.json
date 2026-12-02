@@ -551,7 +551,21 @@
             "22-insert": "69.99"
           },
           "providerSku": "Printful 215 Premium Pillow Case (cover) / 214 Premium Pillow (with insert)",
-          "providerSettings": "The same 3300×3300 file on the front and the back; Printful scales it to 18 in"
+          "providerSettings": "The same 3300×3300 file on the front and the back; Printful scales it to 18 in",
+          "ppiExceptions": {
+            "met-384022": {
+              "at": "2026-12-02",
+              "by": "Tassos",
+              "minPpi": 130,
+              "note": "Owner accepted this supplied cushion file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough and Trellis cushions are at about 127-131 ppi (this file 130.6 ppi)."
+            },
+            "met-384020": {
+              "at": "2026-12-02",
+              "by": "Tassos",
+              "minPpi": 126,
+              "note": "Owner accepted this supplied cushion file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough and Trellis cushions are at about 127-131 ppi (this file 126.8 ppi)."
+            }
+          }
         },
         "blanket": {
           "prices": {
@@ -595,6 +609,24 @@
               "by": "Tassos",
               "minPpi": 70,
               "note": "Owner accepted the supplied blanket files below 150 ppi as they are, after reviewing the shortlist board (lowest file 70 ppi)."
+            },
+            "met-384022": {
+              "at": "2026-12-02",
+              "by": "Tassos",
+              "minPpi": 57,
+              "note": "Owner accepted this supplied blanket file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough, Trellis and Sunflowers blankets are at 55-65 ppi (this file 57.5 ppi)."
+            },
+            "met-384020": {
+              "at": "2026-12-02",
+              "by": "Tassos",
+              "minPpi": 55,
+              "note": "Owner accepted this supplied blanket file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough, Trellis and Sunflowers blankets are at 55-65 ppi (this file 55.6 ppi)."
+            },
+            "met-436524": {
+              "at": "2026-12-02",
+              "by": "Tassos",
+              "minPpi": 65,
+              "note": "Owner accepted this supplied blanket file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough, Trellis and Sunflowers blankets are at 55-65 ppi (this file 65.0 ppi)."
             }
           }
         }
@@ -12238,9 +12270,9 @@
       "artworkId": "met-384022",
       "title": "Willow Bough Mug",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"11oz","option":"11 oz","sku":"CM-MM-15-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"8056906084111b4ff6b6af6ff3fac44870ded4f1a35eda4f3d5ba32cd7435b37","printfulSyncProductId":"501643891","printfulSyncVariantId":"5681083973","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-15-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8056906084111b4ff6b6af6ff3fac44870ded4f1a35eda4f3d5ba32cd7435b37","printfulSyncProductId":"501643891","printfulSyncVariantId":"5681083973","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -12287,9 +12319,9 @@
       "artworkId": "met-384020",
       "title": "Trellis Mug",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"11oz","option":"11 oz","sku":"CM-MM-16-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"b1e265e71368ea9eb592f905de8361295ffcea317b891675f198104fa52ec382","printfulSyncProductId":"501643895","printfulSyncVariantId":"5681083977","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-16-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b1e265e71368ea9eb592f905de8361295ffcea317b891675f198104fa52ec382","printfulSyncProductId":"501643895","printfulSyncVariantId":"5681083977","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -12336,9 +12368,9 @@
       "artworkId": "cma-1953.329",
       "title": "Violet and Columbine Mug",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"11oz","option":"11 oz","sku":"CM-MM-17-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"cabbc1ad8866788d4938d1c20e1fa227aeaee1ea0a2b58bacdb07fdffeed59c8","printfulSyncProductId":"501643907","printfulSyncVariantId":"5681084028","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-17-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"cabbc1ad8866788d4938d1c20e1fa227aeaee1ea0a2b58bacdb07fdffeed59c8","printfulSyncProductId":"501643907","printfulSyncVariantId":"5681084028","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -12385,9 +12417,9 @@
       "artworkId": "cma-1937.699",
       "title": "Marigold Mug",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"11oz","option":"11 oz","sku":"CM-MM-18-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"995c8b094161e26431d3b7e936718b7c82caf9a99baa66cfdbfa7d705b120285","printfulSyncProductId":"501643988","printfulSyncVariantId":"5681084274","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-18-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"995c8b094161e26431d3b7e936718b7c82caf9a99baa66cfdbfa7d705b120285","printfulSyncProductId":"501643988","printfulSyncVariantId":"5681084274","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -12434,9 +12466,9 @@
       "artworkId": "cma-1930.189",
       "title": "South Wind, Clear Sky (Red Fuji) Mug",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"11oz","option":"11 oz","sku":"CM-MM-19-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"ba7e4919f322fb586908f8d75ca27a780fdeec3b70eb13f9bfb90a00984770e3","printfulSyncProductId":"501643921","printfulSyncVariantId":"5681084062","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-19-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"ba7e4919f322fb586908f8d75ca27a780fdeec3b70eb13f9bfb90a00984770e3","printfulSyncProductId":"501643921","printfulSyncVariantId":"5681084062","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -12483,9 +12515,9 @@
       "artworkId": "met-436524",
       "title": "Sunflowers Mug",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"11oz","option":"11 oz","sku":"CM-MM-20-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"1cee9948876046727a5491c48c49bc766c922f1ac4912176eed3847e27c80e44","printfulSyncProductId":"501643947","printfulSyncVariantId":"5681084122","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-20-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1cee9948876046727a5491c48c49bc766c922f1ac4912176eed3847e27c80e44","printfulSyncProductId":"501643947","printfulSyncVariantId":"5681084122","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -13302,12 +13334,12 @@
       "artworkId": "met-384022",
       "title": "Willow Bough Cushion",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-15-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084135","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-15-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084136","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-15-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084137","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-15-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084138","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-15-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084135","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-15-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084136","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-15-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084137","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-15-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7ad5f74ee4ab054b515b90c60841799b6e4673c41b6384e829897d575c83eb61","printfulSyncProductId":"501643957","printfulSyncVariantId":"5681084138","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -13357,12 +13389,12 @@
       "artworkId": "met-384020",
       "title": "Trellis Cushion",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-16-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084131","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-16-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084132","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-16-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084133","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-16-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084134","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-16-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084131","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-16-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084132","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-16-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084133","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-16-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"410028c366067a3eee5045493171d5ea233b2b78fb1170979639bd60307586e3","printfulSyncProductId":"501643956","printfulSyncVariantId":"5681084134","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -13412,12 +13444,12 @@
       "artworkId": "cma-1953.329",
       "title": "Violet and Columbine Cushion",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-17-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084178","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-17-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084179","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-17-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084181","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-17-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084182","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-17-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084178","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-17-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084179","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-17-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084181","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-17-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"0242c290cfbebfa497c98b248d86bf98ac007aa13b4e16331e342f45f66d62cd","printfulSyncProductId":"501643966","printfulSyncVariantId":"5681084182","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -13467,12 +13499,12 @@
       "artworkId": "cma-1937.699",
       "title": "Marigold Cushion",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-18-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084346","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-18-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084347","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-18-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084348","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-18-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084349","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-18-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084346","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-18-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084347","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-18-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084348","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-18-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"13bac750a6efe0b3b4ad87c89dff44c3eb6e03a4823d0eb1d9851b769c009fb0","printfulSyncProductId":"501644016","printfulSyncVariantId":"5681084349","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -13522,12 +13554,12 @@
       "artworkId": "cma-1930.189",
       "title": "South Wind, Clear Sky (Red Fuji) Cushion",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-19-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084341","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-19-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084342","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-19-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084343","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-19-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084344","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-19-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084341","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-19-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084342","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-19-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084343","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-19-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"9d1ad59991daf85aae75c94276d0351cae6e16f634c7324405c96c8d557f4d3c","printfulSyncProductId":"501644014","printfulSyncVariantId":"5681084344","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -13577,12 +13609,12 @@
       "artworkId": "met-436524",
       "title": "Sunflowers Cushion",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-20-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084438","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-20-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084439","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-20-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084440","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
-        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-20-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084441","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-20-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084438","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-20-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084439","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-20-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084440","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-20-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1c215a8d02a6c0d8d032ff8d04361bdd1e1e37b18d9949ffe4dc8f23f93e1647","printfulSyncProductId":"501644031","printfulSyncVariantId":"5681084441","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14318,9 +14350,9 @@
       "artworkId": "met-384022",
       "title": "Willow Bough Throw Blanket",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-15-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"260c189c278879425c25abc1548a7eec9e7e91882fd47ecef879d26df47ee1a9","printfulSyncProductId":"501644041","printfulSyncVariantId":"5681084502","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-15-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"260c189c278879425c25abc1548a7eec9e7e91882fd47ecef879d26df47ee1a9","printfulSyncProductId":"501644041","printfulSyncVariantId":"5681084502","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14367,9 +14399,9 @@
       "artworkId": "met-384020",
       "title": "Trellis Throw Blanket",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-16-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"04e4155ee4a29efa396d3aca0801adfa80221beabfb5cbee3d3b8822114e1e08","printfulSyncProductId":"501644054","printfulSyncVariantId":"5681084517","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-16-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"04e4155ee4a29efa396d3aca0801adfa80221beabfb5cbee3d3b8822114e1e08","printfulSyncProductId":"501644054","printfulSyncVariantId":"5681084517","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14416,9 +14448,9 @@
       "artworkId": "cma-1953.329",
       "title": "Violet and Columbine Throw Blanket",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-17-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"7e4eda1ad39ad8f7d3b4da5ddd303be1abd0dc5aeced501fc54f98bf6206fcaa","printfulSyncProductId":"501644075","printfulSyncVariantId":"5681084554","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-17-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7e4eda1ad39ad8f7d3b4da5ddd303be1abd0dc5aeced501fc54f98bf6206fcaa","printfulSyncProductId":"501644075","printfulSyncVariantId":"5681084554","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14465,9 +14497,9 @@
       "artworkId": "cma-1937.699",
       "title": "Marigold Throw Blanket",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-18-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"703ec71c34766843d07b4b1d7d9cff7bb4cd429aeeb19610987d7565852fab4e","printfulSyncProductId":"501644201","printfulSyncVariantId":"5681084741","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-18-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"703ec71c34766843d07b4b1d7d9cff7bb4cd429aeeb19610987d7565852fab4e","printfulSyncProductId":"501644201","printfulSyncVariantId":"5681084741","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14514,9 +14546,9 @@
       "artworkId": "cma-1930.189",
       "title": "South Wind, Clear Sky (Red Fuji) Throw Blanket",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-19-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f242a1ef7b2e2d110d8bb93c0892c4585a1a7e464deb1d7f3663874ea3fceedf","printfulSyncProductId":"501644098","printfulSyncVariantId":"5681084577","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-19-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"f242a1ef7b2e2d110d8bb93c0892c4585a1a7e464deb1d7f3663874ea3fceedf","printfulSyncProductId":"501644098","printfulSyncVariantId":"5681084577","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14563,9 +14595,9 @@
       "artworkId": "met-436524",
       "title": "Sunflowers Throw Blanket",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-20-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"5e80bc7fecf5711e0c728097472397fcd8cfa7a9d759a8934a4b64d2a18a5474","printfulSyncProductId":"501644121","printfulSyncVariantId":"5681084600","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-20-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"5e80bc7fecf5711e0c728097472397fcd8cfa7a9d759a8934a4b64d2a18a5474","printfulSyncProductId":"501644121","printfulSyncVariantId":"5681084600","verified":true,"verifiedAt":"2026-12-01","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,

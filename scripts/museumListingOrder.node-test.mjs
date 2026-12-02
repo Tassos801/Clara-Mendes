@@ -141,12 +141,23 @@ test('artist shops list museum works by type, then artwork sequence', () => {
       (entry) => entry.artistId === 'katsushika-hokusai' && entry.released,
     );
   assert.ok(hokusai.length >= 6);
-  // The Art & Words quote blanket is the same type from a later collection,
-  // so it follows the Floating World blankets.
-  const expected = [
-    ...MUSEUM_ORDER,
-    'the-great-wave-off-kanagawa-quote-blanket',
-  ].filter((handle) => hokusai.some((entry) => entry.handle === handle));
+  // Red Fuji (Museum Masterpieces) and the Art & Words quote blanket are the
+  // same types from later collections, so each follows the Floating World
+  // products of its type.
+  const later = {
+    mug: ['south-wind-clear-sky-red-fuji-mug'],
+    cushion: ['south-wind-clear-sky-red-fuji-cushion'],
+    blanket: [
+      'south-wind-clear-sky-red-fuji-blanket',
+      'the-great-wave-off-kanagawa-quote-blanket',
+    ],
+  };
+  const expected = FAMILIES.flatMap((family) => [
+    ...SEQUENCE.map((slug) => `${slug}-${family}`),
+    ...(later[family] ?? []),
+  ]).filter((handle) => hokusai.some((entry) => entry.handle === handle));
+  for (const handles of Object.values(later))
+    for (const handle of handles) assert.ok(expected.includes(handle), handle);
   // Whatever order the products arrive in, Featured shows the same list.
   for (const input of [hokusai, [...hokusai].reverse()]) {
     const view = shops.artistShopView(input, new URLSearchParams());
