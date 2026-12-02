@@ -203,7 +203,7 @@
         "http://vocab.getty.edu/page/ulan/500115588",
         "https://www.wikidata.org/wiki/Q5582"
       ],
-      "curatorNote": "Three paintings from his last two years in the south of France: the asylum garden at Saint-Rémy, a wheat field under a cypress, and the café in Arles he painted by night. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "curatorNote": "Three paintings from his last two years in the south of France: the asylum garden at Saint-Rémy, a wheat field under a cypress, and the café in Arles he painted by night; and one from Paris, the two cut sunflower heads of 1887. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
       "approval": {
         "approved": true,
         "at": "2026-11-12T08:43:15.709Z",
@@ -354,7 +354,7 @@
         "http://vocab.getty.edu/page/ulan/500030629",
         "https://www.wikidata.org/wiki/Q182589"
       ],
-      "curatorNote": "Strawberry Thief, designed in 1883, shows the thrushes that took strawberries from Morris’s kitchen garden at Kelmscott Manor; this length of the printed cotton was made by Morris & Co. Throw blankets, cushions and mugs keep the full composition of the printed pattern as the museum photographed it, without the cloth’s plain borders, set on a plain off-white mount.",
+      "curatorNote": "Strawberry Thief, designed in 1883, shows the thrushes that took strawberries from Morris’s kitchen garden at Kelmscott Manor; this length of the printed cotton was made by Morris & Co. Willow Bough, Trellis, Violet and Columbine and Marigold are cut edge to edge and show a part of the cloth or wallpaper sheet. Throw blankets, cushions and mugs keep the full composition of the other five patterns as the museum photographed it, without the cloth’s plain borders, set on a plain off-white mount.",
       "approval": {
         "approved": true,
         "at": "2026-11-12T08:43:21.557Z",
@@ -2456,10 +2456,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:21.509Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:21.799Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
     },
@@ -2501,10 +2507,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:22.084Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:22.359Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
     },
@@ -2546,10 +2558,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:20.360Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:20.660Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
     },
@@ -2591,10 +2609,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:20.926Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:21.228Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
     },
@@ -2636,10 +2660,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:22.635Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:22.919Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
     },
@@ -2681,10 +2711,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:23.214Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-02T07:06:23.493Z",
+          "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
     }

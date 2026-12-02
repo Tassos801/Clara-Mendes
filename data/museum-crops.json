@@ -641,7 +641,10 @@
         "note": "The photograph shows a grey backdrop and a cream museum support sheet round a print trimmed to its image; the printed area is the largest rectangle with no support sheet on any edge and takes at most 0.6% of plain sky or forest off a side, so blankets, cushions and mugs show the print only. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
       },
       "approval": {
-        "approved": false
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-02",
+        "note": "Owner approved the printed area (the whole picture, without backdrop or support sheet) in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
     },
     "met-436524": {
@@ -661,7 +664,10 @@
         "note": "The photograph shows the unframed canvas on black with a frame-rubbed edge; the printed area keeps the painted surface only, so blankets, cushions and mugs show the painting without the black ground or the rubbed edge. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
       },
       "approval": {
-        "approved": false
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-02",
+        "note": "Owner approved the printed area (the whole picture, without backdrop or support sheet) in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
     },
     "met-384022": {
@@ -681,7 +687,10 @@
         "note": "The printed area leaves out the paper edges and the right selvedge with the \"MORRIS & COMPANY\" line and the register marks. Blankets, cushions and mugs are cut from this area edge to edge. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
       },
       "approval": {
-        "approved": false
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-02",
+        "note": "Owner approved the printed area and the edge-to-edge crops cut from it in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
     },
     "met-384020": {
@@ -701,7 +710,10 @@
         "note": "The printed area leaves out the incomplete first printing at the top of the sheet, the register dots on the right-hand post, the colour bars and \"MORRIS & Co\" selvedge, and the paper edges. Blankets, cushions and mugs are cut from this area edge to edge; the cushion and the mug use an off-centre part of it, recorded in the build's cover-boxes file (cover-boxes.json in the supplied-files folder). The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
       },
       "approval": {
-        "approved": false
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-02",
+        "note": "Owner approved the printed area and the edge-to-edge crops cut from it, with the off-centre cushion and mug crops as shown on the board, in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
     },
     "cma-1953.329": {
@@ -721,7 +733,10 @@
         "note": "The printed area leaves out the grey photographic backdrop, the cream selvedges left and right, the bowed cut edges top and bottom and a soiled patch at the right edge. Blankets, cushions and mugs are cut from this area edge to edge. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
       },
       "approval": {
-        "approved": false
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-02",
+        "note": "Owner approved the printed area and the edge-to-edge crops cut from it in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
     },
     "cma-1937.699": {
@@ -741,7 +756,10 @@
         "note": "The photograph shows a strip of the cloth that runs past the frame on three sides; the printed area leaves out the file's first rows, the cut bottom edge and the backdrop, and ends between two rows of flower heads. Blankets, cushions and mugs are cut from this area edge to edge; the cushion uses an off-centre part of it, recorded in the build's cover-boxes file (cover-boxes.json in the supplied-files folder). The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
       },
       "approval": {
-        "approved": false
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-02",
+        "note": "Owner approved the printed area and the edge-to-edge crops cut from it, with the off-centre cushion crop as shown on the board, in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
     }
   }
