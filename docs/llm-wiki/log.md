@@ -3597,3 +3597,17 @@ same build; "off" makes the ring's media query answer false).
 - **Tests.** `scripts/lineRail.node-test.mjs` ("leaves the prints at the
   back alone") and `scripts/heroSpotlight.node-test.mjs` (the position is
   set on the sharp layer).
+
+## 2026-12-04 — Homepage rail: a Socks print
+
+The owner asked for socks as a category on the homepage. The rail gets a
+twelfth print, Socks, after Mugs; it opens `/collections/all?type=Socks`
+(the six art socks) and shows only while a sock is on sale
+(`releasedArtProductTypes()` includes "Socks"). Picture: the flat product
+photo of the Great Wave pair, 360 px; the Christmas file is the same photo
+until a scene is made. Twelve prints did not fit one desktop row at 1200px
+with the old gap (`clamp(18px, 1.7vw, 36px)`), so the gap is now
+`clamp(14px, 1.2vw, 36px)`; checked in a built preview at 1200, 1440 and
+1920 (one row, no page overflow) and the phone ring at 375 (12 prints,
+Socks between Mugs and Artists). See [brand voice](brand-voice.md#line-rail).
+Test: `scripts/lineRail.node-test.mjs`.
