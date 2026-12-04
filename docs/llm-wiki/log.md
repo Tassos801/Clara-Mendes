@@ -3455,3 +3455,18 @@ Runbook: [Add products](../add-products-runbook.md), "Socks show a detail
 of the work". Wiki: [Catalog And Products](modules/catalog-and-products.md),
 "Socks: a family that prints a detail". Tests:
 `scripts/artSocks.node-test.mjs`.
+
+## 2026-12-04 — Art socks: the owner approved the six details
+
+The owner saw the review sheet of the six sock designs (the flat pair and
+the worn view of each) and answered "Yes, approve all six".
+
+- **Record.** `families.socks.detailApprovals` in Floating World, Line and
+  Colour and Museum Masterpieces now names each work's file by sha256
+  (`data/art-product-catalog.json`). `release … --family socks` passes its
+  check for all six in a dry run.
+- **Test.** `scripts/artSocks.node-test.mjs` builds its "not approved" case
+  from a copy of the catalogue without the approvals, and checks that the
+  six recorded approvals match the six files.
+- **Still open.** The Prodigi "Fulfil" switch off on the six products, the
+  release itself and its publishing; all six stay `released: false`.

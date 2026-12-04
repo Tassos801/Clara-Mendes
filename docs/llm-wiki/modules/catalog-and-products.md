@@ -915,6 +915,8 @@ Drafts and none is released:
   file the product prints (`detailApproved`). The validator refuses an
   approval on a family that is not a detail family, for a work the
   collection does not have, or without by, at, note and a 64-hex sha256.
+  The owner approved the six details on 2026-12-04 (recorded the same day);
+  a rebuilt file needs a new approval.
 - **Files.** Built outside the repo by
   `<launchDir>/museum/socks/build_socks.py` from `sock-boxes.json`
   (runbook, "Socks show a detail of the work"). The six boxes were chosen
