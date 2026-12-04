@@ -200,6 +200,21 @@ test('the phone ring cannot leave an empty band', () => {
   assert.ok(ring.includes('watcher.observe(turn)'));
 });
 
+test('the phone ring leaves the prints at the back alone while it turns', () => {
+  const ring = readFileSync(
+    path.join(ROOT, 'app/lib/lineRailRing.ts'),
+    'utf8',
+  );
+  // A print that is not drawn gets no style changes until it comes round.
+  assert.ok(ring.includes('if (opacity === 0 && unseen[index]) continue;'));
+  // The sway is set on the prints that are drawn, not on the list: a custom
+  // property on the list restyles all eleven prints on each frame.
+  assert.ok(ring.includes("item.style.setProperty('--lean', leanDeg);"));
+  assert.ok(!ring.includes("ring!.style.setProperty('--lean'"));
+  // A tick is written only when its value changes.
+  assert.ok(ring.includes('if (on === tickOn[index]) continue;'));
+});
+
 test('ring geometry: neighbours never overlap and one swipe step is one print', () => {
   assert.deepEqual(ringGeometry(11, 112), {
     radius: 228,

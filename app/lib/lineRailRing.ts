@@ -211,6 +211,10 @@ export function startLineRailRing(turn: HTMLElement): () => void {
   let intro = 0;
   let introStart = 0;
   let watcher: IntersectionObserver | null = null;
+  // The prints at the back are not drawn. Their styles are left alone until
+  // they come round again: each change costs the browser a style pass.
+  const unseen = items.map(() => false);
+  const tickOn = items.map(() => '');
 
   const wake = () => {
     if (!frame) frame = window.requestAnimationFrame(draw);
@@ -255,15 +259,18 @@ export function startLineRailRing(turn: HTMLElement): () => void {
 
     const angle = -(left / stepPx) * stepDeg + intro;
     ring!.style.transform = `translateZ(${-radius}px) rotateY(${angle}deg)`;
-    ring!.style.setProperty('--lean', `${lean.toFixed(2)}deg`);
+    const leanDeg = `${lean.toFixed(2)}deg`;
 
     for (let index = 0; index < count; index++) {
       const theta = ((index * stepDeg + angle) * Math.PI) / 180;
       const facing = Math.cos(theta);
+      const opacity = facingOpacity(facing);
+      if (opacity === 0 && unseen[index]) continue;
+      unseen[index] = opacity === 0;
       const pop = frontPop(facing);
       const item = items[index];
       item.style.transform = `rotateY(${index * stepDeg}deg) translateZ(${radius}px) scale(${(1 + POP * pop).toFixed(4)})`;
-      item.style.opacity = facingOpacity(facing).toFixed(3);
+      item.style.opacity = opacity.toFixed(3);
       // Only the prints that face the visitor take a tap; a swipe that
       // starts on a faded one still turns the ring.
       item.style.pointerEvents = facing > 0.5 ? '' : 'none';
@@ -271,13 +278,16 @@ export function startLineRailRing(turn: HTMLElement): () => void {
       item.style.setProperty('--face', facing.toFixed(3));
       item.style.setProperty('--side', Math.sin(theta).toFixed(3));
       item.style.setProperty('--pop', pop.toFixed(3));
+      item.style.setProperty('--lean', leanDeg);
     }
 
     const frontAt = (((-angle / stepDeg) % count) + count) % count;
     for (let index = 0; index < count; index++) {
       const away = Math.abs(index - frontAt);
-      const on = clamp(1 - Math.min(away, count - away), 0, 1);
-      tickMarks[index].style.setProperty('--on', on.toFixed(3));
+      const on = clamp(1 - Math.min(away, count - away), 0, 1).toFixed(3);
+      if (on === tickOn[index]) continue;
+      tickOn[index] = on;
+      tickMarks[index].style.setProperty('--on', on);
     }
 
     if (introStart || swinging || Math.abs(moved) > 0.05) wake();
@@ -348,7 +358,6 @@ export function startLineRailRing(turn: HTMLElement): () => void {
     turn.style.removeProperty('--rail-step');
     turn.style.removeProperty('--rail-track');
     ring.style.transform = '';
-    ring.style.removeProperty('--lean');
     items.forEach((item) => {
       item.style.transform = '';
       item.style.opacity = '';
@@ -356,6 +365,7 @@ export function startLineRailRing(turn: HTMLElement): () => void {
       item.style.removeProperty('--face');
       item.style.removeProperty('--side');
       item.style.removeProperty('--pop');
+      item.style.removeProperty('--lean');
     });
   };
 

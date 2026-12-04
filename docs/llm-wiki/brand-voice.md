@@ -88,6 +88,12 @@ the journal's cover ring drifts, this one moves only under a finger.
   spring swings them back; a row of ticks shows which line is in front.
   The script sets `--face`, `--side`, `--pop`, `--lean` and `--on`; the
   look is CSS in `LineRail.tsx`.
+- **Cost of a frame.** Each custom property the script changes makes the
+  browser restyle that element and everything inside it. So the script
+  sets them on the prints that are drawn (five or six of eleven), leaves
+  the prints at the back alone until they come round, and writes a tick
+  only when its value changes. Keep it so: do not set a per-frame property
+  on the list or on the band.
 - **Proof before use.** The first release (#244) left an empty band on
   iPhones and was rolled back the same day (#247): the track's width was
   `max-content`, WebKit made it one screen wide, and the pinned stage
