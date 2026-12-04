@@ -70,6 +70,7 @@ export const ART_PRODUCT_FAMILIES = [
   'printful-mug',
   'cushion',
   'blanket',
+  'socks',
 ] as const;
 export type ArtProductFamily = (typeof ART_PRODUCT_FAMILIES)[number];
 
@@ -85,7 +86,8 @@ export type ArtFamilyLabel =
   | 'Acrylic prints'
   | 'Metal prints'
   | 'Cushions'
-  | 'Blankets';
+  | 'Blankets'
+  | 'Socks';
 
 export type ShippingReach = 'eu' | 'selected' | 'worldwide';
 
@@ -202,6 +204,13 @@ export type ArtFamilySpec = {
    * whose own say something untrue of a pattern cut edge to edge.
    */
   cover?: {bullets: string[]; details: Array<{label: string; text: string}>};
+  /**
+   * A family that shows only a part of every work, chosen for each work (a
+   * sock's leg). The work's crop approval and a `suppliedApprovals` entry
+   * were given for other shapes, so neither covers it: each file needs the
+   * owner's own approval (ArtFamilyConfig.detailApprovals).
+   */
+  detail?: boolean;
   seoSuffix: string;
   shippingReach: ShippingReach;
 };
@@ -212,6 +221,10 @@ const COLOURS = 'Printed to order; screen and print colours can vary slightly.';
 /** How a supplied (margin-filled) file was made, for the artwork credit. */
 const SUPPLIED_REPRODUCTION =
   'Printed from a public-domain museum image. The work itself is unchanged; where the shape needs more room, a plain margin was added around it, or on some prints more of a calm sky or sea, filled in digitally.';
+
+/** How a detail family's file (ArtFamilySpec.detail) was made. */
+const DETAIL_REPRODUCTION =
+  'Printed from a public-domain museum image. The print shows a detail of the work: a part of the image chosen for this product, cut from it and not redrawn or filled in.';
 
 /**
  * The same, for a cover file (isCoverProduct): a repeating pattern cut to the
@@ -353,6 +366,23 @@ const BLANKET_DEFS: ArtVariantDef[] = [
     values: ['50 × 60 in'],
   },
 ];
+
+/**
+ * Printful catalog product 186, Black Foot Sublimated Socks: one variant a
+ * size, all printed from the same file and sold at one price.
+ */
+const SOCKS_DEFS: ArtVariantDef[] = [
+  {eu: '38–41', providerSku: '7290', size: 'M'},
+  {eu: '42–45', providerSku: '7291', size: 'L'},
+  {eu: '46–49', providerSku: '7292', size: 'XL'},
+].map(({eu, providerSku, size}) => ({
+  file: 'socks',
+  key: size.toLowerCase(),
+  priceKey: 'pair',
+  providerSku,
+  skuSuffix: `SOCK-${size}`,
+  values: [`${size} (EU ${eu})`],
+}));
 
 const both = (defs: ArtVariantDef[]) => ({landscape: defs, portrait: defs});
 const turns = (width: number, height: number, dpi: number) => ({
@@ -809,6 +839,45 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
       'On a 50 × 60 in throw blanket, from a public-domain museum image.',
     shippingReach: 'selected',
   },
+  socks: {
+    artistFamily: 'Socks',
+    productType: 'Socks',
+    titleSuffix: 'Socks',
+    route: 'printful',
+    shape: null,
+    optionName: 'Size',
+    single: null,
+    variantDefs: both(SOCKS_DEFS),
+    // Printful's one print file for the leg: 700 × 1200 px at 150 dpi, the
+    // same upright file whichever way the work reads.
+    suppliedFiles: {socks: fixed(700, 1200, 150)},
+    printfulPlacements: ['default'],
+    printfulTechnique: 'sublimation',
+    file: {height: 1200, width: 700, dpi: 150, followsOrientation: false},
+    minPpi: 150,
+    tags: ['Socks'],
+    noun: 'pair of socks',
+    reproduction: DETAIL_REPRODUCTION,
+    bullets: [
+      'Crew socks with a detail of the work printed along the leg; the foot is black',
+      '60% nylon, 22% cotton, 18% spandex, with a ribbed leg and a cushioned sole',
+      'One pair, in M (EU 38–41), L (EU 42–45) or XL (EU 46–49)',
+    ],
+    details: [
+      {
+        label: 'Socks',
+        text: `One pair of crew socks. A detail of the work is printed along the leg, the same on both socks; the foot, heel and toe are black. 60% nylon, 22% cotton, 18% spandex, with a ribbed leg and a cushioned sole. ${COLOURS}`,
+      },
+      {
+        label: 'Size',
+        text: 'M fits EU 38–41 (UK 5–7.5, US men 6–8.5, US women 7–9.5). L fits EU 42–45 (UK 8–10.5, US men 9–11.5, US women 10–12.5). XL fits EU 46–49 (UK 11–13.5, US men 12–14.5, US women 13–16).',
+      },
+    ],
+    detail: true,
+    seoSuffix:
+      'A detail of the work on a pair of crew socks, from a public-domain museum image.',
+    shippingReach: 'selected',
+  },
 };
 
 /** A family's option names, in order. */
@@ -1210,6 +1279,12 @@ export type ArtFamilyConfig = {
   providerSettings?: string;
   /** Owner exceptions to the family's ppi floor, by artwork id. */
   ppiExceptions?: Record<string, PpiException>;
+  /**
+   * Detail families (ArtFamilySpec.detail): the owner's approval of each
+   * work's detail, by artwork id, naming the sha256 of the file approved.
+   * A file cut again from another part of the work needs a new approval.
+   */
+  detailApprovals?: Record<string, SuppliedApproval>;
   /** Set while the owner has the family off sale in this collection. */
   retired?: FamilyRetirement;
 };
@@ -1544,6 +1619,8 @@ export function familyReleaseIssues(
     )
       issues.push('crop approval');
   }
+  if (spec?.detail && !detailApproved(product, catalog))
+    issues.push('the owner’s approval of this detail of the work');
   if (
     spec?.suppliedFiles &&
     product.variants.some((variant) => {
@@ -1585,6 +1662,31 @@ export function familyReleaseIssues(
   )
     issues.push('a verified fulfilment mapping of the current file');
   return issues;
+}
+
+/**
+ * Whether the owner approved the very file a detail product prints: its
+ * collection's `detailApprovals` entry for the work names that file's
+ * sha256. True of a family that is not a detail family.
+ */
+export function detailApproved(
+  product: Pick<
+    ArtFamilyProduct,
+    'artworkId' | 'assets' | 'collection' | 'family' | 'variants'
+  >,
+  catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
+) {
+  if (!FAMILY_SPECS[product.family]?.detail) return true;
+  const approval = catalog.collections.find(
+    (entry) => entry.slug === product.collection,
+  )?.families[product.family]?.detailApprovals?.[product.artworkId];
+  return Boolean(
+    approval?.sha256 &&
+    product.variants.length &&
+    product.variants.every(
+      (variant) => variantFile(product, variant)?.sha256 === approval.sha256,
+    ),
+  );
 }
 
 /**
@@ -1822,6 +1924,9 @@ export function familyReproduction(
   catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
 ) {
   if (editionFileOf(product, catalog)) return EDITION_REPRODUCTION;
+  // A detail family says so of every work, pattern or painting.
+  if (FAMILY_SPECS[product.family].detail)
+    return FAMILY_SPECS[product.family].reproduction;
   return isCoverProduct(product)
     ? COVER_REPRODUCTION
     : FAMILY_SPECS[product.family].reproduction;
@@ -1969,6 +2074,28 @@ export function validateArtProductCatalog(
           !exception.note?.trim()
         )
           problems.push(`${where}: records who granted it, when and why`);
+      }
+      if (
+        config?.detailApprovals &&
+        !FAMILY_SPECS[family as ArtProductFamily]?.detail
+      )
+        problems.push(
+          `${at}: ${family} shows the whole work or its approved crop: detailApprovals are for detail families`,
+        );
+      for (const [artworkId, approval] of Object.entries(
+        config?.detailApprovals ?? {},
+      )) {
+        const where = `${at}: ${family} detail approval for ${artworkId}`;
+        if (!source?.prints.some((print) => print.artworkId === artworkId))
+          problems.push(`${where}: not an artwork of this collection`);
+        if (
+          !approval?.by?.trim() ||
+          !approval.at?.trim() ||
+          !approval.note?.trim()
+        )
+          problems.push(`${where}: records who approved, when and why`);
+        if (!SHA256.test(approval?.sha256 ?? ''))
+          problems.push(`${where}: names the sha256 of the file approved`);
       }
       const contract = FAMILY_SPECS[family as ArtProductFamily]?.providerSku;
       if (contract && config?.providerSku !== contract)

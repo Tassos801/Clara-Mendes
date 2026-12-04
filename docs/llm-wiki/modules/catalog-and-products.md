@@ -886,3 +886,49 @@ Tests: `scripts/retiredProducts.node-test.mjs`.
 Sources: `app/lib/artProductCatalog.ts`, `app/lib/retiredProducts.ts`,
 `app/lib/catalogFilters.ts`, `app/lib/merchantFeed.ts`,
 `scripts/lib/art-product-pipeline.mjs`, `data/art-product-catalog.json`.
+
+## 2026-12-04 - Socks: a family that prints a detail (staged, unreleased)
+
+The owner asked for art socks at EUR 35.00 a pair. Six are staged as hidden
+Drafts and none is released:
+`the-great-wave-off-kanagawa-socks` (Floating World),
+`improvisation-no-30-cannons-socks` and
+`composition-with-red-yellow-and-blue-socks` (Line and Colour),
+`irises-socks`, `strawberry-thief-socks` and `water-lilies-agapanthus-socks`
+(Museum Masterpieces).
+
+- **The product.** Family `socks` in `FAMILY_SPECS`
+  (`app/lib/artProductCatalog.ts`): Printful 186 Black Foot Sublimated Socks,
+  route `printful`, a supplied-file family like the mug, cushion and blanket.
+  One option, Size, with three variants at one price (`priceKey: 'pair'`):
+  M (EU 38–41), L (EU 42–45), XL (EU 46–49). One 700 × 1200 file at 150 dpi
+  for all three, placement `default`. Product type `Socks`, tag `Socks`.
+- **A detail, not the whole work.** The file is a tall cut from the work
+  (log `fit: "cover"`), printed along the leg of both socks; the foot is
+  black. The page says so (`DETAIL_REPRODUCTION`), and
+  `familyReproduction` gives a `detail` family its own wording whatever the
+  file's fit.
+- **A gate of its own.** The reviews and crop approval of these works were
+  given for other shapes, so the release check would pass a new cut unseen.
+  `ArtFamilySpec.detail` adds a release issue until the collection's
+  `families.socks.detailApprovals["<artwork id>"]` names the sha256 of the
+  file the product prints (`detailApproved`). The validator refuses an
+  approval on a family that is not a detail family, for a work the
+  collection does not have, or without by, at, note and a 64-hex sha256.
+- **Files.** Built outside the repo by
+  `<launchDir>/museum/socks/build_socks.py` from `sock-boxes.json`
+  (runbook, "Socks show a detail of the work"). The six boxes were chosen
+  on Printful's own mockups of each file.
+- **Preview and photo.** `sockPreview` in
+  `scripts/lib/art-product-assets.mjs` draws the flat pair: the top 92% of
+  the file on both legs, black feet. The second gallery image is Printful's
+  "Men's" / "Left" view of the same file, cut to 4:5.
+- **Where it shows once released.** `Socks` is in the shop's Product type
+  order after Blankets (`SHOP_PRODUCT_TYPE_ORDER`), in the artist shops'
+  families (`ARTIST_PRODUCT_FAMILIES`) and in `llms.txt`. Socks are not a
+  clothing type: they stay with the museum products, not on `/clothing`.
+- **Not built yet.** No shipping fee group (the page shows no fee line) and
+  no Merchant feed row; both follow the first release (runbook). No sample
+  was ordered: the first paid order is the first check of the print.
+
+Tests: `scripts/artSocks.node-test.mjs`.

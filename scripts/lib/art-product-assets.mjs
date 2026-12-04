@@ -537,7 +537,8 @@ const OAK = ['#caa77a', '#a98458'];
  * The shopper preview of a supplied-file family (suppliedAssetPlan), from
  * its lead file: the product itself on linen, drawn plainly — the hanger's
  * oak strips and cord, the acrylic's gloss, the metal panel's edge, the
- * cushion's soft edge, the blanket flat. Nothing is added to the art.
+ * cushion's soft edge, the blanket flat, the pair of socks laid flat with
+ * their black feet. Nothing is added to the art.
  */
 export async function renderSuppliedPreview(plan, leadFile) {
   const size = {height: plan.preview.height, width: plan.preview.width};
@@ -551,6 +552,7 @@ export async function renderSuppliedPreview(plan, leadFile) {
           ? PRINTFUL_MUG_MM.wrap / 4
           : PRINTFUL_MUG_MM.front,
     });
+  if (plan.family === 'socks') return sockPreview(size, leadFile);
   // A wide work's blanket file holds it a quarter-turn anticlockwise (PIL
   // rotate(90) in the supplied files' export) so it fills the 50 × 60 in
   // print. A blanket has no top: show it turned back, landscape, with the
@@ -677,6 +679,133 @@ export async function renderSuppliedPreview(plan, leadFile) {
     ]);
   }
   throw new Error(`${plan.handle}: no preview for ${plan.family}`);
+}
+
+/**
+ * Printful's Black Foot Sublimated Socks, laid flat: the leg shows the top
+ * 92% of the print file from edge to edge and the foot is black (read from
+ * Printful's own flat mockup of a numbered grid file, 2026-12-04). The foot
+ * outline is in leg widths, from the leg's lower left corner, for a sock
+ * whose toe points down and to the left.
+ */
+const SOCK = {
+  foot: [
+    [1.07, 0.2],
+    [1.04, 0.42],
+    [0.9, 0.6],
+    [0.62, 0.78],
+    [0.25, 1.23],
+    [-0.115, 1.687],
+    [-0.401, 1.846],
+    [-0.717, 1.755],
+    [-0.876, 1.469],
+    [-0.785, 1.153],
+    [-0.42, 0.66],
+    [-0.12, 0.22],
+  ],
+  gap: 80,
+  legWidth: 350,
+  visible: 0.92,
+};
+
+/** Cubic curves through the points, in order (Catmull-Rom). */
+function curveThrough(points) {
+  let path = '';
+  for (let index = 0; index < points.length - 1; index += 1) {
+    const before = points[Math.max(index - 1, 0)];
+    const from = points[index];
+    const to = points[index + 1];
+    const after = points[Math.min(index + 2, points.length - 1)];
+    path += ` C${[
+      from[0] + (to[0] - before[0]) / 6,
+      from[1] + (to[1] - before[1]) / 6,
+      to[0] - (after[0] - from[0]) / 6,
+      to[1] - (after[1] - from[1]) / 6,
+      to[0],
+      to[1],
+    ]
+      .map((value) => Math.round(value * 10) / 10)
+      .join(' ')}`;
+  }
+  return path;
+}
+
+/**
+ * A pair of socks laid flat, toes pointing outwards: the print file on each
+ * leg, the same way up on both (the pair is printed from one file), and the
+ * black foot drawn plainly below it.
+ */
+async function sockPreview(size, printFile) {
+  const file = await sharp(printFile).metadata();
+  const shown = Math.round(file.height * SOCK.visible);
+  const width = SOCK.legWidth;
+  const height = Math.round((width * shown) / file.width);
+  const left = SOCK.foot.reduce((most, [x]) => Math.min(most, x), 0) * width;
+  const below = SOCK.foot.reduce((most, [, y]) => Math.max(most, y), 0) * width;
+  const pairWidth = 2 * (width - left) + SOCK.gap;
+  const top = Math.round((size.height - height - below) / 2) - 20;
+  const legs = [
+    {left: Math.round((size.width - pairWidth) / 2 - left), mirrored: false},
+    {left: Math.round((size.width + SOCK.gap) / 2), mirrored: true},
+  ];
+  const outline = (leg) => {
+    const at = ([x, y]) => [
+      leg.mirrored ? leg.left + width - x * width : leg.left + x * width,
+      top + height + y * width,
+    ];
+    const [fromX, fromY] = at([0, 0]);
+    const [toX, toY] = at([1, 0]);
+    return {
+      foot: `M${fromX} ${fromY} L${toX} ${toY}${curveThrough([[1, 0], ...SOCK.foot, [0, 0]].map(at))} Z`,
+      leg: `M${leg.left} ${top + 8} Q${leg.left} ${top} ${leg.left + 8} ${top} L${leg.left + width - 8} ${top} Q${leg.left + width} ${top} ${leg.left + width} ${top + 8} L${leg.left + width} ${top + height + 2} L${leg.left} ${top + height + 2} Z`,
+    };
+  };
+  const outlines = legs.map(outline);
+  const shadows = svg(
+    size.width,
+    size.height,
+    `<defs><filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="24"/></filter></defs>` +
+      `<g transform="translate(16 26)" fill="rgb(60,48,36)" fill-opacity="0.28" filter="url(#s)">${outlines
+        .map(({foot, leg}) => `<path d="${foot}"/><path d="${leg}"/>`)
+        .join('')}</g>`,
+  );
+  const feet = svg(
+    size.width,
+    size.height,
+    `<defs><linearGradient id="f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232323"/><stop offset="1" stop-color="#121212"/></linearGradient></defs>` +
+      outlines.map(({foot}) => `<path d="${foot}" fill="url(#f)"/>`).join(''),
+  );
+  const mask = svg(
+    width,
+    height,
+    `<path d="M0 8 Q0 0 8 0 L${width - 8} 0 Q${width} 0 ${width} 8 L${width} ${height} L0 ${height} Z" fill="#fff"/>`,
+  );
+  // A ribbed knit, fuller in the middle: fine upright lines, the cuff's
+  // band, and the leg a little darker towards its two folds.
+  const ribs = Array.from({length: Math.floor(width / 10)}, (_, index) => {
+    const x = 5 + index * 10;
+    return `<line x1="${x}" y1="0" x2="${x}" y2="${height}" stroke="rgb(40,32,24)" stroke-opacity="0.07" stroke-width="2"/>`;
+  }).join('');
+  const knit = svg(
+    width,
+    height,
+    `<defs><linearGradient id="k" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="rgb(40,32,24)" stop-opacity="0.26"/><stop offset="0.16" stop-color="rgb(40,32,24)" stop-opacity="0"/><stop offset="0.84" stop-color="rgb(40,32,24)" stop-opacity="0"/><stop offset="1" stop-color="rgb(40,32,24)" stop-opacity="0.26"/></linearGradient></defs>` +
+      ribs +
+      `<rect width="${width}" height="${height}" fill="url(#k)"/>` +
+      `<line x1="0" y1="${Math.round(height * 0.06)}" x2="${width}" y2="${Math.round(height * 0.06)}" stroke="rgb(40,32,24)" stroke-opacity="0.16" stroke-width="2"/>`,
+  );
+  const leg = await sharp(printFile)
+    .extract({height: shown, left: 0, top: 0, width: file.width})
+    .resize(width, height, {fit: 'fill', kernel: 'lanczos3'})
+    .ensureAlpha()
+    .composite([{input: knit}, {blend: 'dest-in', input: mask}])
+    .png()
+    .toBuffer();
+  return onLinen(size, [
+    {input: shadows, left: 0, top: 0},
+    {input: feet, left: 0, top: 0},
+    ...legs.map(({left: x}) => ({input: leg, left: x, top})),
+  ]);
 }
 
 /**

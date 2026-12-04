@@ -243,6 +243,13 @@
               "note": "Owner accepted the supplied blanket files below 150 ppi as they are, in chat (lowest file 56 ppi)."
             }
           }
+        },
+        "socks": {
+          "prices": {
+            "pair": "35.00"
+          },
+          "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
+          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes"
         }
       }
     },
@@ -521,6 +528,13 @@
               "note": "Owner accepted the supplied blanket files below 150 ppi as they are, in chat (lowest file 76 ppi)."
             }
           }
+        },
+        "socks": {
+          "prices": {
+            "pair": "35.00"
+          },
+          "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
+          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes"
         }
       }
     },
@@ -669,6 +683,13 @@
               "note": "Owner accepted this supplied blanket file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough, Trellis and Sunflowers blankets are at 55-65 ppi (this file 65.0 ppi)."
             }
           }
+        },
+        "socks": {
+          "prices": {
+            "pair": "35.00"
+          },
+          "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
+          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes"
         }
       }
     },
@@ -7264,6 +7285,59 @@
       }
     },
     {
+      "handle": "the-great-wave-off-kanagawa-socks",
+      "family": "socks",
+      "collection": "floating-world",
+      "print": "the-great-wave-off-kanagawa",
+      "artworkId": "met-39799",
+      "title": "The Great Wave off Kanagawa Socks",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-FW-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146984","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-FW-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146985","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-FW-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146986","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 321,
+        "preparedAt": "2026-12-04T10:23:10.034Z",
+        "preview": {
+          "height": 2000,
+          "path": "floating-world/socks/web/the-great-wave-off-kanagawa-socks.webp",
+          "sha256": "763fac3bfd899d0304d3db5ed1d14c83b3d15765b4ebc83ce8aed22da89c74de",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 1200,
+          "path": "museum/seven-products/products/met-39799/met-39799-socks.jpg",
+          "sha256": "2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133",
+          "width": 700
+        },
+        "files": {
+          "socks": {
+            "dpi": 150,
+            "height": 1200,
+            "path": "museum/seven-products/products/met-39799/met-39799-socks.jpg",
+            "ppi": 321,
+            "provenance": {"aiFill":{"status":"ok","note":"detail crop for a sock leg, no mount, no AI; a part of the work chosen for its socks (museum/socks/sock-boxes.json) in the file's 7:12 ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[1498,2568],"block_positions":[[-1359,-34]],"crop_box":[1359,34,2857,2602],"crop_box_original":[1359,34,2857,2602],"block_identical":true,"fill_sides":{},"paper_rgb":null,"box":{"file":"museum/socks/sock-boxes.json","given":{"cx":0.545,"cy":0.5,"zoom":1,"note":"the claw of the wave over Mount Fuji"},"area":{"left":0.011,"top":0.013,"right":0.989,"bottom":0.984},"master":[3867,2644],"used_original":[1359,34,2857,2602]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 186 / Black Foot Sublimated Socks M, L and XL","master":"museum/seven-products/masters/met-39799/sock.png","masterSha256":"2f1a7b4cd5889cc7139676e934b3311f34f6c0c5706e90d9559f9c0ffdf4125d","rotated90":false},
+            "sha256": "2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133",
+            "width": 700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"socks\",\"supplied\":[\"socks\"],\"source\":\"b410eeec0473c4e63eef12434a5a7c4613401c6e18670718d7727f36a441495c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.011,\"top\":0.013,\"right\":0.989,\"bottom\":0.984}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16317122838862",
+        "variantIds": {
+          "m": "gid://shopify/ProductVariant/61926206275918",
+          "l": "gid://shopify/ProductVariant/61926206308686",
+          "xl": "gid://shopify/ProductVariant/61926206341454"
+        }
+      }
+    },
+    {
       "handle": "improvisation-no-30-cannons-framed-print",
       "family": "framed-print",
       "collection": "line-and-colour",
@@ -11617,6 +11691,112 @@
       }
     },
     {
+      "handle": "improvisation-no-30-cannons-socks",
+      "family": "socks",
+      "collection": "line-and-colour",
+      "print": "improvisation-no-30-cannons",
+      "artworkId": "aic-8991",
+      "title": "Improvisation No. 30 (Cannons) Socks",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-LC-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147076","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-LC-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147077","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-LC-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147078","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 373.9,
+        "preparedAt": "2026-12-04T10:23:15.184Z",
+        "preview": {
+          "height": 2000,
+          "path": "line-and-colour/socks/web/improvisation-no-30-cannons-socks.webp",
+          "sha256": "b534ce9418e69fe3a4a729e2f8638d619426eadf64fba16adc7e94ef3e6cc4d3",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 1200,
+          "path": "museum/seven-products-lc/products/aic-8991/aic-8991-socks.jpg",
+          "sha256": "f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5",
+          "width": 700
+        },
+        "files": {
+          "socks": {
+            "dpi": 150,
+            "height": 1200,
+            "path": "museum/seven-products-lc/products/aic-8991/aic-8991-socks.jpg",
+            "ppi": 373.9,
+            "provenance": {"aiFill":{"status":"ok","note":"detail crop for a sock leg, no mount, no AI; a part of the work chosen for its socks (museum/socks/sock-boxes.json) in the file's 7:12 ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[1745,2991],"block_positions":[[-899,0]],"crop_box":[899,0,2644,2991],"crop_box_original":[899,0,2644,2991],"block_identical":true,"fill_sides":{},"paper_rgb":null,"box":{"file":"museum/socks/sock-boxes.json","given":{"cx":0.593,"cy":0.5,"zoom":1,"note":"the towers, the blue hill and the cannon"},"area":{"left":0,"top":0,"right":1,"bottom":0.997},"master":[2987,3000],"used_original":[899,0,2644,2991]}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 186 / Black Foot Sublimated Socks M, L and XL","master":"museum/seven-products-lc/masters/aic-8991/sock.png","masterSha256":"535924e721c2d0ea0e99c37f903771c2bac164ed0f553eb72a496360556c1972","rotated90":false},
+            "sha256": "f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5",
+            "width": 700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"socks\",\"supplied\":[\"socks\"],\"source\":\"af3931235d0e368f46c3a23530d319f7b8ba541c1e330420aac8256139cd6f11\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":0.997}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16317122871630",
+        "variantIds": {
+          "m": "gid://shopify/ProductVariant/61926206374222",
+          "l": "gid://shopify/ProductVariant/61926206406990",
+          "xl": "gid://shopify/ProductVariant/61926206439758"
+        }
+      }
+    },
+    {
+      "handle": "composition-with-red-yellow-and-blue-socks",
+      "family": "socks",
+      "collection": "line-and-colour",
+      "print": "composition-with-red-yellow-and-blue",
+      "artworkId": "cma-1967.215",
+      "title": "Composition with Red, Yellow, and Blue Socks",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-LC-06-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147082","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-LC-06-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147083","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-LC-06-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147084","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1122.2,
+        "preparedAt": "2026-12-04T10:23:15.672Z",
+        "preview": {
+          "height": 2000,
+          "path": "line-and-colour/socks/web/composition-with-red-yellow-and-blue-socks.webp",
+          "sha256": "040a7505c1455f90a79261ecdf32568407eb0816e2a7fd1d5aa5641e503df160",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 1200,
+          "path": "museum/seven-products-lc/products/cma-1967.215/cma-1967.215-socks.jpg",
+          "sha256": "bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb",
+          "width": 700
+        },
+        "files": {
+          "socks": {
+            "dpi": 150,
+            "height": 1200,
+            "path": "museum/seven-products-lc/products/cma-1967.215/cma-1967.215-socks.jpg",
+            "ppi": 1122.2,
+            "provenance": {"aiFill":{"status":"ok","note":"detail crop for a sock leg, no mount, no AI; a part of the work chosen for its socks (museum/socks/sock-boxes.json) in the file's 7:12 ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[5237,8978],"block_positions":[[-273,-204]],"crop_box":[273,204,5510,9182],"crop_box_original":[503,400,5740,9378],"block_identical":true,"fill_sides":{},"paper_rgb":null,"box":{"file":"museum/socks/sock-boxes.json","given":{"cx":0.31,"cy":0.5,"zoom":1,"note":"the two red planes, the black grid and the blue plane"},"area":{"left":0.0187,"top":0.0219,"right":0.9781,"bottom":0.9844},"master":[9328,9328],"used_original":[503,400,5740,9378]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 186 / Black Foot Sublimated Socks M, L and XL","master":"museum/seven-products-lc/masters/cma-1967.215/sock.png","masterSha256":"57977fa531dc812c800caad7715121c3357786724805d2cbd45177ec223c67ad","rotated90":false},
+            "sha256": "bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb",
+            "width": 700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"socks\",\"supplied\":[\"socks\"],\"source\":\"9f9f23de06a21b48057420cf2cb14f913487d0a703968aea7b12ef8539899252\",\"trim\":[230,196,298,474],\"area\":{\"left\":0.0187,\"top\":0.0219,\"right\":0.9781,\"bottom\":0.9844}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16317122904398",
+        "variantIds": {
+          "m": "gid://shopify/ProductVariant/61926206472526",
+          "l": "gid://shopify/ProductVariant/61926206505294",
+          "xl": "gid://shopify/ProductVariant/61926206538062"
+        }
+      }
+    },
+    {
       "handle": "irises-mug",
       "family": "printful-mug",
       "collection": "museum-masterpieces",
@@ -14673,6 +14853,165 @@
         "productId": "gid://shopify/Product/16309796012366",
         "variantIds": {
           "50x60": "gid://shopify/ProductVariant/61891638722894"
+        }
+      }
+    },
+    {
+      "handle": "irises-socks",
+      "family": "socks",
+      "collection": "museum-masterpieces",
+      "print": "irises",
+      "artworkId": "getty-90.PA.20",
+      "title": "Irises Socks",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147136","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147137","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147138","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 890.1,
+        "preparedAt": "2026-12-04T10:23:17.318Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/socks/web/irises-socks.webp",
+          "sha256": "7e8829315d33e2bf1df4de86908da3a9ab915429453936ff47e80af2b5fceb8e",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 1200,
+          "path": "museum/seven-products-mm/products/getty-90.PA.20/getty-90.PA.20-socks.jpg",
+          "sha256": "3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a",
+          "width": 700
+        },
+        "files": {
+          "socks": {
+            "dpi": 150,
+            "height": 1200,
+            "path": "museum/seven-products-mm/products/getty-90.PA.20/getty-90.PA.20-socks.jpg",
+            "ppi": 890.1,
+            "provenance": {"aiFill":{"status":"ok","note":"detail crop for a sock leg, no mount, no AI; a part of the work chosen for its socks (museum/socks/sock-boxes.json) in the file's 7:12 ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[4154,7122],"block_positions":[[0,0]],"crop_box":[0,0,4154,7122],"crop_box_original":[0,0,4154,7122],"block_identical":true,"fill_sides":{},"paper_rgb":null,"box":{"file":"museum/socks/sock-boxes.json","given":{"cx":0.23,"cy":0.5,"zoom":1,"note":"the white iris among the blue ones"},"area":{"left":0,"top":0,"right":1,"bottom":1},"master":[9021,7122],"used_original":[0,0,4154,7122]}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 186 / Black Foot Sublimated Socks M, L and XL","master":"museum/seven-products-mm/masters/getty-90.PA.20/sock.png","masterSha256":"b1b68c1df06abce787919c26206e788aa3543ad04a3c5d6f45b790688ba16689","rotated90":false},
+            "sha256": "3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a",
+            "width": 700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"socks\",\"supplied\":[\"socks\"],\"source\":\"850f8998766eb8d626207e3f7b4a1f55050ed60dbeed65b2741e5b02f5ba01ba\",\"trim\":[0,0,0,0],\"area\":null}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16317122937166",
+        "variantIds": {
+          "m": "gid://shopify/ProductVariant/61926206570830",
+          "l": "gid://shopify/ProductVariant/61926206603598",
+          "xl": "gid://shopify/ProductVariant/61926206636366"
+        }
+      }
+    },
+    {
+      "handle": "strawberry-thief-socks",
+      "family": "socks",
+      "collection": "museum-masterpieces",
+      "print": "strawberry-thief",
+      "artworkId": "cma-1937.696",
+      "title": "Strawberry Thief Socks",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-06-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147143","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-06-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147144","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-06-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147145","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1264.3,
+        "preparedAt": "2026-12-04T10:23:18.141Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/socks/web/strawberry-thief-socks.webp",
+          "sha256": "73db20ee1cad5cc0802f769d27e7b0e6a0aa942c82f008a5b72c4780906d30f0",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 1200,
+          "path": "museum/seven-products-mm/products/cma-1937.696/cma-1937.696-socks.jpg",
+          "sha256": "dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6",
+          "width": 700
+        },
+        "files": {
+          "socks": {
+            "dpi": 150,
+            "height": 1200,
+            "path": "museum/seven-products-mm/products/cma-1937.696/cma-1937.696-socks.jpg",
+            "ppi": 1264.3,
+            "provenance": {"aiFill":{"status":"ok","note":"detail crop for a sock leg, no mount, no AI; a part of the work chosen for its socks (museum/socks/sock-boxes.json) in the file's 7:12 ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[5900,10114],"block_positions":[[-3446,-592]],"crop_box":[3446,592,9346,10706],"crop_box_original":[3686,852,9586,10966],"block_identical":true,"fill_sides":{},"paper_rgb":null,"box":{"file":"museum/socks/sock-boxes.json","given":{"cx":0.5,"cy":0.5,"zoom":1.117,"note":"one width of the repeat, on the two pairs of thrushes"},"area":{"left":0.039,"top":0,"right":0.961,"bottom":1},"master":[12792,11298],"used_original":[3686,852,9586,10966]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 186 / Black Foot Sublimated Socks M, L and XL","master":"museum/seven-products-mm/masters/cma-1937.696/sock.png","masterSha256":"ff702a8cb59e6e97d0462447187f699f7d94266ce6b2e5c27ff61fc9809c555b","rotated90":false},
+            "sha256": "dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6",
+            "width": 700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"socks\",\"supplied\":[\"socks\"],\"source\":\"cec116afe04e393c6e9aa92697f2bb50495e6c08db24db980072b626f6ea646c\",\"trim\":[240,260,240,290],\"area\":{\"left\":0.039,\"top\":0,\"right\":0.961,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16317122969934",
+        "variantIds": {
+          "m": "gid://shopify/ProductVariant/61926206669134",
+          "l": "gid://shopify/ProductVariant/61926206701902",
+          "xl": "gid://shopify/ProductVariant/61926206734670"
+        }
+      }
+    },
+    {
+      "handle": "water-lilies-agapanthus-socks",
+      "family": "socks",
+      "collection": "museum-masterpieces",
+      "print": "water-lilies-agapanthus",
+      "artworkId": "cma-1960.81",
+      "title": "Water Lilies (Agapanthus) Socks",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-08-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147171","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-08-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147172","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-08-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147173","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 371.1,
+        "preparedAt": "2026-12-04T10:23:19.287Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/socks/web/water-lilies-agapanthus-socks.webp",
+          "sha256": "4802a4e3be1f33bd90d5dada80e368948258c53b7f0a758d4b78a8e57764a16c",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 1200,
+          "path": "museum/seven-products-mm/products/cma-1960.81/cma-1960.81-socks.jpg",
+          "sha256": "37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028",
+          "width": 700
+        },
+        "files": {
+          "socks": {
+            "dpi": 150,
+            "height": 1200,
+            "path": "museum/seven-products-mm/products/cma-1960.81/cma-1960.81-socks.jpg",
+            "ppi": 371.1,
+            "provenance": {"aiFill":{"status":"ok","note":"detail crop for a sock leg, no mount, no AI; a part of the work chosen for its socks (museum/socks/sock-boxes.json) in the file's 7:12 ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[1732,2970],"block_positions":[[-3701,0]],"crop_box":[3701,0,5433,2970],"crop_box_original":[3701,0,5433,2970],"block_identical":true,"fill_sides":{},"paper_rgb":null,"box":{"file":"museum/socks/sock-boxes.json","given":{"cx":0.715,"cy":0.5,"zoom":1,"note":"the lily pads at the upper right"},"area":{"left":0,"top":0,"right":1,"bottom":1},"master":[6388,2970],"used_original":[3701,0,5433,2970]}},"aspectTrimPercent":0.03,"hangerStripMm":0,"manifestSku":"Printful 186 / Black Foot Sublimated Socks M, L and XL","master":"museum/seven-products-mm/masters/cma-1960.81/sock.png","masterSha256":"3e91b145231778b209751e3eeb2dcafe9436527e310bd29a7261e9095172f37f","rotated90":false},
+            "sha256": "37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028",
+            "width": 700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"socks\",\"supplied\":[\"socks\"],\"source\":\"e364977fd43cfcd13fbd338b0581f4b55c697d0b71cd731d864eb14d099dbed7\",\"trim\":[0,0,0,0],\"area\":null}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16317123002702",
+        "variantIds": {
+          "m": "gid://shopify/ProductVariant/61926206767438",
+          "l": "gid://shopify/ProductVariant/61926206800206",
+          "xl": "gid://shopify/ProductVariant/61926206832974"
         }
       }
     }

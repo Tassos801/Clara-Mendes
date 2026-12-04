@@ -64,6 +64,7 @@ const FAMILY_NOUN: Partial<Record<ArtProductFamily, string>> = {
   'framed-print': 'framed art print',
   canvas: 'canvas print',
   'phone-case': 'tough phone case',
+  socks: 'crew socks',
 };
 
 function capitalise(text: string) {
@@ -261,6 +262,7 @@ const FAMILY_LABEL: Record<ArtProductFamily, string> = {
   'printful-mug': 'mugs',
   cushion: 'cushions',
   blanket: 'throw blankets',
+  socks: 'socks',
 };
 
 /**

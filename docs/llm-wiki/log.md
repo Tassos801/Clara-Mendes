@@ -3428,3 +3428,30 @@ After the first version he asked for it to be livelier and better looking.
 - **Open.** Our checks ran in Chromium with touch events. iOS Safari
   (sticky stage, 3D and scroll snap together) was not checked by us on a
   real iPhone.
+
+## 2026-12-04 — Art socks staged (six Drafts, unreleased); a family can print a detail
+
+The owner asked for art socks at EUR 35.00 a pair.
+
+- **Code.** New family `socks` (Printful 186 Black Foot Sublimated Socks;
+  M, L, XL; one 700 × 1200 file) and a new kind of family, `detail`: its
+  file is a part of the work, and release waits for the owner's approval of
+  that file by sha256 (`detailApprovals`, `detailApproved`). The flat-pair
+  preview is `sockPreview`. `Socks` joins the shop's Product types, the
+  artist shops' families, the museum facts and `llms.txt`.
+- **Shopify and Printful.** Six Drafts staged and synced to Printful with
+  the files' md5 read back: The Great Wave off Kanagawa (Floating World),
+  Improvisation No. 30 (Cannons) and Composition with Red, Yellow and Blue
+  (Line and Colour), Irises, Strawberry Thief and Water Lilies (Agapanthus)
+  (Museum Masterpieces). Each gallery has the flat-pair preview and
+  Printful's worn view of the same file. All six are `released: false`.
+- **Open, for the owner.** The six details (no `detailApprovals` is
+  recorded, so `release` refuses); the Prodigi "Fulfil" switch off on the
+  six products; the release itself and its publishing.
+- **Open after release.** The shipping fee group and the Merchant feed row
+  for socks; the first paid order as the check of the print.
+
+Runbook: [Add products](../add-products-runbook.md), "Socks show a detail
+of the work". Wiki: [Catalog And Products](modules/catalog-and-products.md),
+"Socks: a family that prints a detail". Tests:
+`scripts/artSocks.node-test.mjs`.

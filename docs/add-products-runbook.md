@@ -237,7 +237,8 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      sha256). The artist shop lists released family products under Product
      type automatically.
    - **Supplied-file families** (hanger, acrylic and metal prints from
-     Prodigi; mug, cushion and blanket from Printful) take ready-made files
+     Prodigi; mug, cushion, blanket and socks from Printful) take ready-made
+     files
      from `<launchDir>/<suppliedFiles>/products/manifest.json` instead of
      cutting them. Each file's AI-fill log (`masters/assembly.json`) is copied
      whole into the catalog as `provenance`. `prepare` checks sha256, size,
@@ -246,8 +247,8 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      `variantDefs`: hanger 2 sizes × black, white or oak frame (oak is
      Prodigi "Natural"), acrylic 3 sizes, metal 8 × 12 matte
      (`MOU-DI-20X30`, finish `matte`), cushion 18 or 22 in × cover or
-     insert, mug 11 oz, blanket 50 × 60. A square work whose files are
-     landscape takes `suppliedLayout`.
+     insert, mug 11 oz, blanket 50 × 60, socks M, L or XL. A square work
+     whose files are landscape takes `suppliedLayout`.
    - A wide work's blanket file holds the work a quarter-turn anticlockwise
      (manifest `rotated_90`) so it fills the portrait print. Its preview
      turns it back: the blanket shown landscape, the art upright (blanket
@@ -296,6 +297,48 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      - A blanket file that stays over the upload limit at JPEG quality 80
        (the build says so) is exported again with
        `--export-only --min-quality=<NN>`.
+   - **Socks show a detail of the work** (family `socks`, Printful 186
+     Black Foot Sublimated Socks, one price key `pair`). One 700 × 1200 file
+     at 150 dpi, placement `default`, the same file for M (EU 38–41),
+     L (EU 42–45) and XL (EU 46–49). Printful prints it along the leg of
+     both socks, not mirrored; about the top 92% of the file shows on the
+     leg and the foot is black. So the file is a tall cut from the middle of
+     the work, never the whole work:
+     - Build with the script that lives with the files,
+       `<launchDir>/museum/socks/build_socks.py <repo> <launch dir>
+       <work ids | all> [--apply]`. Each work has its box in
+       `sock-boxes.json` beside it (`cx`, `cy`, `zoom`, the convention of
+       `data/museum-crops.json`): the largest 7:12 box inside the work's
+       printed `area`, tightened by `zoom`. Pixels are only cut. Without
+       `--apply` it writes the file and prints the source pixels per inch;
+       with it, it adds the file's row to the collection's
+       `products/manifest.json` and its log (`fit: "cover"`, the crop box in
+       the original's pixels) to `masters/assembly.json`. A later
+       `build_supplied.py` run for the same work drops its socks row: run
+       `build_socks.py` again.
+     - Choose the box on Printful's own picture, not on the flat file: the
+       mockup generator (product 186, placement `default`, the file at
+       700 × 1200 in a 700 × 1200 area) shows what lands on the leg.
+       `<launchDir>/museum/socks/mockups.mjs` fetches the views.
+     - **The owner approves each detail.** A work's reviews and crop
+       approval were given for other shapes, so they do not cover a new
+       cut. A family with `detail: true` (`FAMILY_SPECS`) is released only
+       when the collection's `families.socks.detailApprovals` holds
+       `"<artwork id>": {"by", "at", "note", "sha256"}` and `sha256` is the
+       file the product prints. A rebuilt file needs a new approval.
+     - The copy says so: "The print shows a detail of the work: a part of
+       the image chosen for this product, cut from it and not redrawn or
+       filled in."
+     - The second gallery image is Printful's "Men's" / "Left" view of the
+       product's own file, cut to 4:5 (the gallery shows every image 4:5,
+       so a square view would lose a heel).
+     - Not built yet: socks have no shipping fee group
+       (`printfulShippingGroup` gives null, so the page shows no fee line)
+       and no row in the Merchant feeds (`MUSEUM` in `merchantFeed.ts`).
+       Both wait for the first release, when Printful's app has put the
+       products in one of its shipping profiles: then run
+       `npm run shipping-fees`, add the group, and add the feed row with
+       the size, colour, gender and age group Google asks for on socks.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful
@@ -426,7 +469,7 @@ it off that list.
 
 ## Gates that need a person
 
-- **Owner:** accepts any print `prepare` flags (below 150 PPI native, or cropped); approves prices; merges the release PR; retires a family or brings one back.
+- **Owner:** accepts any print `prepare` flags (below 150 PPI native, or cropped); approves prices; approves each detail a `detail` family prints (socks: `detailApprovals`, with the file's sha256); merges the release PR; retires a family or brings one back.
 - **Prodigi mapping** is dashboard-only. Per row in the handoff: provider SKU as listed, **Standard** shipping, **100% full bleed**, quality **Excellent**, "Fulfilled by Prodigi automatically" on a fresh load. Record the channel product id Prodigi shows for the row.
 - **Publishing** is automatic only when the Admin token has `read_publications` + `write_publications`. Without them `release` activates the products, prints the Admin clicks (Products → filter tag = collection title → select all → ⋯ → Include in sales channels), and is simply re-run afterwards. Google and Facebook & Instagram are deliberately not in `publications`.
 
