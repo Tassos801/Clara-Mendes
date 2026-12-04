@@ -68,6 +68,38 @@ when released, with the navigation's gates (`publicArtists`,
 `releasedBookNooks`, `PRODUCT_RELEASE_FLAGS`, `PERSONALISED_RELEASE_FLAGS`).
 Tests: `scripts/lineRail.node-test.mjs`.
 
+**Phone ring (4 Dec 2026).** On a touch phone (`LINE_RAIL_RING_QUERY`:
+under 768px, coarse pointer, no reduced-motion request) with six or more
+lines, `app/lib/lineRailRing.ts` turns the flat row into a ring the visitor
+turns by swiping. It never turns by itself, apart from one entrance sweep
+the first time it scrolls into view in a visit. The owner's rule for it:
+the journal's cover ring drifts, this one moves only under a finger.
+
+- **How the swipe works.** The swipe is the browser's own sideways scroll.
+  `.line-rail__turn` becomes a scroll box over an empty track of snap stops
+  (nine turns long), the 3D stage is pinned over it with `position: sticky`,
+  and the script maps `scrollLeft` to the ring's angle. Momentum, snapping
+  and tap-versus-swipe are therefore native, and every print stays a plain
+  link. At rest the box returns to the middle turn (the same picture), so
+  the ring has no end.
+- **What the script adds.** The front print is 10% larger with a clay rule
+  and a deeper shadow; prints turned away take less light and their picture
+  slides inside the mount; a fast turn leans the hung prints and a damped
+  spring swings them back; a row of ticks shows which line is in front.
+  The script sets `--face`, `--side`, `--pop`, `--lean` and `--on`; the
+  look is CSS in `LineRail.tsx`.
+- **Fallbacks.** The server markup is the flat row and the ring's wrappers
+  are `display: contents` until the script adds `.is-ring`. No JavaScript,
+  reduced motion, tablets, desktops and mouse pointers keep the flat row.
+  The band reserves the ring's height under the same media query, so the
+  page below does not jump when the ring starts.
+- **Memory.** `sessionStorage` keeps the front print (`cm:line-rail:front`)
+  for the way back from a line, and that the entrance has played
+  (`cm:line-rail:met`).
+- **Not checked by the tests.** Real touch behaviour (swipe, fling, tap,
+  wrap-round) needs a browser with touch events; iOS Safari needs a real
+  iPhone.
+
 ## The collection so far
 
 `app/lib/leadPrints.ts` lists the first work of every capsule of our own: the
