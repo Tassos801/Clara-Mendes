@@ -929,8 +929,12 @@ Drafts and none is released:
   order after Blankets (`SHOP_PRODUCT_TYPE_ORDER`), in the artist shops'
   families (`ARTIST_PRODUCT_FAMILIES`) and in `llms.txt`. Socks are not a
   clothing type: they stay with the museum products, not on `/clothing`.
-- **Not built yet.** No shipping fee group (the page shows no fee line) and
-  no Merchant feed row; both follow the first release (runbook). No sample
-  was ordered: the first paid order is the first check of the print.
+- **Shipping fee.** Socks are in the `light` fee group
+  (`app/lib/printfulShipping.ts`): Printful's profile for them
+  (`#PF-FRG1042`) charges what the profile of the other light pieces
+  charges, zone by zone. The first `npm run shipping-fees` after release
+  checks it at checkout.
+- **Not built yet.** No Merchant feed row (runbook). No sample was ordered:
+  the first paid order is the first check of the print.
 
 Tests: `scripts/artSocks.node-test.mjs`.

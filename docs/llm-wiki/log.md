@@ -3468,5 +3468,10 @@ the worn view of each) and answered "Yes, approve all six".
 - **Test.** `scripts/artSocks.node-test.mjs` builds its "not approved" case
   from a copy of the catalogue without the approvals, and checks that the
   six recorded approvals match the six files.
+- **Shipping fee.** Printful's app filed the 18 sock variants in its
+  profile `#PF-FRG1042`; its flat rates equal those of `#PF-FRG42` (the
+  light pieces) in every zone, so `printfulShippingGroup` gives socks the
+  `light` group and the product page states the fee from the first day.
 - **Still open.** The Prodigi "Fulfil" switch off on the six products, the
-  release itself and its publishing; all six stay `released: false`.
+  release itself and its publishing; all six stay `released: false`. After
+  release: `npm run shipping-fees`, and the Merchant feed row.

@@ -9,8 +9,8 @@ import {
 
 /**
  * Shipping fees for the pieces Printful makes (clothing, and the museum
- * mugs, blankets and cushions), shown on the product page and stated in the
- * Merchant Center feeds (merchantFeed.ts) without touching a cart.
+ * mugs, blankets, cushions and socks), shown on the product page and stated
+ * in the Merchant Center feeds (merchantFeed.ts) without touching a cart.
  * Printful's Shopify app files these products into its own shipping
  * profiles, one flat rate per profile and destination zone (set from
  * Printful's USD rates, so the EUR amounts move a cent or two as the
@@ -36,6 +36,11 @@ export type ShippingFee = {
  * crewnecks; tees and long sleeves; caps; "light" pieces (beanies, totes,
  * activewear, cushion covers); mugs; blankets; cushions with an insert.
  * The rebuild quotes every product again and stops if a group splits.
+ *
+ * Museum socks (2026-12-04) are "light" before their first quote: Printful's
+ * app filed them in its profile #PF-FRG1042, whose flat rate in every zone
+ * is that of #PF-FRG42, the profile of the other light pieces (both read in
+ * Shopify Admin > Settings > Shipping and delivery).
  */
 export const PRINTFUL_SHIPPING_GROUPS = [
   'hoodie',
@@ -137,6 +142,8 @@ export function printfulShippingGroup(
     const filling = selectedOptions.find((o) => o.name === 'Filling')?.value;
     return filling === 'With insert' ? 'cushion-insert' : 'light';
   }
+  if (type === 'Socks')
+    return isPrintfulArtProduct(product.handle) ? 'light' : null;
   if (!isClothingProduct(product) || isQuietCurrentProduct(product.handle))
     return null;
   if (type === 'Hats') {

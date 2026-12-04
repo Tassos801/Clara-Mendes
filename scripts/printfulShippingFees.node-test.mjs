@@ -41,6 +41,7 @@ test('Printful pieces map to the shipping groups their profiles charge alike', (
     ['free-abyss-fitted-tank', 'Studio Top', 'light'],
     ['the-great-wave-off-kanagawa-mug', 'Mugs', 'mug'],
     ['houses-at-murnau-blanket', 'Blankets', 'blanket'],
+    ['the-great-wave-off-kanagawa-socks', 'Socks', 'light'],
   ];
   for (const [handle, type, group] of cases)
     assert.equal(printfulShippingGroup(garment(handle, type)), group, handle);
@@ -52,6 +53,8 @@ test('Printful pieces map to the shipping groups their profiles charge alike', (
   assert.equal(printfulShippingGroup(garment('great-wave-tough-case', 'Phone Cases')), null);
   assert.equal(printfulShippingGroup(garment('quiet-current-studio-tank', 'Studio Top')), null);
   assert.equal(printfulShippingGroup(garment('counter-diagonal-dress', 'Dresses')), null);
+  // Socks that are not a museum product Printful makes get none.
+  assert.equal(printfulShippingGroup(garment('some-other-socks', 'Socks')), null);
 });
 
 test('only products Printful makes get a mug, blanket or cushion group', () => {
