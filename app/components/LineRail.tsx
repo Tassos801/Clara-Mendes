@@ -104,12 +104,12 @@ const lineRailCss = `
   padding: clamp(28px, 4vw, 44px) clamp(16px, 2.5vw, 48px);
 }
 
-/* Sized so eleven prints fit one row from 1200px: 80px mounts there, 120px
-   from about 1820px. */
+/* Sized so twelve prints fit one row from 1200px, a desktop scrollbar
+   included: 80px mounts there, 120px from about 1820px. */
 .line-rail__list {
   --mount: clamp(80px, 6.6vw, 120px);
   display: flex;
-  gap: clamp(18px, 1.7vw, 36px);
+  gap: clamp(14px, 1.2vw, 36px);
   justify-content: center;
   list-style: none;
   margin: 0;
@@ -187,7 +187,7 @@ const lineRailCss = `
   }
 }
 
-/* Below 1200px eleven desktop prints no longer fit, so the row swipes. */
+/* Below 1200px twelve desktop prints no longer fit, so the row swipes. */
 @media (max-width: 1199px) {
   .line-rail {
     padding: 20px 0;

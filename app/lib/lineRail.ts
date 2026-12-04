@@ -1,5 +1,6 @@
 // Relative imports keep this module loadable by the plain-Node test runner.
 import pastelPots from '../../data/pastel-plant-pots.json' with {type: 'json'};
+import {releasedArtProductTypes} from './artProductCatalog.ts';
 import {publicArtists} from './artistShops.ts';
 import {BOOK_NOOKS_PATH, releasedBookNooks} from './bookNooks.ts';
 import {
@@ -20,6 +21,7 @@ export type LineRailEntry = {
     | 'blankets'
     | 'cushions'
     | 'mugs'
+    | 'socks'
     | 'artists'
     | 'clothing'
     | 'book-nooks'
@@ -38,6 +40,8 @@ export type LineRailGates = {
   artists?: number;
   /** Released nooks; defaults to releasedBookNooks().length. */
   bookNooks?: number;
+  /** Product types of the art products on sale; defaults to releasedArtProductTypes(). */
+  artProductTypes?: readonly string[];
   personalisedFlags?: Record<string, boolean>;
   productFlags?: Record<string, boolean>;
   /** The store date (YYYY-MM-DD) that picks the pictures; defaults to today. */
@@ -95,6 +99,13 @@ const PICTURES: Record<
     year: square('/images/line-rail/mugs.jpg'),
     christmas: square('/images/line-rail/mugs-christmas.jpg'),
   },
+  // Hokusai's Great Wave socks, the product photo of the pair laid flat.
+  // Socks launched on 4 Dec 2026, after the Christmas scenes were made, so
+  // the Christmas file is the same photo until a scene exists.
+  socks: {
+    year: square('/images/line-rail/socks.jpg'),
+    christmas: square('/images/line-rail/socks-christmas.jpg'),
+  },
   artists: {
     year: {
       image: {src: '/images/line-rail/artists.jpg', width: 450, height: 360},
@@ -149,6 +160,7 @@ const POT_HANDLES: readonly string[] = pastelPots.designs.map(
 export function lineRailEntries(gates: LineRailGates = {}): LineRailEntry[] {
   const artists = gates.artists ?? publicArtists().length;
   const bookNooks = gates.bookNooks ?? releasedBookNooks().length;
+  const artProductTypes = gates.artProductTypes ?? releasedArtProductTypes();
   const personalisedFlags =
     gates.personalisedFlags ?? PERSONALISED_RELEASE_FLAGS;
   const productFlags = gates.productFlags ?? PRODUCT_RELEASE_FLAGS;
@@ -200,6 +212,14 @@ export function lineRailEntries(gates: LineRailGates = {}): LineRailEntry[] {
           key: 'mugs',
           label: 'Mugs',
           href: '/collections/all?type=Mugs',
+        },
+      ],
+      [
+        artProductTypes.includes('Socks'),
+        {
+          key: 'socks',
+          label: 'Socks',
+          href: '/collections/all?type=Socks',
         },
       ],
       [

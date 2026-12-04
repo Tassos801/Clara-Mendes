@@ -27,6 +27,7 @@ const LABELS = [
   'Blankets',
   'Cushions',
   'Mugs',
+  'Socks',
   'Artists',
   'Clothing',
   'Book Nooks',
@@ -87,6 +88,15 @@ test('blankets, cushions and mugs open the shop filtered to their type', () => {
   ]);
 });
 
+test('socks open the shop filtered to Socks, right after mugs, while on sale', () => {
+  const entryKeys = keys(LINE_RAIL_ENTRIES);
+  const socks = LINE_RAIL_ENTRIES.find((entry) => entry.key === 'socks');
+  assert.equal(socks?.href, '/collections/all?type=Socks');
+  assert.equal(socks?.label, 'Socks');
+  assert.equal(entryKeys.indexOf('socks'), entryKeys.indexOf('mugs') + 1);
+  assert.ok(!keys(lineRailEntries({artProductTypes: []})).includes('socks'));
+});
+
 test('an unreleased line never appears', () => {
   assert.ok(!keys(lineRailEntries({artists: 0})).includes('artists'));
   assert.ok(!keys(lineRailEntries({bookNooks: 0})).includes('book-nooks'));
@@ -111,6 +121,7 @@ test('every line released gives the full rail in order', () => {
     'blankets',
     'cushions',
     'mugs',
+    'socks',
     'artists',
     'clothing',
     'book-nooks',
@@ -284,7 +295,7 @@ test('the Christmas pictures show 1 November to 6 January, then revert', async (
   for (const today of ['2026-10-31', '2027-01-07', '2027-01-15']) {
     const year = srcs(today);
     assert.ok(year.every((src) => !src.includes('christmas')), today);
-    assert.equal(year.length, 11);
+    assert.equal(year.length, 12);
     assert.equal(heroBackdropFor(today).large, '/images/backdrops/hero-interior.jpg');
   }
   // Every local picture exists in public/.

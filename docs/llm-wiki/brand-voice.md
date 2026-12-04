@@ -53,16 +53,20 @@ page, and the rail leads there. Design:
 
 `app/lib/lineRail.ts` lists the product lines as miniature mounted prints
 (square paper mounts, since 25 Nov 2026) under the hero
-(Prints, Gifts, Blankets, Cushions, Mugs, Artists, Clothing, Book Nooks,
-Cases, Your Sky, Pots), each with a link and a decorative picture (since 12
+(Prints, Gifts, Blankets, Cushions, Mugs, Socks, Artists, Clothing, Book
+Nooks, Cases, Your Sky, Pots), each with a link and a decorative picture (since 12
 Nov 2026 one set of square still lifes on a warm cream backdrop with small
 Christmas touches, made with the Codex image tool from our own product
 photos, 360 px JPEGs in `public/images/line-rail/`). Blankets, Cushions and
 Mugs (added 20 Nov 2026) open `/collections/all?type=<type>`, like Prints;
 their Christmas pictures are square crops of the museum products' cosy
-scenes, their year pictures crops of the plain product photos.
+scenes, their year pictures crops of the plain product photos. Socks
+(added 4 Dec 2026) open `/collections/all?type=Socks` and show while a sock
+is on sale (`releasedArtProductTypes()`); both their pictures are the flat
+product photo of the Great Wave pair, as no Christmas scene exists yet.
 `app/components/LineRail.tsx` renders them, one centred row from 1200px
-(80px rings there, 120px on wide screens) and a snap-scrolling row below,
+(80px rings there, 120px on wide screens; gap `clamp(14px, 1.2vw, 36px)` so
+twelve fit with a desktop scrollbar) and a snap-scrolling row below,
 with a thin scrollbar for a mouse. A line shows only
 when released, with the navigation's gates (`publicArtists`,
 `releasedBookNooks`, `PRODUCT_RELEASE_FLAGS`, `PERSONALISED_RELEASE_FLAGS`).
