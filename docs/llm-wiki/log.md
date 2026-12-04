@@ -3475,3 +3475,20 @@ the worn view of each) and answered "Yes, approve all six".
 - **Still open.** The Prodigi "Fulfil" switch off on the six products, the
   release itself and its publishing; all six stay `released: false`. After
   release: `npm run shipping-fees`, and the Merchant feed row.
+
+## 2026-12-04 — Line rail: the phone ring rolled back the same day
+
+The owner reported that the ring did not show on his phone. Reproduced in
+WebKit (Playwright, iPhone profile): the ring's stage is `position: sticky`
+inside the swipe box, and in WebKit it did not stick. It scrolled away
+with the track, so the band was empty on iPhones. Chromium was fine, and
+our checks before the release ran in Chromium only.
+
+- **Rollback.** `app/components/LineRail.tsx` and
+  `scripts/lineRail.node-test.mjs` are back at their state before #244 and
+  `app/lib/lineRailRing.ts` is removed. Every phone has the flat swipe row
+  again.
+- **Rule from this.** A change to phone layout or scrolling is checked in
+  WebKit as well as Chromium before release, and on the owner's own phone
+  through a preview link when it uses sticky, 3D or scroll snap.
+- **Next.** The ring returns after the sticky stage works in WebKit.

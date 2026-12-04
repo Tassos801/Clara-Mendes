@@ -68,6 +68,11 @@ when released, with the navigation's gates (`publicArtists`,
 `releasedBookNooks`, `PRODUCT_RELEASE_FLAGS`, `PERSONALISED_RELEASE_FLAGS`).
 Tests: `scripts/lineRail.node-test.mjs`.
 
+**Rolled back on 4 Dec 2026.** The phone ring below is not in the code
+at present: in WebKit its sticky stage scrolled away and the band was
+empty on iPhones (see the log). The text describes the build that returns
+once that is fixed.
+
 **Phone ring (4 Dec 2026).** On a touch phone (`LINE_RAIL_RING_QUERY`:
 under 768px, coarse pointer, no reduced-motion request) with six or more
 lines, `app/lib/lineRailRing.ts` turns the flat row into a ring the visitor
