@@ -73,7 +73,7 @@ test('socks come in M, L and XL on Printful 186, all from one file', () => {
   );
 });
 
-test('three collections sell the pair at one price; six works, none released', () => {
+test('three collections sell the pair at one price; six works, on sale since 2026-12-04', () => {
   for (const slug of [
     'floating-world',
     'line-and-colour',
@@ -94,8 +94,8 @@ test('three collections sell the pair at one price; six works, none released', (
     ],
   );
   for (const product of socks()) {
-    assert.equal(product.released, false, product.handle);
-    assert.equal(family.isArtProductOnSale(product), false, product.handle);
+    assert.equal(product.released, true, product.handle);
+    assert.equal(family.isArtProductOnSale(product), true, product.handle);
     assert.deepEqual(
       product.variants.map((variant) => [variant.key, variant.priceEUR]),
       [
@@ -289,13 +289,18 @@ test('the Draft input has one Size option and three variants at the pair price',
   assert.ok(input.tags.includes('Socks'));
 });
 
-test('once on sale, the page describes itself as crew socks in three sizes', () => {
-  assert.equal(museumProductFacts('the-great-wave-off-kanagawa-socks'), null);
-  const artProducts = structuredClone(family.ART_PRODUCT_CATALOG);
-  waveSocks(artProducts).released = true;
+test('on sale, the page describes itself as crew socks in three sizes', () => {
+  // A staged sock has no page facts: only a released one describes itself.
+  const staged = structuredClone(family.ART_PRODUCT_CATALOG);
+  waveSocks(staged).released = false;
+  assert.equal(
+    museumProductFacts('the-great-wave-off-kanagawa-socks', {
+      artProducts: staged,
+    }),
+    null,
+  );
   const description = museumMetaDescription(
     'the-great-wave-off-kanagawa-socks',
-    {artProducts},
   );
   assert.match(
     description,
