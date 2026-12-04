@@ -68,6 +68,7 @@ export default function Homepage() {
   const cart = useRouteLoaderData<typeof rootLoader>('root')?.cart;
   const navigate = useNavigate();
   const blurRef = useRef<HTMLDivElement | null>(null);
+  const sharpRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
   const headerRef = useRef<HTMLElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
@@ -155,7 +156,8 @@ export default function Homepage() {
       return;
     }
     const hero = heroRef.current;
-    if (!hero) return;
+    const sharp = sharpRef.current;
+    if (!hero || !sharp) return;
     setTouchSpot(true);
 
     const start = performance.now();
@@ -171,8 +173,10 @@ export default function Homepage() {
       }
       x += (target.x - x) * SPOTLIGHT_EASE;
       y += (target.y - y) * SPOTLIGHT_EASE;
-      hero.style.setProperty('--x', `${x.toFixed(2)}%`);
-      hero.style.setProperty('--y', `${y.toFixed(2)}%`);
+      // On the layer that uses them, not on the hero: a custom property
+      // on the hero restyles every element inside it on each frame.
+      sharp.style.setProperty('--x', `${x.toFixed(2)}%`);
+      sharp.style.setProperty('--y', `${y.toFixed(2)}%`);
       raf = requestAnimationFrame(tick);
     };
     const run = () => {
@@ -308,7 +312,7 @@ export default function Homepage() {
         data-touch-spot={touchSpot ? '' : undefined}
         aria-labelledby="home-title"
       >
-        <div className="hm-layer-sharp" />
+        <div ref={sharpRef} className="hm-layer-sharp" />
         <div ref={blurRef} className="hm-layer-blur" />
         <div className="hm-noise-overlay" />
         <div className="hm-vignette" />

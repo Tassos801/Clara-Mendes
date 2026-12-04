@@ -44,6 +44,12 @@ test('touch screens get the moving spotlight; reduced motion stays still', () =>
   assert.match(homepageSource, /spotlightDriftPoint\(now - start\)/);
   assert.match(homepageSource, /addEventListener\('touchmove', onTouch, \{passive: true\}\)/);
   assert.match(homepageSource, /\.home-root\[data-touch-spot\] \.hm-layer-sharp/);
+  // The position is written on the sharp layer, which is the only element
+  // that uses it. Written on the hero section, it made the browser restyle
+  // every element in the hero on each frame.
+  assert.ok(homepageSource.includes("sharp.style.setProperty('--x'"));
+  assert.ok(homepageSource.includes("sharp.style.setProperty('--y'"));
+  assert.ok(!homepageSource.includes('hero.style.setProperty('));
   // The touch effect returns early for a mouse or for reduced motion.
   const effect = homepageSource.slice(homepageSource.indexOf('Touch screens have no hover'));
   assert.match(effect.slice(0, 900), /\(hover: hover\) and \(pointer: fine\)'\)\.matches \|\|/);

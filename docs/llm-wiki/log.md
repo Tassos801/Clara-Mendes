@@ -3546,3 +3546,54 @@ The owner asked to add the socks to the Google Shopping feed.
   live page on its size at the feed's price.
 - **Open.** Merchant Center reads the rows at its next daily fetch; look
   at the 18 items' status there afterwards.
+
+## 2026-12-04 — Line rail: the phone ring again, with the WebKit fix
+
+The ring of #244 comes back with the cause of the empty band removed.
+
+- **Cause.** `.line-rail__sweep` was `width: max-content`. Chromium sized
+  it to the whole track (13,390px); WebKit sized it to one screen (390px),
+  so the sticky stage's containing block had no room and the stage
+  scrolled away with the track.
+- **Fix.** The script sets the track's length in px (`--rail-track`) and
+  the styles use it for the box's width and its one grid column.
+- **Proof before use.** After the first drawing the script checks that
+  the box scrolled to the middle turn, that the stage is pinned, and that
+  the front print is in the middle of the box. If not, it removes the ring
+  and the flat row stays. The entrance observer now watches the swipe box,
+  not the pinned stage.
+- **Checked.** 32 touch checks in Chromium; 13 checks in WebKit and in
+  Chromium (pinned stage, entrance, steps, wrap-round, tap, way back, a
+  simulated browser that cannot pin the stage, reduced motion, desktop).
+  Playwright's WebKit on Windows does not draw 3D depth, so the 3D look on
+  an iPhone is for the owner to confirm on a preview link.
+
+## 2026-12-04 — Homepage on phones: less work on each frame (ring and hero spotlight)
+
+The owner asked if the ring has an impact on speed. Measured on the
+production build with a phone profile in Chromium (ring on and off on the
+same build; "off" makes the ring's media query answer false).
+
+- **Page load.** No measurable difference with the ring: LCP, CLS and
+  blocking time are the same within the spread of the runs. The ring adds
+  about 5.6 kB (gzip) to the homepage (1.8 kB of styles in the HTML, 3.8 kB
+  in the home script) and loads one more rail picture at the start (about
+  18 kB). The whole page is about 860 kB in the test.
+- **While the ring turns.** The first build changed styles on all eleven
+  prints on each frame. Now the script leaves the prints at the back alone,
+  sets the sway on the drawn prints (it was on the list) and writes a tick
+  only when it changes.
+- **Hero spotlight (found on the way).** On touch screens the drift effect
+  in `app/routes/_index.tsx` wrote `--x` / `--y` on the hero section on each
+  frame, so the browser restyled every element in the hero on each frame
+  while the hero was on screen. The effect now writes them on
+  `.hm-layer-sharp`, the only element that uses them. Style work with the
+  page at rest fell from about 85–115 ms to about 22 ms in each second
+  (fast CPU). The look is the same.
+- **Frame rates in the test** (Chromium, headless; a guide, not a promise
+  for a given phone). Fast CPU: ring 59 fps, flat row 60. CPU four times
+  slower: ring 36 fps, flat row 57. Before these two changes: ring 22,
+  flat row 42–45.
+- **Tests.** `scripts/lineRail.node-test.mjs` ("leaves the prints at the
+  back alone") and `scripts/heroSpotlight.node-test.mjs` (the position is
+  set on the sharp layer).
