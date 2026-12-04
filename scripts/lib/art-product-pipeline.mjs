@@ -1078,6 +1078,11 @@ export function familyImageAlt(product, {collection, registry = ART_REGISTRY}) {
   return `${print.title} by ${artist.name} as ${/^[aeiou]/i.test(noun) ? 'an' : 'a'} ${product.family === 'phone-case' ? 'matte tough phone case, shown on iPhone 16 Pro' : noun}`;
 }
 
+/** Alt text of a product's scene image: the preview's, and how it is shown. */
+export function familySceneAlt(product, sources) {
+  return `${familyImageAlt(product, sources)}, ${FAMILY_SPECS[product.family].sceneAlt ?? 'in a room'}`;
+}
+
 /** Where a product's scene (a supplier photo template with its file) lives. */
 export function familyScenePath(product) {
   return `${product.collection}/${product.family}/scene/${product.handle}.jpg`;

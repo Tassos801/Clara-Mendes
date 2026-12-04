@@ -3492,3 +3492,29 @@ our checks before the release ran in Chromium only.
   WebKit as well as Chromium before release, and on the owner's own phone
   through a preview link when it uses sticky, 3D or scroll snap.
 - **Next.** The ring returns after the sticky stage works in WebKit.
+
+## 2026-12-04 — Art socks released (six products)
+
+The owner said "Yes, release".
+
+- **Prodigi.** "Fulfil this item with Prodigi" switched off on the six sock
+  listings (they arrive on, like every new Shopify product); a fresh reload
+  shows all six "Not fulfilled by Prodigi".
+- **Shopify.** `release … --family socks --apply` for Floating World, Line
+  and Colour and Museum Masterpieces: the six products are Active, their
+  variants untracked, the pending tags removed. Published by hand to
+  "Clara Mendes" and "Clara Mendes Headless" (the token cannot read
+  publications), then the release re-run wrote `released: true`.
+- **`llms.txt`.** A product type made for only some of a collection's or an
+  artist's works now says for how many ("socks (two of them)"), so no line
+  reads as if every work came as socks (`labelWithShare` in
+  `app/lib/llmsTxt.ts`). The same rule now qualifies older lines where a
+  type was already partial (Hokusai's Red Fuji has no art print).
+- **Tests.** The tests that pin what is on sale (types, counts, listing
+  order, artist families, meta leads) include the socks.
+- **Second photo's alt text.** A family can say how its scene shows the
+  product (`sceneAlt` in `FAMILY_SPECS`; "in a room" when not given). Socks
+  are shown worn, so their second photo reads "…as a pair of socks, worn";
+  the six live photos were changed to match (`productUpdateMedia`).
+- **Open.** `verify … --families` and the live check after this deploys;
+  `npm run shipping-fees`; the Merchant feed row for socks.

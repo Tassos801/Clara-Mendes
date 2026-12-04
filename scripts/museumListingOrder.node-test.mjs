@@ -34,10 +34,13 @@ const FAMILIES = [
   'cushion',
   'blanket',
 ];
+/** The one Floating World work that also comes as socks (2026-12-04). */
+const SOCKS = ['the-great-wave-off-kanagawa-socks'];
 /** Expected listing: every type in order, each in artwork sequence. */
-const MUSEUM_ORDER = FAMILIES.flatMap((family) =>
-  SEQUENCE.map((slug) => `${slug}-${family}`),
-);
+const MUSEUM_ORDER = [
+  ...FAMILIES.flatMap((family) => SEQUENCE.map((slug) => `${slug}-${family}`)),
+  ...SOCKS,
+];
 
 /**
  * Shopify lists newest first: the release created prints, then families.
@@ -59,7 +62,7 @@ const FLOATING_WORLD_ONLY = {collections: [FLOATING_WORLD]};
 
 const product = (handle) => ({handle});
 
-test('the catalogs rank all 120 Floating World products, prints first', () => {
+test('the catalogs rank all 121 Floating World products, prints first', () => {
   const ranks = museumListingRanks();
   for (const handle of MUSEUM_ORDER) assert.ok(ranks.has(handle), handle);
   assert.ok(!ranks.has('quiet-form-i-art-print'));
@@ -76,9 +79,10 @@ test('the catalogs rank all 120 Floating World products, prints first', () => {
   );
   assert.equal(sorted[10], 'the-great-wave-off-kanagawa-framed-print');
   assert.equal(
-    sorted.at(-1),
+    sorted.at(-2),
     'sudden-shower-over-shin-ohashi-bridge-and-atake-blanket',
   );
+  assert.equal(sorted.at(-1), 'the-great-wave-off-kanagawa-socks');
   // Products the catalogs do not rank keep their order after the ranked.
   assert.deepEqual(
     sortMuseumProducts(
@@ -154,15 +158,19 @@ test('artist shops list museum works by type, then artwork sequence', () => {
       'the-great-wave-off-kanagawa-quote-blanket',
     ],
   };
-  const expected = FAMILIES.flatMap((family) => [
-    ...SEQUENCE.map((slug) => `${slug}-${family}`),
-    ...(later[family] ?? []),
-  ]).filter((handle) => hokusai.some((entry) => entry.handle === handle));
+  const expected = [
+    ...FAMILIES.flatMap((family) => [
+      ...SEQUENCE.map((slug) => `${slug}-${family}`),
+      ...(later[family] ?? []),
+    ]),
+    ...SOCKS,
+  ].filter((handle) => hokusai.some((entry) => entry.handle === handle));
   for (const handles of Object.values(later))
     for (const handle of handles) assert.ok(expected.includes(handle), handle);
-  // Six Floating World works as seven types, and the four later products:
-  // no card, postcard, hanger, acrylic or metal print since 2026-12-02.
-  assert.equal(expected.length, 6 * 7 + 4);
+  // Six Floating World works as seven types, the four later products and
+  // the Great Wave socks: no card, postcard, hanger, acrylic or metal print
+  // since 2026-12-02.
+  assert.equal(expected.length, 6 * 7 + 4 + 1);
   assert.ok(
     !expected.some((handle) =>
       /-(greeting-card|postcard|hanger-print|acrylic-print|metal-print)$/.test(

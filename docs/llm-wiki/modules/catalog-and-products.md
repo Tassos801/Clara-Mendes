@@ -887,10 +887,10 @@ Sources: `app/lib/artProductCatalog.ts`, `app/lib/retiredProducts.ts`,
 `app/lib/catalogFilters.ts`, `app/lib/merchantFeed.ts`,
 `scripts/lib/art-product-pipeline.mjs`, `data/art-product-catalog.json`.
 
-## 2026-12-04 - Socks: a family that prints a detail (staged, unreleased)
+## 2026-12-04 - Socks: a family that prints a detail (released 2026-12-04)
 
-The owner asked for art socks at EUR 35.00 a pair. Six are staged as hidden
-Drafts and none is released:
+The owner asked for art socks at EUR 35.00 a pair. Six were staged as hidden
+Drafts, approved by the owner and released the same day:
 `the-great-wave-off-kanagawa-socks` (Floating World),
 `improvisation-no-30-cannons-socks` and
 `composition-with-red-yellow-and-blue-socks` (Line and Colour),

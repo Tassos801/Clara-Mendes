@@ -211,6 +211,11 @@ export type ArtFamilySpec = {
    * owner's own approval (ArtFamilyConfig.detailApprovals).
    */
   detail?: boolean;
+  /**
+   * How the scene (the gallery's second image) shows the product, added to
+   * its alt text. "in a room" when not given; socks are shown worn.
+   */
+  sceneAlt?: string;
   seoSuffix: string;
   shippingReach: ShippingReach;
 };
@@ -858,6 +863,7 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
     tags: ['Socks'],
     noun: 'pair of socks',
     reproduction: DETAIL_REPRODUCTION,
+    sceneAlt: 'worn',
     bullets: [
       'Crew socks with a detail of the work printed along the leg; the foot is black',
       '60% nylon, 22% cotton, 18% spandex, with a ribbed leg and a cushioned sole',

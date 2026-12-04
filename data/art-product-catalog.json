@@ -7334,11 +7334,11 @@
       "artworkId": "met-39799",
       "title": "The Great Wave off Kanagawa Socks",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"m","option":"M (EU 38–41)","sku":"CM-FW-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146984","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"l","option":"L (EU 42–45)","sku":"CM-FW-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146985","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-FW-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146986","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-FW-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146984","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-FW-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146985","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-FW-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133","printfulSyncProductId":"503403981","printfulSyncVariantId":"5688146986","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -11740,11 +11740,11 @@
       "artworkId": "aic-8991",
       "title": "Improvisation No. 30 (Cannons) Socks",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"m","option":"M (EU 38–41)","sku":"CM-LC-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147076","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"l","option":"L (EU 42–45)","sku":"CM-LC-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147077","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-LC-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147078","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-LC-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147076","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-LC-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147077","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-LC-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5","printfulSyncProductId":"503404050","printfulSyncVariantId":"5688147078","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -11793,11 +11793,11 @@
       "artworkId": "cma-1967.215",
       "title": "Composition with Red, Yellow, and Blue Socks",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"m","option":"M (EU 38–41)","sku":"CM-LC-06-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147082","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"l","option":"L (EU 42–45)","sku":"CM-LC-06-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147083","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-LC-06-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147084","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-LC-06-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147082","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-LC-06-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147083","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-LC-06-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb","printfulSyncProductId":"503404054","printfulSyncVariantId":"5688147084","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14906,11 +14906,11 @@
       "artworkId": "getty-90.PA.20",
       "title": "Irises Socks",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147136","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147137","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147138","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-01-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147136","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-01-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147137","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-01-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a","printfulSyncProductId":"503404082","printfulSyncVariantId":"5688147138","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -14959,11 +14959,11 @@
       "artworkId": "cma-1937.696",
       "title": "Strawberry Thief Socks",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-06-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147143","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-06-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147144","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-06-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147145","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-06-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147143","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-06-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147144","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-06-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6","printfulSyncProductId":"503404087","printfulSyncVariantId":"5688147145","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,
@@ -15012,11 +15012,11 @@
       "artworkId": "cma-1960.81",
       "title": "Water Lilies (Agapanthus) Socks",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-08-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147171","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-08-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147172","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
-        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-08-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147173","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
+        {"key":"m","option":"M (EU 38–41)","sku":"CM-MM-08-SOCK-M","priceEUR":"35.00","providerSku":"7290","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147171","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"l","option":"L (EU 42–45)","sku":"CM-MM-08-SOCK-L","priceEUR":"35.00","providerSku":"7291","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147172","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}},
+        {"key":"xl","option":"XL (EU 46–49)","sku":"CM-MM-08-SOCK-XL","priceEUR":"35.00","providerSku":"7292","file":"socks","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028","printfulSyncProductId":"503404102","printfulSyncVariantId":"5688147173","verified":true,"verifiedAt":"2026-12-04","note":"Printful file matched by md5"}}
       ],
       "assets": {
         "box": null,

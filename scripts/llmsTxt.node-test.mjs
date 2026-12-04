@@ -60,10 +60,10 @@ test('every museum product family on sale is listed with an example product', ()
       .filter((product) => isArtProductOnSale(product))
       .map((product) => product.family),
   );
-  // Framed prints, canvas, phone cases, mugs, cushions and blankets.
+  // Framed prints, canvas, phone cases, mugs, cushions, blankets and socks.
   assert.deepEqual(
     [...released].sort(),
-    ['blanket', 'canvas', 'cushion', 'framed-print', 'phone-case', 'printful-mug'],
+    ['blanket', 'canvas', 'cushion', 'framed-print', 'phone-case', 'printful-mug', 'socks'],
   );
   const families = releasedMuseumFamilies();
   for (const family of released) {
@@ -106,14 +106,16 @@ test('the formats retired on 2026-12-02 are not offered anywhere in llms.txt', (
     );
   assert.ok(!text.includes('/products/fine-art-greeting-card'));
   assert.ok(!text.includes('/products/fine-art-postcard'));
-  // The collection and artist lines list only what is left.
+  // The collection and artist lines list only what is left (and, since
+  // 2026-12-04, the socks). A type made for some of the works says for how
+  // many, so no line reads as if every work came as socks.
   assert.match(
     text,
-    /Early twentieth-century paintings by Kandinsky and Mondrian; ten works as\n {2}cushions and throw blankets\./,
+    /Early twentieth-century paintings by Kandinsky and Mondrian; ten works as\n {2}cushions, throw blankets \(eight of them\) and socks \(two of them\)\./,
   );
   assert.match(
     text,
-    /\[Vasily Kandinsky\]\([^)]+\) \([^)]+\): five works as\n {2}cushions and throw blankets\./,
+    /\[Vasily Kandinsky\]\([^)]+\) \([^)]+\): five works as\n {2}cushions, throw blankets \(four of them\) and socks \(one of them\)\./,
   );
   // A family comes back with one data change: its retired record removed.
   const artProducts = structuredClone(ART_PRODUCT_CATALOG);
