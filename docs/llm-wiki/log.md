@@ -3492,3 +3492,24 @@ our checks before the release ran in Chromium only.
   WebKit as well as Chromium before release, and on the owner's own phone
   through a preview link when it uses sticky, 3D or scroll snap.
 - **Next.** The ring returns after the sticky stage works in WebKit.
+
+## 2026-12-04 — Line rail: the phone ring again, with the WebKit fix
+
+The ring of #244 comes back with the cause of the empty band removed.
+
+- **Cause.** `.line-rail__sweep` was `width: max-content`. Chromium sized
+  it to the whole track (13,390px); WebKit sized it to one screen (390px),
+  so the sticky stage's containing block had no room and the stage
+  scrolled away with the track.
+- **Fix.** The script sets the track's length in px (`--rail-track`) and
+  the styles use it for the box's width and its one grid column.
+- **Proof before use.** After the first drawing the script checks that
+  the box scrolled to the middle turn, that the stage is pinned, and that
+  the front print is in the middle of the box. If not, it removes the ring
+  and the flat row stays. The entrance observer now watches the swipe box,
+  not the pinned stage.
+- **Checked.** 32 touch checks in Chromium; 13 checks in WebKit and in
+  Chromium (pinned stage, entrance, steps, wrap-round, tap, way back, a
+  simulated browser that cannot pin the stage, reduced motion, desktop).
+  Playwright's WebKit on Windows does not draw 3D depth, so the 3D look on
+  an iPhone is for the owner to confirm on a preview link.

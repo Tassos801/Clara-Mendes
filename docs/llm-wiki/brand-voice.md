@@ -68,11 +68,6 @@ when released, with the navigation's gates (`publicArtists`,
 `releasedBookNooks`, `PRODUCT_RELEASE_FLAGS`, `PERSONALISED_RELEASE_FLAGS`).
 Tests: `scripts/lineRail.node-test.mjs`.
 
-**Rolled back on 4 Dec 2026.** The phone ring below is not in the code
-at present: in WebKit its sticky stage scrolled away and the band was
-empty on iPhones (see the log). The text describes the build that returns
-once that is fixed.
-
 **Phone ring (4 Dec 2026).** On a touch phone (`LINE_RAIL_RING_QUERY`:
 under 768px, coarse pointer, no reduced-motion request) with six or more
 lines, `app/lib/lineRailRing.ts` turns the flat row into a ring the visitor
@@ -93,6 +88,14 @@ the journal's cover ring drifts, this one moves only under a finger.
   spring swings them back; a row of ticks shows which line is in front.
   The script sets `--face`, `--side`, `--pop`, `--lean` and `--on`; the
   look is CSS in `LineRail.tsx`.
+- **Proof before use.** The first release (#244) left an empty band on
+  iPhones and was rolled back the same day (#247): the track's width was
+  `max-content`, WebKit made it one screen wide, and the pinned stage
+  scrolled away. Now the script sets the track's length in px
+  (`--rail-track`), and before the ring is used it checks three things:
+  the box scrolled to the middle turn, the stage is pinned at the box's
+  left edge, and the front print is in the middle of the box. If one
+  fails, the script removes the ring and the flat row stays.
 - **Fallbacks.** The server markup is the flat row and the ring's wrappers
   are `display: contents` until the script adds `.is-ring`. No JavaScript,
   reduced motion, tablets, desktops and mouse pointers keep the flat row.
@@ -102,8 +105,11 @@ the journal's cover ring drifts, this one moves only under a finger.
   for the way back from a line, and that the entrance has played
   (`cm:line-rail:met`).
 - **Not checked by the tests.** Real touch behaviour (swipe, fling, tap,
-  wrap-round) needs a browser with touch events; iOS Safari needs a real
-  iPhone.
+  wrap-round) needs a browser with touch events. Check phone layout and
+  scrolling in WebKit as well as Chromium (Playwright has both). The
+  Windows build of Playwright's WebKit does not draw 3D depth, so the 3D
+  look on iOS Safari still needs a real iPhone: the owner tries a preview
+  link before a release.
 
 ## The collection so far
 

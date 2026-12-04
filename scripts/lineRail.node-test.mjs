@@ -5,6 +5,16 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {SKY_PRODUCT_HANDLE} from '../app/lib/catalogFilters.ts';
 import {lineRailEntries} from '../app/lib/lineRail.ts';
+import {
+  LINE_RAIL_RING_MIN,
+  LINE_RAIL_RING_QUERY,
+  LINE_RAIL_RING_TURNS,
+  facingOpacity,
+  frontPop,
+  homeSlot,
+  nearestSlot,
+  ringGeometry,
+} from '../app/lib/lineRailRing.ts';
 
 const LINE_RAIL_ENTRIES = lineRailEntries();
 import {TOUGH_CASE_HANDLE} from '../app/lib/toughCase.ts';
@@ -126,6 +136,120 @@ test('the rail component swipes on phones and names links by label', () => {
   assert.match(source, /aria-label="Shop by line"/);
   assert.match(source, /suppressHydrationWarning/);
   assert.match(source, /loading=\{index < 2 \? 'eager' : 'lazy'\}/);
+});
+
+test('the phone ring is an upgrade: the flat row is the markup and the fallback', () => {
+  const component = readFileSync(
+    path.join(ROOT, 'app/components/LineRail.tsx'),
+    'utf8',
+  );
+  const ring = readFileSync(
+    path.join(ROOT, 'app/lib/lineRailRing.ts'),
+    'utf8',
+  );
+  // Touch phones that have not asked for less motion, and nothing else.
+  assert.equal(
+    LINE_RAIL_RING_QUERY,
+    '(max-width: 767px) and (pointer: coarse) and (prefers-reduced-motion: no-preference)',
+  );
+  // The band reserves the ring's height under the same query, before the
+  // script runs, so the page below it does not jump.
+  assert.ok(component.includes(`@media ${LINE_RAIL_RING_QUERY} {`));
+  assert.match(component, /min-height: calc\(var\(--ring-mount\) \+ 120px\)/);
+  // Without the script's class the ring's wrappers have no boxes.
+  assert.match(
+    component,
+    /\.line-rail__turn,\s*\.line-rail__sweep,\s*\.line-rail__stage \{\s*display: contents;/,
+  );
+  assert.match(component, /window\.matchMedia\(LINE_RAIL_RING_QUERY\)/);
+  assert.match(component, /count < LINE_RAIL_RING_MIN/);
+  // The swipe is the browser's own scroll; the ring is pinned over it.
+  assert.match(component, /\.line-rail__turn\.is-ring \{[^}]*overflow-x: auto;[^}]*scroll-snap-type: x mandatory;/);
+  assert.match(component, /position: sticky;/);
+  // Nothing turns the ring on a timer, and the helpers load in plain Node.
+  assert.doesNotMatch(ring, /setInterval/);
+  assert.doesNotMatch(ring, /^import /m);
+  assert.match(ring, /classList\.remove\('is-ring', 'is-waiting'\)/);
+});
+
+test('the phone ring cannot leave an empty band', () => {
+  const component = readFileSync(
+    path.join(ROOT, 'app/components/LineRail.tsx'),
+    'utf8',
+  );
+  const ring = readFileSync(
+    path.join(ROOT, 'app/lib/lineRailRing.ts'),
+    'utf8',
+  );
+  // The track's length is given in px. With max-content WebKit made the
+  // track one screen wide, the pinned stage scrolled away, and iPhones
+  // showed an empty band (4 Dec 2026).
+  assert.ok(!component.includes('width: max-content'));
+  assert.ok(component.includes('width: var(--rail-track);'));
+  assert.ok(ring.includes("setProperty('--rail-track', `${slots * stepPx}px`)"));
+  // Before the ring is used it proves that the box scrolled, the stage is
+  // pinned and the front print can be seen; otherwise the flat row stays.
+  const proof = ring.indexOf('if (!scrolled || !pinned || !seen) {');
+  assert.ok(proof > 0);
+  assert.match(ring.slice(proof, proof + 90), /stop\(\);\s*return stop;/);
+  // The proof runs before any listener is added and before the ring hides
+  // itself for its entrance.
+  assert.ok(proof < ring.indexOf("addEventListener('scroll'"));
+  assert.ok(proof < ring.indexOf("classList.add('is-waiting')"));
+  // The entrance watches the swipe box, a plain block, not the pinned stage.
+  assert.ok(ring.includes('watcher.observe(turn)'));
+});
+
+test('ring geometry: neighbours never overlap and one swipe step is one print', () => {
+  assert.deepEqual(ringGeometry(11, 112), {
+    radius: 228,
+    stepDeg: 360 / 11,
+    stepPx: 130,
+  });
+  for (let count = LINE_RAIL_RING_MIN; count <= 14; count++) {
+    for (const width of [96, 104, 112]) {
+      const {radius, stepDeg, stepPx} = ringGeometry(count, width);
+      // The prints are the sides of a regular polygon round the cylinder.
+      const side = 2 * radius * Math.tan(Math.PI / count);
+      assert.ok(side >= width + 20, `${count} prints of ${width}px`);
+      assert.ok(Math.abs(stepDeg * count - 360) < 1e-9);
+      // The arc between two prints, so the front print follows the finger.
+      assert.ok(Math.abs(stepPx - (2 * Math.PI * radius) / count) <= 0.5);
+    }
+  }
+});
+
+test('ring light: front and neighbours solid, the back half not drawn, one print grows', () => {
+  const neighbour = Math.cos((2 * Math.PI) / 11);
+  const second = Math.cos((4 * Math.PI) / 11);
+  const halfway = Math.cos(Math.PI / 11);
+  assert.equal(facingOpacity(1), 1);
+  assert.equal(facingOpacity(neighbour), 1);
+  assert.ok(facingOpacity(second) > 0.4 && facingOpacity(second) < 0.8);
+  assert.equal(facingOpacity(0), 0);
+  assert.equal(facingOpacity(-1), 0);
+  assert.equal(frontPop(1), 1);
+  assert.ok(frontPop(neighbour) < 0.01, 'a neighbour at rest keeps its size');
+  assert.equal(frontPop(second), 0);
+  // Between two prints both are most of the way out: the front is never empty.
+  assert.ok(frontPop(halfway) > 0.75);
+});
+
+test('ring track: the shortest way round, and rest in the middle turn', () => {
+  const middle = Math.floor(LINE_RAIL_RING_TURNS / 2) * 11;
+  assert.equal(nearestSlot(44, 0, 11), 44);
+  assert.equal(nearestSlot(44, 1, 11), 45);
+  assert.equal(nearestSlot(44, 10, 11), 43, 'Pots is one step back from Prints');
+  assert.equal(nearestSlot(54, 0, 11), 55);
+  assert.equal(nearestSlot(47, 9, 11), 42);
+  for (let slot = 0; slot < LINE_RAIL_RING_TURNS * 11; slot++) {
+    const home = homeSlot(slot, 11);
+    assert.ok(home >= middle && home < middle + 11);
+    assert.equal(home % 11, slot % 11, 'the same print stays in front');
+  }
+  // At least three turns of track on each side of the resting turn.
+  assert.ok(middle >= 3 * 11);
+  assert.ok(LINE_RAIL_RING_TURNS * 11 - (middle + 11) >= 3 * 11);
 });
 
 test('the Christmas pictures show 1 November to 6 January, then revert', async () => {
