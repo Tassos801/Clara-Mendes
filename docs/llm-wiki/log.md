@@ -3421,5 +3421,10 @@ After the first version he asked for it to be livelier and better looking.
   Chromium (iPhone 13 profile) passed 32 checks: entrance, swipe, fling,
   wrap-round, tap, way back, keyboard focus, rotation, 320px, and the five
   fallbacks.
-- **Open.** Not tried on a real iPhone (Safari: sticky stage, 3D and scroll
-  snap together). The branch is a preview for the owner; it is not merged.
+- **Preview, then release.** The branch went up as an Oxygen preview
+  first (no pull request, so nothing could merge). The same 32 checks
+  passed on a local production build and on the hosted preview. The owner
+  asked for it to go live the same day.
+- **Open.** Our checks ran in Chromium with touch events. iOS Safari
+  (sticky stage, 3D and scroll snap together) was not checked by us on a
+  real iPhone.
