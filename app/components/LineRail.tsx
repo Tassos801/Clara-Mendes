@@ -1,45 +1,99 @@
+import {useEffect, useRef} from 'react';
 import {Link} from 'react-router';
 import type {LineRailEntry} from '~/lib/lineRail';
+import {
+  LINE_RAIL_RING_MIN,
+  LINE_RAIL_RING_QUERY,
+  startLineRailRing,
+} from '~/lib/lineRailRing';
 
 /**
  * The product lines as a row of miniature mounted prints under the homepage
- * hero: one centred row on desktop, a swipe row on phones and tablets whose
- * last visible print is cut at the edge so the row reads as scrollable. Each
- * link is named by its label, so the photo in the mount is decorative.
+ * hero: one centred row on desktop, a swipe row on tablets and narrow
+ * windows whose last visible print is cut at the edge so the row reads as
+ * scrollable, and on phones a ring the visitor turns by swiping
+ * (lineRailRing.ts). Each link is named by its label, so the photo in the
+ * mount is decorative.
  */
 export function LineRail({entries}: {entries: readonly LineRailEntry[]}) {
-  if (!entries.length) return null;
+  const turnRef = useRef<HTMLDivElement | null>(null);
+  const count = entries.length;
+
+  // The server sends the flat row. A phone swaps it for the ring after
+  // hydration and gets the row back if it stops being one (a rotated
+  // screen, a mouse plugged in, reduced motion switched on).
+  useEffect(() => {
+    const turn = turnRef.current;
+    const band = turn?.parentElement;
+    if (!turn || !band || count < LINE_RAIL_RING_MIN) return;
+
+    const phone = window.matchMedia(LINE_RAIL_RING_QUERY);
+    let stop: (() => void) | null = null;
+    let width = 0;
+
+    const sync = () => {
+      stop?.();
+      stop = phone.matches ? startLineRailRing(turn) : null;
+      width = band.clientWidth;
+    };
+
+    // The ring is measured in px, so a new width builds it again.
+    const resized = new ResizeObserver(() => {
+      if (stop && band.clientWidth !== width) sync();
+    });
+
+    sync();
+    phone.addEventListener('change', sync);
+    resized.observe(band);
+
+    return () => {
+      phone.removeEventListener('change', sync);
+      resized.disconnect();
+      stop?.();
+    };
+  }, [count]);
+
+  if (!count) return null;
 
   return (
     <nav aria-label="Shop by line" className="line-rail">
       <style suppressHydrationWarning>{lineRailCss}</style>
-      <ul className="line-rail__list">
-        {entries.map((entry, index) => (
-          <li className="line-rail__item" key={entry.key}>
-            <Link className="line-rail__link" prefetch="intent" to={entry.href}>
-              <span className="line-rail__mount">
-                {/* The window clips the hover zoom inside the paper inset. */}
-                <span className="line-rail__window">
-                  <img
-                    alt=""
-                    decoding="async"
-                    height={entry.image.height}
-                    loading={index < 2 ? 'eager' : 'lazy'}
-                    src={entry.image.src}
-                    style={
-                      entry.objectPosition
-                        ? {objectPosition: entry.objectPosition}
-                        : undefined
-                    }
-                    width={entry.image.width}
-                  />
-                </span>
-              </span>
-              <span className="line-rail__label">{entry.label}</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/* turn, sweep and stage are boxes only while the phone ring runs. */}
+      <div className="line-rail__turn" ref={turnRef}>
+        <div className="line-rail__sweep">
+          <div className="line-rail__stage">
+            <ul className="line-rail__list">
+              {entries.map((entry, index) => (
+                <li className="line-rail__item" key={entry.key}>
+                  <Link className="line-rail__link" prefetch="intent" to={entry.href}>
+                    <span className="line-rail__mount">
+                      {/* The window clips the hover zoom inside the paper inset. */}
+                      <span className="line-rail__window">
+                        <img
+                          alt=""
+                          decoding="async"
+                          height={entry.image.height}
+                          loading={index < 2 ? 'eager' : 'lazy'}
+                          src={entry.image.src}
+                          style={
+                            entry.objectPosition
+                              ? {objectPosition: entry.objectPosition}
+                              : undefined
+                          }
+                          width={entry.image.width}
+                        />
+                      </span>
+                    </span>
+                    <span className="line-rail__label">{entry.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* The swipe track; lineRailRing.ts fills it with snap stops. */}
+          <div aria-hidden="true" className="line-rail__stops" />
+        </div>
+      </div>
     </nav>
   );
 }
@@ -189,6 +243,189 @@ const lineRailCss = `
     background: var(--color-clay);
     border-radius: 3px;
   }
+}
+
+/* The ring's wrappers have no boxes of their own in the flat row. */
+.line-rail__turn,
+.line-rail__sweep,
+.line-rail__stage {
+  display: contents;
+}
+
+.line-rail__stops {
+  display: none;
+}
+
+/* Phones (the query of LINE_RAIL_RING_QUERY): the band is as tall as the
+   ring before the ring starts, so nothing below it moves when it does.
+   --ring-mount keeps both neighbours of the front print inside a 320px
+   screen. */
+@media (max-width: 767px) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  .line-rail {
+    --ring-mount: clamp(96px, 30vw, 112px);
+    min-height: calc(var(--ring-mount) + 120px);
+  }
+}
+
+/* The ring (lineRailRing.ts sets .is-ring, --rail-w and --rail-step). The
+   wrapper is the swipe box: its only real width is the empty track. */
+.line-rail__turn.is-ring {
+  display: block;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.line-rail__turn.is-ring::-webkit-scrollbar {
+  display: none;
+}
+
+/* Stage and track share one grid cell, so the stage lies over the track. */
+.line-rail__turn.is-ring .line-rail__sweep {
+  display: grid;
+  width: max-content;
+}
+
+/* Pinned to the box's left edge for the whole length of the track. The
+   prints at the screen's edges melt into the band instead of being cut. */
+.line-rail__turn.is-ring .line-rail__stage {
+  display: block;
+  grid-area: 1 / 1;
+  height: calc(var(--ring-mount, 112px) + 80px);
+  justify-self: start;
+  left: 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 30px, #000 calc(100% - 30px), transparent);
+  overflow: hidden;
+  perspective: 720px;
+  perspective-origin: 50% 38%;
+  position: sticky;
+  transition: opacity 700ms ease, transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  width: var(--rail-w);
+  z-index: 1;
+}
+
+/* Before its entrance the ring waits out of sight. The stage fades, never
+   the list: opacity on the list would flatten its 3D scene. */
+.line-rail__turn.is-ring.is-waiting .line-rail__stage {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: none;
+}
+
+/* A pool of light on the band behind the front print. */
+.line-rail__turn.is-ring .line-rail__stage::before {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0));
+  content: "";
+  height: 210px;
+  left: 50%;
+  margin-left: -150px;
+  pointer-events: none;
+  position: absolute;
+  top: -26px;
+  width: 300px;
+}
+
+/* overflow must be visible: a scroll box cannot hold a 3D scene. */
+.line-rail__turn.is-ring .line-rail__list {
+  --mount: var(--ring-mount, 112px);
+  display: block;
+  height: 100%;
+  overflow: visible;
+  padding: 0;
+  position: relative;
+  scroll-snap-type: none;
+  transform-style: preserve-3d;
+}
+
+.line-rail__turn.is-ring .line-rail__item {
+  left: 50%;
+  margin: 0 0 0 calc(var(--mount) / -2);
+  padding: 0;
+  position: absolute;
+  scroll-snap-align: none;
+  top: 20px;
+  width: var(--mount);
+}
+
+/* The prints hang from a point above the mount: --lean swings them when
+   the ring is turned fast (lineRailRing.ts). */
+.line-rail__turn.is-ring .line-rail__link {
+  align-items: center;
+  gap: 10px;
+  transform: rotate(var(--lean, 0deg));
+  transform-origin: 50% -30px;
+}
+
+/* --pop is 1 on the front print and 0 on the others; --face is 1 on a
+   print seen head-on and falls to 0 as it turns side-on. The front print
+   takes the clay rule and a deeper shadow. The selector outweighs the
+   touch rule below that resets the border after a tap. */
+.line-rail__turn.is-ring .line-rail__item .line-rail__link .line-rail__mount {
+  border-color: color-mix(in srgb, var(--color-clay) calc(var(--pop, 0) * 100%), var(--color-soft));
+  box-shadow: 0 calc(6px + 10px * var(--pop, 0)) calc(14px + 14px * var(--pop, 0)) -8px
+    rgb(58 44 30 / calc(0.16 + 0.22 * var(--pop, 0)));
+  position: relative;
+  transition: none;
+}
+
+/* A print turned away takes less light. */
+.line-rail__turn.is-ring .line-rail__mount::after {
+  background: rgb(46 36 26 / calc((1 - var(--face, 1)) * 0.4));
+  content: "";
+  inset: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+/* The picture sits a little behind its mount: it is cut 12% larger and
+   slides against the turn (--side runs from -1 at the left to 1 at the
+   right). The selector outweighs the hover rules. */
+.line-rail__turn.is-ring .line-rail__item .line-rail__window img {
+  transform: scale(1.12) translateX(calc(var(--side, 0) * -5%));
+  transition: none;
+}
+
+/* The front print's name is full size and solid, its neighbours' names a
+   step smaller and lighter. The two prints at the edges, seen almost
+   side-on, keep their picture and lose their squeezed label. */
+.line-rail__turn.is-ring .line-rail__label {
+  opacity: clamp(0, calc((var(--face, 1) - 0.5) * 2.2), 1);
+  transform: translateY(calc((1 - var(--pop, 0)) * -2px)) scale(calc(0.9 + 0.12 * var(--pop, 0)));
+  transform-origin: 50% 0;
+}
+
+/* One tick for each line; the long one is the line in front (--on). */
+.line-rail__ticks {
+  bottom: 9px;
+  display: flex;
+  gap: 5px;
+  justify-content: center;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+}
+
+.line-rail__tick {
+  background: var(--color-ink);
+  border-radius: 2px;
+  height: 3px;
+  opacity: calc(0.16 + 0.64 * var(--on, 0));
+  width: calc(4px + 14px * var(--on, 0));
+}
+
+.line-rail__turn.is-ring .line-rail__stops {
+  display: flex;
+  grid-area: 1 / 1;
+}
+
+.line-rail__stop {
+  flex: 0 0 var(--rail-step);
+  height: 1px;
+  scroll-snap-align: start;
 }
 
 @media (hover: none) {

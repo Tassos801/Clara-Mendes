@@ -3401,3 +3401,30 @@ five formats (previous entry).
 - **Products.** The 81 products are Archived in Shopify (not deleted); all
   81 old product addresses answer 301 on the live site, and no listing,
   sitemap or feed names them.
+
+## 2026-12-04 — Line rail: a ring the visitor turns, on phones
+
+The owner asked whether the journal's cover ring would suit the homepage
+line rail, then narrowed it: not moving by itself, turned by the visitor.
+After the first version he asked for it to be livelier and better looking.
+
+- **Code.** New `app/lib/lineRailRing.ts`; `app/components/LineRail.tsx`
+  wraps the list in `turn > sweep > stage` (boxes only while the ring runs)
+  and starts the ring under `LINE_RAIL_RING_QUERY` (touch phone under
+  768px, no reduced-motion request). The swipe is native scroll over a
+  track of snap stops; the script maps `scrollLeft` to the angle. Details
+  in [Brand Voice](brand-voice.md), "Line rail".
+- **Unchanged.** Desktop keeps the centred row of eleven; tablets, mouse
+  pointers, reduced motion and no JavaScript keep the flat swipe row.
+- **Checked.** `scripts/lineRail.node-test.mjs` covers the geometry, the
+  track helpers and the fallback markup. A touch-event run in headless
+  Chromium (iPhone 13 profile) passed 32 checks: entrance, swipe, fling,
+  wrap-round, tap, way back, keyboard focus, rotation, 320px, and the five
+  fallbacks.
+- **Preview, then release.** The branch went up as an Oxygen preview
+  first (no pull request, so nothing could merge). The same 32 checks
+  passed on a local production build and on the hosted preview. The owner
+  asked for it to go live the same day.
+- **Open.** Our checks ran in Chromium with touch events. iOS Safari
+  (sticky stage, 3D and scroll snap together) was not checked by us on a
+  real iPhone.
