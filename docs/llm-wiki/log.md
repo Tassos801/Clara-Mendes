@@ -3512,5 +3512,9 @@ The owner said "Yes, release".
   type was already partial (Hokusai's Red Fuji has no art print).
 - **Tests.** The tests that pin what is on sale (types, counts, listing
   order, artist families, meta leads) include the socks.
+- **Second photo's alt text.** A family can say how its scene shows the
+  product (`sceneAlt` in `FAMILY_SPECS`; "in a room" when not given). Socks
+  are shown worn, so their second photo reads "…as a pair of socks, worn";
+  the six live photos were changed to match (`productUpdateMedia`).
 - **Open.** `verify … --families` and the live check after this deploys;
   `npm run shipping-fees`; the Merchant feed row for socks.

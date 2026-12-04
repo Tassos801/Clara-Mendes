@@ -15,6 +15,7 @@ import {renderSuppliedPreview} from './lib/art-product-assets.mjs';
 import {
   buildFamilyProductInput,
   familyDescription,
+  familySceneAlt,
 } from './lib/art-product-pipeline.mjs';
 
 /**
@@ -307,6 +308,17 @@ test('on sale, the page describes itself as crew socks in three sizes', () => {
     /^Crew socks, M, L or XL: The Great Wave off Kanagawa by Katsushika Hokusai/,
   );
   assert.ok(description.length <= 155, description);
+});
+
+test('the second image is described as worn, a blanket’s as in a room', () => {
+  assert.equal(
+    familySceneAlt(waveSocks(), {collection: FW}),
+    'The Great Wave off Kanagawa by Katsushika Hokusai as a pair of socks, worn',
+  );
+  const blanket = family.ART_PRODUCT_CATALOG.products.find(
+    (product) => product.handle === 'the-great-wave-off-kanagawa-blanket',
+  );
+  assert.match(familySceneAlt(blanket, {collection: FW}), /, in a room$/);
 });
 
 test('the preview lays the pair flat: the file on both legs, the feet black', async () => {
