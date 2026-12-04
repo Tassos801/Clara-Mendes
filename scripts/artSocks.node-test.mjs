@@ -2,11 +2,14 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import sharp from 'sharp';
 import * as family from '../app/lib/artProductCatalog.ts';
+import {merchantFeedRows, merchantFeedTsv} from '../app/lib/merchantFeed.ts';
+import {feedAmount} from '../app/lib/merchantFeedShipping.ts';
 import {
   museumMetaDescription,
   museumProductFacts,
 } from '../app/lib/museumProductFacts.ts';
 import {PRINT_CATALOG} from '../app/lib/printCatalog.ts';
+import {PRINTFUL_SHIPPING_FEES} from '../app/lib/printfulShippingFees.ts';
 import {
   fulfilmentWindows,
   PRINTFUL_SUBLIMATION_DISPATCH_WINDOW_BUSINESS_DAYS,
@@ -379,4 +382,149 @@ test('the preview lays the pair flat: the file on both legs, the feet black', as
   assert.ok(red > 2 * 350 * 500, 'the file fills both legs');
   assert.equal(green, 0, 'the lowest 8% of the file is not shown');
   assert.ok(black > 2 * 350 * 350, 'both feet are black');
+});
+
+/**
+ * The Google and Meta feeds (merchantFeed.ts). Google treats a sock as
+ * clothing: it lists none without a colour, a size, a gender and an age
+ * group. A sock has no colour option, so the catalogue records each work's
+ * colours (`feedColours`).
+ */
+const feedProduct = (product, {currency = 'EUR', amount} = {}) => ({
+  handle: product.handle,
+  title: product.title,
+  productType: 'Socks',
+  tags: ['Museum Reproduction', 'Katsushika Hokusai', 'Socks'],
+  description:
+    'A towering wave. Crew socks with a detail of the work printed along the leg; the foot is black',
+  descriptionHtml:
+    '<p>A towering wave.</p><ul><li>Crew socks with a detail of the work printed along the leg; the foot is black</li></ul>',
+  featuredImage: {url: 'https://cdn.example/socks.jpg'},
+  variants: {
+    nodes: product.variants.map((variant) => ({
+      sku: variant.sku,
+      availableForSale: true,
+      price: {amount: amount ?? variant.priceEUR, currencyCode: currency},
+      selectedOptions: [{name: 'Size', value: variant.option}],
+    })),
+  },
+});
+const feedCells = (tsv) =>
+  tsv
+    .trimEnd()
+    .split('\n')
+    .map((line) => line.split('\t'));
+
+test('the feeds list a sock as clothing: colour, size, gender and age group', () => {
+  const wave = feedProduct(waveSocks());
+  assert.deepEqual(merchantFeedRows([wave], 'fixed'), []);
+  const rows = merchantFeedRows([wave], 'printful');
+  assert.deepEqual(
+    rows.map((row) => row.id),
+    ['CM-FW-01-SOCK-M', 'CM-FW-01-SOCK-L', 'CM-FW-01-SOCK-XL'],
+  );
+  const [m] = rows;
+  assert.equal(m.line, 'socks');
+  // The product first, as on the other Printful lines; the size as the
+  // product page names it.
+  assert.equal(
+    m.title,
+    'Art Socks, The Great Wave off Kanagawa by Katsushika Hokusai — M (EU 38–41)',
+  );
+  assert.equal(m.size, 'M (EU 38–41)');
+  assert.equal(m.color, 'Black/Beige/Blue');
+  assert.equal(m.gender, 'unisex');
+  assert.equal(m.age_group, 'adult');
+  assert.equal(m.material, 'Nylon/Cotton/Spandex');
+  assert.equal(
+    m.google_product_category,
+    'Apparel & Accessories > Clothing > Underwear & Socks > Socks',
+  );
+  assert.equal(m.product_type, 'Accessories > Socks > Katsushika Hokusai');
+  assert.equal(m.price, '35.00 EUR');
+  assert.equal(m.item_group_id, 'the-great-wave-off-kanagawa-socks');
+  assert.equal(
+    m.link,
+    'https://shopclaramendes.com/products/the-great-wave-off-kanagawa-socks?country=CY&Size=M+%28EU+38%E2%80%9341%29',
+  );
+  // The leg shows a part of the work, and the description says so before
+  // the page's own facts.
+  assert.ok(
+    m.description.startsWith(
+      'Art socks printed with a detail of The Great Wave off Kanagawa by Katsushika Hokusai, M (EU 38–41). Crew socks with a detail of the work printed along the leg; the foot is black.',
+    ),
+    m.description,
+  );
+
+  // A light piece at checkout, made by sublimation like a mug: the EU only
+  // in the EUR feed, the US in the USD feed.
+  const eu = feedCells(merchantFeedTsv(rows, {market: 'CY', includeUs: false}));
+  const euFee = feedAmount({...PRINTFUL_SHIPPING_FEES.light.EU, about: true});
+  assert.ok(eu[1].includes(`CY:${euFee} EUR:3:6:5:10`), eu[1].join(' | '));
+  assert.ok(eu[1].includes(`DE:${euFee} EUR:3:6:5:10`));
+  assert.ok(!eu[1].some((cell) => cell.startsWith('US:')));
+  const usRows = merchantFeedRows(
+    [feedProduct(waveSocks(), {currency: 'USD', amount: '39.00'})],
+    'printful',
+    'US',
+  );
+  const us = feedCells(merchantFeedTsv(usRows, {market: 'US'}));
+  assert.equal(usRows[0].price, '39.00 USD');
+  assert.equal(
+    us[1].at(-1),
+    `US:${PRINTFUL_SHIPPING_FEES.light.US.amount} USD:3:6:7:20`,
+  );
+});
+
+test('every sock on sale has its feed colours; a work without them stays out', () => {
+  const onSale = socks().filter((product) => product.released);
+  assert.equal(onSale.length, 6);
+  for (const product of onSale) {
+    // The foot is black on every pair; then the leg's two main colours.
+    assert.match(
+      family.artProductFeedColours(product.handle),
+      /^Black\/[A-Z][a-z]+\/[A-Z][a-z]+$/,
+      product.handle,
+    );
+    assert.equal(
+      merchantFeedRows([feedProduct(product)], 'printful').length,
+      3,
+      product.handle,
+    );
+  }
+
+  const bare = structuredClone(family.ART_PRODUCT_CATALOG);
+  for (const entry of bare.collections)
+    delete entry.families.socks?.feedColours;
+  assert.equal(family.artProductFeedColours(waveSocks().handle, bare), '');
+  assert.equal(family.artProductFeedColours('no-such-product'), '');
+  // A Printful product with no colours on record, sold as socks: no row.
+  const blanket = family.ART_PRODUCT_CATALOG.products.find(
+    (product) => product.handle === 'the-great-wave-off-kanagawa-blanket',
+  );
+  assert.equal(family.artProductFeedColours(blanket.handle), '');
+  assert.deepEqual(merchantFeedRows([feedProduct(blanket)], 'printful'), []);
+
+  // Google refuses "multicolor": the catalogue takes colour names only.
+  const wrong = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', wrong).families.socks.feedColours = {
+    'met-39799': 'multicolor',
+    'not-a-work': 'Black',
+  };
+  const problems = family.validateArtProductCatalog(wrong);
+  assert.ok(
+    problems.some((problem) =>
+      /socks feed colours for met-39799: one to three colour names/.test(
+        problem,
+      ),
+    ),
+    problems.join('\n'),
+  );
+  assert.ok(
+    problems.some((problem) =>
+      /socks feed colours for not-a-work: not an artwork of this collection/.test(
+        problem,
+      ),
+    ),
+  );
 });

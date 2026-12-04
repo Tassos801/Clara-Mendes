@@ -250,6 +250,9 @@
           },
           "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
           "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes",
+          "feedColours": {
+            "met-39799": "Black/Beige/Blue"
+          },
           "detailApprovals": {
             "met-39799": {
               "at": "2026-12-04",
@@ -543,6 +546,10 @@
           },
           "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
           "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes",
+          "feedColours": {
+            "aic-8991": "Black/Blue/Yellow",
+            "cma-1967.215": "Black/White/Red"
+          },
           "detailApprovals": {
             "aic-8991": {
               "at": "2026-12-04",
@@ -712,6 +719,11 @@
           },
           "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
           "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes",
+          "feedColours": {
+            "getty-90.PA.20": "Black/Green/Blue",
+            "cma-1937.696": "Black/Blue/Red",
+            "cma-1960.81": "Black/Purple/Green"
+          },
           "detailApprovals": {
             "getty-90.PA.20": {
               "at": "2026-12-04",

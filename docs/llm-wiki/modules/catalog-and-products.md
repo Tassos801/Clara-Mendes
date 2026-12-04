@@ -934,7 +934,18 @@ Drafts, approved by the owner and released the same day:
   (`#PF-FRG1042`) charges what the profile of the other light pieces
   charges, zone by zone. The first `npm run shipping-fees` after release
   checks it at checkout.
-- **Not built yet.** No Merchant feed row (runbook). No sample was ordered:
-  the first paid order is the first check of the print.
+- **Feeds.** Socks are in the Printful feeds for Google and Meta (line
+  `socks` in `app/lib/merchantFeed.ts`, added 2026-12-04): Google's sock
+  category, `Nylon/Cotton/Spandex`, gender `unisex`, age group `adult`, the
+  size as the option names it, product type `Accessories > Socks >
+  <artist>`, the light piece's fee and the sublimation dispatch window.
+  The title leads with the product ("Art Socks, The Great Wave off
+  Kanagawa by Katsushika Hokusai — M (EU 38–41)") and the description
+  opens "Art socks printed with a detail of …". The colour comes from the
+  art catalogue, `families.socks.feedColours` by artwork id
+  (`artProductFeedColours`): a sock has no colour option, and one without
+  recorded colours stays out of the feeds.
+- **Not done.** No sample was ordered: the first paid order is the first
+  check of the print.
 
 Tests: `scripts/artSocks.node-test.mjs`.
