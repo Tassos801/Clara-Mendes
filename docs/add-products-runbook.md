@@ -338,9 +338,15 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        profile of the other light pieces (read in Shopify Admin on
        2026-12-04). After the first release run `npm run shipping-fees`: it
        quotes the socks at checkout and stops if they left the group.
-     - Not built yet: no row in the Merchant feeds (`MUSEUM` in
-       `merchantFeed.ts`). It needs a feed line of its own and the size,
-       colour, gender and age group Google asks for on socks.
+     - **Feeds need each work's colours.** Socks are in the Printful
+       feeds (line `socks` in `merchantFeed.ts`). Google lists a sock as
+       clothing and asks for a colour, and a sock has no colour option, so
+       record the colours in the collection's
+       `families.socks.feedColours`: `"<artwork id>": "Black/Beige/Blue"`,
+       the main colour first (the foot is black), at most three colour
+       names, never "multicolor" (Google refuses it). A sock without them
+       stays out of the feeds, and `scripts/artSocks.node-test.mjs` fails
+       for a sock on sale without them.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful

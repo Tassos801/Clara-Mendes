@@ -76,7 +76,7 @@ cards & postcards` profile (€2.90). Shopify only lets a zone include a
   same windows.
 - Merchant Center feeds: `/feeds/google-merchant.txt` (every line with a
   fixed EUR rate) and `/feeds/google-merchant-printful.txt` (Printful mugs,
-  cushions, blankets and clothing, EU only), their USD twins for the United
+  cushions, blankets, socks and clothing, EU only), their USD twins for the United
   States (`-us.txt`) and `/feeds/meta-country-us.txt`, built by
   `app/lib/merchantFeed.ts` and fetched daily. Each item carries its own
   shipping; the handling and transit days come from the constants above. A

@@ -1291,6 +1291,13 @@ export type ArtFamilyConfig = {
    * A file cut again from another part of the work needs a new approval.
    */
   detailApprovals?: Record<string, SuppliedApproval>;
+  /**
+   * The colours a shopping feed states for each work's product, by artwork
+   * id: "Black/Blue/Beige", the main colour first and at most three, the
+   * way Google asks for them. For a family with no colour option whose feed
+   * row needs a colour (socks); a work without one stays out of the feeds.
+   */
+  feedColours?: Record<string, string>;
   /** Set while the owner has the family off sale in this collection. */
   retired?: FamilyRetirement;
 };
@@ -1842,6 +1849,22 @@ export function artProductByHandle(
     : null;
 }
 
+/**
+ * The colours a shopping feed states for a product: its collection's
+ * `feedColours` entry for the work, or '' when none is recorded.
+ */
+export function artProductFeedColours(
+  handle?: string | null,
+  catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
+) {
+  const product = artProductByHandle(handle, catalog);
+  if (!product) return '';
+  return (
+    catalog.collections.find((entry) => entry.slug === product.collection)
+      ?.families[product.family]?.feedColours?.[product.artworkId] ?? ''
+  );
+}
+
 export type ArtProductPage = {
   details: Array<{label: string; text: string}>;
   family: ArtProductFamily;
@@ -1981,6 +2004,7 @@ export function artCaseLineForSku(
 const PRICE = /^\d+\.\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SHA256 = /^[0-9a-f]{64}$/;
+const FEED_COLOURS = /^[A-Z][a-z]+(?:\/[A-Z][a-z]+){0,2}$/;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -2102,6 +2126,17 @@ export function validateArtProductCatalog(
           problems.push(`${where}: records who approved, when and why`);
         if (!SHA256.test(approval?.sha256 ?? ''))
           problems.push(`${where}: names the sha256 of the file approved`);
+      }
+      for (const [artworkId, colours] of Object.entries(
+        config?.feedColours ?? {},
+      )) {
+        const where = `${at}: ${family} feed colours for ${artworkId}`;
+        if (!source?.prints.some((print) => print.artworkId === artworkId))
+          problems.push(`${where}: not an artwork of this collection`);
+        if (!FEED_COLOURS.test(colours ?? ''))
+          problems.push(
+            `${where}: one to three colour names separated by "/", the main one first ("Black/Blue/Beige")`,
+          );
       }
       const contract = FAMILY_SPECS[family as ArtProductFamily]?.providerSku;
       if (contract && config?.providerSku !== contract)

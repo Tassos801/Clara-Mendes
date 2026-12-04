@@ -1,3 +1,4 @@
+import {artProductFeedColours} from './artProductCatalog.ts';
 import {productArtistFullName, titleWithArtist} from './artistShops.ts';
 import {isListedProduct} from './catalogFilters.ts';
 import {
@@ -34,7 +35,8 @@ import {APPAREL_PRODUCT_TYPES} from './storefrontBasics.ts';
 //   EUR (Cyprus market; listed in the EU and worldwide)
 //     feeds.google-merchant[.txt].tsx           lines with a fixed EUR rate
 //     feeds.google-merchant-printful[.txt].tsx  Printful lines (mugs, cushions,
-//                                               blankets, clothing), EU only
+//                                               blankets, socks, clothing),
+//                                               EU only
 //   USD (United States market; listed in the US only)
 //     feeds.google-merchant-us[.txt].tsx
 //     feeds.google-merchant-printful-us[.txt].tsx
@@ -114,7 +116,7 @@ export type FeedProduct = {
 };
 
 export type PrintfulLine =
-  'mug' | 'cushion-cover' | 'cushion-insert' | 'blanket' | 'apparel';
+  'mug' | 'cushion-cover' | 'cushion-insert' | 'blanket' | 'socks' | 'apparel';
 /** The shipping table an item uses: a fixed one, or a Printful profile. */
 export type FeedLine = FixedRateLine | PrintfulLine;
 /** The market a feed's `shipping` values are for. */
@@ -154,6 +156,9 @@ const PAPER = 'Archival matte paper';
 // blanket or cushion has no table yet and stays out of the feeds. Their
 // materials are the Printful pieces': a polyester throw, a polyester cushion
 // cover (and insert), a ceramic mug, as each product page states.
+// Socks are clothing to Google: it asks every sock for a colour, a size, a
+// gender and an age group (museumItem), and reads a blend as its fibres in
+// order ("60% nylon, 22% cotton, 18% spandex" on the page).
 // Hanger, acrylic and metal prints, cards and postcards were retired on
 // 2026-12-02: their rows stay for a return, and no retired product reaches
 // them (merchantFeedRows).
@@ -176,6 +181,11 @@ const MUSEUM: Record<string, [FixedRateLine | 'printful', string, string]> = {
     'printful',
     'Home & Garden > Linens & Bedding > Bedding > Blankets',
     'Polyester',
+  ],
+  Socks: [
+    'printful',
+    'Apparel & Accessories > Clothing > Underwear & Socks > Socks',
+    'Nylon/Cotton/Spandex',
   ],
 };
 
@@ -247,9 +257,15 @@ function studioItem(p: FeedProduct, o: Record<string, string>): Item | null {
 // (November 2026) most clicks came from terms with no product word. The artist's
 // whole name is there because people type it ("william morris cushion"),
 // and the metric size because the EUR feeds' buyers use it.
+// Socks are titled the same way for the same reason. Their leg carries a
+// part of the work, so their description says "a detail of" (`shows`).
 const HOME_TITLES: Record<
   string,
-  {suffix: string; lead: (o: Record<string, string>) => string}
+  {
+    suffix: string;
+    lead: (o: Record<string, string>) => string;
+    shows?: string;
+  }
 > = {
   Blankets: {suffix: 'Throw Blanket', lead: () => 'Throw Blanket'},
   Cushions: {
@@ -258,6 +274,7 @@ const HOME_TITLES: Record<
       o.Filling === 'With insert' ? 'Cushion with Insert' : 'Cushion Cover',
   },
   Mugs: {suffix: 'Mug', lead: () => 'Ceramic Mug'},
+  Socks: {suffix: 'Socks', lead: () => 'Art Socks', shows: 'a detail of '},
 };
 const METRIC_SIZES: Record<string, string> = {
   '50 × 60 in': '127 × 152 cm',
@@ -290,6 +307,7 @@ function homeParts(p: HomeProduct, o: Record<string, string>) {
   const metric = METRIC_SIZES[o.Size ?? ''];
   return {
     lead: spec.lead(o),
+    shows: spec.shows ?? '',
     work: `${work}${by}${edition}`,
     size: o.Size ? `${o.Size}${metric ? ` (${metric})` : ''}` : '',
   };
@@ -368,7 +386,11 @@ export function homeFeedDescription(
     facts.push(/[.!?]$/.test(fact) ? fact : `${fact}.`);
     rest = `${rest.slice(0, at)} ${rest.slice(at + fact.length)}`;
   }
-  return [`${product} printed with ${parts.work}${size}.`, ...facts, rest]
+  return [
+    `${product} printed with ${parts.shows}${parts.work}${size}.`,
+    ...facts,
+    rest,
+  ]
     .join(' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -379,6 +401,12 @@ function museumItem(p: FeedProduct, o: Record<string, string>): Item | null {
   if (!spec) return null;
   const [table, category, material] = spec;
   if (table === 'printful' && !isPrintfulArtProduct(p.handle)) return null;
+  // A sock has no colour option, so its colours are recorded per work in
+  // the art catalogue. Google lists no sock without one: a work that has
+  // none stays out of the feeds.
+  const socks = p.productType === 'Socks';
+  const colours = socks ? artProductFeedColours(p.handle) : '';
+  if (socks && !colours) return null;
   const name = titleWithArtist(p.title, p.handle, p.tags);
   const hanger = o.Hanger?.toLowerCase();
   const extra = hanger
@@ -393,9 +421,11 @@ function museumItem(p: FeedProduct, o: Record<string, string>): Item | null {
         ? 'mug'
         : p.productType === 'Blankets'
           ? 'blanket'
-          : o.Filling === 'With insert'
-            ? 'cushion-insert'
-            : 'cushion-cover';
+          : socks
+            ? 'socks'
+            : o.Filling === 'With insert'
+              ? 'cushion-insert'
+              : 'cushion-cover';
   return {
     line,
     title:
@@ -403,8 +433,9 @@ function museumItem(p: FeedProduct, o: Record<string, string>): Item | null {
       (o.Size ? `${name} — ${o.Size}${extra}` : name),
     size: o.Size ?? '',
     material: hanger ? `${PAPER} with ${hanger} wooden hanger` : material,
-    color: o.Hanger ?? '',
+    color: colours || (o.Hanger ?? ''),
     google_product_category: category,
+    ...(socks ? {gender: 'unisex', age_group: 'adult'} : {}),
   };
 }
 
@@ -459,6 +490,7 @@ const SECTIONS: Record<FeedLine, string> = {
   'cushion-cover': 'Home',
   'cushion-insert': 'Home',
   blanket: 'Home',
+  socks: 'Accessories',
   apparel: 'Clothing',
 };
 
@@ -596,7 +628,7 @@ export function merchantFeedRows(
 
 function handlingFor(line: FeedLine) {
   if (!isPrintfulLine(line)) return HANDLING.prodigi;
-  return line === 'mug' || line === 'blanket'
+  return line === 'mug' || line === 'blanket' || line === 'socks'
     ? HANDLING.sublimation
     : HANDLING.cutSew;
 }
@@ -608,8 +640,9 @@ function rowShipping(row: FeedRow, shipping: FeedShipping) {
     const rate = isPrintfulLine(row.line)
       ? row.printfulFee && feedAmount(row.printfulFee)
       : usFixedRate(row.line);
-    // Printful's US transit for the museum home goods isn't verified, so
-    // they keep the international window; clothing reads the US one.
+    // Printful's US transit for the museum home goods and socks isn't
+    // verified, so they keep the international window; clothing reads the
+    // US one.
     const transit =
       isPrintfulLine(row.line) && row.line !== 'apparel'
         ? 'international'

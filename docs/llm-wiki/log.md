@@ -3518,3 +3518,31 @@ The owner said "Yes, release".
   the six live photos were changed to match (`productUpdateMedia`).
 - **Open.** `verify … --families` and the live check after this deploys;
   `npm run shipping-fees`; the Merchant feed row for socks.
+
+## 2026-12-04 — Art socks in the Google and Meta feeds
+
+The owner asked to add the socks to the Google Shopping feed.
+
+- **Feed line.** `socks` is a Printful line in `app/lib/merchantFeed.ts`:
+  category "Apparel & Accessories > Clothing > Underwear & Socks > Socks",
+  material `Nylon/Cotton/Spandex`, gender `unisex`, age group `adult`, the
+  size as the option names it ("M (EU 38–41)"), product type
+  `Accessories > Socks > <artist>`. Shipping is the `light` fee and the
+  sublimation dispatch window; the US row keeps the international transit
+  window, like the museum home goods.
+- **Title and description.** Product first, like the home lines: "Art
+  Socks, <work> by <artist> — <size>"; the description opens "Art socks
+  printed with a detail of <work> by <artist>, <size>." and then the
+  page's own facts.
+- **Colour.** Google lists no sock without a colour and refuses
+  "multicolor". A sock has no colour option, so the art catalogue records
+  each work's colours: `families.socks.feedColours` by artwork id, one to
+  three colour names with the main one first (`artProductFeedColours`,
+  checked by `validateArtProductCatalog`). The six pairs: black foot, then
+  the leg's two main colours. A sock without them stays out of the feeds.
+- **Checked on a local build against the live feeds.** Both Printful feeds
+  and the Meta country feed gain the same 18 rows (6 pairs × 3 sizes) and
+  no other row changes; the fixed feed is the same. A feed link opens the
+  live page on its size at the feed's price.
+- **Open.** Merchant Center reads the rows at its next daily fetch; look
+  at the 18 items' status there afterwards.
