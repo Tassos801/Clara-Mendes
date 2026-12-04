@@ -213,6 +213,7 @@ export const SHOP_PRODUCT_TYPE_ORDER: readonly string[] = [
   'Mugs',
   'Cushions',
   'Blankets',
+  'Socks',
   'Plant Pots',
   'Book Nooks',
 ];

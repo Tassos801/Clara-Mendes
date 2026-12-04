@@ -24,7 +24,8 @@ import {
  * The "seven products per artist" families (owner decision 2026-10-16,
  * Confluence 3548282881): finished files whose margins were filled outside
  * the pipeline, recorded with their AI-fill log, several options per
- * product, and Printful as a second supplier.
+ * product, and Printful as a second supplier. Socks (owner decision
+ * 2026-12-04) are the seventh: a detail of the work, cut and never filled.
  */
 const SUPPLIED = [
   'hanger-print',
@@ -33,7 +34,10 @@ const SUPPLIED = [
   'printful-mug',
   'cushion',
   'blanket',
+  'socks',
 ];
+/** The six of the "seven products per artist" set (socks came later). */
+const SIX = SUPPLIED.slice(0, 6);
 const collectionOf = (slug) =>
   PRINT_CATALOG.collections.find((entry) => entry.slug === slug);
 const artCollectionOf = (slug, catalog = family.ART_PRODUCT_CATALOG) =>
@@ -53,18 +57,26 @@ const productOf = (catalog, print, kind) =>
     (product) => product.print === print.slug && product.family === kind,
   );
 
-test('six supplied families follow the rendered ones, each its own product type', () => {
-  assert.deepEqual(family.ART_PRODUCT_FAMILIES.slice(-6), SUPPLIED);
+test('seven supplied families follow the rendered ones, each its own product type', () => {
+  assert.deepEqual(family.ART_PRODUCT_FAMILIES.slice(-7), SUPPLIED);
   for (const kind of SUPPLIED) {
     const spec = family.FAMILY_SPECS[kind];
     assert.ok(spec.suppliedFiles, kind);
-    assert.equal(spec.shape, null, `${kind} never crops the work`);
+    assert.equal(spec.shape, null, `${kind} has no museum-crops shape`);
     assert.equal(spec.single, null);
     assert.ok(spec.variantDefs.portrait.length);
   }
   assert.deepEqual(
     SUPPLIED.map((kind) => family.FAMILY_SPECS[kind].route),
-    ['channel', 'channel', 'channel', 'printful', 'printful', 'printful'],
+    [
+      'channel',
+      'channel',
+      'channel',
+      'printful',
+      'printful',
+      'printful',
+      'printful',
+    ],
   );
   // The Printful mug is "<print>-mug", like the Prodigi one it replaces.
   assert.equal(family.familyHandle(WAVE, 'printful-mug'), `${WAVE.slug}-mug`);
@@ -174,8 +186,7 @@ test('both museum collections offer the six at the page prices; released but thr
     });
     assert.deepEqual(entry.families.blanket.prices, {'50x60': '64.99'});
     const products = family.ART_PRODUCT_CATALOG.products.filter(
-      (product) =>
-        product.collection === slug && SUPPLIED.includes(product.family),
+      (product) => product.collection === slug && SIX.includes(product.family),
     );
     assert.equal(products.length, 50 + 10 * mugs);
     // Released on 2026-10-20, except the three whose large files are not
@@ -831,6 +842,9 @@ test('handoffs list every variant with its own file, per supplier', () => {
       ['cushion', '22 × 22 in / Cover only', '11078'],
       ['cushion', '22 × 22 in / With insert', '11077'],
       ['blanket', '50 × 60 in', '10986'],
+      ['socks', 'M (EU 38–41)', '7290'],
+      ['socks', 'L (EU 42–45)', '7291'],
+      ['socks', 'XL (EU 46–49)', '7292'],
     ],
   );
   assert.ok(printful.every((row) => 'printfulSyncVariantId' in row));

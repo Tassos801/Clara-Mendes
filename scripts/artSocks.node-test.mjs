@@ -1,0 +1,350 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import sharp from 'sharp';
+import * as family from '../app/lib/artProductCatalog.ts';
+import {
+  museumMetaDescription,
+  museumProductFacts,
+} from '../app/lib/museumProductFacts.ts';
+import {PRINT_CATALOG} from '../app/lib/printCatalog.ts';
+import {
+  fulfilmentWindows,
+  PRINTFUL_SUBLIMATION_DISPATCH_WINDOW_BUSINESS_DAYS,
+} from '../app/lib/storefrontBasics.ts';
+import {renderSuppliedPreview} from './lib/art-product-assets.mjs';
+import {
+  buildFamilyProductInput,
+  familyDescription,
+} from './lib/art-product-pipeline.mjs';
+
+/**
+ * Art socks (owner decision 2026-12-04, "socks at 35 a pair"): Printful's
+ * Black Foot Sublimated Socks with a detail of a museum work on the leg.
+ * One file a work, three sizes at one price, and the owner's own approval
+ * of every detail before release.
+ */
+const collectionOf = (slug) =>
+  PRINT_CATALOG.collections.find((entry) => entry.slug === slug);
+const artCollectionOf = (slug, catalog = family.ART_PRODUCT_CATALOG) =>
+  catalog.collections.find((entry) => entry.slug === slug);
+const FW = collectionOf('floating-world');
+const WAVE = FW.prints.find(
+  (print) => print.slug === 'the-great-wave-off-kanagawa',
+);
+const socks = (catalog = family.ART_PRODUCT_CATALOG) =>
+  catalog.products.filter((product) => product.family === 'socks');
+const waveSocks = (catalog = family.ART_PRODUCT_CATALOG) =>
+  catalog.products.find(
+    (product) => product.handle === 'the-great-wave-off-kanagawa-socks',
+  );
+const DETAIL = 'the owner’s approval of this detail of the work';
+
+test('socks come in M, L and XL on Printful 186, all from one file', () => {
+  const defs = family.familyVariantDefs('socks', 'landscape');
+  assert.deepEqual(
+    defs.map((def) => [def.key, def.values, def.providerSku, def.file]),
+    [
+      ['m', ['M (EU 38–41)'], '7290', 'socks'],
+      ['l', ['L (EU 42–45)'], '7291', 'socks'],
+      ['xl', ['XL (EU 46–49)'], '7292', 'socks'],
+    ],
+  );
+  // A wide work and an upright one print the same upright file.
+  assert.deepEqual(family.familyVariantDefs('socks', 'portrait'), defs);
+  const spec = family.FAMILY_SPECS.socks;
+  assert.deepEqual(spec.suppliedFiles.socks, {
+    dpi: 150,
+    landscape: {height: 1200, width: 700},
+    portrait: {height: 1200, width: 700},
+  });
+  assert.deepEqual(spec.printfulPlacements, ['default']);
+  assert.equal(spec.productType, 'Socks');
+  assert.deepEqual(family.familyOptionNames('socks'), ['Size']);
+  assert.equal(family.familyHandle(WAVE, 'socks'), `${WAVE.slug}-socks`);
+  assert.equal(
+    family.familyTitle(WAVE, 'socks'),
+    'The Great Wave off Kanagawa Socks',
+  );
+  assert.equal(family.familySku(FW, WAVE, 'socks', 'xl'), 'CM-FW-01-SOCK-XL');
+  // Sublimation, like the mug and the blanket: Printful's 3–6 day dispatch.
+  assert.equal(
+    fulfilmentWindows('Socks', null, null, spec.printfulTechnique).dispatch,
+    PRINTFUL_SUBLIMATION_DISPATCH_WINDOW_BUSINESS_DAYS,
+  );
+});
+
+test('three collections sell the pair at one price; six works, none released', () => {
+  for (const slug of [
+    'floating-world',
+    'line-and-colour',
+    'museum-masterpieces',
+  ])
+    assert.deepEqual(artCollectionOf(slug).families.socks.prices, {
+      pair: '35.00',
+    });
+  assert.deepEqual(
+    socks().map((product) => product.handle),
+    [
+      'the-great-wave-off-kanagawa-socks',
+      'improvisation-no-30-cannons-socks',
+      'composition-with-red-yellow-and-blue-socks',
+      'irises-socks',
+      'strawberry-thief-socks',
+      'water-lilies-agapanthus-socks',
+    ],
+  );
+  for (const product of socks()) {
+    assert.equal(product.released, false, product.handle);
+    assert.equal(family.isArtProductOnSale(product), false, product.handle);
+    assert.deepEqual(
+      product.variants.map((variant) => [variant.key, variant.priceEUR]),
+      [
+        ['m', '35.00'],
+        ['l', '35.00'],
+        ['xl', '35.00'],
+      ],
+      product.handle,
+    );
+    // One 700 × 1200 file, cut from the original and logged as unchanged.
+    const file = product.assets.files.socks;
+    assert.deepEqual([file.width, file.height, file.dpi], [700, 1200, 150]);
+    const log = file.provenance.aiFill;
+    assert.equal(log.block_identical, true, product.handle);
+    assert.equal(log.fit, 'cover');
+    const [left, top, right, bottom] = log.crop_box;
+    assert.ok(
+      Math.abs((right - left) / (bottom - top) - 700 / 1200) < 0.001,
+      `${product.handle}: the box is 7:12`,
+    );
+    assert.ok(file.ppi >= family.FAMILY_SPECS.socks.minPpi, product.handle);
+  }
+  assert.deepEqual(family.validateArtProductCatalog(), []);
+});
+
+test('a sock is released only on the owner’s approval of that very file', () => {
+  const wave = waveSocks();
+  // The Great Wave's crops were approved for its phone case, cards and
+  // canvas: that approval does not reach a detail chosen for a sock.
+  const issues = family.familyReleaseIssues(wave);
+  assert.ok(!issues.includes('crop approval'));
+  assert.ok(issues.includes(DETAIL));
+  for (const product of socks()) {
+    assert.equal(family.detailApproved(product), false, product.handle);
+    assert.ok(
+      family.familyReleaseIssues(product).includes(DETAIL),
+      product.handle,
+    );
+  }
+  const approve = (sha256) => {
+    const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+    artCollectionOf('floating-world', catalog).families.socks.detailApprovals =
+      {
+        [wave.artworkId]: {
+          at: '2026-12-04',
+          by: 'Tassos',
+          note: 'test',
+          sha256,
+        },
+      };
+    return catalog;
+  };
+  const approved = approve(wave.assets.files.socks.sha256);
+  assert.equal(family.detailApproved(wave, approved), true);
+  assert.ok(
+    !family.familyReleaseIssues(wave, {catalog: approved}).includes(DETAIL),
+  );
+  assert.deepEqual(family.validateArtProductCatalog(approved), []);
+  // Another file of the same work (a new box) is not the file approved.
+  const other = approve('a'.repeat(64));
+  assert.equal(family.detailApproved(wave, other), false);
+  assert.ok(
+    family.familyReleaseIssues(wave, {catalog: other}).includes(DETAIL),
+  );
+  // A family that shows the whole work never asks for it.
+  const blanket = family.ART_PRODUCT_CATALOG.products.find(
+    (product) => product.handle === 'the-great-wave-off-kanagawa-blanket',
+  );
+  assert.equal(family.detailApproved(blanket), true);
+  assert.ok(!family.familyReleaseIssues(blanket).includes(DETAIL));
+});
+
+test('validation guards the detail approvals', () => {
+  const wave = waveSocks();
+  const problems = (change) => {
+    const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+    change(artCollectionOf('floating-world', catalog).families);
+    return family.validateArtProductCatalog(catalog);
+  };
+  const record = {
+    at: '2026-12-04',
+    by: 'Tassos',
+    note: 'test',
+    sha256: 'b'.repeat(64),
+  };
+  assert.match(
+    problems((families) => {
+      families.socks.detailApprovals = {
+        [wave.artworkId]: {...record, sha256: undefined},
+      };
+    }).join('\n'),
+    /socks detail approval for met-39799: names the sha256 of the file approved/,
+  );
+  assert.match(
+    problems((families) => {
+      families.socks.detailApprovals = {
+        [wave.artworkId]: {...record, by: ' '},
+      };
+    }).join('\n'),
+    /socks detail approval for met-39799: records who approved, when and why/,
+  );
+  assert.match(
+    problems((families) => {
+      families.socks.detailApprovals = {'aic-8991': record};
+    }).join('\n'),
+    /socks detail approval for aic-8991: not an artwork of this collection/,
+  );
+  assert.match(
+    problems((families) => {
+      families.blanket.detailApprovals = {[wave.artworkId]: record};
+    }).join('\n'),
+    /blanket shows the whole work or its approved crop: detailApprovals are for detail families/,
+  );
+  assert.match(
+    problems((families) => {
+      families.socks.priceEUR = '35.00';
+    }).join('\n'),
+    /socks sells at a price per size: use prices \{pair\}, not priceEUR/,
+  );
+});
+
+test('the copy says a detail of the work, and never the whole work or a margin', () => {
+  const wave = waveSocks();
+  const reproduction = family.familyReproduction(wave);
+  assert.match(reproduction, /shows a detail of the work/);
+  assert.match(reproduction, /not redrawn or filled in/);
+  // The file's log says `fit: cover`, but the pattern wording is not for it.
+  assert.equal(family.isCoverProduct(wave), true);
+  assert.doesNotMatch(reproduction, /pattern|cloth|wallpaper|margin/);
+  for (const text of [
+    ...family.familyBullets(wave),
+    ...family.familyDetails(wave).map((detail) => detail.text),
+  ])
+    assert.doesNotMatch(text, /whole work|margin|filled in digitally/, text);
+  assert.match(family.familyBullets(wave)[0], /a detail of the work/);
+  assert.deepEqual(
+    family.familyDetails(wave).map((detail) => detail.label),
+    ['Socks', 'Size'],
+  );
+  const html = familyDescription(wave, {
+    artCollection: artCollectionOf('floating-world'),
+    collection: FW,
+  });
+  assert.match(html, /60% nylon, 22% cotton, 18% spandex/);
+  assert.match(html, /shows a detail of the work/);
+  assert.doesNotMatch(html, /The work itself is unchanged|original art/i);
+});
+
+test('the Draft input has one Size option and three variants at the pair price', () => {
+  const input = buildFamilyProductInput(waveSocks(), {
+    artCollection: artCollectionOf('floating-world'),
+    collection: FW,
+  });
+  assert.equal(input.status, 'DRAFT');
+  assert.equal(input.productType, 'Socks');
+  assert.equal(input.title, 'The Great Wave off Kanagawa Socks');
+  assert.deepEqual(input.productOptions, [
+    {
+      name: 'Size',
+      position: 1,
+      values: [
+        {name: 'M (EU 38–41)'},
+        {name: 'L (EU 42–45)'},
+        {name: 'XL (EU 46–49)'},
+      ],
+    },
+  ]);
+  assert.deepEqual(
+    input.variants.map((variant) => [variant.sku, variant.price]),
+    [
+      ['CM-FW-01-SOCK-M', '35.00'],
+      ['CM-FW-01-SOCK-L', '35.00'],
+      ['CM-FW-01-SOCK-XL', '35.00'],
+    ],
+  );
+  assert.ok(input.tags.includes('Socks'));
+});
+
+test('once on sale, the page describes itself as crew socks in three sizes', () => {
+  assert.equal(museumProductFacts('the-great-wave-off-kanagawa-socks'), null);
+  const artProducts = structuredClone(family.ART_PRODUCT_CATALOG);
+  waveSocks(artProducts).released = true;
+  const description = museumMetaDescription(
+    'the-great-wave-off-kanagawa-socks',
+    {artProducts},
+  );
+  assert.match(
+    description,
+    /^Crew socks, M, L or XL: The Great Wave off Kanagawa by Katsushika Hokusai/,
+  );
+  assert.ok(description.length <= 155, description);
+});
+
+test('the preview lays the pair flat: the file on both legs, the feet black', async () => {
+  const RED = {b: 30, g: 30, r: 220};
+  const GREEN = {b: 40, g: 200, r: 30};
+  // Red, with a green band over the lowest 8% of the file: the part of the
+  // print that Printful's flat mockup does not show above the black foot.
+  const file = await sharp({
+    create: {background: RED, channels: 3, height: 1200, width: 700},
+  })
+    .composite([
+      {
+        input: await sharp({
+          create: {background: GREEN, channels: 3, height: 96, width: 700},
+        })
+          .png()
+          .toBuffer(),
+        left: 0,
+        top: 1104,
+      },
+    ])
+    .jpeg({quality: 95})
+    .toBuffer();
+  const preview = await renderSuppliedPreview(
+    {
+      family: 'socks',
+      files: [],
+      handle: 'test-socks',
+      preview: {height: 2000, width: 1600},
+    },
+    file,
+  );
+  const {data, info} = await sharp(preview)
+    .removeAlpha()
+    .raw()
+    .toBuffer({resolveWithObject: true});
+  assert.deepEqual([info.width, info.height], [1600, 2000]);
+  let red = 0;
+  let green = 0;
+  let black = 0;
+  const columns = new Set();
+  for (let y = 0; y < info.height; y += 1)
+    for (let x = 0; x < info.width; x += 1) {
+      const i = (y * info.width + x) * 3;
+      const [r, g, b] = [data[i], data[i + 1], data[i + 2]];
+      if (r > 150 && g < 90 && b < 90) {
+        red += 1;
+        columns.add(x);
+      } else if (g > 150 && r < 90) green += 1;
+      else if (r < 45 && g < 45 && b < 45) black += 1;
+    }
+  // Two legs, 350 px wide each, with linen between them.
+  const xs = [...columns].sort((a, b) => a - b);
+  const gap = xs.findIndex((x, index) => index > 0 && x - xs[index - 1] > 20);
+  assert.ok(gap > 0, 'two separate legs');
+  assert.ok(Math.abs(gap - 350) <= 6, `left leg is ${gap} px wide`);
+  assert.ok(Math.abs(xs.length - gap - 350) <= 6, 'right leg is as wide');
+  assert.ok(red > 2 * 350 * 500, 'the file fills both legs');
+  assert.equal(green, 0, 'the lowest 8% of the file is not shown');
+  assert.ok(black > 2 * 350 * 350, 'both feet are black');
+});

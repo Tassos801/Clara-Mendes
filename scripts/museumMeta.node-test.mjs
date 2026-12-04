@@ -31,6 +31,7 @@ const LEADS = {
   'printful-mug': /^Mug, 11 oz: /,
   cushion: /^Cushion, 18 × 18 or 22 × 22 in: /,
   blanket: /^Throw blanket, 50 × 60 in: /,
+  socks: /^Crew socks, M, L or XL: /,
   print: /^Art print, 8 × 10, 16 × 20 or 20 × 24 in: /,
 };
 
