@@ -137,6 +137,17 @@ function joinAnd(items: string[]) {
     : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`;
 }
 
+/**
+ * A product type beside a count of works: "socks (two of them)" when the
+ * type is made for fewer works than the line counts, the bare label when it
+ * is made for all of them.
+ */
+function labelWithShare(label: string, made: number, works: number) {
+  return made > 0 && made < works
+    ? `${label} (${numberWord(made)} of them)`
+    : label;
+}
+
 function surname(name: string) {
   return name.split(' ').at(-1) ?? name;
 }
@@ -218,7 +229,26 @@ function museumCollections(sources: Sources): MuseumCollection[] {
           ...new Set(
             families
               .filter((family) => family.collections.includes(collection.title))
-              .map((family) => family.label),
+              .map((family) =>
+                labelWithShare(
+                  family.label,
+                  family.family === 'print'
+                    ? collection.prints.filter(
+                        (print) => print.released === true,
+                      ).length
+                    : new Set(
+                        artProducts.products
+                          .filter(
+                            (product) =>
+                              product.family === family.family &&
+                              product.collection === collection.slug &&
+                              isArtProductOnSale(product, artProducts),
+                          )
+                          .map((product) => product.print),
+                      ).size,
+                  works.size,
+                ),
+              ),
           ),
         ],
         artists: artists
@@ -428,8 +458,16 @@ export function buildLlmsTxt({
     const kinds = ARTIST_PRODUCT_FAMILIES.filter((family) =>
       products.some((product) => product.family === family),
     );
-    const labels = kinds.map(
-      (kind) => ARTIST_LABELS[kind] ?? kind.toLowerCase(),
+    const labels = kinds.map((kind) =>
+      labelWithShare(
+        ARTIST_LABELS[kind] ?? kind.toLowerCase(),
+        new Set(
+          products
+            .filter((product) => product.family === kind)
+            .map((product) => product.artworkId ?? product.handle),
+        ).size,
+        works,
+      ),
     );
     const about = [lifeDatesLabel(artist), artist.nationality]
       .filter(Boolean)

@@ -199,9 +199,10 @@ test('a retired product is not sold, listed, described or paired anywhere', () =
         'Mugs',
         'Cushions',
         'Blankets',
+        'Socks',
       ],
-      kandinsky: ['Cushions', 'Blankets'],
-      mondrian: ['Cushions', 'Blankets'],
+      kandinsky: ['Cushions', 'Blankets', 'Socks'],
+      mondrian: ['Cushions', 'Blankets', 'Socks'],
     },
   );
 });
@@ -210,12 +211,13 @@ test('every product of a family that is not retired stays on sale', () => {
   const onSale = ART_PRODUCT_CATALOG.products.filter((product) =>
     isArtProductOnSale(product),
   );
-  // 220 released family products less the 79 retired ones.
+  // 226 released family products (the six socks of 2026-12-04 among them)
+  // less the 79 retired ones.
   assert.equal(
     ART_PRODUCT_CATALOG.products.filter((product) => product.released).length,
-    220,
+    226,
   );
-  assert.equal(onSale.length, 141);
+  assert.equal(onSale.length, 147);
   const sellable = computeSellableHandles();
   for (const product of onSale) {
     assert.equal(familyRetirement(product), null, product.handle);
@@ -416,7 +418,7 @@ test('bringing a family back is one data change: its retired record removed', ()
   );
   // With every record removed the shop sells what it sold before.
   const all = broughtBack();
-  assert.equal(releasedArtProductHandles(all).length, 220);
+  assert.equal(releasedArtProductHandles(all).length, 226);
   assert.deepEqual(
     [...retiredProductRedirects({artProducts: all}).keys()],
     RETIRED_STUDIO_PRODUCTS,

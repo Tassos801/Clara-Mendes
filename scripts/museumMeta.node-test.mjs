@@ -66,7 +66,8 @@ function everyFamilyOffered() {
 }
 
 test('every museum family on sale leads with type, size, work and artist', () => {
-  // On sale since 2026-12-02: six families and the art prints.
+  // On sale since 2026-12-02: six families and the art prints; socks since
+  // 2026-12-04.
   assert.deepEqual(
     [...releasedSamples().keys()].sort(),
     [
@@ -77,6 +78,7 @@ test('every museum family on sale leads with type, size, work and artist', () =>
       'phone-case',
       'print',
       'printful-mug',
+      'socks',
     ],
   );
   // The five retired families keep their lead: checked with their retired

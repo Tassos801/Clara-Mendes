@@ -435,6 +435,7 @@ assert.equal(
     'Mugs',
     'Cushions',
     'Blankets',
+    'Socks',
   ]);
   assert.deepEqual(live, [
     'Art Prints',
@@ -444,6 +445,7 @@ assert.equal(
     'Mugs',
     'Cushions',
     'Blankets',
+    'Socks',
     'Plant Pots',
     'Book Nooks',
   ]);

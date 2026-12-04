@@ -3493,6 +3493,60 @@ our checks before the release ran in Chromium only.
   through a preview link when it uses sticky, 3D or scroll snap.
 - **Next.** The ring returns after the sticky stage works in WebKit.
 
+## 2026-12-04 — Art socks released (six products)
+
+The owner said "Yes, release".
+
+- **Prodigi.** "Fulfil this item with Prodigi" switched off on the six sock
+  listings (they arrive on, like every new Shopify product); a fresh reload
+  shows all six "Not fulfilled by Prodigi".
+- **Shopify.** `release … --family socks --apply` for Floating World, Line
+  and Colour and Museum Masterpieces: the six products are Active, their
+  variants untracked, the pending tags removed. Published by hand to
+  "Clara Mendes" and "Clara Mendes Headless" (the token cannot read
+  publications), then the release re-run wrote `released: true`.
+- **`llms.txt`.** A product type made for only some of a collection's or an
+  artist's works now says for how many ("socks (two of them)"), so no line
+  reads as if every work came as socks (`labelWithShare` in
+  `app/lib/llmsTxt.ts`). The same rule now qualifies older lines where a
+  type was already partial (Hokusai's Red Fuji has no art print).
+- **Tests.** The tests that pin what is on sale (types, counts, listing
+  order, artist families, meta leads) include the socks.
+- **Second photo's alt text.** A family can say how its scene shows the
+  product (`sceneAlt` in `FAMILY_SPECS`; "in a room" when not given). Socks
+  are shown worn, so their second photo reads "…as a pair of socks, worn";
+  the six live photos were changed to match (`productUpdateMedia`).
+- **Open.** `verify … --families` and the live check after this deploys;
+  `npm run shipping-fees`; the Merchant feed row for socks.
+
+## 2026-12-04 — Art socks in the Google and Meta feeds
+
+The owner asked to add the socks to the Google Shopping feed.
+
+- **Feed line.** `socks` is a Printful line in `app/lib/merchantFeed.ts`:
+  category "Apparel & Accessories > Clothing > Underwear & Socks > Socks",
+  material `Nylon/Cotton/Spandex`, gender `unisex`, age group `adult`, the
+  size as the option names it ("M (EU 38–41)"), product type
+  `Accessories > Socks > <artist>`. Shipping is the `light` fee and the
+  sublimation dispatch window; the US row keeps the international transit
+  window, like the museum home goods.
+- **Title and description.** Product first, like the home lines: "Art
+  Socks, <work> by <artist> — <size>"; the description opens "Art socks
+  printed with a detail of <work> by <artist>, <size>." and then the
+  page's own facts.
+- **Colour.** Google lists no sock without a colour and refuses
+  "multicolor". A sock has no colour option, so the art catalogue records
+  each work's colours: `families.socks.feedColours` by artwork id, one to
+  three colour names with the main one first (`artProductFeedColours`,
+  checked by `validateArtProductCatalog`). The six pairs: black foot, then
+  the leg's two main colours. A sock without them stays out of the feeds.
+- **Checked on a local build against the live feeds.** Both Printful feeds
+  and the Meta country feed gain the same 18 rows (6 pairs × 3 sizes) and
+  no other row changes; the fixed feed is the same. A feed link opens the
+  live page on its size at the feed's price.
+- **Open.** Merchant Center reads the rows at its next daily fetch; look
+  at the 18 items' status there afterwards.
+
 ## 2026-12-04 — Line rail: the phone ring again, with the WebKit fix
 
 The ring of #244 comes back with the cause of the empty band removed.

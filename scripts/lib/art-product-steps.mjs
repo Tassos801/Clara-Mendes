@@ -69,6 +69,7 @@ import {
   familyHandoffRows,
   familyGalleryPlan,
   familyImageAlt,
+  familySceneAlt,
   familyReadbackIssues,
   familyScenePath,
   familyReleaseBlockers,
@@ -1696,7 +1697,7 @@ export function createFamilySteps({
           name: `cm-${collection.slug}-${product.handle}-${product.assets.preview.sha256.slice(0, 8)}.webp`,
         },
         scene: {
-          alt: `${alt}, in a room`,
+          alt: familySceneAlt(product, {collection}),
           file: entry.sceneFile,
           mime: 'image/jpeg',
           name: `cm-${collection.slug}-${product.handle}-scene.jpg`,
