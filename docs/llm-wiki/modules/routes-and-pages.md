@@ -77,8 +77,8 @@ Sources: `app/styles/app.css`, `app/routes/_index.tsx`,
 
 Since 2026-10-23 the home page is short, in this order: the full-screen hero
 (its own glass pill and navigation), the line rail
-(`app/components/LineRail.tsx`, entries from `app/lib/lineRail.ts`; on touch
-phones a ring turned by swiping, `app/lib/lineRailRing.ts`), the trust
+(`app/components/LineRail.tsx`, entries from `app/lib/lineRail.ts`; the phone
+ring was rolled back on 4 Dec 2026, see the log), the trust
 strip, Letters from Nicosia (`NewsletterForm variant="feature"`), then the
 shell's footer. The curiosity tiles with price chips and "The collection so
 far" were cut on 2026-10-23 (`HeroTiles.tsx` and `homeTilePrices.ts` deleted);
