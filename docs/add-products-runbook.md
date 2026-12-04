@@ -332,13 +332,15 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      - The second gallery image is Printful's "Men's" / "Left" view of the
        product's own file, cut to 4:5 (the gallery shows every image 4:5,
        so a square view would lose a heel).
-     - Not built yet: socks have no shipping fee group
-       (`printfulShippingGroup` gives null, so the page shows no fee line)
-       and no row in the Merchant feeds (`MUSEUM` in `merchantFeed.ts`).
-       Both wait for the first release, when Printful's app has put the
-       products in one of its shipping profiles: then run
-       `npm run shipping-fees`, add the group, and add the feed row with
-       the size, colour, gender and age group Google asks for on socks.
+     - Shipping fee: socks are in the `light` group
+       (`printfulShippingGroup`). Printful's app files them in its profile
+       `#PF-FRG1042`, whose flat rate in every zone equals `#PF-FRG42`, the
+       profile of the other light pieces (read in Shopify Admin on
+       2026-12-04). After the first release run `npm run shipping-fees`: it
+       quotes the socks at checkout and stops if they left the group.
+     - Not built yet: no row in the Merchant feeds (`MUSEUM` in
+       `merchantFeed.ts`). It needs a feed line of its own and the size,
+       colour, gender and age group Google asks for on socks.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful

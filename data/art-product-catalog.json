@@ -249,7 +249,15 @@
             "pair": "35.00"
           },
           "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
-          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes"
+          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes",
+          "detailApprovals": {
+            "met-39799": {
+              "at": "2026-12-04",
+              "by": "Tassos",
+              "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
+              "sha256": "2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133"
+            }
+          }
         }
       }
     },
@@ -534,7 +542,21 @@
             "pair": "35.00"
           },
           "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
-          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes"
+          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes",
+          "detailApprovals": {
+            "aic-8991": {
+              "at": "2026-12-04",
+              "by": "Tassos",
+              "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
+              "sha256": "f04f93bfc8ab28c3dec8b13c5f19f506a26081b082fdfcb376e88529bf6618a5"
+            },
+            "cma-1967.215": {
+              "at": "2026-12-04",
+              "by": "Tassos",
+              "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
+              "sha256": "bcef8a95b81967dc18f54a80c8283a83bde9a9c6386cf43c57bbf9a9d0c75edb"
+            }
+          }
         }
       }
     },
@@ -689,7 +711,27 @@
             "pair": "35.00"
           },
           "providerSku": "Printful 186 Black Foot Sublimated Socks, variants 7290 (M), 7291 (L), 7292 (XL)",
-          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes"
+          "providerSettings": "The 700×1200 file fills the print area of the leg (placement \"default\"); the same file for all three sizes",
+          "detailApprovals": {
+            "getty-90.PA.20": {
+              "at": "2026-12-04",
+              "by": "Tassos",
+              "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
+              "sha256": "3bda8a95761af47eeb0a87598ad0486946284f6df843bd3063dd1989ec2f612a"
+            },
+            "cma-1937.696": {
+              "at": "2026-12-04",
+              "by": "Tassos",
+              "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
+              "sha256": "dd8d1b0e9527ddf397a35591e0840c620efc6eae22e31be230c129cac08ceac6"
+            },
+            "cma-1960.81": {
+              "at": "2026-12-04",
+              "by": "Tassos",
+              "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
+              "sha256": "37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028"
+            }
+          }
         }
       }
     },

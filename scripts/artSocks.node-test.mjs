@@ -125,13 +125,28 @@ test('a sock is released only on the owner’s approval of that very file', () =
   const wave = waveSocks();
   // The Great Wave's crops were approved for its phone case, cards and
   // canvas: that approval does not reach a detail chosen for a sock.
-  const issues = family.familyReleaseIssues(wave);
+  const unapproved = structuredClone(family.ART_PRODUCT_CATALOG);
+  for (const collection of unapproved.collections)
+    delete collection.families.socks?.detailApprovals;
+  const issues = family.familyReleaseIssues(wave, {catalog: unapproved});
   assert.ok(!issues.includes('crop approval'));
   assert.ok(issues.includes(DETAIL));
   for (const product of socks()) {
-    assert.equal(family.detailApproved(product), false, product.handle);
+    assert.equal(
+      family.detailApproved(product, unapproved),
+      false,
+      product.handle,
+    );
     assert.ok(
-      family.familyReleaseIssues(product).includes(DETAIL),
+      family
+        .familyReleaseIssues(product, {catalog: unapproved})
+        .includes(DETAIL),
+      product.handle,
+    );
+    // The owner approved the six details on 2026-12-04, each by its file.
+    assert.equal(family.detailApproved(product), true, product.handle);
+    assert.ok(
+      !family.familyReleaseIssues(product).includes(DETAIL),
       product.handle,
     );
   }
