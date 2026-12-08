@@ -56,9 +56,8 @@ way.
 | `PRODIGI_API_KEY` | required | — | Sandbox key until go-live, then the live key |
 | `PRODIGI_API_BASE` | `https://api.sandbox.prodigi.com` | — | Switch to `https://api.prodigi.com` at go-live |
 | `SKY_PREVIEW_UNLOCK` | never | `true` during the test | Lets the staged PDP render on preview deployments |
-| `CLOUDPRINTER_API_KEY` | required for puzzles | — | Cloudprinter CloudCore API key; without it puzzle lines are logged NEEDS ATTENTION and not sent |
-| `CLOUDPRINTER_SANDBOX` | `true` while the key is in Sandbox mode | — | Lets Shopify test orders reach Cloudprinter; remove when the interface goes Live |
-| `CLOUDPRINTER_FILES_BASE` | required for relative print file paths | — | https base for `app/lib/puzzle/printFiles.ts` paths; may carry an access key |
+| `CLOUDPRINTER_API_KEY` | required for puzzles | — | Cloudprinter CloudCore API key (Live interface); without it puzzle lines are logged NEEDS ATTENTION and not sent. Shopify test orders are never sent to Cloudprinter |
+| `CLOUDPRINTER_FILES_BASE` | required for relative print file paths | — | https base for the puzzle print file paths in `data/art-product-catalog.json` mappings; may carry an access key |
 | `CLOUDPRINTER_FALLBACK_PHONE` | recommended | — | Phone sent when an order has none (Cloudprinter requires one) |
 
 Without `SKY_SIGNING_SECRET` the PDP still previews but add-to-cart fails

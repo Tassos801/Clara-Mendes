@@ -3641,3 +3641,28 @@ circle no longer takes a clay rule (the shadow still deepens). See
 - **Checked.** A local build's EUR feeds, Meta country feed and `llms.txt`
   are the same before and after. See
   [catalog and products](modules/catalog-and-products.md).
+
+## 2026-12-08 — Jigsaw puzzles: the Cloudprinter order path joined to the catalogue
+
+Branch `claude/jigsaw-puzzles-cloudprinter` (the puzzle family and the
+Cloudprinter webhook work merged, then fixed where they meet). No sample
+order: the first paid order is the first print, so it all fails closed.
+
+- **One source.** The webhook finds a paid puzzle line's variant by its
+  SKU in `data/art-product-catalog.json` and sends its product reference,
+  both options (box `puzzle_box_printed_373x273x56_mm`, material
+  `puzzle_cardboard`) and the mapped print file. `printFiles.ts` holds no
+  data. The release gate and the webhook use one check,
+  `cloudprinterMappingIssues`; a box decision is required and a box file
+  waits for `CLOUDPRINTER_BOX_FILE_TYPE` (unconfirmed, null).
+- **Mapping step.** `npm run product -- mapped <collection> --family puzzle
+  --cloudprinter <file>` (dry; `--apply` writes the catalogue).
+- **Test orders** are never sent to Cloudprinter; `CLOUDPRINTER_SANDBOX` is
+  gone. The first check is `scripts/cloudprinter-sandbox-order.mjs` with
+  the key's interface set to Sandbox.
+- **Answers.** `orders/info` 404 = not found; other lookup 4xx, a refused
+  key (401/403) and a cancelled/failed/sandbox order are NEEDS ATTENTION
+  with 200; only timeouts, 429, 5xx and network errors answer 502.
+- **Gates.** The fee table must hold all 27 EU countries; the runbook
+  lists the puzzle release gates. Copy says "Printed in: The EU".
+  See [fulfillment](modules/fulfillment.md).

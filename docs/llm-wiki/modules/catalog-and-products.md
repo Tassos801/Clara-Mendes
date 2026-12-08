@@ -968,26 +968,38 @@ no Shopify ids, no approved price, `released: false`. Handles
   `Pieces`. All facts are in `PUZZLE_1000`: 680 × 480 mm, 1.9 mm board,
   box 373 × 273 × 56 mm, a 690 × 490 mm file (5 mm bleed) at 300 dpi =
   8150 × 5787 px, Cloudprinter product `puzzle_680x480_mm_1000_pieces`,
-  box option `puzzle_box_printed_373x273x56_mm` (dashboard, 2026-12-08).
-  The SKU suffix `-PUZZLE1000` is the contract with the Cloudprinter
-  fulfilment work, which routes order lines by `/-PUZZLE\d+$/`.
-- **Mapping.** A puzzle's variant mapping is current when it names the
-  variant's Cloudprinter product (`cloudprinterProduct`) and a
-  `printFileUrl`, for the current file. The fulfilment work records it;
-  `mapped` refuses a puzzle.
+  options box `puzzle_box_printed_373x273x56_mm` and material
+  `puzzle_cardboard` (dashboard, product 1575, 2026-12-08). The SKU suffix
+  `-PUZZLE1000` routes a paid line to Cloudprinter; the webhook then finds
+  the variant by its full SKU in the catalogue, the single source of the
+  product reference, the options and the print file.
+- **Mapping.** `mapped <collection> --family puzzle --cloudprinter <file>`
+  (dry; `--apply` writes) records `cloudprinterProduct`, `printFile`
+  `{path, md5}` and `boxFile` (`{path, md5}` or `"none-needed"`). A
+  mapping is current only when `cloudprinterMappingIssues`
+  (`app/lib/puzzle/cloudprinterMapping.ts`) finds nothing: the same check
+  the `orders/paid` webhook makes before it sends, so a released puzzle
+  always builds a complete order. A box file is refused while
+  `CLOUDPRINTER_BOX_FILE_TYPE` is unset (unconfirmed).
 - **Price gate.** `proposedPrices` holds a proposal (EUR 39.99) that
   nothing stages or shows; `prices` stays empty until the owner approves.
 - **Shipping gate.** `app/lib/puzzleShipping.ts` holds the per-country fee
   (EUR with VAT, what checkout charges). The product page's fee line and
-  the feeds read it; `familyReleaseIssues` blocks a puzzle while it is
-  empty. Windows: `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business
+  the feeds read it; `familyReleaseIssues` blocks a puzzle until it holds
+  all 27 EU countries. Windows: `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business
   days' production, provisional).
-- **Copy.** "Printed in Germany" (provisional: Cloudprinter routes to a
-  printer near the buyer) and "For adults; not a toy." (2009/48/EC,
+- **Copy.** "Printed in: The EU" (Cloudprinter routes each order to a
+  printer of its choice; a country is named only once Cloudprinter
+  confirms it in writing) and "For adults; not a toy." (2009/48/EC,
   Annex I, point 8: puzzles over 500 pieces are not toys).
 - **Surfaces once released.** The Product type tab (after Socks), artist
   shops, `llms.txt`, museum meta descriptions. Not the homepage rail.
 - **Feeds.** Line `puzzle` in the quoted-fee EUR feed, released puzzles
   only; Google category 2618, product type `Puzzles > <artist>`.
 
-Tests: `scripts/artPuzzles.node-test.mjs`.
+Release gates (box file and markings, invoice and payment, key, print
+files, fee table, price, crops, the Great Wave's ppi exception,
+provisional windows): `docs/add-products-runbook.md`.
+
+Tests: `scripts/artPuzzles.node-test.mjs`,
+`scripts/cloudprinterPuzzle.node-test.mjs`.

@@ -353,9 +353,11 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      option `Pieces` = "1000 pieces", price key `1000`. Every fact lives in
      `PUZZLE_1000` (`app/lib/artProductCatalog.ts`): 680 × 480 mm finished,
      1.9 mm board, printed box 373 × 273 × 56 mm, Cloudprinter product
-     `puzzle_680x480_mm_1000_pieces` with box option
-     `puzzle_box_printed_373x273x56_mm` (the variant's `providerSku` and
-     `providerAttributes.box`). Only `printedIn` is provisional.
+     `puzzle_680x480_mm_1000_pieces` with two options, box
+     `puzzle_box_printed_373x273x56_mm` and material `puzzle_cardboard`
+     (the variant's `providerSku` and `providerAttributes.box` /
+     `.material`; every order sends both). `printedIn` and the delivery
+     windows are provisional.
      - **The file.** One landscape file per work, the same for every work:
        the 690 × 490 mm page (5 mm bleed a side) at 300 dpi, 8150 × 5787 px,
        3-channel sRGB JPEG with its dpi set. A manifest row (`product`
@@ -363,10 +365,13 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        `puzzle_680x480_mm_1000_pieces`) and an AI-fill log entry
        (`block_identical: true`) in the collection's `suppliedFiles` folder,
        as for every supplied family. The fulfilment work turns this file
-       into the PDF/X-4 Cloudprinter prints, and sends the box file. The
-       preview shows the file less its bleed, flat on linen.
-     - **The copy** says "Printed in Germany, to order, and sent tracked
-       inside the EU" (never "made in") and "For adults; not a toy." (over
+       into the PDF/X-4 Cloudprinter prints. Whether the box needs its own
+       file is not confirmed. The preview shows the file less its bleed,
+       flat on linen.
+     - **The copy** says "Printed in: The EU, to order, and sent tracked to
+       addresses in the EU" (never "made in"; the country may be named,
+       in `PUZZLE_1000.printedIn`, once Cloudprinter confirms it in
+       writing) and "For adults; not a toy." (over
        500 pieces a puzzle is not a toy: Directive 2009/48/EC, Annex I,
        point 8). Its reproduction sentence is its own
        (`ownReproduction`): the work fitted to the puzzle's shape.
@@ -378,16 +383,56 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        and the feeds read one table, `PUZZLE_SHIPPING_FEES` in
        `app/lib/puzzleShipping.ts`: EU-27 country code → what checkout
        charges for one puzzle, EUR with VAT, the same as the puzzles' own
-       Shopify shipping profile. While it is empty no puzzle is released
-       (`familyReleaseIssues`). A country without a row gets no fee line
+       Shopify shipping profile. Until it holds all 27 EU countries no
+       puzzle is released (`familyReleaseIssues`). A country without a row gets no fee line
        and no feed `shipping` value. Production and dispatch windows are
        `CLOUDPRINTER_*` in `app/lib/storefrontBasics.ts` (provisional).
      - **Mapping.** `handoff` writes `cloudprinter-handoff-*.csv` (SKU,
-       product, box option, file). `mapped` refuses a puzzle: the
-       Cloudprinter fulfilment work (the `orders/paid` webhook, which finds
-       a puzzle line by `/-PUZZLE\d+$/`) records `cloudprinterProduct` and
-       `printFileUrl` on each variant's mapping. In Shopify, the Prodigi
-       fulfil switch stays off on every puzzle.
+       product, options, file). Make each print PDF from the current file,
+       upload it where Cloudprinter fetches it, and write a local mapping
+       file outside the repo (format in `cloudprinterMappingPlan`,
+       `scripts/lib/art-product-pipeline.mjs`): per product (handle or
+       SKU) `printFile` = `{path, md5}` (path under
+       `CLOUDPRINTER_FILES_BASE` or a full https URL; md5 32 lower-case
+       hex) and the box decision `boxFile` (`"none-needed"` or
+       `{path, md5}`; per product or once for all). Then
+       `npm run product -- mapped <collection> --family puzzle --cloudprinter <file>`
+       prints what it would record; add `--apply` to write
+       `data/art-product-catalog.json`. It refuses everything if any
+       mapping fails the `orders/paid` webhook's own check
+       (`cloudprinterMappingIssues`), and a box file is refused while
+       `CLOUDPRINTER_BOX_FILE_TYPE` is unset. The webhook finds a paid line
+       by its SKU in the catalogue and sends exactly that mapping. In
+       Shopify, the Prodigi fulfil switch stays off on every puzzle.
+     - **Release gates (no sample order: the first paid order is the first
+       print).** Do not release a puzzle until every one is done and
+       recorded:
+       1. Box file and box markings confirmed with Cloudprinter in writing:
+          whether the printed box needs its own file and which API file
+          type (then set `CLOUDPRINTER_BOX_FILE_TYPE`), and whether
+          Cloudprinter prints the order barcode and the maker's and
+          marketer's postal addresses the German product-safety rule wants
+          on the box.
+       2. Cloudprinter invoice details (company, VAT ID) and payment method
+          set; account name (the label's sender) set.
+       3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
+          `CLOUDPRINTER_FILES_BASE` and `CLOUDPRINTER_FALLBACK_PHONE`; the
+          sandbox order check passed first
+          (`docs/llm-wiki/modules/fulfillment.md`).
+       4. Print files uploaded, md5s recorded with
+          `mapped --cloudprinter <file> --apply`.
+       5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries) equal to
+          the Shopify "Puzzles" shipping profile.
+       6. Owner price approval (`prices`).
+       7. Per-work crop approval.
+       8. The Great Wave (`CM-FW-01-PUZZLE1000`): its master gives about
+          143 ppi, below the family's 150 floor, and there is no sample to
+          judge it. It is not releasable without the owner's recorded
+          `ppiExceptions` entry (who, when, why).
+       9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in
+          the EU" are provisional until the first orders: re-check both
+          against the first orders' real dates and Cloudprinter's written
+          answer.
      - **Feeds.** Line `puzzle` in `merchantFeed.ts`, in the second EUR
        feed (the quoted-fee feed, `feeds.google-merchant-printful`), rows
        only for puzzles on sale: "Jigsaw Puzzle, <work> by <artist>, 1000
