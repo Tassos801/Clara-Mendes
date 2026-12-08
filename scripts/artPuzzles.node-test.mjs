@@ -15,6 +15,7 @@ import {
 import {PRINT_CATALOG} from '../app/lib/printCatalog.ts';
 import {
   hasPuzzleShippingFees,
+  missingPuzzleFeeCountries,
   PUZZLE_PRODUCT_TYPE,
   PUZZLE_SHIPPING_FEES,
   puzzleFeeTableIssues,
@@ -24,10 +25,12 @@ import {
   CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS,
   CLOUDPRINTER_PRODUCT_TYPES,
   fulfilmentWindows,
+  SHIPPING_COUNTRY_CODES,
 } from '../app/lib/storefrontBasics.ts';
 import {renderSuppliedPreview} from './lib/art-product-assets.mjs';
 import {
   buildFamilyProductInput,
+  cloudprinterMappingPlan,
   familyHandoffRows,
   familyImageAlt,
   familyStatus,
@@ -36,7 +39,7 @@ import {
 
 /**
  * Museum-art jigsaw puzzles (2026-12): Cloudprinter's 1000-piece puzzle,
- * 68 × 48 cm, printed in Germany and sent inside the EU. The first family a
+ * 68 × 48 cm, printed in the EU and sent inside the EU. The first family a
  * third supplier makes. Six works are in the catalogue, staged in the data
  * only: no Shopify ids, no approved price, not released.
  */
@@ -55,8 +58,15 @@ const wavePuzzle = (catalog = family.ART_PRODUCT_CATALOG) =>
   catalog.products.find((product) => product.handle === WAVE_HANDLE);
 /** The order-routing contract with the Cloudprinter fulfilment work. */
 const PUZZLE_SKU = /-PUZZLE\d+$/;
+/** Test fees: three countries (feed cells) and all 27 (the release gate). */
 const FEES = {DE: '7.90', FR: '9.90', CY: '12.90'};
-const FEE_ISSUE = 'a shipping fee per country in app/lib/puzzleShipping.ts';
+const ALL_FEES = {
+  ...Object.fromEntries(SHIPPING_COUNTRY_CODES.map((code) => [code, '9.90'])),
+  ...FEES,
+};
+const FEE_ISSUE =
+  'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts';
+const MD5 = '0123456789abcdef0123456789abcdef';
 
 /** A copy of the catalogue where the Great Wave puzzle is on sale. */
 function withWaveReleased() {
@@ -89,10 +99,12 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
   );
   // Landscape only: an upright work would get the same wide file.
   assert.deepEqual(family.familyVariantDefs('puzzle', 'portrait'), defs);
-  // Cloudprinter's product and its printed box (dashboard, 2026-12-08).
+  // Cloudprinter's product and its two options, box and material
+  // (dashboard, product 1575, Options tab, 2026-12-08).
   assert.equal(defs[0].providerSku, 'puzzle_680x480_mm_1000_pieces');
   assert.deepEqual(defs[0].providerAttributes, {
     box: 'puzzle_box_printed_373x273x56_mm',
+    material: 'puzzle_cardboard',
   });
 
   // The 690 × 490 mm page: 68 × 48 cm plus 5 mm bleed a side, 300 dpi.
@@ -225,13 +237,16 @@ test('the proposed price is not an approval: nothing can be staged with it', () 
   assert.ok(problems.some((p) => /proposed price 500 must look like/.test(p)));
 });
 
-test('no puzzle is released while the fee table is empty', () => {
+test('no puzzle is released until the fee table holds all 27 EU countries', () => {
   assert.equal(hasPuzzleShippingFees(), false, 'no fees until the quotes');
+  assert.equal(missingPuzzleFeeCountries().length, 27);
   assert.deepEqual(puzzleFeeTableIssues(), []);
   const issues = (fees) =>
     family.familyReleaseIssues({...wavePuzzle(), released: true}, {fees});
   assert.ok(issues(PUZZLE_SHIPPING_FEES).includes(FEE_ISSUE));
-  assert.ok(!issues(FEES).includes(FEE_ISSUE));
+  assert.ok(issues(FEES).includes(FEE_ISSUE), 'three countries are not enough');
+  assert.equal(missingPuzzleFeeCountries(FEES).length, 24);
+  assert.ok(!issues(ALL_FEES).includes(FEE_ISSUE));
   // A released puzzle with no table fails the catalogue check.
   const released = withWaveReleased();
   assert.ok(
@@ -295,10 +310,12 @@ test('the copy says what it is, where it is printed, and that it is not a toy', 
     spec.details.map((detail) => detail.label),
     ['Puzzle', 'Box', 'Printed in', 'Age'],
   );
+  // The country is named only once Cloudprinter confirms it in writing.
   assert.equal(
     spec.details[2].text,
-    'Germany, to order, and sent tracked inside the EU.',
+    'The EU, to order, and sent tracked to addresses in the EU.',
   );
+  assert.doesNotMatch(JSON.stringify(spec), /Germany/);
   // 2009/48/EC, Annex I, point 8: over 500 pieces is not a toy.
   assert.equal(spec.details[3].text, 'For adults; not a toy.');
   const text = JSON.stringify([spec.bullets, spec.details, spec.seoSuffix]);
@@ -404,25 +421,79 @@ test('the feeds list a puzzle only once it is on sale, in the quoted-fee feed', 
   assert.throws(() => merchantFeedTsv([row]), /No CY delivery rate/);
 });
 
-test('the pipeline hands puzzles to Cloudprinter and never maps them itself', () => {
+test('the pipeline records puzzle mappings from a file, dry and checked', () => {
   assert.throws(
     () => parseFamilyMappings(FW, 'puzzle', [`${WAVE.slug}=123`]),
-    /made by Cloudprinter/,
+    /made by Cloudprinter: record its mapping from a file, `mapped floating-world --family puzzle --cloudprinter <file>`/,
   );
-  // The mapping the fulfilment work records: the product and the file URL.
   const product = structuredClone(wavePuzzle());
   product.assets = {
     files: {'puzzle-1000': {path: 'x.jpg', sha256: 'a'.repeat(64)}},
     print: {path: 'x.jpg', sha256: 'a'.repeat(64)},
   };
   const [variant] = product.variants;
-  variant.mapping = {assetSha256: 'a'.repeat(64), verified: true};
-  assert.equal(family.variantMappingCurrent(product, variant), false);
-  variant.mapping.cloudprinterProduct = variant.providerSku;
-  variant.mapping.printFileUrl = 'https://files.example/wave.pdf';
+  const today = '2026-12-08';
+  const plan = (input) => cloudprinterMappingPlan([product], input, {today});
+
+  // The mapping file: print file path + md5 per product, the box decision.
+  const good = plan({
+    boxFile: 'none-needed',
+    products: {
+      [WAVE_HANDLE]: {
+        printFile: {extra: 'dropped', md5: MD5, path: 'puzzle/wave-1000.pdf'},
+      },
+    },
+  });
+  assert.deepEqual(good.problems, []);
+  assert.deepEqual(good.entries[0].mappings['1000'], {
+    assetSha256: 'a'.repeat(64),
+    boxFile: 'none-needed',
+    cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
+    printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'},
+    verified: true,
+    verifiedAt: today,
+  });
+  // By SKU too.
+  assert.deepEqual(
+    plan({
+      products: {
+        'CM-FW-01-PUZZLE1000': {
+          boxFile: 'none-needed',
+          printFile: {md5: MD5, path: 'https://files.example/wave.pdf'},
+        },
+      },
+    }).problems,
+    [],
+  );
+  // Refused with the webhook's own reasons; nothing would be recorded.
+  assert.deepEqual(
+    plan({products: {[WAVE_HANDLE]: {printFile: {md5: 'x', path: 'a.pdf'}}}})
+      .problems,
+    [
+      `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): print file md5 must be 32 lower-case hex characters`,
+      `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): no box decision (boxFile)`,
+    ],
+  );
+  assert.match(
+    plan({
+      boxFile: {md5: MD5, path: 'puzzle/wave-box.pdf'},
+      products: {[WAVE_HANDLE]: {printFile: {md5: MD5, path: 'a.pdf'}}},
+    }).problems.join('\n'),
+    /box file's API file type is unconfirmed/,
+  );
+  assert.deepEqual(plan({products: {'irises-jigsaw-puzzle': {}}}).problems, [
+    'irises-jigsaw-puzzle: not a selected Cloudprinter product',
+  ]);
+  assert.deepEqual(plan({}).problems, [
+    'the mapping file has no "products" object',
+  ]);
+
+  // What it records is what the release gate accepts.
+  variant.mapping = good.entries[0].mappings['1000'];
   assert.equal(family.variantMappingCurrent(product, variant), true);
-  variant.mapping.cloudprinterProduct = 'another-product';
+  variant.mapping = {...variant.mapping, cloudprinterProduct: 'another'};
   assert.equal(family.variantMappingCurrent(product, variant), false);
+  variant.mapping = good.entries[0].mappings['1000'];
 
   product.shopify = {productId: 'gid://shopify/Product/1', variantIds: {}};
   const [row] = familyHandoffRows([product], {
@@ -434,7 +505,9 @@ test('the pipeline hands puzzles to Cloudprinter and never maps them itself', ()
   });
   assert.equal(row.sku, 'CM-FW-01-PUZZLE1000');
   assert.equal(row.providerSku, family.PUZZLE_1000.supplierProduct);
-  assert.equal(row.printFileUrl, 'https://files.example/wave.pdf');
+  assert.equal(row.cloudprinterPrintFile, 'puzzle/wave-1000.pdf');
+  assert.equal(row.cloudprinterPrintMd5, MD5);
+  assert.equal(row.cloudprinterBoxFile, 'none-needed');
   assert.ok(!('prodigiChannelProductId' in row));
 });
 
@@ -484,4 +557,38 @@ test('the preview shows the finished puzzle flat, without its bleed', async () =
   // 1400 px wide at the finished 68:48 shape.
   assert.ok(red > 1380 * 970, `${red} red pixels`);
   assert.equal(green, 0, 'the bleed is not shown');
+});
+
+test('the Great Wave is below the puzzle ppi floor: no release without the owner’s exception', () => {
+  const PPI_ISSUE = 'native ppi at its floor or an owner ppi exception';
+  // Its museum master gives about 143 ppi on the 690 × 490 mm page.
+  const product = {
+    ...structuredClone(wavePuzzle()),
+    assets: {ppi: 143},
+    released: true,
+  };
+  assert.equal(family.FAMILY_SPECS.puzzle.minPpi, 150);
+  assert.equal(
+    family.familyPpiFloor(product).ppiException,
+    null,
+    'no exception is recorded',
+  );
+  assert.ok(family.familyReleaseIssues(product).includes(PPI_ISSUE));
+  // Only an owner exception recorded in the catalogue lifts it.
+  const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', catalog).families.puzzle.ppiExceptions = {
+    [product.artworkId]: {
+      at: '2026-12-08',
+      by: 'test',
+      minPpi: 140,
+      note: 'test only',
+    },
+  };
+  assert.deepEqual(
+    family
+      .validateArtProductCatalog(catalog)
+      .filter((problem) => /ppi exception/.test(problem)),
+    [],
+  );
+  assert.ok(!family.familyReleaseIssues(product, {catalog}).includes(PPI_ISSUE));
 });

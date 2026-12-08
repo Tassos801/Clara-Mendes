@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
+import {execFileSync, spawnSync} from 'node:child_process';
+import {mkdtempSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
 
+import {
+  ART_PRODUCT_CATALOG,
+  familyReleaseIssues,
+  validateArtProductCatalog,
+  variantMappingCurrent,
+} from '../app/lib/artProductCatalog.ts';
 import {
   addOrderBody,
   CLOUDPRINTER_API_BASE,
@@ -10,38 +20,66 @@ import {
 } from '../app/lib/cloudprinter.server.ts';
 import {PRODIGI_LIVE_BASE} from '../app/lib/prodigi.server.ts';
 import {
+  CLOUDPRINTER_BOX_FILE_TYPE,
+  cloudprinterMappingIssues,
+} from '../app/lib/puzzle/cloudprinterMapping.ts';
+import {
   buildCloudprinterOrderFromShopify,
   cloudprinterReference,
   orderHasPuzzleLines,
   printFileUrl,
 } from '../app/lib/puzzle/fulfilment.ts';
 import {handlePuzzleLines} from '../app/lib/puzzle/paidOrder.server.ts';
-import {
-  parsePuzzleSku,
-  PUZZLE_PRINT_FILES,
-  PUZZLE_PRODUCTS,
-} from '../app/lib/puzzle/printFiles.ts';
+import {parsePuzzleSku, puzzleVariantForSku} from '../app/lib/puzzle/printFiles.ts';
+import {SHIPPING_COUNTRY_CODES} from '../app/lib/storefrontBasics.ts';
 import {handlePaidOrder} from '../app/lib/sky/paidOrder.server.ts';
 
+/**
+ * Jigsaw puzzles → Cloudprinter from the orders/paid webhook. The order
+ * builder reads everything from the catalogue (data/art-product-catalog.json)
+ * by the line's SKU, and refuses with the release gate's own check, so a
+ * released puzzle always builds a complete order. No sample order is made:
+ * the first paid order is the first print, so everything fails closed.
+ */
+
+const SKUS = [
+  'CM-FW-01-PUZZLE1000',
+  'CM-MM-01-PUZZLE1000',
+  'CM-MM-03-PUZZLE1000',
+  'CM-MM-06-PUZZLE1000',
+  'CM-MM-07-PUZZLE1000',
+  'CM-MM-09-PUZZLE1000',
+];
 const MD5_A = '0123456789abcdef0123456789abcdef';
 const MD5_B = 'fedcba9876543210fedcba9876543210';
-const CONFIG = {
-  products: {
-    1000: {
-      product: 'puzzle_test_1000',
-      options: [],
-      shippingLevel: 'cp_ground',
-      title: 'Jigsaw puzzle 1000 pieces',
-    },
-  },
-  files: {
-    'CM-IRISES': [{type: 'product', file: 'puzzle/irises-1000.pdf', md5: MD5_A}],
-    'CM-WAVE': [
-      {type: 'product', file: 'https://files.example.net/wave.pdf', md5: MD5_A},
-      {type: 'cover', file: 'puzzle/wave-box.pdf', md5: MD5_B},
-    ],
-  },
-};
+const BOX = 'puzzle_box_printed_373x273x56_mm';
+const MATERIAL = 'puzzle_cardboard';
+const OPTIONS = [
+  {type: BOX, count: '1'},
+  {type: MATERIAL, count: '1'},
+];
+
+/** A copy of the catalogue with every puzzle mapped (as `mapped --cloudprinter` writes it). */
+function mappedCatalog(opts = {}) {
+  // `{boxFile: undefined}` means "no box decision recorded".
+  const boxFile = 'boxFile' in opts ? opts.boxFile : 'none-needed';
+  const {edit} = opts;
+  const catalog = structuredClone(ART_PRODUCT_CATALOG);
+  for (const product of catalog.products) {
+    if (product.family !== 'puzzle') continue;
+    for (const variant of product.variants) {
+      variant.mapping = {
+        verified: true,
+        cloudprinterProduct: variant.providerSku,
+        printFile: {path: `puzzle/${product.handle}.pdf`, md5: MD5_A},
+        ...(boxFile === undefined ? {} : {boxFile}),
+      };
+      edit?.(variant, product);
+    }
+  }
+  return catalog;
+}
+const CONFIG = {catalog: mappedCatalog()};
 const FILES_BASE = 'https://files.example.net/print?key=abc';
 const ENV = {
   CLOUDPRINTER_API_KEY: 'cp-key',
@@ -75,11 +113,12 @@ function order(lineItems, overrides = {}) {
   };
 }
 
-const puzzleLine = (id = 11, sku = 'CM-IRISES-PUZZLE1000', quantity = 1) => ({
+const puzzleLine = (id = 11, sku = 'CM-MM-01-PUZZLE1000', quantity = 1, extra = {}) => ({
   id,
   sku,
   quantity,
   properties: [],
+  ...extra,
 });
 const caseLine = {id: 12, sku: 'CM-MG-02-TC-IPHONE-16-PRO', quantity: 1, properties: []};
 const printLine = {id: 13, sku: 'CM-PRINT-8X10', quantity: 1, properties: []};
@@ -90,12 +129,16 @@ const json = (status, body) =>
     headers: {'Content-Type': 'application/json'},
   });
 
-/** Default fake: no existing order, order placed. */
-function cloudprinterFake({info = () => json(410, null), add = () => json(201, {order: 'shopify-9001'})} = {}) {
+/** Default fake: no existing order, order placed, Prodigi creates. */
+function cloudprinterFake({
+  info = () => json(410, null),
+  add = () => json(201, {order: 'shopify-9001'}),
+  prodigi = () => json(200, {outcome: 'Created', order: {id: 'ord_1'}}),
+} = {}) {
   return (url) => {
     if (url.endsWith('/orders/info')) return info();
     if (url.endsWith('/orders/add')) return add();
-    if (url.startsWith(PRODIGI_LIVE_BASE)) return json(200, {outcome: 'Created', order: {id: 'ord_1'}});
+    if (url.startsWith(PRODIGI_LIVE_BASE)) return prodigi();
     throw new Error(`unexpected ${url}`);
   };
 }
@@ -123,74 +166,237 @@ async function deliverPuzzle(paidOrder, env, answer = cloudprinterFake(), config
   return {answer: result, requests, lines};
 }
 
-const hasCustomerData = (line) =>
-  /Lena|Vogel|Haupt|Berlin|10115|example\.com|1234567|cp-key/.test(line);
+const cpPaths = (requests) =>
+  requests
+    .filter((r) => r.url.startsWith(CLOUDPRINTER_API_BASE))
+    .map((r) => r.url.replace(CLOUDPRINTER_API_BASE, ''));
 
-/* ---------- SKU routing ---------- */
+const hasCustomerData = (line) =>
+  /Lena|Vogel|Haupt|Berlin|10115|example\.com|1234567|cp-key|key=abc/.test(line);
+
+/* ---------- SKU routing and the catalogue as the one source ---------- */
 
 test('puzzle SKUs are recognised by their -PUZZLE<pieces> ending only', () => {
-  assert.deepEqual(parsePuzzleSku('CM-IRISES-PUZZLE1000'), {artworkId: 'CM-IRISES', pieces: 1000});
-  assert.deepEqual(parsePuzzleSku(' cm-wave-puzzle500 '), {artworkId: 'CM-WAVE', pieces: 500});
+  assert.deepEqual(parsePuzzleSku('CM-MM-01-PUZZLE1000'), {artworkId: 'CM-MM-01', pieces: 1000});
+  assert.deepEqual(parsePuzzleSku(' cm-fw-01-puzzle500 '), {artworkId: 'CM-FW-01', pieces: 500});
   for (const sku of ['CM-IRISES-PUZZLE', 'PUZZLE1000', '-PUZZLE1000', 'CM-PUZZLE1000-BOX', 'CM-PRINT-8X10', '', null, undefined]) {
     assert.equal(parsePuzzleSku(sku), null, String(sku));
   }
   assert.equal(orderHasPuzzleLines(order([puzzleLine()])), true);
   assert.equal(orderHasPuzzleLines(order([caseLine, printLine])), false);
+  // Every catalogue puzzle SKU is found, and only puzzles are.
+  for (const sku of SKUS) {
+    const found = puzzleVariantForSku(sku.toLowerCase());
+    assert.equal(found?.variant.sku, sku);
+    assert.equal(found.product.family, 'puzzle');
+  }
+  assert.equal(puzzleVariantForSku('CM-MM-01-PUZZLE500'), null);
+  assert.equal(puzzleVariantForSku(caseLine.sku), null);
 });
 
-test('the shipped data module is empty, so nothing can be sent before it is filled in', () => {
-  assert.equal(PUZZLE_PRODUCTS[1000].product, null);
-  assert.deepEqual(Object.keys(PUZZLE_PRINT_FILES), []);
+test('the shipped catalogue: each of the six SKUs is refused with a clear reason', () => {
+  assert.equal(CLOUDPRINTER_BOX_FILE_TYPE, null, 'the box file type is unconfirmed');
+  for (const sku of SKUS) {
+    const {variant} = puzzleVariantForSku(sku);
+    assert.deepEqual(variant.mapping, {verified: false});
+    assert.deepEqual(variant.providerAttributes, {box: BOX, material: MATERIAL});
+    const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
+      supportEmail: 'hello@shop.test',
+      filesBase: FILES_BASE,
+    });
+    assert.equal(build.kind, 'problem', sku);
+    assert.equal(
+      build.reason,
+      `Line 11 (${sku}): mapping incomplete: mapping not verified; mapping product (none) is not puzzle_680x480_mm_1000_pieces; no print file; no box decision (boxFile) (npm run product -- mapped ${puzzleVariantForSku(sku).product.collection} --family puzzle --cloudprinter <file>).`,
+    );
+  }
+});
+
+test('each of the six SKUs builds a complete order once its mapping is filled', () => {
+  for (const sku of SKUS) {
+    const {product} = puzzleVariantForSku(sku);
+    const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
+      supportEmail: 'hello@shop.test',
+      filesBase: FILES_BASE,
+      config: CONFIG,
+    });
+    assert.equal(build.kind, 'order', sku);
+    assert.deepEqual(build.order.items, [
+      {
+        reference: 'line-11',
+        product: 'puzzle_680x480_mm_1000_pieces',
+        count: '1',
+        shipping_level: 'cp_ground',
+        title: `${product.title}, 1000 pieces`,
+        files: [
+          {
+            type: 'product',
+            url: `https://files.example.net/print/puzzle/${product.handle}.pdf?key=abc`,
+            md5sum: MD5_A,
+          },
+        ],
+        options: OPTIONS,
+      },
+    ]);
+    // The title names the work.
+    assert.match(build.order.items[0].title, /Jigsaw Puzzle, 1000 pieces$/);
+  }
+});
+
+test('the box decision fails closed: absent refuses, a box file waits for its confirmed type', () => {
+  const build = (catalog, config = {}) =>
+    buildCloudprinterOrderFromShopify(order([puzzleLine()]), {
+      supportEmail: 'hello@shop.test',
+      filesBase: FILES_BASE,
+      config: {catalog, ...config},
+    });
+  const undecided = build(mappedCatalog({boxFile: undefined}));
+  assert.equal(undecided.kind, 'problem');
+  assert.match(undecided.reason, /no box decision \(boxFile\)/);
+
+  const boxed = mappedCatalog({boxFile: {path: 'puzzle/irises-box.pdf', md5: MD5_B}});
+  const unconfirmed = build(boxed);
+  assert.equal(unconfirmed.kind, 'problem');
+  assert.match(unconfirmed.reason, /box file's API file type is unconfirmed \(CLOUDPRINTER_BOX_FILE_TYPE is not set\)/);
+
+  // Once Cloudprinter confirms the type, the box goes as a second file.
+  const confirmed = build(boxed, {boxFileType: 'cover'});
+  assert.equal(confirmed.kind, 'order');
+  assert.deepEqual(confirmed.order.items[0].files.at(-1), {
+    type: 'cover',
+    url: 'https://files.example.net/print/puzzle/irises-box.pdf?key=abc',
+    md5sum: MD5_B,
+  });
+
+  const badBox = build(mappedCatalog({boxFile: 'maybe'}));
+  assert.match(badBox.reason, /boxFile must be \{path, md5\} or "none-needed"/);
+});
+
+test('mapping check: product, options, file path and md5', () => {
+  const variant = (mapping, attrs = {box: BOX, material: MATERIAL}) => ({
+    sku: 'CM-X-PUZZLE1000',
+    providerSku: 'puzzle_680x480_mm_1000_pieces',
+    providerAttributes: attrs,
+    mapping: {
+      verified: true,
+      cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
+      printFile: {path: 'a.pdf', md5: MD5_A},
+      boxFile: 'none-needed',
+      ...mapping,
+    },
+  });
+  assert.deepEqual(cloudprinterMappingIssues(variant({})), []);
+  assert.deepEqual(cloudprinterMappingIssues(variant({printFile: {path: 'https://x.example/a.pdf', md5: MD5_A}})), []);
+  assert.deepEqual(cloudprinterMappingIssues(variant({cloudprinterProduct: 'other'})), [
+    'mapping product other is not puzzle_680x480_mm_1000_pieces',
+  ]);
+  assert.deepEqual(cloudprinterMappingIssues(variant({}, {box: BOX})), [
+    'no material option (providerAttributes.material)',
+  ]);
+  assert.deepEqual(cloudprinterMappingIssues(variant({printFile: {path: ' ', md5: MD5_A.toUpperCase()}})), [
+    'no print file path',
+    'print file md5 must be 32 lower-case hex characters',
+  ]);
+  assert.deepEqual(cloudprinterMappingIssues(variant({printFile: {path: 'http://x.example/a.pdf', md5: MD5_A}})), [
+    'print file path must be an https URL or a path under CLOUDPRINTER_FILES_BASE',
+  ]);
+  assert.deepEqual(cloudprinterMappingIssues(variant({verified: false})), ['mapping not verified']);
+});
+
+test('the release gate checks exactly what the webhook needs', () => {
+  const catalog = structuredClone(ART_PRODUCT_CATALOG);
+  const product = catalog.products.find((p) => p.variants[0].sku === 'CM-MM-01-PUZZLE1000');
+  product.assets = {
+    files: {'puzzle-1000': {path: 'x.jpg', sha256: 'a'.repeat(64)}},
+    print: {path: 'x.jpg', sha256: 'a'.repeat(64)},
+  };
+  const [variant] = product.variants;
+  const set = (mapping) => {
+    variant.mapping = {assetSha256: 'a'.repeat(64), ...mapping};
+    return variantMappingCurrent(product, variant, {catalog});
+  };
+  const full = {
+    verified: true,
+    cloudprinterProduct: variant.providerSku,
+    printFile: {path: 'puzzle/irises.pdf', md5: MD5_A},
+    boxFile: 'none-needed',
+  };
+  assert.equal(set(full), true);
+  assert.equal(set({...full, boxFile: undefined}), false, 'no box decision');
+  assert.equal(set({...full, boxFile: {path: 'b.pdf', md5: MD5_B}}), false, 'box type unconfirmed');
+  assert.equal(set({...full, printFile: {path: 'puzzle/irises.pdf', md5: 'abc'}}), false, 'short md5');
+  assert.equal(set({...full, printFile: {path: '', md5: MD5_A}}), false, 'no path');
+  assert.equal(set({...full, cloudprinterProduct: 'other'}), false, 'wrong product');
+  assert.equal(set({...full, assetSha256: 'b'.repeat(64)}), false, 'stale file');
+
+  // A released flag with an incomplete mapping fails validation.
+  set({...full, boxFile: undefined});
+  product.released = true;
+  assert.ok(
+    validateArtProductCatalog(catalog).includes(
+      `art-product ${product.handle}: released without a verified fulfilment mapping of the current file`,
+    ),
+  );
+  // Whatever the gate passes, the webhook builds.
+  set(full);
+  const build = buildCloudprinterOrderFromShopify(order([puzzleLine()]), {
+    supportEmail: 'hello@shop.test',
+    filesBase: FILES_BASE,
+    config: {catalog},
+  });
+  assert.equal(build.kind, 'order');
+});
+
+test('the fee gate needs every one of the 27 EU countries', () => {
+  const product = {...puzzleVariantForSku('CM-MM-01-PUZZLE1000').product, released: true};
+  const ISSUE = 'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts';
+  const all = Object.fromEntries(SHIPPING_COUNTRY_CODES.map((c) => [c, '9.90']));
+  assert.equal(SHIPPING_COUNTRY_CODES.length, 27);
+  assert.ok(!familyReleaseIssues(product, {fees: all}).includes(ISSUE));
+  assert.ok(familyReleaseIssues(product, {fees: {DE: '7.90'}}).includes(ISSUE));
+  const withoutCyprus = {...all};
+  delete withoutCyprus.CY;
+  assert.ok(familyReleaseIssues(product, {fees: withoutCyprus}).includes(ISSUE));
+  assert.ok(familyReleaseIssues(product, {fees: {}}).includes(ISSUE));
 });
 
 /* ---------- request payloads ---------- */
 
-test('order payload: reference, support email, delivery address and file URLs', () => {
+test('order payload: reference, support email, delivery address, counts and file URLs', () => {
   const build = buildCloudprinterOrderFromShopify(
-    order([puzzleLine(11), puzzleLine(14, 'CM-WAVE-PUZZLE1000', 2), caseLine]),
+    order([
+      puzzleLine(11),
+      puzzleLine(14, 'CM-FW-01-PUZZLE1000', 3, {current_quantity: 2}),
+      puzzleLine(15, 'CM-MM-03-PUZZLE1000', 1, {current_quantity: 0}),
+      caseLine,
+    ]),
     {supportEmail: 'hello@shop.test', filesBase: FILES_BASE, config: CONFIG},
   );
   assert.equal(build.kind, 'order');
-  assert.deepEqual(build.order, {
-    reference: 'shopify-9001',
-    email: 'hello@shop.test',
-    addresses: [
-      {
-        type: 'delivery',
-        firstname: 'Lena Maria',
-        lastname: 'Vogel',
-        street1: 'Hauptstraße 5',
-        zip: '10115',
-        city: 'Berlin',
-        country: 'DE',
-        email: 'lena@example.com',
-        phone: '+49 30 1234567',
-      },
+  assert.equal(build.order.reference, 'shopify-9001');
+  assert.equal(build.order.email, 'hello@shop.test');
+  assert.deepEqual(build.order.addresses, [
+    {
+      type: 'delivery',
+      firstname: 'Lena Maria',
+      lastname: 'Vogel',
+      street1: 'Hauptstraße 5',
+      zip: '10115',
+      city: 'Berlin',
+      country: 'DE',
+      email: 'lena@example.com',
+      phone: '+49 30 1234567',
+    },
+  ]);
+  // The current quantity wins; a removed line is not printed.
+  assert.deepEqual(
+    build.order.items.map((i) => [i.reference, i.count, i.title]),
+    [
+      ['line-11', '1', 'Irises Jigsaw Puzzle, 1000 pieces'],
+      ['line-14', '2', 'The Great Wave off Kanagawa Jigsaw Puzzle, 1000 pieces'],
     ],
-    items: [
-      {
-        reference: 'line-11',
-        product: 'puzzle_test_1000',
-        count: '1',
-        shipping_level: 'cp_ground',
-        title: 'Jigsaw puzzle 1000 pieces',
-        files: [
-          {type: 'product', url: 'https://files.example.net/print/puzzle/irises-1000.pdf?key=abc', md5sum: MD5_A},
-        ],
-      },
-      {
-        reference: 'line-14',
-        product: 'puzzle_test_1000',
-        count: '2',
-        shipping_level: 'cp_ground',
-        title: 'Jigsaw puzzle 1000 pieces',
-        files: [
-          {type: 'product', url: 'https://files.example.net/wave.pdf', md5sum: MD5_A},
-          {type: 'cover', url: 'https://files.example.net/print/puzzle/wave-box.pdf?key=abc', md5sum: MD5_B},
-        ],
-      },
-    ],
-  });
+  );
+  assert.ok(build.order.items.every((i) => JSON.stringify(i.options) === JSON.stringify(OPTIONS)));
   // The key is added only by the client's body builders.
   assert.deepEqual(addOrderBody('k', build.order).apikey, 'k');
   assert.deepEqual(quoteBody('k', {country: 'NL', items: []}), {apikey: 'k', country: 'NL', items: []});
@@ -234,7 +440,14 @@ test('print file URLs: https only, base may carry a query', () => {
   assert.equal(printFileUrl('http://a.example/x.pdf', 'https://a.example'), null);
 });
 
-test('client: posts JSON with the key in the body to the documented endpoints', async () => {
+test('client: posts JSON with the key in the body; 204, 404 and 410 mean "no such order"', async () => {
+  for (const status of [204, 404, 410]) {
+    const {result} = await withFetch(
+      () => json(status, status === 204 ? undefined : {error: 'not found'}),
+      () => createCloudprinterClient({CLOUDPRINTER_API_KEY: 'cp-key'}).orderInfo('shopify-1'),
+    );
+    assert.equal(result, null, String(status));
+  }
   const {requests, result} = await withFetch(
     (url) => (url.endsWith('/orders/info') ? json(410, null) : json(200, {price: '1.00', vat: '0', currency: 'EUR'})),
     async () => {
@@ -266,54 +479,51 @@ test('client: posts JSON with the key in the body to the documented endpoints', 
 test('a puzzle order is placed once, with the reference from the Shopify order id', async () => {
   const {answer, requests, lines} = await deliverPuzzle(order([puzzleLine()]), ENV);
   assert.deepEqual(answer, {status: 200, body: 'Cloudprinter: placed'});
-  assert.deepEqual(requests.map((r) => r.url.replace(CLOUDPRINTER_API_BASE, '')), ['/orders/info', '/orders/add']);
+  assert.deepEqual(cpPaths(requests), ['/orders/info', '/orders/add']);
   assert.equal(requests[1].body.reference, cloudprinterReference({id: 9001}));
   assert.equal(requests[1].body.apikey, 'cp-key');
+  assert.deepEqual(requests[1].body.items[0].options, OPTIONS);
   assert.deepEqual(lines, ['orders/paid: #3001 → Cloudprinter placed shopify-9001 (1 item(s))']);
 });
 
-test('idempotency: a second delivery finds the order and does not place it again', async () => {
-  const {answer, requests, lines} = await deliverPuzzle(
-    order([puzzleLine()]),
-    ENV,
-    cloudprinterFake({info: () => json(200, {reference: 'shopify-9001', state: '1', state_code: 'order_state_new'})}),
-  );
-  assert.deepEqual(answer, {status: 200, body: 'Cloudprinter: already placed'});
-  assert.equal(requests.length, 1);
-  assert.match(lines[0], /already has shopify-9001 \(state order_state_new\); not sent again/);
-  // 204 is also "not found" for this API.
-  const fresh = await deliverPuzzle(order([puzzleLine()]), ENV, cloudprinterFake({info: () => json(204)}));
-  assert.equal(fresh.requests.length, 2);
+test('idempotency: an existing live order is not placed again; a dead one needs attention', async () => {
+  const existing = (state, state_code) =>
+    cloudprinterFake({info: () => json(200, {reference: 'shopify-9001', state, state_code})});
+  const live = await deliverPuzzle(order([puzzleLine()]), ENV, existing('1', 'order_state_new'));
+  assert.deepEqual(live.answer, {status: 200, body: 'Cloudprinter: already placed'});
+  assert.equal(live.requests.length, 1);
+  assert.match(live.lines[0], /already has shopify-9001 \(state order_state_new\); not sent again/);
+
+  for (const [state, code] of [
+    ['500', 'order_state_cancelled'],
+    ['20', 'order_state_canceled'],
+    ['30', 'order_state_failed'],
+    ['501', 'order_state_sandbox_complete'],
+  ]) {
+    const dead = await deliverPuzzle(order([puzzleLine()]), ENV, existing(state, code));
+    assert.deepEqual(dead.answer, {status: 200, body: 'Needs attention'}, code);
+    assert.equal(dead.requests.length, 1, code);
+    assert.ok(dead.lines[0].startsWith(NEEDS), code);
+    assert.match(dead.lines[0], /will not be printed; not sent again, place it by hand/);
+  }
 });
 
-test('a missing file entry or product refuses the order with a clear line', async () => {
-  const missingFile = await deliverPuzzle(order([puzzleLine(11, 'CM-NIGHT-CAFE-PUZZLE1000')]), ENV);
-  assert.deepEqual(missingFile.answer, {status: 200, body: 'Needs attention'});
-  assert.equal(missingFile.requests.length, 0);
-  assert.deepEqual(missingFile.lines, [
-    `${NEEDS}not sent, Line 11: no print file entry for artwork CM-NIGHT-CAFE (app/lib/puzzle/printFiles.ts).`,
+test('a puzzle SKU with no complete catalogue mapping is refused with a clear line', async () => {
+  const unknown = await deliverPuzzle(order([puzzleLine(11, 'CM-MM-01-PUZZLE500')]), ENV);
+  assert.deepEqual(unknown.answer, {status: 200, body: 'Needs attention'});
+  assert.equal(unknown.requests.length, 0);
+  assert.deepEqual(unknown.lines, [
+    `${NEEDS}not sent, Line 11: no puzzle variant with SKU CM-MM-01-PUZZLE500 in data/art-product-catalog.json.`,
   ]);
-
-  const missingProduct = await deliverPuzzle(order([puzzleLine(11, 'CM-IRISES-PUZZLE500')]), ENV);
-  assert.equal(missingProduct.requests.length, 0);
-  assert.match(missingProduct.lines[0], /no Cloudprinter product for 500-piece puzzles/);
 
   const noBase = await deliverPuzzle(order([puzzleLine()]), {CLOUDPRINTER_API_KEY: 'cp-key'});
   assert.equal(noBase.requests.length, 0);
   assert.match(noBase.lines[0], /CLOUDPRINTER_FILES_BASE/);
 
-  const badMd5 = await deliverPuzzle(order([puzzleLine()]), ENV, undefined, {
-    ...CONFIG,
-    files: {'CM-IRISES': [{type: 'product', file: 'x.pdf', md5: 'nope'}]},
-  });
-  assert.match(badMd5.lines[0], /has no valid md5/);
-  // The shipped (empty) data module refuses too.
-  const shipped = await deliverPuzzle(order([puzzleLine()]), ENV, undefined, {
-    products: PUZZLE_PRODUCTS,
-    files: PUZZLE_PRINT_FILES,
-  });
+  // The shipped catalogue refuses every puzzle.
+  const shipped = await deliverPuzzle(order([puzzleLine()]), ENV, undefined, {});
   assert.equal(shipped.requests.length, 0);
-  assert.match(shipped.lines[0], /no Cloudprinter product for 1000-piece puzzles/);
+  assert.match(shipped.lines[0], /mapping incomplete: mapping not verified/);
 });
 
 test('no key: the puzzle path logs and does nothing, and other orders are untouched', async () => {
@@ -326,46 +536,72 @@ test('no key: the puzzle path logs and does nothing, and other orders are untouc
   assert.equal(await handlePuzzleLines(order([caseLine, printLine]), {env: {}, attempt: '', log: {}}), null);
 });
 
-test('Shopify test orders reach a sandbox key only', async () => {
-  const live = await deliverPuzzle(order([puzzleLine()], {test: true}), ENV);
-  assert.deepEqual(live.answer, {status: 200, body: 'Test order: puzzle not sent'});
-  assert.equal(live.requests.length, 0);
-  assert.doesNotMatch(live.lines[0], /NEEDS ATTENTION/);
-
-  const sandbox = await deliverPuzzle(order([puzzleLine()], {test: true}), {...ENV, CLOUDPRINTER_SANDBOX: 'true'});
-  assert.equal(sandbox.answer.status, 200);
-  assert.equal(sandbox.requests.length, 2);
-  assert.match(sandbox.lines[0], /→ Cloudprinter sandbox placed/);
+test('a Shopify test order is never sent to Cloudprinter, whatever the key', async () => {
+  const testOrder = order([puzzleLine()], {test: true});
+  const part = await deliverPuzzle(testOrder, ENV);
+  assert.equal(part.answer, null, 'answered as if there were no puzzle part');
+  assert.equal(part.requests.length, 0);
+  assert.deepEqual(part.lines, [
+    'orders/paid: order 9001 (#3001) is a Shopify test order, puzzle line not sent',
+  ]);
+  // The old sandbox switch is gone: setting it changes nothing.
+  const withOldSwitch = await deliverPuzzle(testOrder, {...ENV, CLOUDPRINTER_SANDBOX: 'true'});
+  assert.equal(withOldSwitch.requests.length, 0);
+  // Through the whole webhook: the answer of an order with no puzzle part.
+  const whole = await deliverOrder(testOrder, {...LIVE_PRODIGI, ...ENV});
+  assert.deepEqual(whole.answer, {status: 200, body: 'No lines for the Prodigi API'});
+  assert.equal(whole.requests.length, 0);
 });
 
-test('failures: rejected orders are acknowledged, retryable ones answer 502, logs carry no customer data', async () => {
-  const rejected = await deliverPuzzle(
-    order([puzzleLine()]),
-    ENV,
-    cloudprinterFake({add: () => json(400, {error: 'Invalid zip 10115', info: 'Lena Vogel'})}),
-  );
-  assert.deepEqual(rejected.answer, {status: 200, body: 'Needs attention'});
-  assert.deepEqual(rejected.lines, [
-    `${NEEDS}Cloudprinter rejected order shopify-9001: status 400, fields error, info`,
-  ]);
+/**
+ * Every Cloudprinter answer, at the lookup and at the add, and what the
+ * webhook answers Shopify. 200 = acknowledged (with a NEEDS ATTENTION line
+ * unless placed); 502 = Shopify retries.
+ */
+const STATUS_TABLE = [
+  // step, status, answer, line
+  ['lookup', 204, 200, /→ Cloudprinter placed/],
+  ['lookup', 404, 200, /→ Cloudprinter placed/],
+  ['lookup', 410, 200, /→ Cloudprinter placed/],
+  ['lookup', 401, 200, /refused the API key \(status 401/],
+  ['lookup', 403, 200, /refused the API key \(status 403/],
+  ['lookup', 400, 200, /the order lookup of shopify-9001 failed \(status 400/],
+  ['lookup', 405, 200, /the order lookup of shopify-9001 failed \(status 405/],
+  ['lookup', 422, 200, /the order lookup of shopify-9001 failed \(status 422/],
+  ['lookup', 429, 502, /Shopify will retry .*status 429/],
+  ['lookup', 500, 502, /Shopify will retry .*status 500/],
+  ['lookup', 503, 502, /Shopify will retry .*status 503/],
+  ['add', 401, 200, /refused the API key \(status 401/],
+  ['add', 403, 200, /refused the API key \(status 403/],
+  ['add', 400, 200, /rejected order shopify-9001: status 400, fields error, info/],
+  ['add', 404, 200, /rejected order shopify-9001: status 404/],
+  ['add', 409, 200, /rejected order shopify-9001: status 409/],
+  ['add', 422, 200, /rejected order shopify-9001: status 422/],
+  ['add', 429, 502, /Shopify will retry .*status 429/],
+  ['add', 500, 502, /Shopify will retry .*status 500/],
+  ['add', 503, 502, /Shopify will retry .*status 503/],
+];
 
-  const outage = await deliverPuzzle(order([puzzleLine()]), ENV, cloudprinterFake({add: () => json(503)}));
-  assert.deepEqual(outage.answer, {status: 502, body: 'Cloudprinter error'});
-  assert.equal(outage.lines[0], `${NEEDS}not sent, Shopify will retry (attempt 3 min after the event): status 503`);
-
-  const badKey = await deliverPuzzle(order([puzzleLine()]), ENV, cloudprinterFake({info: () => json(401, {status: []})}));
-  assert.equal(badKey.answer.status, 502);
-  assert.equal(badKey.requests.length, 1);
-
+test('status table: only what a retry can cure answers 502', async () => {
+  const body = {error: 'Invalid zip 10115', info: 'Lena Vogel'};
+  for (const [step, status, want, line] of STATUS_TABLE) {
+    const fake =
+      step === 'lookup'
+        ? cloudprinterFake({info: () => json(status, status === 204 ? undefined : body)})
+        : cloudprinterFake({add: () => json(status, body)});
+    const got = await deliverPuzzle(order([puzzleLine()]), ENV, fake);
+    const label = `${step} ${status}`;
+    assert.equal(got.answer.status, want, label);
+    assert.match(got.lines.at(-1), line, label);
+    if (!/placed/.test(String(line))) assert.ok(got.lines.at(-1).startsWith(NEEDS), label);
+    for (const l of got.lines) assert.equal(hasCustomerData(l), false, l);
+  }
+  // A network error and a timeout are retryable too.
   const network = await deliverPuzzle(order([puzzleLine()]), ENV, () => {
     throw new TypeError('fetch failed');
   });
   assert.equal(network.answer.status, 502);
   assert.match(network.lines[0], /TypeError: fetch failed/);
-
-  for (const line of [...rejected.lines, ...outage.lines, ...badKey.lines, ...network.lines]) {
-    assert.equal(hasCustomerData(line), false, line);
-  }
 });
 
 test('a request that outlives the deadline answers 502 so Shopify retries', async () => {
@@ -425,13 +661,31 @@ test('mixed cart: the phone case goes to Prodigi and the puzzle to Cloudprinter'
   assert.equal(lines.length, 2);
 });
 
-test('mixed cart: either part failing in a retryable way makes Shopify retry', async () => {
-  const cpDown = await deliverOrder(
+test('mixed cart: Prodigi placed, puzzle retried; the retry places only the puzzle', async () => {
+  // First delivery: Cloudprinter is down, so Shopify must retry.
+  const first = await deliverOrder(
     order([caseLine, puzzleLine()]),
     {...LIVE_PRODIGI, ...ENV},
     cloudprinterFake({add: () => json(500)}),
   );
-  assert.deepEqual(cpDown.answer, {status: 502, body: 'Created; Cloudprinter error'});
+  assert.deepEqual(first.answer, {status: 502, body: 'Created; Cloudprinter error'});
+  // The retry: Prodigi already has it (its idempotency key), Cloudprinter places.
+  const retry = await deliverOrder(
+    order([caseLine, puzzleLine()]),
+    {...LIVE_PRODIGI, ...ENV},
+    cloudprinterFake({prodigi: () => json(200, {outcome: 'AlreadyExists', order: {id: 'ord_1'}})}),
+  );
+  assert.deepEqual(retry.answer, {status: 200, body: 'AlreadyExists; Cloudprinter: placed'});
+  assert.deepEqual(cpPaths(retry.requests), ['/orders/info', '/orders/add']);
+
+  // A refused Cloudprinter key never makes the Prodigi order fail for good.
+  const deadKey = await deliverOrder(
+    order([caseLine, puzzleLine()]),
+    {...LIVE_PRODIGI, ...ENV},
+    cloudprinterFake({info: () => json(401, {status: []})}),
+  );
+  assert.deepEqual(deadKey.answer, {status: 200, body: 'Created; Needs attention'});
+  assert.ok(deadKey.lines.some((l) => l.startsWith(NEEDS) && /refused the API key/.test(l)));
 
   // Prodigi unconfigured (500) while the puzzle was placed: the retry finds
   // the Cloudprinter order and does not place it twice.
@@ -441,6 +695,27 @@ test('mixed cart: either part failing in a retryable way makes Shopify retry', a
     ...ENV,
   });
   assert.deepEqual(prodigiOff.answer, {status: 500, body: 'Not configured; Cloudprinter: placed'});
+});
+
+test('an unexpected error in the puzzle part degrades to a NEEDS ATTENTION line', async () => {
+  const broken = {
+    get products() {
+      throw new Error('catalogue exploded');
+    },
+  };
+  const {answer, requests, lines} = await deliverOrder(
+    order([caseLine, puzzleLine()]),
+    {...LIVE_PRODIGI, ...ENV},
+    cloudprinterFake(),
+    {catalog: broken},
+  );
+  assert.deepEqual(answer, {status: 200, body: 'Created; Needs attention'});
+  assert.ok(requests.some((r) => r.url.startsWith(PRODIGI_LIVE_BASE)), 'Prodigi still placed');
+  assert.deepEqual(cpPaths(requests), []);
+  assert.ok(
+    lines.includes(`${NEEDS}not sent, the order could not be built: Error: catalogue exploded`),
+    lines.join('\n'),
+  );
 });
 
 test('without a Cloudprinter key every non-puzzle order gets the same answer as before', async () => {
@@ -460,13 +735,15 @@ test('without a Cloudprinter key every non-puzzle order gets the same answer as 
   assert.ok(puzzleOnly.lines[0].startsWith(NEEDS));
 });
 
-/* ---------- quotes helper script ---------- */
+/* ---------- operator scripts ---------- */
 
-test('cloudprinter-quotes.mjs is dry by default: 27 EU requests printed, key redacted, nothing sent', async () => {
-  const {execFileSync} = await import('node:child_process');
+const script = (name) =>
+  new URL(`./${name}`, import.meta.url).pathname.replace(/^\/(\w:)/, '$1');
+
+test('cloudprinter-quotes.mjs is dry by default: 27 EU requests printed, key redacted, nothing sent', () => {
   const out = execFileSync(
     process.execPath,
-    [new URL('./cloudprinter-quotes.mjs', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'), '--product', 'puzzle_test_1000'],
+    [script('cloudprinter-quotes.mjs'), '--product', 'puzzle_test_1000'],
     {encoding: 'utf8', env: {...process.env, CLOUDPRINTER_API_KEY: 'cp-secret-key'}},
   );
   const bodies = out
@@ -476,6 +753,52 @@ test('cloudprinter-quotes.mjs is dry by default: 27 EU requests printed, key red
   assert.equal(bodies.length, 27);
   assert.equal(new Set(bodies.map((b) => b.country)).size, 27);
   assert.ok(bodies.every((b) => b.apikey === '<CLOUDPRINTER_API_KEY>' && b.items[0].product === 'puzzle_test_1000'));
+  assert.ok(bodies.every((b) => JSON.stringify(b.items[0].options) === JSON.stringify(OPTIONS)));
   assert.match(out, /^DRY RUN: 27 POST https:\/\/api\.cloudprinter\.com\/cloudcore\/1\.0\/prices\/lookup/);
   assert.doesNotMatch(out, /cp-secret-key/);
+});
+
+test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own builder', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'cp-sandbox-'));
+  const mapping = path.join(dir, 'mapping.json');
+  writeFileSync(
+    mapping,
+    JSON.stringify({
+      boxFile: 'none-needed',
+      products: {'irises-jigsaw-puzzle': {printFile: {path: 'puzzle/irises.pdf', md5: MD5_A}}},
+    }),
+  );
+  const run = (args, env = {}) =>
+    spawnSync(process.execPath, [script('cloudprinter-sandbox-order.mjs'), '--env-dir', dir, ...args], {
+      encoding: 'utf8',
+      env: {...process.env, CLOUDPRINTER_API_KEY: '', CLOUDPRINTER_FILES_BASE: '', ...env},
+    });
+
+  // The catalogue as shipped: refused with the webhook's reason.
+  const refused = run([]);
+  assert.equal(refused.status, 2);
+  assert.match(refused.stdout, /MUST be set to\s+#\s+#\s+SANDBOX/);
+  assert.match(refused.stderr, /The webhook would refuse this order: .*mapping incomplete/);
+
+  // With a mapping: the order is printed, the access key redacted, nothing sent.
+  const dry = run(['--mapping', mapping], {
+    CLOUDPRINTER_API_KEY: 'cp-secret-key',
+    CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print?key=secret',
+  });
+  assert.equal(dry.status, 0, dry.stderr);
+  assert.match(dry.stdout, /DRY RUN: POST https:\/\/api\.cloudprinter\.com\/cloudcore\/1\.0\/orders\/add/);
+  const body = JSON.parse(dry.stdout.slice(dry.stdout.indexOf('{')));
+  assert.match(body.reference, /^sandbox-\d+$/);
+  assert.equal(body.apikey, '<CLOUDPRINTER_API_KEY>');
+  assert.deepEqual(body.items[0].options, OPTIONS);
+  assert.equal(body.items[0].product, 'puzzle_680x480_mm_1000_pieces');
+  assert.equal(body.items[0].files[0].url, 'https://files.example.net/print/puzzle/irises.pdf?<redacted>');
+  assert.doesNotMatch(dry.stdout, /cp-secret-key|key=secret/);
+
+  // --run without a key: refused before anything is sent.
+  const noKey = run(['--mapping', mapping, '--run'], {
+    CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print',
+  });
+  assert.equal(noKey.status, 2);
+  assert.match(noKey.stderr, /CLOUDPRINTER_API_KEY is not set/);
 });
