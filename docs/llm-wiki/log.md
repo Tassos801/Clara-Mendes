@@ -3855,3 +3855,27 @@ are rebuilt from the same crops at a lower JPEG quality, 4:4:4 kept:
   crop boxes equal those of the quality-95 files).
 - The owner's approval of each file is still open and must name these
   files. Nothing is on sale.
+
+## 2026-12-08 — Jigsaw puzzles: the owner approved five puzzle files
+
+Asked "Do you approve the five re-encoded puzzle files (Irises,
+Wheatstacks, Strawberry Thief, The Night Café, Roses in a Vase)?", the
+owner answered "Yes, approve five" (8 Dec 2026), after the contact sheet
+of the crops with their cut lines and the before/after comparison of the
+re-encode. Recorded in `data/art-product-catalog.json`, collection
+`museum-masterpieces`, `families.puzzle.detailApprovals`: one entry per
+work, each naming the sha256 of the file the catalogue holds.
+
+- The approval is of the files as seen on screen. There is no printed
+  sample; the first paid order is the print check.
+- Release dry run afterwards: each of the five needs only a verified
+  Cloudprinter mapping of its file. The Great Wave still needs the
+  owner's approval of its file, a ppi exception (132.1 against the 150
+  floor) or a better file, and the mapping.
+- The print PDFs still carry a stand-in output intent. Rebuilding them
+  with the printer's profile uses the pinned JPEG qualities, so the
+  approved files (and their sha256) stay as they are; the `mapped` step
+  compares each PDF's pixels with the approved file.
+- `scripts/artPuzzles.node-test.mjs` now pins this state: five approvals,
+  each equal to its file's sha256; none for the Great Wave.
+- Nothing is on sale.

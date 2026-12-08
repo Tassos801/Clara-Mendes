@@ -494,8 +494,13 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           (all but the Great Wave) were re-encoded to fit: JPEG quality
           93 The Night Café, 91 Roses in a Vase, 86 Wheatstacks, 83
           Irises and Strawberry Thief (before: 95), same crop and
-          pixel size. Every approval must name the files of that
-          re-encode (the sha256 values now in the catalogue).
+          pixel size. The owner approved those five files the same
+          day (recorded in `museum-masterpieces`,
+          `families.puzzle.detailApprovals`, each naming its file's
+          sha256); they were judged on screen, with no printed sample.
+          Rebuilding the print PDF with a pinned quality keeps the
+          JPEG and the approval; any other change to a file needs a
+          new approval. Open: the Great Wave's file (item 8).
        8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
           ppi, below the family's 150 floor, and there is no sample to
           judge it. It is not releasable without the owner's recorded
