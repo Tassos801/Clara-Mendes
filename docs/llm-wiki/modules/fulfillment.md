@@ -691,6 +691,16 @@ Irises, to a made-up address in Germany):
   read-back (state 5) for "not a sandbox order", and it hid the text of a
   refused add.
 
+**Second run, 8 Dec 2026** (same interface, the list showing mode
+Sandbox just before): `scripts/cloudprinter-sandbox-order.mjs --run`
+itself, with the real mapping of Irises (its hosted print PDF as
+`product`, its hosted box sheet as `box`, each with its md5). `orders/add`
+answered 201. The script's reads, 10 seconds apart: state 1
+(`order_state_new`), 5 (`order_state_verify`), 32
+(`order_state_rendered`), 501 (`order_state_sandbox_done`); exit 0. So a
+new order can also be read in state 1, before 5. As the first run showed,
+the sandbox does not prove the files are right.
+
 **Not yet seen from the API:**
 
 - The state and `state_code` of a cancelled or failed order (cancelled is
@@ -733,8 +743,11 @@ Irises at 20,024,900 bytes): the five approved works, uploaded by the
 owner by hand, because the Admin API access has no file permission
 (`write_files`). Their addresses are
 `https://cdn.shopify.com/s/files/1/1027/6533/0766/files/<slug>-puzzle-1000.pdf`;
-each was fetched back and its md5 equals the local file's. The Great Wave
-and the box sheets are not hosted. They go to file
+each was fetched back and its md5 equals the local file's. The five
+works' box sheets (6.4 to 8.2 MB each) are beside them since the same
+day, as `<slug>-puzzle-1000-box.pdf`, uploaded through the admin after
+the owner approved them, and fetched back the same way (md5 equal). The
+Great Wave's files are not hosted. Print files go to file
 storage the owner controls, reachable by HTTPS; Cloudprinter downloads them
 after accepting the order and checks the MD5. A mapping's path is either a
 full https URL or a path joined to `CLOUDPRINTER_FILES_BASE` (which may

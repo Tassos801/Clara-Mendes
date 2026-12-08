@@ -389,7 +389,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        (lid 373 × 273, four sides of 56, folded edges of 15 and 3 mm of
        bleed on every side, corners die-cut), sent as API file type
        `box` (`CLOUDPRINTER_BOX_FILE_TYPE`; the API refuses the order
-       without it, seen 8 Dec 2026). What Cloudprinter prints on the box
+       without it, seen 8 Dec 2026). The five approved works' box sheets
+       are on Shopify Files beside their print PDFs
+       (`<slug>-puzzle-1000-box.pdf`). What Cloudprinter prints on the box
        (order barcode, postal addresses) is not confirmed (asked in
        writing on 8 Dec 2026). The preview shows the file less its bleed,
        flat on linen. The row, its log and the file are written by
@@ -471,22 +473,31 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        print).** Do not release a puzzle until every one is done and
        recorded:
        1. The box. Known from the API itself (8 Dec 2026): the printed
-          box needs its own file, sent as type `box`. Still to do: the
-          owner approves each work's box sheet (no code checks this
-          approval: record it in the log), and Cloudprinter says in
-          writing whether it prints the order barcode and the maker's and
-          marketer's postal addresses the German product-safety rule
-          wants on the box, or whether they must be in our file.
+          box needs its own file, sent as type `box`. The owner approves
+          each work's box sheet (no code checks this approval: record it
+          in the log, with the sheet's md5). Done on 8 Dec 2026 for the
+          five Museum Masterpieces sheets ("Yes, approve five"); a
+          changed sheet needs a new approval. Still to do: Cloudprinter
+          says in writing whether it prints the order barcode and the
+          maker's and marketer's postal addresses the German
+          product-safety rule wants on the box, or whether they must be
+          in our file. The approved sheets carry neither: if they must
+          be in our file, the sheets are rebuilt, approved again,
+          uploaded and mapped again.
        2. Cloudprinter invoice details (company, VAT ID) and payment method
           set; account name (the label's sender) set.
        3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
           `CLOUDPRINTER_FILES_BASE` and `CLOUDPRINTER_FALLBACK_PHONE`; the
           sandbox order check passed first
-          (`docs/llm-wiki/modules/fulfillment.md`; passed on 8 Dec 2026
-          with a stand-in box file, to be repeated with the real mapping).
+          (`docs/llm-wiki/modules/fulfillment.md`; passed on 8 Dec 2026,
+          first with a stand-in box file, then through the script with
+          the real mapping: Irises, its hosted print PDF and box sheet).
+          The Live key is not in Oxygen yet.
        4. Print files uploaded, each local copy compared with its prepared
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.
+          Done on 8 Dec 2026 for the five Museum Masterpieces puzzles,
+          print PDF and box sheet each; the Great Wave has no mapping.
        5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
           2026-12-08) held by the puzzles' Shopify shipping profile, the
           read recorded as `families.puzzle.shippingProfile` (checked by

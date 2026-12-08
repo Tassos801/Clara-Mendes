@@ -159,7 +159,9 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
   );
 });
 
-test('six works are in the data: priced, prepared, staged as Drafts, not on sale', () => {
+const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/';
+
+test('six works are in the data: priced, prepared, staged as Drafts, five mapped, not on sale', () => {
   assert.deepEqual(
     puzzles().map((product) => [
       product.handle,
@@ -223,20 +225,47 @@ test('six works are in the data: priced, prepared, staged as Drafts, not on sale
       quantity: 0,
       tracked: true,
     });
-    assert.deepEqual(variant.mapping, {verified: false});
+    // Mapped 2026-12-08: the five approved works, each with its print PDF
+    // and its box sheet on Shopify Files (full https addresses, so no
+    // files base is needed). The Great Wave has no mapping.
+    const isMapped = product.handle !== WAVE_HANDLE;
+    if (isMapped) {
+      const slug = product.handle.replace(/-jigsaw-puzzle$/, '');
+      const {printFile, boxFile, ...rest} = variant.mapping;
+      assert.deepEqual(
+        rest,
+        {
+          assetSha256: product.assets.print.sha256,
+          cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
+          verified: true,
+          verifiedAt: '2026-12-08',
+        },
+        product.handle,
+      );
+      assert.equal(printFile.path, `${SHOPIFY_FILES}${slug}-puzzle-1000.pdf`);
+      assert.equal(boxFile.path, `${SHOPIFY_FILES}${slug}-puzzle-1000-box.pdf`);
+      for (const file of [printFile, boxFile])
+        assert.match(file.md5, /^[0-9a-f]{32}$/, product.handle);
+      assert.notEqual(printFile.md5, boxFile.md5, product.handle);
+    } else assert.deepEqual(variant.mapping, {verified: false});
     const {next, ...status} = familyStatus(product);
     assert.deepEqual(
       status,
       {
         current: prepared,
-        mapped: false,
+        mapped: isMapped,
         released: false,
         retired: null,
         staged: true,
       },
       product.handle,
     );
-    assert.match(next, /^handoff → .*mapped --family puzzle --cloudprinter/);
+    assert.match(
+      next,
+      isMapped
+        ? /^owner reviews → release --family/
+        : /^handoff → .*mapped --family puzzle --cloudprinter/,
+    );
   }
   // One Shopify product each: no id is shared.
   assert.equal(
@@ -366,9 +395,11 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
     for (const fee of ['7.49', '9.99', '12.49', '15.49'])
       assert.ok(record.note.includes(`EUR ${fee}`), fee);
   }
-  // With it, the real six lose that line. The file approval is open only
-  // for the Great Wave (the other five were approved on 2026-12-08); the
-  // mapping still holds every one.
+  // With it, the real six lose that line. The file approval and the
+  // mapping are open only for the Great Wave (the other five were approved
+  // and mapped on 2026-12-08). So no code gate is left for the five: what
+  // is still open for them (Cloudprinter's answer on the box markings, the
+  // Live key in Oxygen) is in the runbook's gates, not in code.
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
     assert.ok(!issues.includes(PROFILE_ISSUE), product.handle);
@@ -377,8 +408,9 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
       product.handle === WAVE_HANDLE,
       product.handle,
     );
-    assert.ok(
+    assert.equal(
       issues.includes('a verified fulfilment mapping of the current file'),
+      product.handle === WAVE_HANDLE,
       product.handle,
     );
     assert.equal(
@@ -386,6 +418,8 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
       product.handle === WAVE_HANDLE,
       product.handle,
     );
+    if (product.handle !== WAVE_HANDLE)
+      assert.deepEqual(issues, [], product.handle);
   }
   // A catalogue without the record still gets the gate line.
   const unrecorded = structuredClone(family.ART_PRODUCT_CATALOG);

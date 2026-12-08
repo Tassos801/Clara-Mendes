@@ -3991,3 +3991,41 @@ Nothing in the catalogue changed and nothing is on sale.
   account's invoice details and payment method, the Live key in Oxygen,
   the sandbox order repeated through the script with the real mapping,
   and the Great Wave's file approval and ppi exception.
+
+
+## 2026-12-08 — Jigsaw puzzles: five box sheets approved and hosted, five mappings recorded (nothing on sale)
+
+On the owner’s word: asked "Do you approve the five box designs, so
+that I upload them and map them?", after the contact sheet of the sheets
+and the note that they carry no postal address and no barcode, the owner
+answered "Yes, approve five" (8 Dec 2026). A screen judgement; nothing
+was printed.
+
+- **Approved box sheets** (one page of 521 × 421 mm each, by md5):
+  Irises `667f54b358a99c829ec69923409cc912`, Wheatstacks (Snow Effect,
+  Morning) `99ef1a1b16e422a41171cf1e675f709f`, Strawberry Thief
+  `e5c1c9d463171423bdf1ed73e37c83d9`, The Night Café
+  `44ccdd99d5c9289925741b7ef015a0c1`, Roses in a Vase
+  `09d339a808aa26d6819770ee7325022d`. The approval is of these files: a
+  changed sheet needs a new one. The Great Wave’s sheet is not approved.
+- **Hosted.** The five sheets were uploaded to Shopify Files through the
+  admin (each is under the browser tool’s 10 MB limit), as
+  `<slug>-puzzle-1000-box.pdf` beside the print PDFs. Each was fetched
+  back: its md5 equals the local file’s.
+- **Sandbox order, through the script, with the real files.** The
+  interface list showed mode Sandbox just before.
+  `scripts/cloudprinter-sandbox-order.mjs --mapping <file> --run` for
+  Irises: 201, then states 1, 5, 32 and 501 (the sandbox end state), exit
+  0. A sandbox pass says the order’s shape is right, not its files.
+- **Mappings recorded.** `mapped museum-masterpieces --family puzzle
+  --cloudprinter <file> --print-dir <dir> --apply`: the five puzzles now
+  hold `printFile` and `boxFile` (`{path, md5}`, full https addresses),
+  `cloudprinterProduct`, `assetSha256` and `verified: true` in
+  `data/art-product-catalog.json`. Each print PDF was compared with its
+  approved file, each box PDF with the sheet size.
+- Open before any release: Cloudprinter’s written answer on the barcode
+  and the postal addresses on the box (if they must be in our file, the
+  sheets are rebuilt and approved, uploaded and mapped again); the Live
+  key and the fallback phone in Oxygen; product photos on the Drafts; the
+  Great Wave (file approval, ppi exception, box sheet, mapping). No PDF/X
+  tool has validated the files.
