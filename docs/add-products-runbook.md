@@ -395,13 +395,22 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        puzzle is released (`familyReleaseIssues`). A country without a row
        gets no fee line and no feed `shipping` value (Slovenia never has
        one: Google does not list it). A full table is not proof checkout
-       charges it: once the Drafts exist, make the puzzles' own Shopify
-       shipping profile with these rates, check that checkout charges them
-       for a puzzle (for example a cart quote per fee group), and record
-       the check as `families.puzzle.shippingProfile`
-       `{confirmedAt, by, note}` in each collection, the evidence in
-       `note`. It is a fact, not an owner decision: whoever checks records
-       it. Without it no puzzle is released. Production and dispatch windows are
+       charges it. Once the Drafts exist, put the six puzzle variants in
+       their own Shopify shipping profile with these rates, read the saved
+       profile back in the admin, and record that read as
+       `families.puzzle.shippingProfile` `{confirmedAt, by, note}` in each
+       collection (the note names the profile, its id, the rate, the zones
+       with their countries and amounts). It is a fact, not an owner
+       decision. Without it no puzzle is released. A Draft cannot be
+       quoted (it is not in the Storefront API, and the admin's draft-order
+       picker does not list Drafts), so what checkout really charges is
+       quoted by `verify --families` after release: one cart per distinct
+       fee (`puzzleFeeProbes`: AT 7.49, ES 9.99, CY 12.49, BG 15.49), every
+       released puzzle in AT, carts 20 s apart. Done 2026-12-08: profile
+       "Jigsaw puzzles — Cloudprinter" (DeliveryProfile 151571202382), rate
+       "Tracked delivery". If `verify`'s quote fails right after a
+       release, put the puzzles back to Draft until the profile is fixed.
+       Production and dispatch windows are
        `CLOUDPRINTER_*` in `app/lib/storefrontBasics.ts` (provisional).
      - **Mapping.** `handoff` writes `cloudprinter-handoff-*.csv` (SKU,
        product, options, file). Make each print PDF from the current file,
@@ -438,9 +447,10 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        4. Print files uploaded, md5s recorded with
           `mapped --cloudprinter <file> --apply`.
        5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
-          2026-12-08) charged by checkout, the check recorded as
-          `families.puzzle.shippingProfile` (checked by
-          `familyReleaseIssues`).
+          2026-12-08) held by the puzzles' Shopify shipping profile, the
+          read recorded as `families.puzzle.shippingProfile` (checked by
+          `familyReleaseIssues`; recorded 2026-12-08). After release,
+          `verify`'s cart quotes must pass.
        6. Owner price approval (`prices`): done 2026-12-08, EUR 39.99.
        7. The owner's approval of each puzzle file. A puzzle page is a new
           cut of the work in the page's ratio, placed per work, so neither

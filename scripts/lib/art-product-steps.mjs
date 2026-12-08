@@ -45,6 +45,7 @@ import {
   variantFile,
 } from '../../app/lib/artProductCatalog.ts';
 import {retiredProductRedirects} from '../../app/lib/retiredProducts.ts';
+import {puzzleQuoteCheck} from '../../app/lib/puzzleShipping.ts';
 import {findArtwork, masterSize} from '../../app/lib/artRegistry.ts';
 import toughCaseManifest from '../../data/art-tough-phone-case.json' with {type: 'json'};
 import {
@@ -66,6 +67,7 @@ import {
   buildFamilyProductInput,
   casePublicFile,
   cloudprinterMappingPlan,
+  cloudprinterQuotePlan,
   descriptionText,
   familyAssetPlan,
   familyHandoffRows,
@@ -109,6 +111,9 @@ const PRODUCT_FIELDS = `
 
 const fileSha = (file) =>
   createHash('sha256').update(readFileSync(file)).digest('hex');
+
+/** Seconds between new carts in `verify`'s quotes (as build-shipping-fees). */
+const QUOTE_CART_GAP_MS = 20_000;
 
 export function createFamilySteps({
   apply,
@@ -2246,6 +2251,38 @@ export function createFamilySteps({
             .filter(Boolean)
             .join('; '),
         );
+      }
+    }
+    // Cloudprinter's fee differs per country: quote what checkout charges
+    // for each released puzzle against the fee table (puzzleShipping.ts).
+    // Before release a Draft cannot be quoted, so the release gate rests on
+    // a read of the Shopify profile; this is the proof after it. New carts
+    // go 20 s apart (a burst of carts gets the IP throttled; see
+    // scripts/build-shipping-fees.mjs). No released puzzle, no cart.
+    for (const quote of cloudprinterQuotePlan(released)) {
+      const handle = quote.product.handle;
+      const name = `checkout: shipping to ${quote.country} is €${quote.fee}`;
+      const variant = storefront
+        .find((candidate) => candidate.handle === handle)
+        ?.variants.find((node) => node.availableForSale);
+      if (!variant) {
+        check(handle, name, false, 'no variant for sale to quote');
+        continue;
+      }
+      await helpers.delay(QUOTE_CART_GAP_MS);
+      try {
+        const quoted = await helpers.quoteCart(variant.id, quote.country);
+        const verdict = puzzleQuoteCheck(quoted.options, quote.fee);
+        check(
+          handle,
+          name,
+          verdict.ok && !quoted.errors.length,
+          [quoted.errors.join('; '), verdict.detail, quoted.warnings.join('; ')]
+            .filter(Boolean)
+            .join('; '),
+        );
+      } catch (error) {
+        check(handle, name, false, error.message);
       }
     }
     const redirects = retiredProductRedirects({artProducts: artCatalog});

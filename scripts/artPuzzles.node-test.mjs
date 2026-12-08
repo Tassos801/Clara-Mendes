@@ -18,7 +18,9 @@ import {
   missingPuzzleFeeCountries,
   PUZZLE_PRODUCT_TYPE,
   PUZZLE_SHIPPING_FEES,
+  puzzleFeeProbes,
   puzzleFeeTableIssues,
+  puzzleQuoteCheck,
   puzzleShippingFee,
 } from '../app/lib/puzzleShipping.ts';
 import {
@@ -28,9 +30,11 @@ import {
   SHIPPING_COUNTRY_CODES,
 } from '../app/lib/storefrontBasics.ts';
 import {renderSuppliedPreview} from './lib/art-product-assets.mjs';
+import {createFamilySteps} from './lib/art-product-steps.mjs';
 import {
   buildFamilyProductInput,
   cloudprinterMappingPlan,
+  cloudprinterQuotePlan,
   familyHandoffRows,
   familyImageAlt,
   familyStatus,
@@ -68,7 +72,7 @@ const ALL_FEES = {
 const FEE_ISSUE =
   'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts';
 const PROFILE_ISSUE =
-  'a recorded check that Shopify checkout charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
+  'a recorded check that the puzzles’ Shopify shipping profile holds the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
 const FILE_ISSUE = 'the owner’s approval of this jigsaw puzzle file (its crop)';
 const MD5 = '0123456789abcdef0123456789abcdef';
 
@@ -338,20 +342,52 @@ test('no puzzle is released until the fee table holds all 27 EU countries', () =
   );
 });
 
-test('no puzzle is released until a recorded check shows checkout charges the table', () => {
+test('no puzzle is released without a recorded read of the Shopify shipping profile', () => {
   // The table is what the page and the feeds state; checkout charges the
-  // puzzles' own Shopify shipping profile, which exists only once the
-  // Drafts do. Nothing is recorded yet.
+  // puzzles' own Shopify profile. A Draft cannot be quoted in a cart or a
+  // draft order, so the pre-release proof is the profile as read in Shopify
+  // admin, recorded 2026-12-08 in both collections; `verify` quotes carts
+  // after release.
+  for (const slug of ['floating-world', 'museum-masterpieces']) {
+    const record = artCollectionOf(slug).families.puzzle.shippingProfile;
+    assert.equal(record.confirmedAt, '2026-12-08', slug);
+    assert.equal(record.by, 'Claude (read in Shopify admin)', slug);
+    assert.match(record.note, /DeliveryProfile 151571202382/);
+    for (const fee of ['7.49', '9.99', '12.49', '15.49'])
+      assert.ok(record.note.includes(`EUR ${fee}`), fee);
+  }
+  // With it, the real six lose only that line: the others still hold.
+  for (const product of puzzles()) {
+    const issues = family.familyReleaseIssues({...product, released: true});
+    assert.ok(!issues.includes(PROFILE_ISSUE), product.handle);
+    assert.ok(issues.includes(FILE_ISSUE), product.handle);
+    assert.ok(
+      issues.includes('a verified fulfilment mapping of the current file'),
+      product.handle,
+    );
+    assert.equal(
+      issues.includes('native ppi at its floor or an owner ppi exception'),
+      product.handle === WAVE_HANDLE,
+      product.handle,
+    );
+  }
+  // A catalogue without the record still gets the gate line.
+  const unrecorded = structuredClone(family.ART_PRODUCT_CATALOG);
   for (const slug of ['floating-world', 'museum-masterpieces'])
-    assert.equal(artCollectionOf(slug).families.puzzle.shippingProfile, undefined);
-  for (const product of puzzles())
+    delete artCollectionOf(slug, unrecorded).families.puzzle.shippingProfile;
+  for (const product of puzzles(unrecorded))
     assert.ok(
       family
-        .familyReleaseIssues({...product, released: true})
+        .familyReleaseIssues(
+          {...product, released: true},
+          {catalog: unrecorded},
+        )
         .includes(PROFILE_ISSUE),
       product.handle,
     );
   const released = withWaveReleased();
+  for (const slug of ['floating-world', 'museum-masterpieces'])
+    delete artCollectionOf(slug, released).families.puzzle.shippingProfile;
   assert.ok(
     family
       .validateArtProductCatalog(released)
@@ -362,7 +398,7 @@ test('no puzzle is released until a recorded check shows checkout charges the ta
   artCollectionOf('floating-world', confirmed).families.puzzle.shippingProfile = {
     confirmedAt: '2026-12-09',
     by: 'Checker',
-    note: 'Test: a cart quote per fee group matched the table.',
+    note: 'Test: the profile as read in Shopify admin matched the table.',
   };
   assert.ok(
     !family
@@ -453,6 +489,112 @@ test('each puzzle file needs the owner’s own approval, bound to its sha256', (
   artCollectionOf('museum-masterpieces', rebuilt).families.puzzle.detailApprovals =
     {[irises.artworkId]: {...record, sha256: 'b'.repeat(64)}};
   assert.ok(issuesOf('irises-jigsaw-puzzle', rebuilt).includes(FILE_ISSUE));
+});
+
+test('verify quotes one cart per distinct fee, cheapest first', () => {
+  // The alphabetically first country of each fee, sorted by fee.
+  assert.deepEqual(puzzleFeeProbes(), [
+    {country: 'AT', fee: '7.49'},
+    {country: 'ES', fee: '9.99'},
+    {country: 'CY', fee: '12.49'},
+    {country: 'BG', fee: '15.49'},
+  ]);
+  assert.deepEqual(puzzleFeeProbes({FR: '9.90', DE: '7.90', BE: '9.90'}), [
+    {country: 'DE', fee: '7.90'},
+    {country: 'BE', fee: '9.90'},
+  ]);
+  assert.deepEqual(puzzleFeeProbes({}), []);
+
+  // A quote passes only when every option is EUR and the table's fee.
+  const eur = (amount) => ({amount, currencyCode: 'EUR'});
+  assert.deepEqual(puzzleQuoteCheck([eur('7.49')], '7.49'), {
+    detail: 'quoted EUR 7.49; the table says EUR 7.49',
+    ok: true,
+  });
+  assert.equal(puzzleQuoteCheck([eur('7.5')], '7.50').ok, true, 'two decimals');
+  assert.equal(puzzleQuoteCheck([eur('7.49'), eur('7.49')], '7.49').ok, true);
+  assert.equal(puzzleQuoteCheck([eur('7.49'), eur('12.49')], '7.49').ok, false);
+  assert.equal(puzzleQuoteCheck([eur('9.99')], '7.49').ok, false);
+  assert.equal(
+    puzzleQuoteCheck([{amount: '7.49', currencyCode: 'USD'}], '7.49').ok,
+    false,
+  );
+  assert.deepEqual(puzzleQuoteCheck([], '7.49'), {
+    detail: 'no delivery option',
+    ok: false,
+  });
+
+  // The plan: every released puzzle in the first probe country, the first
+  // one in the others too; none when no puzzle is released.
+  assert.deepEqual(cloudprinterQuotePlan([]), []);
+  const released = puzzles()
+    .slice(0, 3)
+    .map((product) => ({...product, released: true}));
+  const blanket = family.ART_PRODUCT_CATALOG.products.find(
+    (product) => product.family === 'blanket' && product.released,
+  );
+  assert.deepEqual(cloudprinterQuotePlan([blanket]), []);
+  assert.deepEqual(
+    cloudprinterQuotePlan([blanket, ...released]).map((quote) => [
+      quote.product.handle,
+      quote.country,
+      quote.fee,
+    ]),
+    [
+      [released[0].handle, 'AT', '7.49'],
+      [released[1].handle, 'AT', '7.49'],
+      [released[2].handle, 'AT', '7.49'],
+      [released[0].handle, 'ES', '9.99'],
+      [released[0].handle, 'CY', '12.49'],
+      [released[0].handle, 'BG', '15.49'],
+    ],
+  );
+});
+
+test('verify makes no cart for the puzzles while none is released', async (t) => {
+  const calls = [];
+  const record = (name, value) => (...args) => {
+    calls.push(name);
+    return value(...args);
+  };
+  const steps = createFamilySteps({
+    apply: false,
+    collection: collectionOf('museum-masterpieces'),
+    families: ['puzzle'],
+    helpers: {
+      addToCart: record('addToCart', async () => ({errors: [], quantity: 1})),
+      defaultOrigin: 'https://shop.test',
+      // Resolved at once: no timer is left behind.
+      delay: record('delay', async () => {}),
+      htmlText: (text) => text,
+      page: record('page', async () => ({body: '', location: '', status: 404})),
+      quoteCart: record('quoteCart', async () => ({
+        errors: [],
+        options: [],
+        warnings: [],
+      })),
+      sitemapProductUrls: record('sitemap', async () => []),
+      stamp: () => 'test',
+      storefront: record('storefront', async () => ({product: null})),
+      writeJson: record('writeJson', () => {}),
+    },
+    launchDir: 'X:/launches/museum-masterpieces',
+    launchRoot: 'X:/launches',
+    only: undefined,
+    option: () => undefined,
+    positional: [],
+  });
+  // Its table and summary lines are not this test's output.
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'table', () => {});
+  const exitCode = process.exitCode;
+  await steps.verify();
+  assert.ok(puzzles().every((product) => !product.released));
+  for (const name of ['quoteCart', 'delay', 'addToCart', 'storefront'])
+    assert.ok(!calls.includes(name), name);
+  // The five staged puzzles are checked off the site, as before.
+  assert.equal(calls.filter((name) => name === 'page').length, 5);
+  assert.equal(process.exitCode, exitCode);
 });
 
 test('the page fee line reads the table by country', () => {

@@ -3713,7 +3713,29 @@ product type "Jigsaw Puzzles". The step's readback verified all six and
 found every other product unchanged; the ids are in
 `data/art-product-catalog.json`. Checked in the admin as well. Nothing is
 on sale: release still needs the owner's approval of each file, the
-puzzles' shipping profile with a recorded checkout check, a verified
+puzzles' shipping profile with a recorded read (done the same day; see
+the next entry), a verified
 Cloudprinter mapping, and the Great Wave's ppi exception or a better file.
 Next step in `status`: `handoff`, the print PDFs uploaded, then `mapped
 --family puzzle --cloudprinter <file>`.
+
+## 2026-12-08 — Jigsaw puzzles: shipping profile read; the cart quote moves to `verify`
+
+On the owner's "Yes, do both" the Prodigi fulfil switch was turned off on
+the six puzzles and the Shopify shipping profile "Jigsaw puzzles —
+Cloudprinter" (DeliveryProfile 151571202382) was created: the six puzzle
+variants, one flat rate "Tracked delivery" (no transit time) in four zones,
+EUR 7.49 AT BE DE LU NL; 9.99 ES FR IT; 15.49 BG; 12.49 CY CZ DK EE FI GR
+HR HU IE LT LV MT PL PT RO SE SI SK. The saved profile, read back in the
+admin, matches `PUZZLE_SHIPPING_FEES` for all 27 countries; that read is
+recorded as `families.puzzle.shippingProfile` in both collections.
+
+The gate used to ask for a checkout quote, which cannot be taken before
+release: a Draft is not in the Storefront API (no cart) and the admin's
+draft-order picker does not list Drafts. So the pre-release gate is now a
+recorded read of the profile, and `verify --families` quotes real carts
+after release: every released puzzle in AT (7.49), the first one also in
+ES, CY and BG (one country per fee, `puzzleFeeProbes`), carts 20 s apart,
+each compared with the table (`puzzleQuoteCheck`). With no puzzle
+released it makes no cart. If `verify`'s quote fails right after a
+release, the puzzles go back to Draft until the profile is fixed.
