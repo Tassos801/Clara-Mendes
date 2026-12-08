@@ -18,8 +18,41 @@ import {SHIPPING_COUNTRY_CODES} from './storefrontBasics.ts';
  * This one table is read by the product page's fee line (products.$handle),
  * the Merchant Center feeds (merchantFeed.ts) and the tests. While it is
  * missing any EU-27 country, no puzzle can be released (familyReleaseIssues).
+ * A full table is not proof that checkout charges it: release also needs
+ * the owner's confirmation that the Shopify profile has these rates
+ * (`families.puzzle.shippingProfile` in data/art-product-catalog.json).
+ *
+ * The owner approved these amounts on 2026-12-08 ("Yes, approve both").
  */
-export const PUZZLE_SHIPPING_FEES: Readonly<Record<string, string>> = {};
+export const PUZZLE_SHIPPING_FEES: Readonly<Record<string, string>> = {
+  AT: '7.49',
+  BE: '7.49',
+  BG: '15.49',
+  CY: '12.49',
+  CZ: '12.49',
+  DE: '7.49',
+  DK: '12.49',
+  EE: '12.49',
+  ES: '9.99',
+  FI: '12.49',
+  FR: '9.99',
+  GR: '12.49',
+  HR: '12.49',
+  HU: '12.49',
+  IE: '12.49',
+  IT: '9.99',
+  LT: '12.49',
+  LU: '7.49',
+  LV: '12.49',
+  MT: '12.49',
+  NL: '7.49',
+  PL: '12.49',
+  PT: '12.49',
+  RO: '12.49',
+  SE: '12.49',
+  SI: '12.49',
+  SK: '12.49',
+};
 
 /** The Shopify product type of the puzzles. */
 export const PUZZLE_PRODUCT_TYPE = 'Jigsaw Puzzles';

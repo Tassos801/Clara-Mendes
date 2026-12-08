@@ -981,12 +981,14 @@ no Shopify ids, no approved price, `released: false`. Handles
   the `orders/paid` webhook makes before it sends, so a released puzzle
   always builds a complete order. A box file is refused while
   `CLOUDPRINTER_BOX_FILE_TYPE` is unset (unconfirmed).
-- **Price gate.** `proposedPrices` holds a proposal (EUR 39.99) that
-  nothing stages or shows; `prices` stays empty until the owner approves.
+- **Price.** `prices` `{"1000": "39.99"}`, the owner's approval of
+  2026-12-08. A family with only `proposedPrices` stages nothing.
 - **Shipping gate.** `app/lib/puzzleShipping.ts` holds the per-country fee
-  (EUR with VAT, what checkout charges). The product page's fee line and
-  the feeds read it; `familyReleaseIssues` blocks a puzzle until it holds
-  all 27 EU countries. Windows: `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business
+  (EUR with VAT, what checkout charges; owner-approved 2026-12-08, all 27
+  countries). The product page's fee line and the feeds read it;
+  `familyReleaseIssues` blocks a puzzle until it holds all 27 EU countries
+  and until `families.puzzle.shippingProfile` records the owner's
+  confirmation that the Shopify profile charges those fees. Windows: `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business
   days' production, provisional).
 - **Copy.** "Printed in: The EU" (Cloudprinter routes each order to a
   printer of its choice; a country is named only once Cloudprinter

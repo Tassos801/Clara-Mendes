@@ -263,11 +263,11 @@
           }
         },
         "puzzle": {
-          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
-          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed",
-          "proposedPrices": {
+          "prices": {
             "1000": "39.99"
-          }
+          },
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed"
         }
       }
     },
@@ -753,11 +753,11 @@
           }
         },
         "puzzle": {
-          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
-          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed",
-          "proposedPrices": {
+          "prices": {
             "1000": "39.99"
-          }
+          },
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed"
         }
       }
     },
@@ -7415,7 +7415,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-FW-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-FW-01-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ],
       "assets": {
         "box": null,
@@ -15136,7 +15136,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ],
       "assets": {
         "box": null,
@@ -15179,7 +15179,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ],
       "assets": {
         "box": null,
@@ -15222,7 +15222,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ],
       "assets": {
         "box": null,
@@ -15265,8 +15265,38 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
-      ]
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 272.7,
+        "preparedAt": "2026-12-08T11:07:38.249Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/puzzle/web/the-night-cafe-jigsaw-puzzle.webp",
+          "sha256": "d300a0e70dab2639156a001978967fc9aab6c5cdbbd6ae64b45e2d4c1408f17d",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products-mm/products/yale-12507/yale-12507-puzzle-1000.jpg",
+          "sha256": "1540ca66126d301d5e238f760afa8ed39684aba28fe0c1c70fd7f0262645b412",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products-mm/products/yale-12507/yale-12507-puzzle-1000.jpg",
+            "ppi": 272.7,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (ENLARGED x1.100: Lanczos-3 only, no sharpening (no AI, no generated detail); source 272.7 ppi at the page). Crop: full width; the whole cut is taken from the top so the inscription \"Vincent / le cafe de nuit\" (lower right) stays inside the safe line. CHANGED from the crop sheet, which cut it.","map_mode":"none (no AI)","fit":"cover","canvas":[7408,5261],"block_positions":[[0,-587]],"crop_box":[0,587,7408,5848],"crop_box_original":[0,587,7408,5848],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-night-cafe","built":"2026-12-08T11:06:32+00:00","file_vs_crop_mean":0.28}},"aspectTrimPercent":0.02,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/yale-12507/puzzle.png","masterSha256":"fc31abf20a1183e1f8cae0e88131a68661237e67068aaa0f1da17c6ef5d78c3f","rotated90":false},
+            "sha256": "1540ca66126d301d5e238f760afa8ed39684aba28fe0c1c70fd7f0262645b412",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"a445d912b91966cd7ce1ffeb2be7a04e86860faad83c79e49ca0edffd450fc02\",\"trim\":[0,0,0,0],\"area\":null}"
+      }
     },
     {
       "handle": "roses-in-a-vase-jigsaw-puzzle",
@@ -15278,7 +15308,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ],
       "assets": {
         "box": null,

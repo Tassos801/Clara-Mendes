@@ -382,17 +382,24 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        500 pieces a puzzle is not a toy: Directive 2009/48/EC, Annex I,
        point 8). Its reproduction sentence is its own
        (`ownReproduction`): the work fitted to the puzzle's shape.
-     - **Price.** A proposal waits in `families.puzzle.proposedPrices`
-       (`{"1000": "39.99"}`). Nothing reads it: `stage` refuses until the
-       owner's price is in `prices`. Move it there on approval and delete
-       the proposal.
+     - **Price.** EUR 39.99, approved by the owner on 2026-12-08 ("Yes,
+       approve both"): `families.puzzle.prices` `{"1000": "39.99"}` in
+       both collections, and each variant's `priceEUR`. A family with only
+       `proposedPrices` stages nothing.
      - **Shipping.** Cloudprinter charges per country. The page's fee line
        and the feeds read one table, `PUZZLE_SHIPPING_FEES` in
        `app/lib/puzzleShipping.ts`: EU-27 country code → what checkout
-       charges for one puzzle, EUR with VAT, the same as the puzzles' own
-       Shopify shipping profile. Until it holds all 27 EU countries no
-       puzzle is released (`familyReleaseIssues`). A country without a row gets no fee line
-       and no feed `shipping` value. Production and dispatch windows are
+       charges for one puzzle, EUR with VAT. The owner approved it on
+       2026-12-08: 7.49 (DE, AT, BE, NL, LU), 9.99 (FR, ES, IT), 15.49
+       (BG), 12.49 (the other 18). Until it holds all 27 EU countries no
+       puzzle is released (`familyReleaseIssues`). A country without a row
+       gets no fee line and no feed `shipping` value (Slovenia never has
+       one: Google does not list it). A full table is not proof checkout
+       charges it: once the Drafts exist, make the puzzles' own Shopify
+       shipping profile with these rates, check it, and record the owner's
+       confirmation as `families.puzzle.shippingProfile`
+       `{confirmedAt, by, note}` in each collection. Without it no puzzle
+       is released. Production and dispatch windows are
        `CLOUDPRINTER_*` in `app/lib/storefrontBasics.ts` (provisional).
      - **Mapping.** `handoff` writes `cloudprinter-handoff-*.csv` (SKU,
        product, options, file). Make each print PDF from the current file,
@@ -428,12 +435,14 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           (`docs/llm-wiki/modules/fulfillment.md`).
        4. Print files uploaded, md5s recorded with
           `mapped --cloudprinter <file> --apply`.
-       5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries) equal to
-          the Shopify "Puzzles" shipping profile.
-       6. Owner price approval (`prices`).
+       5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
+          2026-12-08) equal to the Shopify "Puzzles" shipping profile,
+          recorded as `families.puzzle.shippingProfile` (checked by
+          `familyReleaseIssues`).
+       6. Owner price approval (`prices`): done 2026-12-08, EUR 39.99.
        7. Per-work crop approval.
-       8. The Great Wave (`CM-FW-01-PUZZLE1000`): its master gives about
-          143 ppi, below the family's 150 floor, and there is no sample to
+       8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
+          ppi, below the family's 150 floor, and there is no sample to
           judge it. It is not releasable without the owner's recorded
           `ppiExceptions` entry (who, when, why).
        9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in

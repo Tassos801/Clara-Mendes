@@ -1321,6 +1321,14 @@ export const MIN_SUPPLIED_EXCEPTION_PPI = 40;
  * is a new layout, so neither the work's crop approval nor an approval of
  * another file stands in for it.
  */
+/** Who confirmed a Shopify shipping profile's rates, when, and how. */
+export type ShippingProfileConfirmation = {
+  /** YYYY-MM-DD. */
+  confirmedAt: string;
+  by: string;
+  note: string;
+};
+
 export type SuppliedApproval = {
   at: string;
   by: string;
@@ -1476,6 +1484,13 @@ export type ArtFamilyConfig = {
    * row needs a colour (socks); a work without one stays out of the feeds.
    */
   feedColours?: Record<string, string>;
+  /**
+   * Cloudprinter families (the puzzles): the owner's confirmation that the
+   * family's own Shopify shipping profile charges the fees of
+   * app/lib/puzzleShipping.ts. Absent until that profile exists and has
+   * been checked; no product of the family is released without it.
+   */
+  shippingProfile?: ShippingProfileConfirmation;
   /** Set while the owner has the family off sale in this collection. */
   retired?: FamilyRetirement;
 };
@@ -1820,6 +1835,16 @@ export function familyReleaseIssues(
   if (spec?.route === 'cloudprinter' && !hasPuzzleShippingFees(fees))
     issues.push(
       'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts',
+    );
+  // A full table is not proof checkout charges it: the owner confirms the
+  // family's Shopify shipping profile has those rates.
+  if (
+    spec?.route === 'cloudprinter' &&
+    !catalog.collections.find((entry) => entry.slug === product.collection)
+      ?.families?.[product.family]?.shippingProfile
+  )
+    issues.push(
+      'the owner’s confirmation that the Shopify shipping profile charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)',
     );
   if (
     spec?.suppliedFiles &&
@@ -2283,6 +2308,21 @@ export function validateArtProductCatalog(
         );
       if (!config?.providerSku?.trim())
         problems.push(`${at}: ${family} missing providerSku`);
+      if (config?.shippingProfile !== undefined) {
+        const confirmation = config.shippingProfile;
+        if (FAMILY_SPECS[family as ArtProductFamily]?.route !== 'cloudprinter')
+          problems.push(
+            `${at}: ${family} has no shipping profile of its own to confirm`,
+          );
+        if (
+          !/^\d{4}-\d{2}-\d{2}$/.test(confirmation?.confirmedAt ?? '') ||
+          !confirmation?.by?.trim() ||
+          !confirmation?.note?.trim()
+        )
+          problems.push(
+            `${at}: ${family} shippingProfile needs confirmedAt (YYYY-MM-DD), by and note`,
+          );
+      }
       if (config?.retired !== undefined) {
         const retired = config.retired;
         if (

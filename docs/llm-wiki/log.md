@@ -3674,6 +3674,21 @@ originals) are installed in the collections' supplied-files folders by
 `museum/puzzles/install_puzzles.py` in the launch folder, and `prepare
 --family puzzle --only …` recorded them: the Great Wave (132.1 ppi, below
 the 150 floor: release waits for the owner's exception or a better file),
-Irises, Wheatstacks, Strawberry Thief and Roses. The Night Café is not
-prepared: its file is 7408 × 5261 px, not the puzzle size. Nothing staged.
-See the puzzle bullet of [the runbook](../add-products-runbook.md).
+Irises, Wheatstacks, Strawberry Thief and Roses. The Night Café followed
+the same day once its file was enlarged to the puzzle size (272.7 ppi).
+Nothing staged. See the puzzle bullet of
+[the runbook](../add-products-runbook.md).
+
+## 2026-12-08 — Jigsaw puzzles: owner's price and fee table
+
+The owner approved EUR 39.99 and the four shipping fees in chat ("Yes,
+approve both"). Recorded: `families.puzzle.prices` `{"1000": "39.99"}` in
+floating-world and museum-masterpieces (the proposal is gone) and
+`PUZZLE_SHIPPING_FEES` in `app/lib/puzzleShipping.ts` for all 27 EU
+countries (buyer prices, EUR with VAT). A full table no longer blocks a
+release, so a new fact does: `families.puzzle.shippingProfile`
+`{confirmedAt, by, note}`, the owner's confirmation that the puzzles'
+Shopify shipping profile charges the table. It is absent; the profile can
+be made only once the Drafts exist. Still open: staging, crop approvals,
+the Great Wave's ppi, rights and master reviews, Cloudprinter's box and
+account gates.

@@ -41,7 +41,8 @@ import {
  * Museum-art jigsaw puzzles (2026-12): Cloudprinter's 1000-piece puzzle,
  * 68 × 48 cm, printed in the EU and sent inside the EU. The first family a
  * third supplier makes. Six works are in the catalogue, staged in the data
- * only: no Shopify ids, no approved price, not released.
+ * only: no Shopify ids, not released. The owner approved EUR 39.99 and the
+ * fee table on 2026-12-08 ("Yes, approve both").
  */
 const collectionOf = (slug) =>
   PRINT_CATALOG.collections.find((entry) => entry.slug === slug);
@@ -66,6 +67,8 @@ const ALL_FEES = {
 };
 const FEE_ISSUE =
   'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts';
+const PROFILE_ISSUE =
+  'the owner’s confirmation that the Shopify shipping profile charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
 const MD5 = '0123456789abcdef0123456789abcdef';
 
 /** A copy of the catalogue where the Great Wave puzzle is on sale. */
@@ -141,7 +144,7 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
   );
 });
 
-test('six works are in the data: staged nowhere, unpriced, not on sale', () => {
+test('six works are in the data: priced, prepared, staged nowhere, not on sale', () => {
   assert.deepEqual(
     puzzles().map((product) => [
       product.handle,
@@ -160,15 +163,17 @@ test('six works are in the data: staged nowhere, unpriced, not on sale', () => {
     ],
   );
   // Prepared 2026-12-08 from the puzzle print files (supplied, checked
-  // against their manifest rows); the Night Café file is not the puzzle size
-  // yet, so it is not prepared.
+  // against their manifest rows); the Night Café file was enlarged to the
+  // puzzle size and prepared the same day.
   const PREPARED = {
     [WAVE_HANDLE]: 132.1,
     'irises-jigsaw-puzzle': 332.1,
     'wheatstacks-snow-effect-morning-jigsaw-puzzle': 362.5,
     'strawberry-thief-jigsaw-puzzle': 434.1,
+    'the-night-cafe-jigsaw-puzzle': 272.7,
     'roses-in-a-vase-jigsaw-puzzle': 536.6,
   };
+  assert.equal(Object.keys(PREPARED).length, puzzles().length);
   for (const product of puzzles()) {
     const prepared = product.handle in PREPARED;
     assert.equal(product.released, false, product.handle);
@@ -186,7 +191,7 @@ test('six works are in the data: staged nowhere, unpriced, not on sale', () => {
     assert.equal(family.artProductPage(product.handle), null);
     assert.equal(museumProductFacts(product.handle), null);
     const [variant] = product.variants;
-    assert.equal(variant.priceEUR, undefined, 'no approved price');
+    assert.equal(variant.priceEUR, '39.99', 'the owner’s price');
     assert.deepEqual(variant.inventory, {
       policy: 'DENY',
       quantity: 0,
@@ -211,30 +216,44 @@ test('six works are in the data: staged nowhere, unpriced, not on sale', () => {
   assert.deepEqual(family.validateArtProductCatalog(), []);
 });
 
-test('the proposed price is not an approval: nothing can be staged with it', () => {
+test('the owner’s price is recorded: EUR 39.99, and without it nothing is staged', () => {
+  // Approved by the owner in chat on 2026-12-08: "Yes, approve both".
   for (const slug of ['floating-world', 'museum-masterpieces']) {
     const config = artCollectionOf(slug).families.puzzle;
-    assert.deepEqual(config.proposedPrices, {1000: '39.99'});
-    assert.equal(config.prices, undefined);
+    assert.deepEqual(config.prices, {1000: '39.99'});
+    assert.equal(config.proposedPrices, undefined);
     assert.equal(config.priceEUR, undefined);
   }
+  const input = buildFamilyProductInput(wavePuzzle(), {
+    artCollection: artCollectionOf('floating-world'),
+    collection: FW,
+  });
+  assert.deepEqual(
+    input.variants.map((variant) => variant.price),
+    ['39.99'],
+  );
+  // The gate still holds where a collection has only a proposal.
+  const proposed = structuredClone(family.ART_PRODUCT_CATALOG);
+  const fwPuzzle = artCollectionOf('floating-world', proposed).families.puzzle;
+  delete fwPuzzle.prices;
+  fwPuzzle.proposedPrices = {1000: '39.99'};
+  for (const variant of wavePuzzle(proposed).variants) delete variant.priceEUR;
   assert.throws(
     () =>
-      buildFamilyProductInput(wavePuzzle(), {
-        artCollection: artCollectionOf('floating-world'),
+      buildFamilyProductInput(wavePuzzle(proposed), {
+        artCollection: artCollectionOf('floating-world', proposed),
         collection: FW,
       }),
     /no approved puzzle price yet/,
   );
   // Shopify ids without an approved price are refused.
-  const staged = structuredClone(family.ART_PRODUCT_CATALOG);
-  wavePuzzle(staged).shopify = {
+  wavePuzzle(proposed).shopify = {
     productId: 'gid://shopify/Product/1',
     variantIds: {1000: 'gid://shopify/ProductVariant/1'},
   };
   assert.ok(
     family
-      .validateArtProductCatalog(staged)
+      .validateArtProductCatalog(proposed)
       .includes(
         `art-product ${WAVE_HANDLE}: staged or released without an approved puzzle price`,
       ),
@@ -254,13 +273,31 @@ test('the proposed price is not an approval: nothing can be staged with it', () 
   assert.ok(problems.some((p) => /proposed price 500 must look like/.test(p)));
 });
 
-test('no puzzle is released until the fee table holds all 27 EU countries', () => {
-  assert.equal(hasPuzzleShippingFees(), false, 'no fees until the quotes');
-  assert.equal(missingPuzzleFeeCountries().length, 27);
+test('the fee table is the owner’s, for all 27 EU countries', () => {
+  // Approved by the owner in chat on 2026-12-08: "Yes, approve both".
+  const byFee = {};
+  for (const [country, fee] of Object.entries(PUZZLE_SHIPPING_FEES))
+    (byFee[fee] ??= []).push(country);
+  assert.deepEqual(byFee, {
+    '7.49': ['AT', 'BE', 'DE', 'LU', 'NL'],
+    '9.99': ['ES', 'FR', 'IT'],
+    '15.49': ['BG'],
+    '12.49': [
+      'CY', 'CZ', 'DK', 'EE', 'FI', 'GR', 'HR', 'HU', 'IE', 'LT', 'LV',
+      'MT', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+    ],
+  });
+  assert.equal(hasPuzzleShippingFees(), true);
+  assert.deepEqual(missingPuzzleFeeCountries(), []);
   assert.deepEqual(puzzleFeeTableIssues(), []);
+});
+
+test('no puzzle is released until the fee table holds all 27 EU countries', () => {
   const issues = (fees) =>
     family.familyReleaseIssues({...wavePuzzle(), released: true}, {fees});
-  assert.ok(issues(PUZZLE_SHIPPING_FEES).includes(FEE_ISSUE));
+  assert.ok(!issues(PUZZLE_SHIPPING_FEES).includes(FEE_ISSUE));
+  assert.ok(issues({}).includes(FEE_ISSUE), 'an empty table');
+  assert.equal(missingPuzzleFeeCountries({}).length, 27);
   assert.ok(issues(FEES).includes(FEE_ISSUE), 'three countries are not enough');
   assert.equal(missingPuzzleFeeCountries(FEES).length, 24);
   assert.ok(!issues(ALL_FEES).includes(FEE_ISSUE));
@@ -268,7 +305,7 @@ test('no puzzle is released until the fee table holds all 27 EU countries', () =
   const released = withWaveReleased();
   assert.ok(
     family
-      .validateArtProductCatalog(released)
+      .validateArtProductCatalog(released, {fees: {}})
       .includes(`art-product ${WAVE_HANDLE}: released without ${FEE_ISSUE}`),
   );
   // Inside the EU only, in EUR with cents.
@@ -283,6 +320,71 @@ test('no puzzle is released until the fee table holds all 27 EU countries', () =
   );
 });
 
+test('no puzzle is released until the owner confirms the Shopify profile charges the table', () => {
+  // The table is what the page and the feeds state; checkout charges the
+  // puzzles' own Shopify shipping profile, which exists only once the
+  // Drafts do. Nothing is recorded yet.
+  for (const slug of ['floating-world', 'museum-masterpieces'])
+    assert.equal(artCollectionOf(slug).families.puzzle.shippingProfile, undefined);
+  for (const product of puzzles())
+    assert.ok(
+      family
+        .familyReleaseIssues({...product, released: true})
+        .includes(PROFILE_ISSUE),
+      product.handle,
+    );
+  const released = withWaveReleased();
+  assert.ok(
+    family
+      .validateArtProductCatalog(released)
+      .includes(`art-product ${WAVE_HANDLE}: released without ${PROFILE_ISSUE}`),
+  );
+  // Recorded, the issue goes, for that collection only.
+  const confirmed = structuredClone(released);
+  artCollectionOf('floating-world', confirmed).families.puzzle.shippingProfile = {
+    confirmedAt: '2026-12-09',
+    by: 'Owner',
+    note: 'Test: the profile rates match the table.',
+  };
+  assert.ok(
+    !family
+      .familyReleaseIssues(wavePuzzle(confirmed), {catalog: confirmed})
+      .includes(PROFILE_ISSUE),
+  );
+  assert.ok(
+    family
+      .familyReleaseIssues(
+        {...puzzles(confirmed)[1], released: true},
+        {catalog: confirmed},
+      )
+      .includes(PROFILE_ISSUE),
+    'another collection',
+  );
+  // A record needs a date, a name and a note; only the puzzles have one.
+  const bad = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', bad).families.puzzle.shippingProfile = {
+    confirmedAt: 'today',
+  };
+  artCollectionOf('floating-world', bad).families.socks.shippingProfile = {
+    confirmedAt: '2026-12-09',
+    by: 'Owner',
+    note: 'x',
+  };
+  const problems = family.validateArtProductCatalog(bad);
+  assert.ok(
+    problems.includes(
+      'art-product-catalog collection floating-world: puzzle shippingProfile needs confirmedAt (YYYY-MM-DD), by and note',
+    ),
+    problems.join('\n'),
+  );
+  assert.ok(
+    problems.includes(
+      'art-product-catalog collection floating-world: socks has no shipping profile of its own to confirm',
+    ),
+    problems.join('\n'),
+  );
+});
+
 test('the page fee line reads the table by country', () => {
   const puzzle = {productType: 'Jigsaw Puzzles'};
   const variant = {availableForSale: true, price: {currencyCode: 'EUR'}};
@@ -291,7 +393,15 @@ test('the page fee line reads the table by country', () => {
     currencyCode: 'EUR',
   });
   assert.equal(puzzleShippingFee(puzzle, variant, 'IT', FEES), null);
-  assert.equal(puzzleShippingFee(puzzle, variant, 'DE'), null, 'empty table');
+  assert.equal(puzzleShippingFee(puzzle, variant, 'DE', {}), null, 'empty table');
+  // The owner's table: Germany, Cyprus, Bulgaria; no row outside the EU.
+  assert.deepEqual(puzzleShippingFee(puzzle, variant, 'DE'), {
+    amount: '7.49',
+    currencyCode: 'EUR',
+  });
+  assert.equal(puzzleShippingFee(puzzle, variant, 'CY').amount, '12.49');
+  assert.equal(puzzleShippingFee(puzzle, variant, 'BG').amount, '15.49');
+  assert.equal(puzzleShippingFee(puzzle, variant, 'US'), null);
   assert.equal(
     puzzleShippingFee({productType: 'Blankets'}, variant, 'DE', FEES),
     null,
@@ -432,10 +542,27 @@ test('the feeds list a puzzle only once it is on sale, in the quoted-fee feed', 
     'FR:9.90 EUR:4:6:5:10',
     'DE:7.90 EUR:4:6:5:10',
   ]);
-  // The empty table, and the US: no rate, so the row is left out.
-  assert.equal(hasFeedShipping(row, {market: 'CY', includeUs: true}), false);
+  // An empty table, and the US: no rate, so the row is left out.
+  assert.equal(
+    hasFeedShipping(row, {market: 'CY', includeUs: true, puzzleFees: {}}),
+    false,
+  );
   assert.equal(hasFeedShipping(row, {market: 'US'}), false);
-  assert.throws(() => merchantFeedTsv([row]), /No CY delivery rate/);
+  assert.throws(
+    () => merchantFeedTsv([row], {market: 'CY', includeUs: true, puzzleFees: {}}),
+    /No CY delivery rate/,
+  );
+  // The owner's table: one cell per EU country Google lists (not Slovenia,
+  // FEED_EU_COUNTRIES).
+  const ownCells = merchantFeedTsv([row])
+    .trimEnd()
+    .split('\n')[1]
+    .split('\t')
+    .filter((cell) => /^[A-Z]{2}:/.test(cell));
+  assert.equal(ownCells.length, 26);
+  assert.ok(!ownCells.some((cell) => cell.startsWith('SI:')));
+  assert.ok(ownCells.includes('DE:7.49 EUR:4:6:5:10'));
+  assert.ok(ownCells.includes('BG:15.49 EUR:4:6:5:10'));
 });
 
 test('the pipeline records puzzle mappings from a file, dry and checked', () => {
