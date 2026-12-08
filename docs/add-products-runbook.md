@@ -375,14 +375,22 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        build log names it (`edge_on_cut`), the installer then compares the
        crop with the rows that hold the painting and the bleed rows with
        their mirror, and the file's log in the catalogue says so in its
-       `note`. The JPEG is 4:4:4 at the highest quality that keeps the
-       print PDF under 19.5 MB (Shopify Files takes generic files up to
-       20 MB), never below 80 and at most 95; the quality is found once
-       per work, then pinned in the build script, so a rebuild (for
-       example with another output intent) gives the same JPEG, and the
-       catalogue's log records it (`puzzle.jpeg_quality`). Whether the
-       box needs its own
-       file is not confirmed. The preview shows the file less its bleed,
+       `note`. The JPEG is 4:4:4 at a quality pinned per work in the
+       build script (never below 80, at most 95), so a rebuild gives the
+       same JPEG, and the catalogue's log records it
+       (`puzzle.jpeg_quality`). The pinned values were found on 8 Dec
+       2026 as the highest that kept the print PDF under 19.5 MB with a
+       stand-in output-intent profile. The final PDFs (output intent
+       FOGRA39, profile "ISO Coated v2 (ECI)" from eci.org, which is
+       larger) are 14.2 to 20.0 MB: four of them are over 19.5 MB and
+       Irises is 20,024,900 bytes. Shopify Files takes generic files up
+       to "20 MB"; whether that is 20,000,000 or 20 × 1024 × 1024 bytes
+       is not tested, so Irises may be refused there. The box takes its
+       own file by Cloudprinter's template (one sheet of 521 × 421 mm:
+       lid 373 × 273, four sides of 56, folded edges of 15 and 3 mm of
+       bleed on every side, corners die-cut); its API file type and what
+       Cloudprinter prints on the box are not confirmed (asked in
+       writing on 8 Dec 2026). The preview shows the file less its bleed,
        flat on linen. The row, its log and the file are written by
        `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
        [--apply]` in the launch folder (dry by default; it touches only the

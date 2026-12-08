@@ -667,8 +667,17 @@ corrects each):
   403 assumed to mean the same).
 - Item options are accepted as `{type: <option reference>, count: "1"}`.
 - Whether the printed box needs its own file, and its `files[].type`.
+  Cloudprinter's template package for the product (8 Dec 2026) holds a box
+  template beside the product template: one sheet of 521 × 421 mm (lid
+  373 × 273, four sides of 56, folded edges of 15, 3 mm bleed on every
+  side, corners die-cut). The product template's page is 690 × 490 mm, as
+  our print files.
 - Whether Cloudprinter prints the order barcode and the postal addresses
   the German product-safety rule wants on the box.
+
+The two box questions, the country of production and the colour of the
+board's back were sent to Cloudprinter through the dashboard's support
+form on 8 Dec 2026. No answer yet.
 
 **Client.** [`app/lib/cloudprinter.server.ts`](../../../app/lib/cloudprinter.server.ts):
 CloudCore API v1.0, base `https://api.cloudprinter.com/cloudcore/1.0`, every
@@ -676,10 +685,20 @@ call a JSON POST with the key in the body (`apikey`), so request bodies
 must never be logged. Calls: `quote`, `priceLookup`, `orderInfo`,
 `addOrder`.
 
-**Puzzle print files.** The PDFs (PDF/X-4, 13 to 19 MB each) are not in the
-repo or `public/`: the repo is public and Oxygen ships `public/` with every
-deploy. Since 8 Dec 2026 every one is under 19.5 MB, so Shopify admin
-Files (generic files up to 20 MB) can hold them. They go to file
+**Puzzle print files.** The PDFs (PDF/X-4, one sRGB JPEG, 14.2 to 20.0 MB
+each) are not in the repo or `public/`: the repo is public and Oxygen ships
+`public/` with every deploy. Their output intent is FOGRA39 (registry
+`http://www.color.org`), the embedded profile "ISO Coated v2 (ECI)"
+(`ISOcoated_v2_eci.icc`, eci.org package ECI_Offset_2009), which is what
+Cloudprinter's dashboard asks for as "Coated FOGRA39". How Cloudprinter's
+RIP uses the output intent is not confirmed, and no PDF/X tool has
+validated the files. Sizes in bytes (8 Dec 2026): Irises 20,024,900, Roses
+in a Vase 19,955,390, Wheatstacks 19,750,170, Strawberry Thief 19,734,959,
+The Night Café 19,380,541, The Great Wave 14,225,387. Shopify admin Files
+takes generic files up to "20 MB"; whether Irises passes is not tested.
+**Not hosted yet** (8 Dec 2026): the Admin API access has no file
+permission (`write_files`), so the upload is a manual step in Shopify
+admin (Content, Files) unless that permission is added. They go to file
 storage the owner controls, reachable by HTTPS; Cloudprinter downloads them
 after accepting the order and checks the MD5. A mapping's path is either a
 full https URL or a path joined to `CLOUDPRINTER_FILES_BASE` (which may
