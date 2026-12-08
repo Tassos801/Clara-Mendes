@@ -1,0 +1,791 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import sharp from 'sharp';
+import * as family from '../app/lib/artProductCatalog.ts';
+import {shopProductTypes} from '../app/lib/catalogFilters.ts';
+import {
+  hasFeedShipping,
+  merchantFeedRows,
+  merchantFeedTsv,
+} from '../app/lib/merchantFeed.ts';
+import {
+  museumMetaDescription,
+  museumProductFacts,
+} from '../app/lib/museumProductFacts.ts';
+import {PRINT_CATALOG} from '../app/lib/printCatalog.ts';
+import {
+  hasPuzzleShippingFees,
+  missingPuzzleFeeCountries,
+  PUZZLE_PRODUCT_TYPE,
+  PUZZLE_SHIPPING_FEES,
+  puzzleFeeTableIssues,
+  puzzleShippingFee,
+} from '../app/lib/puzzleShipping.ts';
+import {
+  CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS,
+  CLOUDPRINTER_PRODUCT_TYPES,
+  fulfilmentWindows,
+  SHIPPING_COUNTRY_CODES,
+} from '../app/lib/storefrontBasics.ts';
+import {renderSuppliedPreview} from './lib/art-product-assets.mjs';
+import {
+  buildFamilyProductInput,
+  cloudprinterMappingPlan,
+  familyHandoffRows,
+  familyImageAlt,
+  familyStatus,
+  parseFamilyMappings,
+} from './lib/art-product-pipeline.mjs';
+
+/**
+ * Museum-art jigsaw puzzles (2026-12): Cloudprinter's 1000-piece puzzle,
+ * 68 × 48 cm, printed in the EU and sent inside the EU. The first family a
+ * third supplier makes. Six works are in the catalogue, staged in the data
+ * only: no Shopify ids, not released. The owner approved EUR 39.99 and the
+ * fee table on 2026-12-08 ("Yes, approve both").
+ */
+const collectionOf = (slug) =>
+  PRINT_CATALOG.collections.find((entry) => entry.slug === slug);
+const artCollectionOf = (slug, catalog = family.ART_PRODUCT_CATALOG) =>
+  catalog.collections.find((entry) => entry.slug === slug);
+const FW = collectionOf('floating-world');
+const WAVE = FW.prints.find(
+  (print) => print.slug === 'the-great-wave-off-kanagawa',
+);
+const puzzles = (catalog = family.ART_PRODUCT_CATALOG) =>
+  catalog.products.filter((product) => product.family === 'puzzle');
+const WAVE_HANDLE = 'the-great-wave-off-kanagawa-jigsaw-puzzle';
+const wavePuzzle = (catalog = family.ART_PRODUCT_CATALOG) =>
+  catalog.products.find((product) => product.handle === WAVE_HANDLE);
+/** The order-routing contract with the Cloudprinter fulfilment work. */
+const PUZZLE_SKU = /-PUZZLE\d+$/;
+/** Test fees: three countries (feed cells) and all 27 (the release gate). */
+const FEES = {DE: '7.90', FR: '9.90', CY: '12.90'};
+const ALL_FEES = {
+  ...Object.fromEntries(SHIPPING_COUNTRY_CODES.map((code) => [code, '9.90'])),
+  ...FEES,
+};
+const FEE_ISSUE =
+  'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts';
+const PROFILE_ISSUE =
+  'a recorded check that Shopify checkout charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
+const FILE_ISSUE = 'the owner’s approval of this jigsaw puzzle file (its crop)';
+const MD5 = '0123456789abcdef0123456789abcdef';
+
+/** A copy of the catalogue where the Great Wave puzzle is on sale. */
+function withWaveReleased() {
+  const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', catalog).families.puzzle.prices = {
+    1000: '39.99',
+  };
+  const product = wavePuzzle(catalog);
+  product.released = true;
+  for (const variant of product.variants) {
+    variant.priceEUR = '39.99';
+    variant.inventory.tracked = false;
+  }
+  return catalog;
+}
+
+test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', () => {
+  const spec = family.FAMILY_SPECS.puzzle;
+  assert.equal(spec.route, 'cloudprinter');
+  assert.equal(spec.productType, 'Jigsaw Puzzles');
+  assert.equal(spec.productType, PUZZLE_PRODUCT_TYPE);
+  assert.ok(CLOUDPRINTER_PRODUCT_TYPES.includes(spec.productType));
+  assert.equal(spec.artistFamily, 'Puzzles');
+  assert.equal(spec.shippingReach, 'eu');
+  assert.deepEqual(family.familyOptionNames('puzzle'), ['Pieces']);
+  const defs = family.familyVariantDefs('puzzle', 'landscape');
+  assert.deepEqual(
+    defs.map((def) => [def.key, def.values, def.skuSuffix, def.file]),
+    [['1000', ['1000 pieces'], 'PUZZLE1000', 'puzzle-1000']],
+  );
+  // Landscape only: an upright work would get the same wide file.
+  assert.deepEqual(family.familyVariantDefs('puzzle', 'portrait'), defs);
+  // Cloudprinter's product and its two options, box and material
+  // (dashboard, product 1575, Options tab, 2026-12-08).
+  assert.equal(defs[0].providerSku, 'puzzle_680x480_mm_1000_pieces');
+  assert.deepEqual(defs[0].providerAttributes, {
+    box: 'puzzle_box_printed_373x273x56_mm',
+    material: 'puzzle_cardboard',
+  });
+
+  // The 690 × 490 mm page: 68 × 48 cm plus 5 mm bleed a side, 300 dpi.
+  assert.deepEqual(family.puzzleFilePixels(), {height: 5787, width: 8150});
+  assert.deepEqual(spec.suppliedFiles['puzzle-1000'], {
+    dpi: 300,
+    landscape: {height: 5787, width: 8150},
+    portrait: {height: 5787, width: 8150},
+  });
+  for (const key of family.PUZZLE_1000.provisional)
+    assert.ok(key in family.PUZZLE_1000, key);
+
+  assert.equal(family.familyHandle(WAVE, 'puzzle'), WAVE_HANDLE);
+  assert.equal(
+    family.familyTitle(WAVE, 'puzzle'),
+    'The Great Wave off Kanagawa Jigsaw Puzzle',
+  );
+  const sku = family.familySku(FW, WAVE, 'puzzle', '1000');
+  assert.equal(sku, 'CM-FW-01-PUZZLE1000');
+  assert.match(sku, PUZZLE_SKU);
+  // No other family's SKU ends the way the fulfilment work routes puzzles.
+  for (const product of family.ART_PRODUCT_CATALOG.products)
+    for (const variant of product.variants)
+      assert.equal(
+        PUZZLE_SKU.test(variant.sku),
+        product.family === 'puzzle',
+        variant.sku,
+      );
+
+  // Cloudprinter's windows, not Prodigi's (provisional).
+  assert.equal(
+    fulfilmentWindows(spec.productType, WAVE_HANDLE, spec.tags, null).dispatch,
+    CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS,
+  );
+});
+
+test('six works are in the data: priced, prepared, staged nowhere, not on sale', () => {
+  assert.deepEqual(
+    puzzles().map((product) => [
+      product.handle,
+      product.variants.map((variant) => variant.sku),
+    ]),
+    [
+      [WAVE_HANDLE, ['CM-FW-01-PUZZLE1000']],
+      ['irises-jigsaw-puzzle', ['CM-MM-01-PUZZLE1000']],
+      [
+        'wheatstacks-snow-effect-morning-jigsaw-puzzle',
+        ['CM-MM-03-PUZZLE1000'],
+      ],
+      ['strawberry-thief-jigsaw-puzzle', ['CM-MM-06-PUZZLE1000']],
+      ['the-night-cafe-jigsaw-puzzle', ['CM-MM-07-PUZZLE1000']],
+      ['roses-in-a-vase-jigsaw-puzzle', ['CM-MM-09-PUZZLE1000']],
+    ],
+  );
+  // Prepared 2026-12-08 from the puzzle print files (supplied, checked
+  // against their manifest rows); the Night Café file was enlarged to the
+  // puzzle size and prepared the same day.
+  const PREPARED = {
+    [WAVE_HANDLE]: 132.1,
+    'irises-jigsaw-puzzle': 332.1,
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle': 362.5,
+    'strawberry-thief-jigsaw-puzzle': 434.1,
+    'the-night-cafe-jigsaw-puzzle': 272.7,
+    'roses-in-a-vase-jigsaw-puzzle': 536.6,
+  };
+  assert.equal(Object.keys(PREPARED).length, puzzles().length);
+  for (const product of puzzles()) {
+    const prepared = product.handle in PREPARED;
+    assert.equal(product.released, false, product.handle);
+    assert.equal(product.orientation, 'landscape', product.handle);
+    assert.equal(product.shopify, undefined, product.handle);
+    if (prepared) {
+      assert.equal(product.assets.ppi, PREPARED[product.handle]);
+      const file = product.assets.files['puzzle-1000'];
+      assert.deepEqual([file.width, file.height, file.dpi], [8150, 5787, 300]);
+      assert.equal(file.provenance.aiFill.block_identical, true);
+      assert.match(file.provenance.manifestSku, /^Cloudprinter puzzle_680x480_mm_1000_pieces/);
+    } else assert.equal(product.assets, undefined, product.handle);
+    assert.equal(family.isArtProductOnSale(product), false);
+    assert.equal(family.isUnreleasedArtProductHandle(product.handle), true);
+    assert.equal(family.artProductPage(product.handle), null);
+    assert.equal(museumProductFacts(product.handle), null);
+    const [variant] = product.variants;
+    assert.equal(variant.priceEUR, '39.99', 'the owner’s price');
+    assert.deepEqual(variant.inventory, {
+      policy: 'DENY',
+      quantity: 0,
+      tracked: true,
+    });
+    assert.deepEqual(variant.mapping, {verified: false});
+    assert.deepEqual(
+      familyStatus(product),
+      {
+        current: prepared,
+        mapped: false,
+        next: prepared ? 'stage --families' : 'prepare --families',
+        released: false,
+        retired: null,
+        staged: false,
+      },
+      product.handle,
+    );
+  }
+  assert.ok(!family.releasedArtProductTypes().includes('Jigsaw Puzzles'));
+  assert.ok(!shopProductTypes().includes('Jigsaw Puzzles'));
+  assert.deepEqual(family.validateArtProductCatalog(), []);
+});
+
+test('the owner’s price is recorded: EUR 39.99, and without it nothing is staged', () => {
+  // Approved by the owner in chat on 2026-12-08: "Yes, approve both".
+  for (const slug of ['floating-world', 'museum-masterpieces']) {
+    const config = artCollectionOf(slug).families.puzzle;
+    assert.deepEqual(config.prices, {1000: '39.99'});
+    assert.equal(config.proposedPrices, undefined);
+    assert.equal(config.priceEUR, undefined);
+  }
+  const input = buildFamilyProductInput(wavePuzzle(), {
+    artCollection: artCollectionOf('floating-world'),
+    collection: FW,
+  });
+  assert.deepEqual(
+    input.variants.map((variant) => variant.price),
+    ['39.99'],
+  );
+  // The gate still holds where a collection has only a proposal.
+  const proposed = structuredClone(family.ART_PRODUCT_CATALOG);
+  const fwPuzzle = artCollectionOf('floating-world', proposed).families.puzzle;
+  delete fwPuzzle.prices;
+  fwPuzzle.proposedPrices = {1000: '39.99'};
+  for (const variant of wavePuzzle(proposed).variants) delete variant.priceEUR;
+  assert.throws(
+    () =>
+      buildFamilyProductInput(wavePuzzle(proposed), {
+        artCollection: artCollectionOf('floating-world', proposed),
+        collection: FW,
+      }),
+    /no approved puzzle price yet/,
+  );
+  // Shopify ids without an approved price are refused.
+  wavePuzzle(proposed).shopify = {
+    productId: 'gid://shopify/Product/1',
+    variantIds: {1000: 'gid://shopify/ProductVariant/1'},
+  };
+  assert.ok(
+    family
+      .validateArtProductCatalog(proposed)
+      .includes(
+        `art-product ${WAVE_HANDLE}: staged or released without an approved puzzle price`,
+      ),
+  );
+  // A proposal must name a real size and look like a price.
+  const wrong = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', wrong).families.puzzle.proposedPrices = {
+    500: '29.9',
+  };
+  const problems = family.validateArtProductCatalog(wrong);
+  assert.ok(
+    problems.some((p) =>
+      /puzzle proposed price "500" is not one of 1000/.test(p),
+    ),
+    problems.join('\n'),
+  );
+  assert.ok(problems.some((p) => /proposed price 500 must look like/.test(p)));
+});
+
+test('the fee table is the owner’s, for all 27 EU countries', () => {
+  // Approved by the owner in chat on 2026-12-08: "Yes, approve both".
+  const byFee = {};
+  for (const [country, fee] of Object.entries(PUZZLE_SHIPPING_FEES))
+    (byFee[fee] ??= []).push(country);
+  assert.deepEqual(byFee, {
+    '7.49': ['AT', 'BE', 'DE', 'LU', 'NL'],
+    '9.99': ['ES', 'FR', 'IT'],
+    '15.49': ['BG'],
+    '12.49': [
+      'CY', 'CZ', 'DK', 'EE', 'FI', 'GR', 'HR', 'HU', 'IE', 'LT', 'LV',
+      'MT', 'PL', 'PT', 'RO', 'SE', 'SI', 'SK',
+    ],
+  });
+  assert.equal(hasPuzzleShippingFees(), true);
+  assert.deepEqual(missingPuzzleFeeCountries(), []);
+  assert.deepEqual(puzzleFeeTableIssues(), []);
+});
+
+test('no puzzle is released until the fee table holds all 27 EU countries', () => {
+  const issues = (fees) =>
+    family.familyReleaseIssues({...wavePuzzle(), released: true}, {fees});
+  assert.ok(!issues(PUZZLE_SHIPPING_FEES).includes(FEE_ISSUE));
+  assert.ok(issues({}).includes(FEE_ISSUE), 'an empty table');
+  assert.equal(missingPuzzleFeeCountries({}).length, 27);
+  assert.ok(issues(FEES).includes(FEE_ISSUE), 'three countries are not enough');
+  assert.equal(missingPuzzleFeeCountries(FEES).length, 24);
+  assert.ok(!issues(ALL_FEES).includes(FEE_ISSUE));
+  // A released puzzle with no table fails the catalogue check.
+  const released = withWaveReleased();
+  assert.ok(
+    family
+      .validateArtProductCatalog(released, {fees: {}})
+      .includes(`art-product ${WAVE_HANDLE}: released without ${FEE_ISSUE}`),
+  );
+  // Inside the EU only, in EUR with cents.
+  assert.deepEqual(puzzleFeeTableIssues({US: '9.90', DE: '7.9'}), [
+    'puzzleShipping: US is not an EU-27 country code (puzzles ship inside the EU only)',
+    'puzzleShipping: the DE fee must look like "9.90" (EUR, VAT included)',
+  ]);
+  assert.ok(
+    family
+      .validateArtProductCatalog(undefined, {fees: {US: '9.90'}})
+      .some((p) => p.startsWith('puzzleShipping: US')),
+  );
+});
+
+test('no puzzle is released until a recorded check shows checkout charges the table', () => {
+  // The table is what the page and the feeds state; checkout charges the
+  // puzzles' own Shopify shipping profile, which exists only once the
+  // Drafts do. Nothing is recorded yet.
+  for (const slug of ['floating-world', 'museum-masterpieces'])
+    assert.equal(artCollectionOf(slug).families.puzzle.shippingProfile, undefined);
+  for (const product of puzzles())
+    assert.ok(
+      family
+        .familyReleaseIssues({...product, released: true})
+        .includes(PROFILE_ISSUE),
+      product.handle,
+    );
+  const released = withWaveReleased();
+  assert.ok(
+    family
+      .validateArtProductCatalog(released)
+      .includes(`art-product ${WAVE_HANDLE}: released without ${PROFILE_ISSUE}`),
+  );
+  // Recorded, the issue goes, for that collection only.
+  const confirmed = structuredClone(released);
+  artCollectionOf('floating-world', confirmed).families.puzzle.shippingProfile = {
+    confirmedAt: '2026-12-09',
+    by: 'Checker',
+    note: 'Test: a cart quote per fee group matched the table.',
+  };
+  assert.ok(
+    !family
+      .familyReleaseIssues(wavePuzzle(confirmed), {catalog: confirmed})
+      .includes(PROFILE_ISSUE),
+  );
+  assert.ok(
+    family
+      .familyReleaseIssues(
+        {...puzzles(confirmed)[1], released: true},
+        {catalog: confirmed},
+      )
+      .includes(PROFILE_ISSUE),
+    'another collection',
+  );
+  // A record needs a date, a name and a note; only the puzzles have one.
+  const bad = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', bad).families.puzzle.shippingProfile = {
+    confirmedAt: 'today',
+  };
+  artCollectionOf('floating-world', bad).families.socks.shippingProfile = {
+    confirmedAt: '2026-12-09',
+    by: 'Owner',
+    note: 'x',
+  };
+  const problems = family.validateArtProductCatalog(bad);
+  assert.ok(
+    problems.includes(
+      'art-product-catalog collection floating-world: puzzle shippingProfile needs confirmedAt (YYYY-MM-DD), by and note',
+    ),
+    problems.join('\n'),
+  );
+  assert.ok(
+    problems.includes(
+      'art-product-catalog collection floating-world: socks has no shipping profile of its own to confirm',
+    ),
+    problems.join('\n'),
+  );
+});
+
+test('each puzzle file needs the owner’s own approval, bound to its sha256', () => {
+  // A puzzle page is a new cut of the work, placed per work: the work's
+  // crop approval and suppliedApprovals for other families' files do not
+  // cover it. No approval is recorded yet, so all six are blocked.
+  assert.equal(family.FAMILY_SPECS.puzzle.fileApproval, true);
+  assert.equal(family.FAMILY_SPECS.puzzle.detail, undefined);
+  for (const slug of ['floating-world', 'museum-masterpieces'])
+    assert.equal(artCollectionOf(slug).families.puzzle.detailApprovals, undefined);
+  for (const product of puzzles()) {
+    const issues = family.familyReleaseIssues({...product, released: true});
+    assert.ok(issues.includes(FILE_ISSUE), product.handle);
+    assert.ok(!issues.includes('crop approval'), product.handle);
+    assert.equal(family.detailApproved(product), false, product.handle);
+  }
+  // An approval naming the current file clears that work only.
+  const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  const irises = catalog.products.find(
+    (product) => product.handle === 'irises-jigsaw-puzzle',
+  );
+  const sha256 = family.variantFile(irises, irises.variants[0]).sha256;
+  const record = {
+    at: '2026-12-09',
+    by: 'Owner',
+    note: 'Test: approved this puzzle file.',
+    sha256,
+  };
+  artCollectionOf('museum-masterpieces', catalog).families.puzzle.detailApprovals =
+    {[irises.artworkId]: record};
+  assert.deepEqual(family.validateArtProductCatalog(catalog), []);
+  const issuesOf = (handle, data) =>
+    family.familyReleaseIssues(
+      {
+        ...data.products.find((product) => product.handle === handle),
+        released: true,
+      },
+      {catalog: data},
+    );
+  assert.ok(!issuesOf('irises-jigsaw-puzzle', catalog).includes(FILE_ISSUE));
+  for (const handle of [
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle',
+    'strawberry-thief-jigsaw-puzzle',
+    'the-night-cafe-jigsaw-puzzle',
+    'roses-in-a-vase-jigsaw-puzzle',
+  ])
+    assert.ok(issuesOf(handle, catalog).includes(FILE_ISSUE), handle);
+  // A rebuilt file (another sha256) needs a new approval.
+  const rebuilt = structuredClone(catalog);
+  artCollectionOf('museum-masterpieces', rebuilt).families.puzzle.detailApprovals =
+    {[irises.artworkId]: {...record, sha256: 'b'.repeat(64)}};
+  assert.ok(issuesOf('irises-jigsaw-puzzle', rebuilt).includes(FILE_ISSUE));
+});
+
+test('the page fee line reads the table by country', () => {
+  const puzzle = {productType: 'Jigsaw Puzzles'};
+  const variant = {availableForSale: true, price: {currencyCode: 'EUR'}};
+  assert.deepEqual(puzzleShippingFee(puzzle, variant, 'de', FEES), {
+    amount: '7.90',
+    currencyCode: 'EUR',
+  });
+  assert.equal(puzzleShippingFee(puzzle, variant, 'IT', FEES), null);
+  assert.equal(puzzleShippingFee(puzzle, variant, 'DE', {}), null, 'empty table');
+  // The owner's table: Germany, Cyprus, Bulgaria; no row outside the EU.
+  assert.deepEqual(puzzleShippingFee(puzzle, variant, 'DE'), {
+    amount: '7.49',
+    currencyCode: 'EUR',
+  });
+  assert.equal(puzzleShippingFee(puzzle, variant, 'CY').amount, '12.49');
+  assert.equal(puzzleShippingFee(puzzle, variant, 'BG').amount, '15.49');
+  assert.equal(puzzleShippingFee(puzzle, variant, 'US'), null);
+  assert.equal(
+    puzzleShippingFee({productType: 'Blankets'}, variant, 'DE', FEES),
+    null,
+  );
+  assert.equal(
+    puzzleShippingFee(
+      puzzle,
+      {...variant, availableForSale: false},
+      'DE',
+      FEES,
+    ),
+    null,
+  );
+  assert.equal(
+    puzzleShippingFee(
+      puzzle,
+      {...variant, price: {currencyCode: 'USD'}},
+      'DE',
+      FEES,
+    ),
+    null,
+  );
+});
+
+test('the copy says what it is, where it is printed, and that it is not a toy', () => {
+  const spec = family.FAMILY_SPECS.puzzle;
+  assert.deepEqual(spec.bullets, [
+    '1,000-piece jigsaw puzzle, 68 × 48 cm when finished',
+    'Printed on 1.9 mm board and cut into 1,000 pieces',
+    'In a printed cardboard box, about 37 × 27 × 6 cm',
+  ]);
+  assert.deepEqual(
+    spec.details.map((detail) => detail.label),
+    ['Puzzle', 'Box', 'Printed in', 'Age'],
+  );
+  // The country is named only once Cloudprinter confirms it in writing.
+  assert.equal(
+    spec.details[2].text,
+    'The EU, to order, and sent tracked to addresses in the EU.',
+  );
+  assert.doesNotMatch(JSON.stringify(spec), /Germany/);
+  // 2009/48/EC, Annex I, point 8: over 500 pieces is not a toy.
+  assert.equal(spec.details[3].text, 'For adults; not a toy.');
+  const text = JSON.stringify([spec.bullets, spec.details, spec.seoSuffix]);
+  assert.doesNotMatch(text, /made in|eco|sustainab|safe|recycl/i);
+  // Its own sentence, whatever the file log calls its fit.
+  const cover = {
+    ...wavePuzzle(),
+    assets: {files: {'puzzle-1000': {provenance: {aiFill: {fit: 'cover'}}}}},
+  };
+  assert.equal(family.familyReproduction(cover), spec.reproduction);
+  assert.match(spec.reproduction, /Nothing is redrawn or filled in/);
+
+  // On sale, the page and the meta description lead with the product.
+  const released = withWaveReleased();
+  assert.equal(
+    family.artProductPage(WAVE_HANDLE, released).size,
+    '1000 pieces',
+  );
+  assert.match(
+    museumMetaDescription(WAVE_HANDLE, {artProducts: released}),
+    /^Jigsaw puzzle, 1000 pieces: The Great Wave off Kanagawa by Katsushika Hokusai/,
+  );
+  assert.equal(
+    familyImageAlt(wavePuzzle(), {collection: FW}),
+    'The Great Wave off Kanagawa by Katsushika Hokusai as a jigsaw puzzle',
+  );
+});
+
+/** The puzzle as the Storefront API would list it in the feeds. */
+const feedProduct = (product, {currency = 'EUR'} = {}) => ({
+  handle: product.handle,
+  title: product.title,
+  productType: 'Jigsaw Puzzles',
+  tags: ['Museum Reproduction', 'Katsushika Hokusai', 'Puzzles'],
+  description:
+    'A towering wave. 1,000-piece jigsaw puzzle, 68 × 48 cm when finished',
+  descriptionHtml:
+    '<p>A towering wave.</p><ul><li>1,000-piece jigsaw puzzle, 68 × 48 cm when finished</li></ul>',
+  featuredImage: {url: 'https://cdn.example/puzzle.jpg'},
+  variants: {
+    nodes: product.variants.map((variant) => ({
+      sku: variant.sku,
+      availableForSale: true,
+      price: {amount: '39.99', currencyCode: currency},
+      selectedOptions: [{name: 'Pieces', value: variant.option}],
+    })),
+  },
+});
+
+test('the feeds list a puzzle only once it is on sale, in the quoted-fee feed', () => {
+  const live = feedProduct(wavePuzzle());
+  // Not released: no row in any feed, whatever Shopify says.
+  assert.deepEqual(merchantFeedRows([live], 'fixed'), []);
+  assert.deepEqual(merchantFeedRows([live], 'printful'), []);
+
+  const artProducts = withWaveReleased();
+  assert.deepEqual(merchantFeedRows([live], 'fixed', 'CY', {artProducts}), []);
+  const [row, ...rest] = merchantFeedRows([live], 'printful', 'CY', {
+    artProducts,
+  });
+  assert.equal(rest.length, 0);
+  assert.equal(row.id, 'CM-FW-01-PUZZLE1000');
+  assert.equal(row.line, 'puzzle');
+  assert.equal(
+    row.title,
+    'Jigsaw Puzzle, The Great Wave off Kanagawa by Katsushika Hokusai, 1000 pieces',
+  );
+  // Google product taxonomy 2618.
+  assert.equal(
+    row.google_product_category,
+    'Toys & Games > Puzzles > Jigsaw Puzzles',
+  );
+  assert.equal(row.product_type, 'Puzzles > Katsushika Hokusai');
+  assert.equal(row.material, 'Cardboard');
+  assert.equal(row.age_group, 'adult');
+  assert.equal(row.gender, '');
+  assert.equal(row.identifier_exists, 'no');
+  assert.equal(row.brand, 'Clara Mendes');
+  assert.equal(row.price, '39.99 EUR');
+  assert.equal(row.printfulFee, null);
+  assert.ok(
+    row.description.startsWith(
+      'Jigsaw puzzle printed with The Great Wave off Kanagawa by Katsushika Hokusai, 1000 pieces. 1,000-piece jigsaw puzzle, 68 × 48 cm when finished.',
+    ),
+    row.description,
+  );
+
+  // Shipping: one value per country of the table, Cloudprinter's dispatch.
+  const shipping = {market: 'CY', includeUs: true, puzzleFees: FEES};
+  const cells = merchantFeedTsv([row], shipping)
+    .trimEnd()
+    .split('\n')[1]
+    .split('\t')
+    .filter((cell) => /^[A-Z]{2}:/.test(cell));
+  assert.deepEqual(cells, [
+    'CY:12.90 EUR:4:6:5:10',
+    'FR:9.90 EUR:4:6:5:10',
+    'DE:7.90 EUR:4:6:5:10',
+  ]);
+  // An empty table, and the US: no rate, so the row is left out.
+  assert.equal(
+    hasFeedShipping(row, {market: 'CY', includeUs: true, puzzleFees: {}}),
+    false,
+  );
+  assert.equal(hasFeedShipping(row, {market: 'US'}), false);
+  assert.throws(
+    () => merchantFeedTsv([row], {market: 'CY', includeUs: true, puzzleFees: {}}),
+    /No CY delivery rate/,
+  );
+  // The owner's table: one cell per EU country Google lists (not Slovenia,
+  // FEED_EU_COUNTRIES).
+  const ownCells = merchantFeedTsv([row])
+    .trimEnd()
+    .split('\n')[1]
+    .split('\t')
+    .filter((cell) => /^[A-Z]{2}:/.test(cell));
+  assert.equal(ownCells.length, 26);
+  assert.ok(!ownCells.some((cell) => cell.startsWith('SI:')));
+  assert.ok(ownCells.includes('DE:7.49 EUR:4:6:5:10'));
+  assert.ok(ownCells.includes('BG:15.49 EUR:4:6:5:10'));
+});
+
+test('the pipeline records puzzle mappings from a file, dry and checked', () => {
+  assert.throws(
+    () => parseFamilyMappings(FW, 'puzzle', [`${WAVE.slug}=123`]),
+    /made by Cloudprinter: record its mapping from a file, `mapped floating-world --family puzzle --cloudprinter <file>`/,
+  );
+  const product = structuredClone(wavePuzzle());
+  product.assets = {
+    files: {'puzzle-1000': {path: 'x.jpg', sha256: 'a'.repeat(64)}},
+    print: {path: 'x.jpg', sha256: 'a'.repeat(64)},
+  };
+  const [variant] = product.variants;
+  const today = '2026-12-08';
+  const plan = (input) => cloudprinterMappingPlan([product], input, {today});
+
+  // The mapping file: print file path + md5 per product, the box decision.
+  const good = plan({
+    boxFile: 'none-needed',
+    products: {
+      [WAVE_HANDLE]: {
+        printFile: {extra: 'dropped', md5: MD5, path: 'puzzle/wave-1000.pdf'},
+      },
+    },
+  });
+  assert.deepEqual(good.problems, []);
+  assert.deepEqual(good.entries[0].mappings['1000'], {
+    assetSha256: 'a'.repeat(64),
+    boxFile: 'none-needed',
+    cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
+    printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'},
+    verified: true,
+    verifiedAt: today,
+  });
+  // By SKU too.
+  assert.deepEqual(
+    plan({
+      products: {
+        'CM-FW-01-PUZZLE1000': {
+          boxFile: 'none-needed',
+          printFile: {md5: MD5, path: 'https://files.example/wave.pdf'},
+        },
+      },
+    }).problems,
+    [],
+  );
+  // Refused with the webhook's own reasons; nothing would be recorded.
+  assert.deepEqual(
+    plan({products: {[WAVE_HANDLE]: {printFile: {md5: 'x', path: 'a.pdf'}}}})
+      .problems,
+    [
+      `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): print file md5 must be 32 lower-case hex characters`,
+      `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): no box decision (boxFile)`,
+    ],
+  );
+  assert.match(
+    plan({
+      boxFile: {md5: MD5, path: 'puzzle/wave-box.pdf'},
+      products: {[WAVE_HANDLE]: {printFile: {md5: MD5, path: 'a.pdf'}}},
+    }).problems.join('\n'),
+    /box file's API file type is unconfirmed/,
+  );
+  assert.deepEqual(plan({products: {'irises-jigsaw-puzzle': {}}}).problems, [
+    'irises-jigsaw-puzzle: not a selected Cloudprinter product',
+  ]);
+  assert.deepEqual(plan({}).problems, [
+    'the mapping file has no "products" object',
+  ]);
+
+  // What it records is what the release gate accepts.
+  variant.mapping = good.entries[0].mappings['1000'];
+  assert.equal(family.variantMappingCurrent(product, variant), true);
+  variant.mapping = {...variant.mapping, cloudprinterProduct: 'another'};
+  assert.equal(family.variantMappingCurrent(product, variant), false);
+  variant.mapping = good.entries[0].mappings['1000'];
+
+  product.shopify = {productId: 'gid://shopify/Product/1', variantIds: {}};
+  const [row] = familyHandoffRows([product], {
+    artCollection: artCollectionOf('floating-world'),
+    collection: FW,
+    launchRoot: 'X:/launches',
+    route: 'cloudprinter',
+    sha256: () => 'a'.repeat(64),
+  });
+  assert.equal(row.sku, 'CM-FW-01-PUZZLE1000');
+  assert.equal(row.providerSku, family.PUZZLE_1000.supplierProduct);
+  assert.equal(row.cloudprinterPrintFile, 'puzzle/wave-1000.pdf');
+  assert.equal(row.cloudprinterPrintMd5, MD5);
+  assert.equal(row.cloudprinterBoxFile, 'none-needed');
+  assert.ok(!('prodigiChannelProductId' in row));
+});
+
+test('the preview shows the finished puzzle flat, without its bleed', async () => {
+  const {height, width} = family.puzzleFilePixels();
+  // A red file with a green bleed band: no green may show.
+  const bleed = Math.round((width * 5) / 690);
+  const file = await sharp({
+    create: {background: '#00ff00', channels: 3, height, width},
+  })
+    .composite([
+      {
+        input: {
+          create: {
+            background: '#ff0000',
+            channels: 3,
+            height: height - 2 * bleed,
+            width: width - 2 * bleed,
+          },
+        },
+        left: bleed,
+        top: bleed,
+      },
+    ])
+    .jpeg()
+    .toBuffer();
+  const preview = await renderSuppliedPreview(
+    {
+      family: 'puzzle',
+      files: [{provenance: {rotated90: false}}],
+      handle: WAVE_HANDLE,
+      preview: {height: 2000, width: 1600},
+    },
+    file,
+  );
+  const {data, info} = await sharp(preview)
+    .raw()
+    .toBuffer({resolveWithObject: true});
+  assert.deepEqual([info.width, info.height], [1600, 2000]);
+  let red = 0;
+  let green = 0;
+  for (let index = 0; index < data.length; index += info.channels) {
+    const [r, g, b] = [data[index], data[index + 1], data[index + 2]];
+    if (r > 200 && g < 60 && b < 60) red += 1;
+    if (g > 200 && r < 60 && b < 60) green += 1;
+  }
+  // 1400 px wide at the finished 68:48 shape.
+  assert.ok(red > 1380 * 970, `${red} red pixels`);
+  assert.equal(green, 0, 'the bleed is not shown');
+});
+
+test('the Great Wave is below the puzzle ppi floor: no release without the owner’s exception', () => {
+  const PPI_ISSUE = 'native ppi at its floor or an owner ppi exception';
+  // Its museum master gives about 143 ppi on the 690 × 490 mm page.
+  const product = {
+    ...structuredClone(wavePuzzle()),
+    assets: {ppi: 143},
+    released: true,
+  };
+  assert.equal(family.FAMILY_SPECS.puzzle.minPpi, 150);
+  assert.equal(
+    family.familyPpiFloor(product).ppiException,
+    null,
+    'no exception is recorded',
+  );
+  assert.ok(family.familyReleaseIssues(product).includes(PPI_ISSUE));
+  // Only an owner exception recorded in the catalogue lifts it.
+  const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  artCollectionOf('floating-world', catalog).families.puzzle.ppiExceptions = {
+    [product.artworkId]: {
+      at: '2026-12-08',
+      by: 'test',
+      minPpi: 140,
+      note: 'test only',
+    },
+  };
+  assert.deepEqual(
+    family
+      .validateArtProductCatalog(catalog)
+      .filter((problem) => /ppi exception/.test(problem)),
+    [],
+  );
+  assert.ok(!family.familyReleaseIssues(product, {catalog}).includes(PPI_ISSUE));
+});

@@ -15,6 +15,7 @@
  *   npm run product -- mapped   <collection> --family phone-case <print> …
  *   npm run product -- printful <collection> --family <printful family> [--apply] [--files <json>]
  *   npm run product -- mapped   <collection> --family <printful family> --printful <readback.json>
+ *   npm run product -- mapped   <collection> --family puzzle --cloudprinter <mapping.json> [--apply]
  *   npm run product -- release  <collection> --family <f> [--only a,b] [--apply]
  *   npm run product -- media    <collection> --family <f> [--only a,b] [--apply]
  *   npm run product -- verify   <collection> --families [--origin https://…]
@@ -64,6 +65,7 @@ import {
   assetIssues,
   buildFamilyProductInput,
   casePublicFile,
+  cloudprinterMappingPlan,
   descriptionText,
   familyAssetPlan,
   familyHandoffRows,
@@ -1013,11 +1015,15 @@ export function createFamilySteps({
     const products = selected().filter(
       (product) => FAMILY_SPECS[product.family].route === 'channel',
     );
+    const cloudprinter = selected().filter(
+      (product) => FAMILY_SPECS[product.family].route === 'cloudprinter',
+    );
     assert.ok(
-      products.length || printful.length,
-      'no channel-mapped or Printful family products selected',
+      products.length || printful.length || cloudprinter.length,
+      'no channel-mapped, Printful or Cloudprinter family products selected',
     );
     if (printful.length) printfulHandoff(printful);
+    if (cloudprinter.length) cloudprinterHandoff(cloudprinter);
     if (!products.length) return;
     for (const product of products) {
       assert.ok(
@@ -1086,6 +1092,53 @@ export function createFamilySteps({
     );
     console.log(
       `Handoff written to ${launchDir} (prodigi-handoff-${handoffSuffix}.csv/.md)`,
+    );
+  }
+
+  /**
+   * The Cloudprinter rows: each Shopify variant with its SKU (the orders/paid
+   * webhook finds the line by it), the Cloudprinter product and the file to
+   * send. Nothing is sent to Cloudprinter here: the fulfilment work turns
+   * each file into the print PDF, puts it where Cloudprinter fetches it and
+   * records the mapping.
+   */
+  function cloudprinterHandoff(products) {
+    for (const product of products)
+      assert.ok(
+        product.shopify?.productId && product.assets,
+        `${product.handle}: prepare and stage --apply first`,
+      );
+    const rows = familyHandoffRows(products, {
+      artCollection,
+      collection,
+      launchRoot,
+      route: 'cloudprinter',
+      sha256: (file) => {
+        assert.ok(existsSync(file), `Missing ${file} — run prepare`);
+        return fileSha(file);
+      },
+    });
+    const stale = rows.filter((row) => row.sha256 !== row.recordedSha256);
+    assert.equal(
+      stale.length,
+      0,
+      `files changed since prepare: ${stale.map((row) => row.handle).join(', ')}`,
+    );
+    writeFileSync(
+      path.join(launchDir, `cloudprinter-handoff-${handoffSuffix}.csv`),
+      toCsv(rows),
+    );
+    console.table(
+      rows.map(({handle, sku, providerSku, pixels, verified}) => ({
+        handle,
+        sku,
+        providerSku,
+        pixels,
+        verified,
+      })),
+    );
+    console.log(
+      `Cloudprinter handoff written to ${launchDir} (cloudprinter-handoff-${handoffSuffix}.csv)`,
     );
   }
 
@@ -1164,6 +1217,10 @@ export function createFamilySteps({
       mappedPrintful(family, today);
       return;
     }
+    if (FAMILY_SPECS[family].route === 'cloudprinter') {
+      mappedCloudprinter(family, today);
+      return;
+    }
     for (const {slug, id} of parseFamilyMappings(
       collection,
       family,
@@ -1218,6 +1275,71 @@ export function createFamilySteps({
       }
     }
     saveArtCatalog();
+  }
+
+  /**
+   * Cloudprinter families: `--cloudprinter <mapping.json>` names, per
+   * product, the uploaded print PDF (path under CLOUDPRINTER_FILES_BASE or
+   * full https URL, and its md5) and the box decision (see
+   * cloudprinterMappingPlan). Dry by default: prints what it would record;
+   * `--apply` writes data/art-product-catalog.json (nothing else, no
+   * network). Every mapping must pass the webhook's own check, or nothing is
+   * recorded.
+   */
+  function mappedCloudprinter(family, today) {
+    const file = option('cloudprinter');
+    assert.ok(
+      file && existsSync(file),
+      'Pass --cloudprinter <mapping.json> (print file path + md5 per product, and the box decision)',
+    );
+    const products = selected().filter((product) => product.family === family);
+    assert.ok(products.length, `no ${family} products selected`);
+    const {entries, problems} = cloudprinterMappingPlan(
+      products,
+      JSON.parse(readFileSync(file, 'utf8')),
+      {today},
+    );
+    for (const {product} of entries)
+      if (!(familyStatus(product).current && assetsOnDisk(product)))
+        problems.push(
+          `${product.handle}: assets are stale — prepare, make the print PDF from the current file and map it`,
+        );
+    assert.equal(
+      problems.length,
+      0,
+      `Cloudprinter mapping file does not pass; nothing recorded:\n- ${problems.join('\n- ')}`,
+    );
+    console.table(
+      entries.flatMap(({product, mappings}) =>
+        product.variants.map((variant) => {
+          const mapping = mappings[variant.key];
+          return {
+            handle: product.handle,
+            sku: variant.sku,
+            product: mapping.cloudprinterProduct,
+            printFile: mapping.printFile.path,
+            md5: mapping.printFile.md5,
+            boxFile:
+              typeof mapping.boxFile === 'object'
+                ? mapping.boxFile.path
+                : mapping.boxFile,
+          };
+        }),
+      ),
+    );
+    if (!apply) {
+      console.log(
+        `DRY RUN: nothing written. Add --apply to record ${entries.length} mapping(s) in data/art-product-catalog.json.`,
+      );
+      return;
+    }
+    for (const {product, mappings} of entries)
+      for (const variant of product.variants)
+        variant.mapping = mappings[variant.key];
+    saveArtCatalog();
+    console.log(
+      `Recorded ${entries.length} Cloudprinter mapping(s) in data/art-product-catalog.json.`,
+    );
   }
 
   /**

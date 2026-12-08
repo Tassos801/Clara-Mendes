@@ -26,6 +26,16 @@ import {
   type PrintCatalogCollection,
   type PrintCatalogPrint,
 } from './printCatalog.ts';
+import {
+  hasPuzzleShippingFees,
+  PUZZLE_SHIPPING_FEES,
+  puzzleFeeTableIssues,
+} from './puzzleShipping.ts';
+import {
+  cloudprinterMappingIssues,
+  type CloudprinterBoxDecision,
+  type CloudprinterFileRef,
+} from './puzzle/cloudprinterMapping.ts';
 import type {PrintfulTechnique} from './storefrontBasics.ts';
 import {TOUGH_CASE_PHONES} from './toughCase.ts';
 
@@ -71,6 +81,7 @@ export const ART_PRODUCT_FAMILIES = [
   'cushion',
   'blanket',
   'socks',
+  'puzzle',
 ] as const;
 export type ArtProductFamily = (typeof ART_PRODUCT_FAMILIES)[number];
 
@@ -87,7 +98,8 @@ export type ArtFamilyLabel =
   | 'Metal prints'
   | 'Cushions'
   | 'Blankets'
-  | 'Socks';
+  | 'Socks'
+  | 'Puzzles';
 
 export type ShippingReach = 'eu' | 'selected' | 'worldwide';
 
@@ -147,9 +159,11 @@ export type ArtFamilySpec = {
   handleSuffix?: string;
   /**
    * Prodigi Shopify-channel mapping, the orders/paid webhook (Prodigi API),
-   * or a Printful sync of the Shopify variant (Printful's Shopify app).
+   * a Printful sync of the Shopify variant (Printful's Shopify app), or
+   * Cloudprinter (`cloudprinter`: the orders/paid webhook sends the order
+   * line, found by its SKU, to Cloudprinter's API; puzzles).
    */
-  route: 'channel' | 'api' | 'printful';
+  route: 'channel' | 'api' | 'printful' | 'cloudprinter';
   /**
    * The one Prodigi SKU the file contract is drawn for, when the family
    * has one; a collection offering the family must use it.
@@ -211,6 +225,20 @@ export type ArtFamilySpec = {
    * owner's own approval (ArtFamilyConfig.detailApprovals).
    */
   detail?: boolean;
+  /**
+   * A family whose file is a new cut of the whole work in its own ratio,
+   * placed per work (the puzzle page). As for `detail`, neither the work's
+   * crop approval nor a `suppliedApprovals` entry covers it: release needs
+   * the owner's approval of that very file (ArtFamilyConfig.detailApprovals,
+   * bound to its sha256). Nothing else about the family changes.
+   */
+  fileApproval?: boolean;
+  /**
+   * The family's `reproduction` is said of every product, whatever its
+   * files' logs call their fit (a puzzle fits a painting and a pattern to
+   * the same wide shape, so the cover sentence is not true of it).
+   */
+  ownReproduction?: boolean;
   /**
    * How the scene (the gallery's second image) shows the product, added to
    * its alt text. "in a room" when not given; socks are shown worn.
@@ -388,6 +416,86 @@ const SOCKS_DEFS: ArtVariantDef[] = [
   skuSuffix: `SOCK-${size}`,
   values: [`${size} (EU ${eu})`],
 }));
+
+/**
+ * Cloudprinter's 1000-piece jigsaw puzzle: every fact the catalogue, the
+ * product page and the feeds state about it, in one place. Size, board,
+ * box, bleed, dpi and product references as the owner's Cloudprinter
+ * dashboard states them (read 2026-12-08); the puzzle is landscape only,
+ * so every work's file is the same wide file. The print PDF (PDF/X-4, a
+ * 690 × 490 mm page) is made from this file by the fulfilment work.
+ *
+ * PROVISIONAL (`provisional`): where it is printed (the copy says "the
+ * EU" until Cloudprinter names the country in writing) and the windows in
+ * storefrontBasics.ts (CLOUDPRINTER_*), until the first orders. Changing a fact here changes the file contract
+ * (`suppliedFiles.puzzle-1000`) and the copy together.
+ */
+export const PUZZLE_1000 = {
+  pieces: 1000,
+  /** The finished puzzle, assembled: 68 × 48 cm. */
+  finishedMm: {height: 480, width: 680},
+  boardMm: 1.9,
+  /** The printed cardboard box (the copy says "about 37 × 27 × 6 cm"). */
+  boxMm: {depth: 56, height: 273, width: 373},
+  /**
+   * Where the buyer is told it is printed. Cloudprinter's quotes of
+   * 2026-11-20 were all printed in Germany, but it routes each order to a
+   * printer of its choice, so the copy names a country only once
+   * Cloudprinter confirms it in writing (docs/add-products-runbook.md).
+   */
+  printedIn: 'the EU',
+  /** Bleed on each side of the finished size: a 690 × 490 mm page. */
+  bleedMm: 5,
+  dpi: 300,
+  /** Cloudprinter's product reference (the variant's providerSku). */
+  supplierProduct: 'puzzle_680x480_mm_1000_pieces',
+  /** Cloudprinter's box option ("Puzzle addon"), sent with every puzzle. */
+  boxOption: 'puzzle_box_printed_373x273x56_mm',
+  /** Cloudprinter's material option ("Product material"), sent with every puzzle. */
+  materialOption: 'puzzle_cardboard',
+  provisional: ['printedIn'] as readonly string[],
+} as const;
+
+/** The puzzle's print file in pixels: the finished size plus bleed. */
+export function puzzleFilePixels(facts = PUZZLE_1000) {
+  const px = (mm: number) =>
+    Math.round(((mm + 2 * facts.bleedMm) / 25.4) * facts.dpi);
+  return {
+    height: px(facts.finishedMm.height),
+    width: px(facts.finishedMm.width),
+  };
+}
+
+const PUZZLE_FILE = puzzleFilePixels();
+
+/** The one variant of a puzzle: 1000 pieces. */
+const PUZZLE_DEFS: ArtVariantDef[] = [
+  {
+    file: 'puzzle-1000',
+    key: '1000',
+    priceKey: '1000',
+    providerSku: PUZZLE_1000.supplierProduct,
+    providerAttributes: {
+      box: PUZZLE_1000.boxOption,
+      material: PUZZLE_1000.materialOption,
+    },
+    skuSuffix: `PUZZLE${PUZZLE_1000.pieces}`,
+    values: [`${PUZZLE_1000.pieces} pieces`],
+  },
+];
+
+const cm = (mm: number) => String(mm / 10);
+const PUZZLE_SIZE = `${cm(PUZZLE_1000.finishedMm.width)} × ${cm(PUZZLE_1000.finishedMm.height)} cm`;
+const roundCm = (mm: number) => String(Math.round(mm / 10));
+const PUZZLE_BOX = `about ${roundCm(PUZZLE_1000.boxMm.width)} × ${roundCm(PUZZLE_1000.boxMm.height)} × ${roundCm(PUZZLE_1000.boxMm.depth)} cm`;
+const PUZZLE_PIECES = PUZZLE_1000.pieces.toLocaleString('en-GB');
+
+/**
+ * How a puzzle's file was made: the work fitted to the puzzle's wide shape.
+ * The puzzle family always says this, whatever the file's log calls its fit.
+ */
+const PUZZLE_REPRODUCTION =
+  'Printed from a public-domain museum image, fitted to the puzzle’s shape: where the work’s proportions differ, a little of its edges is left out. Nothing is redrawn or filled in.';
 
 const both = (defs: ArtVariantDef[]) => ({landscape: defs, portrait: defs});
 const turns = (width: number, height: number, dpi: number) => ({
@@ -884,6 +992,65 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
       'A detail of the work on a pair of crew socks, from a public-domain museum image.',
     shippingReach: 'selected',
   },
+  // The first family Cloudprinter makes (2026-12): printed in the EU and
+  // sent tracked inside the EU only. Its shipping fee differs per country,
+  // so a release waits for the fee table in puzzleShipping.ts.
+  puzzle: {
+    artistFamily: 'Puzzles',
+    productType: 'Jigsaw Puzzles',
+    titleSuffix: 'Jigsaw Puzzle',
+    handleSuffix: 'jigsaw-puzzle',
+    route: 'cloudprinter',
+    shape: null,
+    optionName: 'Pieces',
+    single: null,
+    variantDefs: both(PUZZLE_DEFS),
+    // One wide file for every work: the puzzle is landscape only.
+    suppliedFiles: {
+      'puzzle-1000': fixed(
+        PUZZLE_FILE.width,
+        PUZZLE_FILE.height,
+        PUZZLE_1000.dpi,
+      ),
+    },
+    file: {
+      height: PUZZLE_FILE.height,
+      width: PUZZLE_FILE.width,
+      dpi: PUZZLE_1000.dpi,
+      followsOrientation: false,
+    },
+    minPpi: 150,
+    tags: ['Puzzles', 'Jigsaw Puzzles'],
+    noun: 'jigsaw puzzle',
+    reproduction: PUZZLE_REPRODUCTION,
+    ownReproduction: true,
+    // Each work's page is its own cut (anchors chosen per work).
+    fileApproval: true,
+    bullets: [
+      `${PUZZLE_PIECES}-piece jigsaw puzzle, ${PUZZLE_SIZE} when finished`,
+      `Printed on ${PUZZLE_1000.boardMm} mm board and cut into ${PUZZLE_PIECES} pieces`,
+      `In a printed cardboard box, ${PUZZLE_BOX}`,
+    ],
+    details: [
+      {
+        label: 'Puzzle',
+        text: `${PUZZLE_PIECES} pieces of ${PUZZLE_1000.boardMm} mm board, ${PUZZLE_SIZE} when finished. The work is printed on the front of the board. ${COLOURS}`,
+      },
+      {
+        label: 'Box',
+        text: `A printed cardboard box, ${PUZZLE_BOX}.`,
+      },
+      {
+        label: 'Printed in',
+        text: `${PUZZLE_1000.printedIn[0].toUpperCase()}${PUZZLE_1000.printedIn.slice(1)}, to order, and sent tracked to addresses in the EU.`,
+      },
+      // 2009/48/EC, Annex I, point 8: puzzles with more than 500 pieces
+      // are not toys.
+      {label: 'Age', text: 'For adults; not a toy.'},
+    ],
+    seoSuffix: `A ${PUZZLE_PIECES}-piece jigsaw puzzle, ${PUZZLE_SIZE}, from a public-domain museum image.`,
+    shippingReach: 'eu',
+  },
 };
 
 /** A family's option names, in order. */
@@ -1017,6 +1184,16 @@ export type ArtProductMapping = {
   /** Printful families: the sync product and variant of the Shopify variant. */
   printfulSyncProductId?: string;
   printfulSyncVariantId?: string;
+  /**
+   * Cloudprinter families: the Cloudprinter product the order line is sent
+   * as (the variant's providerSku), the print PDF Cloudprinter fetches
+   * (a path under CLOUDPRINTER_FILES_BASE or a full https URL, and its md5)
+   * and the box decision. Written by `mapped --cloudprinter <file>`; the
+   * webhook and the release gate check them with cloudprinterMappingIssues.
+   */
+  cloudprinterProduct?: string;
+  printFile?: CloudprinterFileRef;
+  boxFile?: CloudprinterBoxDecision;
   /** The print file the verified mapping uses. */
   assetSha256?: string;
   /** Edition products: the asset signature the mapping was verified on. */
@@ -1033,7 +1210,10 @@ export type ArtProductVariant = {
   sku: string;
   /** The collection's price; absent while that price is pending. */
   priceEUR?: string;
-  /** Prodigi SKU, or the Printful catalog variant id. */
+  /**
+   * Prodigi SKU, the Printful catalog variant id, or the Cloudprinter
+   * product reference.
+   */
   providerSku: string;
   /** Supplier attributes, e.g. the hanger colour. */
   providerAttributes?: Record<string, string>;
@@ -1151,6 +1331,14 @@ export const MIN_SUPPLIED_EXCEPTION_PPI = 40;
  * is a new layout, so neither the work's crop approval nor an approval of
  * another file stands in for it.
  */
+/** A recorded check of what checkout charges: when, who, and the evidence. */
+export type ShippingProfileConfirmation = {
+  /** YYYY-MM-DD. */
+  confirmedAt: string;
+  by: string;
+  note: string;
+};
+
 export type SuppliedApproval = {
   at: string;
   by: string;
@@ -1277,6 +1465,14 @@ export type ArtFamilyConfig = {
    */
   prices?: Record<string, string>;
   /**
+   * A price proposed for the owner's approval, per `priceKey` (or `price`
+   * for a one-price family), while `priceEUR`/`prices` stay absent. Nothing
+   * reads it but people and the validator: it is never staged, shown or put
+   * in a feed, so a product with only a proposal stays unstageable. On
+   * approval, move it to `prices` (or `priceEUR`) and remove it.
+   */
+  proposedPrices?: Record<string, string>;
+  /**
    * Prodigi SKU; phone cases take one per device from the case manifest,
    * and families with their own variant list name their SKU pattern here.
    */
@@ -1286,7 +1482,8 @@ export type ArtFamilyConfig = {
   /** Owner exceptions to the family's ppi floor, by artwork id. */
   ppiExceptions?: Record<string, PpiException>;
   /**
-   * Detail families (ArtFamilySpec.detail): the owner's approval of each
+   * Detail and fileApproval families (ArtFamilySpec.detail, .fileApproval):
+   * the owner's approval of each
    * work's detail, by artwork id, naming the sha256 of the file approved.
    * A file cut again from another part of the work needs a new approval.
    */
@@ -1298,6 +1495,15 @@ export type ArtFamilyConfig = {
    * row needs a colour (socks); a work without one stays out of the feeds.
    */
   feedColours?: Record<string, string>;
+  /**
+   * Cloudprinter families (the puzzles): a recorded check that Shopify
+   * checkout charges the fee table of app/lib/puzzleShipping.ts for one of
+   * the family's products (e.g. a cart quote per fee group), with the
+   * evidence in `note`. A fact, not an owner decision: whoever checks
+   * records it. Absent until the family's shipping profile exists and has
+   * been checked; no product of the family is released without it.
+   */
+  shippingProfile?: ShippingProfileConfirmation;
   /** Set while the owner has the family off sale in this collection. */
   retired?: FamilyRetirement;
 };
@@ -1585,10 +1791,13 @@ export function familyReleaseIssues(
   {
     catalog = ART_PRODUCT_CATALOG,
     crops = MUSEUM_CROPS,
+    fees = PUZZLE_SHIPPING_FEES,
     registry = ART_REGISTRY,
   }: {
     catalog?: Pick<ArtProductCatalog, 'collections'>;
     crops?: MuseumCrops;
+    /** The puzzle's fee table (tests pass their own). */
+    fees?: Readonly<Record<string, string>>;
     registry?: ArtRegistry;
   } = {},
 ): string[] {
@@ -1624,8 +1833,11 @@ export function familyReleaseIssues(
   } else {
     // Supplied files are cut to the approved printed area too, unless the
     // owner approved a work's supplied files as they are.
+    // A family whose every file needs its own approval (fileApproval) is
+    // checked below instead: these approvals were given for other cuts.
     const suppliedApproved = Boolean(spec?.suppliedFiles && approval);
     if (
+      !spec?.fileApproval &&
       (spec?.shape || spec?.suppliedFiles) &&
       !cropsApproved(product.artworkId, crops) &&
       !suppliedApproved
@@ -1634,6 +1846,26 @@ export function familyReleaseIssues(
   }
   if (spec?.detail && !detailApproved(product, catalog))
     issues.push('the owner’s approval of this detail of the work');
+  if (spec?.fileApproval && !detailApproved(product, catalog))
+    issues.push(
+      `the owner’s approval of this ${spec.noun ?? product.family} file (its crop)`,
+    );
+  // Cloudprinter's fee differs per country: no puzzle goes on sale before
+  // the page and the feeds can state it (app/lib/puzzleShipping.ts).
+  if (spec?.route === 'cloudprinter' && !hasPuzzleShippingFees(fees))
+    issues.push(
+      'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts',
+    );
+  // A full table is not proof checkout charges it: someone checks a cart
+  // quote against it and records the evidence.
+  if (
+    spec?.route === 'cloudprinter' &&
+    !catalog.collections.find((entry) => entry.slug === product.collection)
+      ?.families?.[product.family]?.shippingProfile
+  )
+    issues.push(
+      'a recorded check that Shopify checkout charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)',
+    );
   if (
     spec?.suppliedFiles &&
     product.variants.some((variant) => {
@@ -1678,9 +1910,9 @@ export function familyReleaseIssues(
 }
 
 /**
- * Whether the owner approved the very file a detail product prints: its
- * collection's `detailApprovals` entry for the work names that file's
- * sha256. True of a family that is not a detail family.
+ * Whether the owner approved the very file a detail (or fileApproval)
+ * product prints: its collection's `detailApprovals` entry for the work
+ * names that file's sha256. True of a family that needs no such approval.
  */
 export function detailApproved(
   product: Pick<
@@ -1689,7 +1921,8 @@ export function detailApproved(
   >,
   catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
 ) {
-  if (!FAMILY_SPECS[product.family]?.detail) return true;
+  const spec = FAMILY_SPECS[product.family];
+  if (!spec?.detail && !spec?.fileApproval) return true;
   const approval = catalog.collections.find(
     (entry) => entry.slug === product.collection,
   )?.families[product.family]?.detailApprovals?.[product.artworkId];
@@ -1750,6 +1983,9 @@ export function variantMappingCurrent(
     return Boolean(
       mapping.printfulSyncProductId && mapping.printfulSyncVariantId,
     );
+  // Exactly what the orders/paid webhook needs to place the order.
+  if (route === 'cloudprinter')
+    return cloudprinterMappingIssues(variant).length === 0;
   return mapping.printUrlPath === casePrintUrlPath(product);
 }
 
@@ -1953,8 +2189,12 @@ export function familyReproduction(
   catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
 ) {
   if (editionFileOf(product, catalog)) return EDITION_REPRODUCTION;
-  // A detail family says so of every work, pattern or painting.
-  if (FAMILY_SPECS[product.family].detail)
+  // A detail family says so of every work, pattern or painting, and so
+  // does a family with its own sentence (the puzzle).
+  if (
+    FAMILY_SPECS[product.family].detail ||
+    FAMILY_SPECS[product.family].ownReproduction
+  )
     return FAMILY_SPECS[product.family].reproduction;
   return isCoverProduct(product)
     ? COVER_REPRODUCTION
@@ -2015,10 +2255,13 @@ export function validateArtProductCatalog(
   catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
   {
     crops = MUSEUM_CROPS,
+    fees = PUZZLE_SHIPPING_FEES,
     printCatalog = PRINT_CATALOG,
     registry = ART_REGISTRY,
   }: {
     crops?: MuseumCrops;
+    /** The puzzle's fee table (tests pass their own). */
+    fees?: Readonly<Record<string, string>>;
     printCatalog?: PrintCatalog;
     registry?: ArtRegistry;
   } = {},
@@ -2026,6 +2269,7 @@ export function validateArtProductCatalog(
   const problems: string[] = [];
   if (catalog.currency !== 'EUR')
     problems.push('art-product-catalog: currency must be EUR');
+  problems.push(...puzzleFeeTableIssues(fees));
   const collections = new Map<string, ArtProductCollection>();
   for (const entry of catalog.collections ?? []) {
     const at = `art-product-catalog collection ${entry.slug}`;
@@ -2061,6 +2305,21 @@ export function validateArtProductCatalog(
         }
       } else if (config?.prices)
         problems.push(`${at}: ${family} has one price: use priceEUR`);
+      for (const [key, price] of Object.entries(config?.proposedPrices ?? {})) {
+        const keys = defs
+          ? new Set(
+              [...defs.portrait, ...defs.landscape].map((def) => def.priceKey),
+            )
+          : new Set(['price']);
+        if (!keys.has(key))
+          problems.push(
+            `${at}: ${family} proposed price "${key}" is not one of ${[...keys].join(', ')}`,
+          );
+        if (!PRICE.test(price))
+          problems.push(
+            `${at}: ${family} proposed price ${key} must look like "29.99"`,
+          );
+      }
       if (
         FAMILY_SPECS[family as ArtProductFamily]?.suppliedFiles &&
         !entry.suppliedFiles?.trim()
@@ -2070,6 +2329,21 @@ export function validateArtProductCatalog(
         );
       if (!config?.providerSku?.trim())
         problems.push(`${at}: ${family} missing providerSku`);
+      if (config?.shippingProfile !== undefined) {
+        const confirmation = config.shippingProfile;
+        if (FAMILY_SPECS[family as ArtProductFamily]?.route !== 'cloudprinter')
+          problems.push(
+            `${at}: ${family} has no shipping profile of its own to confirm`,
+          );
+        if (
+          !/^\d{4}-\d{2}-\d{2}$/.test(confirmation?.confirmedAt ?? '') ||
+          !confirmation?.by?.trim() ||
+          !confirmation?.note?.trim()
+        )
+          problems.push(
+            `${at}: ${family} shippingProfile needs confirmedAt (YYYY-MM-DD), by and note`,
+          );
+      }
       if (config?.retired !== undefined) {
         const retired = config.retired;
         if (
@@ -2107,7 +2381,8 @@ export function validateArtProductCatalog(
       }
       if (
         config?.detailApprovals &&
-        !FAMILY_SPECS[family as ArtProductFamily]?.detail
+        !FAMILY_SPECS[family as ArtProductFamily]?.detail &&
+        !FAMILY_SPECS[family as ArtProductFamily]?.fileApproval
       )
         problems.push(
           `${at}: ${family} shows the whole work or its approved crop: detailApprovals are for detail families`,
@@ -2443,7 +2718,7 @@ export function validateArtProductCatalog(
     // again the moment the family's `retired` record is removed.
     if (isArtProductOnSale(product, catalog))
       problems.push(
-        ...familyReleaseIssues(product, {catalog, crops, registry}).map(
+        ...familyReleaseIssues(product, {catalog, crops, fees, registry}).map(
           (issue) => `${at}: released without ${issue}`,
         ),
       );

@@ -97,7 +97,7 @@ const option = (name) => {
   return index >= 0 ? rest[index + 1] : undefined;
 };
 const optionValues = new Set(
-  ['only', 'size', 'origin', 'family', 'printful', 'files']
+  ['only', 'size', 'origin', 'family', 'printful', 'files', 'cloudprinter']
     .map((name) => option(name))
     .filter(Boolean),
 );

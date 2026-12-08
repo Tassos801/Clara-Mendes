@@ -43,6 +43,12 @@ declare global {
     PRODIGI_API_KEY?: string;
     /** https://api.sandbox.prodigi.com (default) or https://api.prodigi.com */
     PRODIGI_API_BASE?: string;
+    /** Cloudprinter CloudCore API key; without it puzzle lines are logged, not sent. */
+    CLOUDPRINTER_API_KEY?: string;
+    /** https base for the puzzle print file paths in the catalogue mappings (data/art-product-catalog.json). */
+    CLOUDPRINTER_FILES_BASE?: string;
+    /** Phone sent to Cloudprinter when an order has none (Cloudprinter requires one). */
+    CLOUDPRINTER_FALLBACK_PHONE?: string;
     /** 'true' only on the Oxygen preview environment: lets a staged personalised PDP render for the end-to-end test. */
     SKY_PREVIEW_UNLOCK?: string;
     /** 'true' only on a preview environment: renders the staged Art Tough Phone Case page before its release flag flips. */

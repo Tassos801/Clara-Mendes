@@ -17,6 +17,8 @@ import {
   orderHasProdigiApiLines,
   type ShopifyOrderWebhook,
 } from './fulfilment.ts';
+import {handlePuzzleLines, type PuzzleEnv} from '../puzzle/paidOrder.server.ts';
+import type {PuzzleConfig} from '../puzzle/fulfilment.ts';
 
 /** Prodigi statuses that mean the payload itself is wrong. */
 const PRODIGI_REJECTED_PAYLOAD = new Set([400, 409, 422]);
@@ -27,7 +29,7 @@ const PRODIGI_REJECTED_PAYLOAD = new Set([400, 409, 422]);
  */
 const PRODIGI_TIMEOUT_MS = 4_000;
 
-export type PaidOrderEnv = {
+export type PaidOrderEnv = PuzzleEnv & {
   SKY_SIGNING_SECRET?: string;
   PRODIGI_API_KEY?: string;
   PRODIGI_API_BASE?: string;
@@ -74,6 +76,10 @@ function attemptNote(triggeredAt: string | null | undefined, now: number) {
  * leaves a paid order unsent writes the NEEDS ATTENTION line. A later
  * "→ Prodigi" line for the same order means a retry delivered it; no such
  * line means the order needs the replay script.
+ *
+ * Jigsaw puzzle lines go to Cloudprinter instead (handlePuzzleLines); their
+ * lines say "Cloudprinter puzzle:" and a success says "→ Cloudprinter". The
+ * replay script does not cover them: place such an order by hand.
  */
 export async function handlePaidOrder(
   order: ShopifyOrderWebhook,
@@ -82,12 +88,81 @@ export async function handlePaidOrder(
     triggeredAt,
     now = Date.now(),
     log = console,
+    puzzleConfig,
   }: {
     env: PaidOrderEnv;
     /** The delivery's X-Shopify-Triggered-At header. */
     triggeredAt?: string | null;
     now?: number;
     log?: Log;
+    /** Tests only: a catalogue and box file type in place of the shipped ones. */
+    puzzleConfig?: PuzzleConfig;
+  },
+): Promise<PaidOrderAnswer> {
+  // Jigsaw puzzle lines go to Cloudprinter (puzzle/paidOrder.server.ts), in
+  // parallel with the Prodigi part so both fit in Shopify's 5 s. An order
+  // without puzzle lines gets exactly the Prodigi part's answer. The puzzle
+  // part never throws (it degrades to a NEEDS ATTENTION line); the catch is
+  // a second guard so it can never cost the Prodigi part its answer.
+  const [prodigi, puzzle] = await Promise.all([
+    handleProdigiPart(order, {env, triggeredAt, now, log}),
+    handlePuzzleLines(order, {
+      env,
+      attempt: attemptNote(triggeredAt, now),
+      log,
+      ...(puzzleConfig ? {config: puzzleConfig} : {}),
+    }).catch((): {status: number; body: string} => ({
+      status: 200,
+      body: 'Needs attention',
+    })),
+  ]);
+  return combineAnswers(prodigi, puzzle);
+}
+
+/**
+ * One answer for Shopify from both parts. Any 5xx wins, so a part that a
+ * retry can cure gets its retry; the other part is idempotent (Prodigi's
+ * idempotency key, Cloudprinter's order reference check).
+ */
+export function combineAnswers(
+  prodigi: PaidOrderAnswer & {hadLines: boolean},
+  puzzle: PaidOrderAnswer | null,
+): PaidOrderAnswer {
+  const prodigiAnswer = {status: prodigi.status, body: prodigi.body};
+  if (!puzzle) return prodigiAnswer;
+  if (!prodigi.hadLines) return puzzle;
+  return {
+    status: Math.max(prodigi.status, puzzle.status),
+    body: `${prodigi.body}; ${puzzle.body}`,
+  };
+}
+
+async function handleProdigiPart(
+  order: ShopifyOrderWebhook,
+  args: {
+    env: PaidOrderEnv;
+    triggeredAt?: string | null;
+    now: number;
+    log: Log;
+  },
+): Promise<PaidOrderAnswer & {hadLines: boolean}> {
+  const hadLines = orderHasProdigiApiLines(order);
+  const answer = await prodigiAnswer(order, args);
+  return {...answer, hadLines};
+}
+
+async function prodigiAnswer(
+  order: ShopifyOrderWebhook,
+  {
+    env,
+    triggeredAt,
+    now,
+    log,
+  }: {
+    env: PaidOrderEnv;
+    triggeredAt?: string | null;
+    now: number;
+    log: Log;
   },
 ): Promise<PaidOrderAnswer> {
   if (!orderHasProdigiApiLines(order)) {

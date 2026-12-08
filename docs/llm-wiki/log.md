@@ -3628,3 +3628,77 @@ are unchanged; the ring's shade on a turned circle is round, and the front
 circle no longer takes a clay rule (the shadow still deepens). See
 [brand voice](brand-voice.md#line-rail). Test:
 `scripts/lineRail.node-test.mjs` ("each line is a story circle").
+
+## 2026-12-08 — Jigsaw puzzles staged: a third supplier (Cloudprinter)
+
+- **Family.** `puzzle` (route `cloudprinter`) with six works in the data,
+  unreleased, unstaged and unpriced; SKUs `CM-<code>-<nn>-PUZZLE1000`.
+- **Gates.** The proposed EUR 39.99 sits in `proposedPrices`, which stages
+  nothing. A puzzle cannot be released while `PUZZLE_SHIPPING_FEES`
+  (`app/lib/puzzleShipping.ts`) is empty.
+- **Surfaces.** Product type tab, artist shops, `llms.txt`, meta
+  descriptions and the quoted-fee feed list puzzles only once released.
+- **Checked.** A local build's EUR feeds, Meta country feed and `llms.txt`
+  are the same before and after. See
+  [catalog and products](modules/catalog-and-products.md).
+
+## 2026-12-08 — Jigsaw puzzles: the Cloudprinter order path joined to the catalogue
+
+Branch `claude/jigsaw-puzzles-cloudprinter` (the puzzle family and the
+Cloudprinter webhook work merged, then fixed where they meet). No sample
+order: the first paid order is the first print, so it all fails closed.
+
+- **One source.** The webhook finds a paid puzzle line's variant by its
+  SKU in `data/art-product-catalog.json` and sends its product reference,
+  both options (box `puzzle_box_printed_373x273x56_mm`, material
+  `puzzle_cardboard`) and the mapped print file. `printFiles.ts` holds no
+  data. The release gate and the webhook use one check,
+  `cloudprinterMappingIssues`; a box decision is required and a box file
+  waits for `CLOUDPRINTER_BOX_FILE_TYPE` (unconfirmed, null).
+- **Mapping step.** `npm run product -- mapped <collection> --family puzzle
+  --cloudprinter <file>` (dry; `--apply` writes the catalogue).
+- **Test orders** are never sent to Cloudprinter; `CLOUDPRINTER_SANDBOX` is
+  gone. The first check is `scripts/cloudprinter-sandbox-order.mjs` with
+  the key's interface set to Sandbox.
+- **Answers.** `orders/info` 404 = not found; other lookup 4xx, a refused
+  key (401/403) and a cancelled/failed/sandbox order are NEEDS ATTENTION
+  with 200; only timeouts, 429, 5xx and network errors answer 502.
+- **Gates.** The fee table must hold all 27 EU countries; the runbook
+  lists the puzzle release gates. Copy says "Printed in: The EU".
+  See [fulfillment](modules/fulfillment.md).
+
+## 2026-12-08 — Jigsaw puzzles: five works prepared from their print files
+
+The puzzle print files (8150 × 5787 px at 300 dpi, crops of the museum
+originals) are installed in the collections' supplied-files folders by
+`museum/puzzles/install_puzzles.py` in the launch folder, and `prepare
+--family puzzle --only …` recorded them: the Great Wave (132.1 ppi, below
+the 150 floor: release waits for the owner's exception or a better file),
+Irises, Wheatstacks, Strawberry Thief and Roses. The Night Café followed
+the same day once its file was enlarged to the puzzle size (272.7 ppi).
+Nothing staged. See the puzzle bullet of
+[the runbook](../add-products-runbook.md).
+
+## 2026-12-08 — Jigsaw puzzles: owner's price and fee table
+
+The owner approved EUR 39.99 and the four shipping fees in chat ("Yes,
+approve both"). Recorded: `families.puzzle.prices` `{"1000": "39.99"}` in
+floating-world and museum-masterpieces (the proposal is gone) and
+`PUZZLE_SHIPPING_FEES` in `app/lib/puzzleShipping.ts` for all 27 EU
+countries (buyer prices, EUR with VAT). A full table no longer blocks a
+release, so a new fact does: `families.puzzle.shippingProfile`
+`{confirmedAt, by, note}`, a recorded check (evidence in `note`, e.g. a
+cart quote per fee group) that Shopify checkout charges the table for a
+puzzle. A fact, not an owner decision. It is absent; the profile can be
+made only once the Drafts exist.
+
+Crop approval was not a real gate for the puzzles: it is keyed by work, so
+the work's print-crop approval or the 2026-11-12 `suppliedApprovals` of
+other families' files passed it. A puzzle page is a new cut of the work,
+placed per work, so the family now has `fileApproval`: release needs the
+owner's approval of that very file in `families.puzzle.detailApprovals`
+(`{at, by, note, sha256}`, the socks' mechanism). None is recorded; all six
+are blocked. Approvals come after the files are final: the Wheatstacks
+crop may be rebuilt (its cut goes through the bottoms of the signature's
+letters). Still open: staging, the file approvals, the Great Wave's ppi,
+the checkout check, Cloudprinter's box and account gates.

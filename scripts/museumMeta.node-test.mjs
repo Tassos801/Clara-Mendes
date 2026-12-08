@@ -32,6 +32,7 @@ const LEADS = {
   cushion: /^Cushion, 18 × 18 or 22 × 22 in: /,
   blanket: /^Throw blanket, 50 × 60 in: /,
   socks: /^Crew socks, M, L or XL: /,
+  puzzle: /^Jigsaw puzzle, 1000 pieces: /,
   print: /^Art print, 8 × 10, 16 × 20 or 20 × 24 in: /,
 };
 

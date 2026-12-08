@@ -49,6 +49,8 @@ export type ShopifyOrderWebhook = {
     address2?: string | null;
     city?: string | null;
     province?: string | null;
+    province_code?: string | null;
+    company?: string | null;
     zip?: string | null;
     country_code?: string | null;
     phone?: string | null;
@@ -57,6 +59,8 @@ export type ShopifyOrderWebhook = {
     id: number;
     sku?: string | null;
     quantity: number;
+    /** The quantity after order edits and removals, when Shopify sends it. */
+    current_quantity?: number | null;
     properties?: Array<{name: string; value: string | null}> | null;
   }>;
 };

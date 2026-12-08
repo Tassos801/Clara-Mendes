@@ -18,6 +18,7 @@ import sharp from 'sharp';
 import {caseMasks, renderPreview} from '../generate-tough-case-assets.mjs';
 import {REPO_ROOT} from './product-pipeline.mjs';
 import {editionDifference} from './art-product-pipeline.mjs';
+import {PUZZLE_1000} from '../../app/lib/artProductCatalog.ts';
 
 const WARM_WHITE = {b: 230, g: 239, r: 244};
 const WHITE = {b: 255, g: 255, r: 255};
@@ -647,6 +648,8 @@ export async function renderSuppliedPreview(plan, leadFile) {
     ]);
   }
 
+  if (plan.family === 'puzzle') return puzzlePreview(size, lead, file);
+
   if (plan.family === 'cushion' || plan.family === 'blanket') {
     const cushion = plan.family === 'cushion';
     const piece = place(size, aspect, {
@@ -679,6 +682,47 @@ export async function renderSuppliedPreview(plan, leadFile) {
     ]);
   }
   throw new Error(`${plan.handle}: no preview for ${plan.family}`);
+}
+
+/**
+ * A finished jigsaw puzzle laid flat: the print file less its bleed (what
+ * the finished 68 × 48 cm puzzle shows), with a thin board edge and a
+ * shadow. No cut lines are drawn: nothing is added to the art.
+ */
+async function puzzlePreview(size, printFile, meta) {
+  const {bleedMm, finishedMm} = PUZZLE_1000;
+  const bleedX = Math.round(
+    (meta.width * bleedMm) / (finishedMm.width + 2 * bleedMm),
+  );
+  const bleedY = Math.round(
+    (meta.height * bleedMm) / (finishedMm.height + 2 * bleedMm),
+  );
+  const shown = {
+    height: meta.height - 2 * bleedY,
+    left: bleedX,
+    top: bleedY,
+    width: meta.width - 2 * bleedX,
+  };
+  const board = place(size, shown.width / shown.height, {
+    lift: 20,
+    maxHeight: 1500,
+    maxWidth: 1400,
+  });
+  const art = await sharp(printFile)
+    .extract(shown)
+    .resize(board.width, board.height, {fit: 'fill', kernel: 'lanczos3'})
+    .png()
+    .toBuffer();
+  const edge = svg(
+    board.width,
+    board.height,
+    `<rect x="1.5" y="1.5" width="${board.width - 3}" height="${board.height - 3}" fill="none" stroke="rgba(60,48,36,0.28)" stroke-width="3"/>`,
+  );
+  return onLinen(size, [
+    shadow(size.width, size.height, board, {alpha: 0.24, blur: 18, dy: 18}),
+    {input: art, left: board.left, top: board.top},
+    {input: edge, left: board.left, top: board.top},
+  ]);
 }
 
 /**

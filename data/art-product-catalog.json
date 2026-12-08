@@ -261,6 +261,13 @@
               "sha256": "2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133"
             }
           }
+        },
+        "puzzle": {
+          "prices": {
+            "1000": "39.99"
+          },
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed"
         }
       }
     },
@@ -744,6 +751,13 @@
               "sha256": "37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028"
             }
           }
+        },
+        "puzzle": {
+          "prices": {
+            "1000": "39.99"
+          },
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed"
         }
       }
     },
@@ -7389,6 +7403,49 @@
           "l": "gid://shopify/ProductVariant/61926206308686",
           "xl": "gid://shopify/ProductVariant/61926206341454"
         }
+      }
+    },
+    {
+      "handle": "the-great-wave-off-kanagawa-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "floating-world",
+      "print": "the-great-wave-off-kanagawa",
+      "artworkId": "met-39799",
+      "title": "The Great Wave off Kanagawa Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-FW-01-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 132.1,
+        "preparedAt": "2026-12-08T11:00:36.652Z",
+        "preview": {
+          "height": 2000,
+          "path": "floating-world/puzzle/web/the-great-wave-off-kanagawa-jigsaw-puzzle.webp",
+          "sha256": "2474c44d38c5d6737b09874ca6f1bb4176a004be4b9e17dfd4f127b9c57e640c",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products/products/met-39799/met-39799-puzzle-1000.jpg",
+          "sha256": "7191c5317f18c62565e7694e74d3192db1151732d35af2d1c568e1722309e3da",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products/products/met-39799/met-39799-puzzle-1000.jpg",
+            "ppi": 132.1,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (ENLARGED x2.271: Lanczos-3, then unsharp mask radius 2 px, 40%, threshold 2 (no AI, no generated detail)). Crop: printed sheet only: the approved area (museum-crops.json) tightened to the measured sheet edges + a few px (original x 47-3814, y 50-2598) so no cream mount reaches the bleed; full height; the whole width cut is taken from the right so Hokusai's signature column (source x ~108-165, left of the cartouche) stays inside the safe line.","map_mode":"none (no AI)","fit":"cover","canvas":[3588,2548],"block_positions":[[-47,-50]],"crop_box":[47,50,3635,2598],"crop_box_original":[47,50,3635,2598],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-great-wave-off-kanagawa","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.85}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products/masters/met-39799/puzzle.png","masterSha256":"91abb73bf3651eeeeecad0173cd87c43b32160ed3d68b0b091da1aaffeaa8a5e","rotated90":false},
+            "sha256": "7191c5317f18c62565e7694e74d3192db1151732d35af2d1c568e1722309e3da",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"b410eeec0473c4e63eef12434a5a7c4613401c6e18670718d7727f36a441495c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.011,\"top\":0.013,\"right\":0.989,\"bottom\":0.984}}"
       }
     },
     {
@@ -15067,6 +15124,221 @@
           "l": "gid://shopify/ProductVariant/61926206800206",
           "xl": "gid://shopify/ProductVariant/61926206832974"
         }
+      }
+    },
+    {
+      "handle": "irises-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "irises",
+      "artworkId": "getty-90.PA.20",
+      "title": "Irises Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 332.1,
+        "preparedAt": "2026-12-08T11:00:38.710Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/puzzle/web/irises-jigsaw-puzzle.webp",
+          "sha256": "47c5f59cbe8e42f2a0b06c85a0f803aee34b952bb6f1aad7ee54332f8ef3776b",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products-mm/products/getty-90.PA.20/getty-90.PA.20-puzzle-1000.jpg",
+          "sha256": "04543fdad8631a0a7c58e153d4905702e8458456eae5d997552dfe588612f2d1",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products-mm/products/getty-90.PA.20/getty-90.PA.20-puzzle-1000.jpg",
+            "ppi": 332.1,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full width; top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[9021,6406],"block_positions":[[0,-358]],"crop_box":[0,358,9021,6764],"crop_box_original":[0,358,9021,6764],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"irises","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.31}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-90.PA.20/puzzle.png","masterSha256":"5c040df2fc44abe88b35392dc74e0a20429cf454bd1f1b2e49dc1c35b456f4ec","rotated90":false},
+            "sha256": "04543fdad8631a0a7c58e153d4905702e8458456eae5d997552dfe588612f2d1",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"850f8998766eb8d626207e3f7b4a1f55050ed60dbeed65b2741e5b02f5ba01ba\",\"trim\":[0,0,0,0],\"area\":null}"
+      }
+    },
+    {
+      "handle": "wheatstacks-snow-effect-morning-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "wheatstacks-snow-effect-morning",
+      "artworkId": "getty-95.PA.63",
+      "title": "Wheatstacks, Snow Effect, Morning Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 362.5,
+        "preparedAt": "2026-12-08T11:00:40.055Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/puzzle/web/wheatstacks-snow-effect-morning-jigsaw-puzzle.webp",
+          "sha256": "d6f447c1717194551bbc0db02bd06eec02b987794e725b0ea595d7a8459400f5",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products-mm/products/getty-95.PA.63/getty-95.PA.63-puzzle-1000.jpg",
+          "sha256": "7df235251d5ff17beff03f73d64bea38f0f3cacc84663156847ba36a4114c6e5",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products-mm/products/getty-95.PA.63/getty-95.PA.63-puzzle-1000.jpg",
+            "ppi": 362.5,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full height; the whole cut is taken from the right so the signature (lower left) keeps its \"C\". CHANGED from the crop sheet (centred).","map_mode":"none (no AI)","fit":"cover","canvas":[9849,6994],"block_positions":[[0,0]],"crop_box":[0,0,9849,6994],"crop_box_original":[0,0,9849,6994],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"wheatstacks-snow-effect-morning","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.29}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-95.PA.63/puzzle.png","masterSha256":"961aff6eb05e58004c8d887c4d78e76c5f0ff045c48207123d9d62b907e11782","rotated90":false},
+            "sha256": "7df235251d5ff17beff03f73d64bea38f0f3cacc84663156847ba36a4114c6e5",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"66189e7cae5e4f8ff9a8af075884683a5174dfaea7ce7772749621761a1d7e92\",\"trim\":[0,0,0,0],\"area\":null}"
+      }
+    },
+    {
+      "handle": "strawberry-thief-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "strawberry-thief",
+      "artworkId": "cma-1937.696",
+      "title": "Strawberry Thief Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 434.1,
+        "preparedAt": "2026-12-08T11:00:41.552Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/puzzle/web/strawberry-thief-jigsaw-puzzle.webp",
+          "sha256": "389f8b816c6f743c7ac9cd9638c06b87a5ea01e8f69755f22d037edd22240c73",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products-mm/products/cma-1937.696/cma-1937.696-puzzle-1000.jpg",
+          "sha256": "b1452599e7cd0d3be7956a3a883978605f22d31f05e75bb3bb50d15eb236c7d6",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products-mm/products/cma-1937.696/cma-1937.696-puzzle-1000.jpg",
+            "ppi": 434.1,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: registry trim + printed area (no plain borders, no selvedge mark); full width of the pattern, top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[11794,8375],"block_positions":[[-499,-1462]],"crop_box":[499,1462,12293,9837],"crop_box_original":[739,1722,12533,10097],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"strawberry-thief","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.29}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/cma-1937.696/puzzle.png","masterSha256":"d33118c23030eb74332f97fb21e5e9815051f65a2538767109f845ae27143500","rotated90":false},
+            "sha256": "b1452599e7cd0d3be7956a3a883978605f22d31f05e75bb3bb50d15eb236c7d6",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"cec116afe04e393c6e9aa92697f2bb50495e6c08db24db980072b626f6ea646c\",\"trim\":[240,260,240,290],\"area\":{\"left\":0.039,\"top\":0,\"right\":0.961,\"bottom\":1}}"
+      }
+    },
+    {
+      "handle": "the-night-cafe-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "the-night-cafe",
+      "artworkId": "yale-12507",
+      "title": "The Night Café Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 272.7,
+        "preparedAt": "2026-12-08T11:07:38.249Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/puzzle/web/the-night-cafe-jigsaw-puzzle.webp",
+          "sha256": "d300a0e70dab2639156a001978967fc9aab6c5cdbbd6ae64b45e2d4c1408f17d",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products-mm/products/yale-12507/yale-12507-puzzle-1000.jpg",
+          "sha256": "1540ca66126d301d5e238f760afa8ed39684aba28fe0c1c70fd7f0262645b412",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products-mm/products/yale-12507/yale-12507-puzzle-1000.jpg",
+            "ppi": 272.7,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (ENLARGED x1.100: Lanczos-3 only, no sharpening (no AI, no generated detail); source 272.7 ppi at the page). Crop: full width; the whole cut is taken from the top so the inscription \"Vincent / le cafe de nuit\" (lower right) stays inside the safe line. CHANGED from the crop sheet, which cut it.","map_mode":"none (no AI)","fit":"cover","canvas":[7408,5261],"block_positions":[[0,-587]],"crop_box":[0,587,7408,5848],"crop_box_original":[0,587,7408,5848],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-night-cafe","built":"2026-12-08T11:06:32+00:00","file_vs_crop_mean":0.28}},"aspectTrimPercent":0.02,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/yale-12507/puzzle.png","masterSha256":"fc31abf20a1183e1f8cae0e88131a68661237e67068aaa0f1da17c6ef5d78c3f","rotated90":false},
+            "sha256": "1540ca66126d301d5e238f760afa8ed39684aba28fe0c1c70fd7f0262645b412",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"a445d912b91966cd7ce1ffeb2be7a04e86860faad83c79e49ca0edffd450fc02\",\"trim\":[0,0,0,0],\"area\":null}"
+      }
+    },
+    {
+      "handle": "roses-in-a-vase-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "roses-in-a-vase",
+      "artworkId": "cma-1941.14",
+      "title": "Roses in a Vase Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 536.6,
+        "preparedAt": "2026-12-08T11:00:42.948Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/puzzle/web/roses-in-a-vase-jigsaw-puzzle.webp",
+          "sha256": "41a0c004c61db1e05798d57f3a43e7c109e3b6acb42c884a41c64c1f0aba3544",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 5787,
+          "path": "museum/seven-products-mm/products/cma-1941.14/cma-1941.14-puzzle-1000.jpg",
+          "sha256": "fd2b991d16de83b8e7e485e3e76cb0767eef4e3ba827ae723214afe127c8763c",
+          "width": 8150
+        },
+        "files": {
+          "puzzle-1000": {
+            "dpi": 300,
+            "height": 5787,
+            "path": "museum/seven-products-mm/products/cma-1941.14/cma-1941.14-puzzle-1000.jpg",
+            "ppi": 536.6,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full width; top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[14577,10352],"block_positions":[[0,-117]],"crop_box":[0,117,14577,10469],"crop_box_original":[0,117,14577,10469],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"roses-in-a-vase","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.28}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/cma-1941.14/puzzle.png","masterSha256":"58e411e978832652977a1c6526872ee5502502a50f1c5c440afc697a5c0b3ff0","rotated90":false},
+            "sha256": "fd2b991d16de83b8e7e485e3e76cb0767eef4e3ba827ae723214afe127c8763c",
+            "width": 8150
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"c9fdb890dc9cd32b89951e48161160a9f988be05f721fff702e8eea6943d7e91\",\"trim\":[0,0,0,0],\"area\":null}"
       }
     }
   ]

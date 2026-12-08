@@ -561,4 +561,5 @@ const ARTIST_LABELS: Record<string, string> = {
   Cushions: 'cushions',
   Blankets: 'throw blankets',
   Socks: 'socks',
+  Puzzles: 'jigsaw puzzles',
 };

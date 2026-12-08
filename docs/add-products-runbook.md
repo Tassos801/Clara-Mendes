@@ -347,6 +347,126 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        names, never "multicolor" (Google refuses it). A sock without them
        stays out of the feeds, and `scripts/artSocks.node-test.mjs` fails
        for a sock on sale without them.
+   - **Jigsaw puzzles come from a third supplier, Cloudprinter** (family
+     `puzzle`, route `cloudprinter`, product type "Jigsaw Puzzles", handle
+     `<print>-jigsaw-puzzle`, SKU `CM-<code>-<nn>-PUZZLE1000`). One variant,
+     option `Pieces` = "1000 pieces", price key `1000`. Every fact lives in
+     `PUZZLE_1000` (`app/lib/artProductCatalog.ts`): 680 × 480 mm finished,
+     1.9 mm board, printed box 373 × 273 × 56 mm, Cloudprinter product
+     `puzzle_680x480_mm_1000_pieces` with two options, box
+     `puzzle_box_printed_373x273x56_mm` and material `puzzle_cardboard`
+     (the variant's `providerSku` and `providerAttributes.box` /
+     `.material`; every order sends both). `printedIn` and the delivery
+     windows are provisional.
+     - **The file.** One landscape file per work, the same for every work:
+       the 690 × 490 mm page (5 mm bleed a side) at 300 dpi, 8150 × 5787 px,
+       3-channel sRGB JPEG with its dpi set. A manifest row (`product`
+       `puzzle-1000`, `sku` starting `Cloudprinter` and naming
+       `puzzle_680x480_mm_1000_pieces`) and an AI-fill log entry
+       (`block_identical: true`) in the collection's `suppliedFiles` folder,
+       as for every supplied family. The fulfilment work turns this file
+       into the PDF/X-4 Cloudprinter prints. Whether the box needs its own
+       file is not confirmed. The preview shows the file less its bleed,
+       flat on linen. The row, its log and the file are written by
+       `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
+       [--apply]` in the launch folder (dry by default; it touches only the
+       `puzzle-1000` rows and `<id>/puzzle` logs, backs up both files first,
+       and can be run again after a crop changes). Then
+       `prepare <collection> --family puzzle --only <slugs>`: without
+       `--only`, `prepare` adds a puzzle for every print of the collection
+       and fails on their missing files.
+     - **The copy** says "Printed in: The EU, to order, and sent tracked to
+       addresses in the EU" (never "made in"; the country may be named,
+       in `PUZZLE_1000.printedIn`, once Cloudprinter confirms it in
+       writing) and "For adults; not a toy." (over
+       500 pieces a puzzle is not a toy: Directive 2009/48/EC, Annex I,
+       point 8). Its reproduction sentence is its own
+       (`ownReproduction`): the work fitted to the puzzle's shape.
+     - **Price.** EUR 39.99, approved by the owner on 2026-12-08 ("Yes,
+       approve both"): `families.puzzle.prices` `{"1000": "39.99"}` in
+       both collections, and each variant's `priceEUR`. A family with only
+       `proposedPrices` stages nothing.
+     - **Shipping.** Cloudprinter charges per country. The page's fee line
+       and the feeds read one table, `PUZZLE_SHIPPING_FEES` in
+       `app/lib/puzzleShipping.ts`: EU-27 country code → what checkout
+       charges for one puzzle, EUR with VAT. The owner approved it on
+       2026-12-08: 7.49 (DE, AT, BE, NL, LU), 9.99 (FR, ES, IT), 15.49
+       (BG), 12.49 (the other 18). Until it holds all 27 EU countries no
+       puzzle is released (`familyReleaseIssues`). A country without a row
+       gets no fee line and no feed `shipping` value (Slovenia never has
+       one: Google does not list it). A full table is not proof checkout
+       charges it: once the Drafts exist, make the puzzles' own Shopify
+       shipping profile with these rates, check that checkout charges them
+       for a puzzle (for example a cart quote per fee group), and record
+       the check as `families.puzzle.shippingProfile`
+       `{confirmedAt, by, note}` in each collection, the evidence in
+       `note`. It is a fact, not an owner decision: whoever checks records
+       it. Without it no puzzle is released. Production and dispatch windows are
+       `CLOUDPRINTER_*` in `app/lib/storefrontBasics.ts` (provisional).
+     - **Mapping.** `handoff` writes `cloudprinter-handoff-*.csv` (SKU,
+       product, options, file). Make each print PDF from the current file,
+       upload it where Cloudprinter fetches it, and write a local mapping
+       file outside the repo (format in `cloudprinterMappingPlan`,
+       `scripts/lib/art-product-pipeline.mjs`): per product (handle or
+       SKU) `printFile` = `{path, md5}` (path under
+       `CLOUDPRINTER_FILES_BASE` or a full https URL; md5 32 lower-case
+       hex) and the box decision `boxFile` (`"none-needed"` or
+       `{path, md5}`; per product or once for all). Then
+       `npm run product -- mapped <collection> --family puzzle --cloudprinter <file>`
+       prints what it would record; add `--apply` to write
+       `data/art-product-catalog.json`. It refuses everything if any
+       mapping fails the `orders/paid` webhook's own check
+       (`cloudprinterMappingIssues`), and a box file is refused while
+       `CLOUDPRINTER_BOX_FILE_TYPE` is unset. The webhook finds a paid line
+       by its SKU in the catalogue and sends exactly that mapping. In
+       Shopify, the Prodigi fulfil switch stays off on every puzzle.
+     - **Release gates (no sample order: the first paid order is the first
+       print).** Do not release a puzzle until every one is done and
+       recorded:
+       1. Box file and box markings confirmed with Cloudprinter in writing:
+          whether the printed box needs its own file and which API file
+          type (then set `CLOUDPRINTER_BOX_FILE_TYPE`), and whether
+          Cloudprinter prints the order barcode and the maker's and
+          marketer's postal addresses the German product-safety rule wants
+          on the box.
+       2. Cloudprinter invoice details (company, VAT ID) and payment method
+          set; account name (the label's sender) set.
+       3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
+          `CLOUDPRINTER_FILES_BASE` and `CLOUDPRINTER_FALLBACK_PHONE`; the
+          sandbox order check passed first
+          (`docs/llm-wiki/modules/fulfillment.md`).
+       4. Print files uploaded, md5s recorded with
+          `mapped --cloudprinter <file> --apply`.
+       5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
+          2026-12-08) charged by checkout, the check recorded as
+          `families.puzzle.shippingProfile` (checked by
+          `familyReleaseIssues`).
+       6. Owner price approval (`prices`): done 2026-12-08, EUR 39.99.
+       7. The owner's approval of each puzzle file. A puzzle page is a new
+          cut of the work in the page's ratio, placed per work, so neither
+          the work's crop approval nor a `suppliedApprovals` entry (given
+          for other families' files) counts. The family's `fileApproval`
+          flag makes release need `families.puzzle.detailApprovals[<artwork
+          id>]` `{at, by, note, sha256}` naming the sha256 of the current
+          file, as the socks' details do; a rebuilt file needs a new one.
+          Approve only final files: the Wheatstacks crop may still be
+          rebuilt (its cut goes through the bottoms of the signature's
+          letters).
+       8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
+          ppi, below the family's 150 floor, and there is no sample to
+          judge it. It is not releasable without the owner's recorded
+          `ppiExceptions` entry (who, when, why).
+       9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in
+          the EU" are provisional until the first orders: re-check both
+          against the first orders' real dates and Cloudprinter's written
+          answer.
+     - **Feeds.** Line `puzzle` in `merchantFeed.ts`, in the second EUR
+       feed (the quoted-fee feed, `feeds.google-merchant-printful`), rows
+       only for puzzles on sale: "Jigsaw Puzzle, <work> by <artist>, 1000
+       pieces", Google category 2618 "Toys & Games > Puzzles > Jigsaw
+       Puzzles", product type `Puzzles > <artist>`, material `Cardboard`,
+       age group `adult`, `identifier_exists` `no`. Not in the USD feeds.
+     - Not on the homepage rail until puzzles sell.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful
