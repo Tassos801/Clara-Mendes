@@ -767,6 +767,38 @@
             "confirmedAt": "2026-12-08",
             "by": "Claude (read in Shopify admin)",
             "note": "Shopify shipping profile \"Jigsaw puzzles — Cloudprinter\" (DeliveryProfile 151571202382) holds the six puzzle variants and one flat rate, \"Tracked delivery\", in four zones: EUR 7.49 AT BE DE LU NL; EUR 9.99 ES FR IT; EUR 15.49 BG; EUR 12.49 CY CZ DK EE FI GR HR HU IE LT LV MT PL PT RO SE SI SK. Read back on the saved profile page: it matches PUZZLE_SHIPPING_FEES for all 27 countries. A Draft cannot be quoted in a cart or a draft order; the cart quote per fee is verify's, after release."
+          },
+          "detailApprovals": {
+            "getty-90.PA.20": {
+              "at": "2026-12-08",
+              "by": "Tassos",
+              "note": "Owner approved this puzzle file in chat on 2026-12-08: \"Yes, approve five\", in answer to \"Do you approve the five re-encoded puzzle files (Irises, Wheatstacks, Strawberry Thief, The Night Café, Roses in a Vase)?\", after seeing the contact sheet of the crops with the cut lines and the before/after comparison of the re-encode. Judged on screen: there is no printed sample, the first paid order is the print check. Recorded for this file only.",
+              "sha256": "a7cfa1bb724b5c2e51ee5a1b6d759ec0799b885a0f7c3ee1b6c472e2604b6915"
+            },
+            "getty-95.PA.63": {
+              "at": "2026-12-08",
+              "by": "Tassos",
+              "note": "Owner approved this puzzle file in chat on 2026-12-08: \"Yes, approve five\", in answer to \"Do you approve the five re-encoded puzzle files (Irises, Wheatstacks, Strawberry Thief, The Night Café, Roses in a Vase)?\", after seeing the contact sheet of the crops with the cut lines and the before/after comparison of the re-encode. Judged on screen: there is no printed sample, the first paid order is the print check. Recorded for this file only.",
+              "sha256": "ce66ba5e164d1e0166689170a2eb9c62e1cf29cdef6b2bf542648535be262045"
+            },
+            "cma-1937.696": {
+              "at": "2026-12-08",
+              "by": "Tassos",
+              "note": "Owner approved this puzzle file in chat on 2026-12-08: \"Yes, approve five\", in answer to \"Do you approve the five re-encoded puzzle files (Irises, Wheatstacks, Strawberry Thief, The Night Café, Roses in a Vase)?\", after seeing the contact sheet of the crops with the cut lines and the before/after comparison of the re-encode. Judged on screen: there is no printed sample, the first paid order is the print check. Recorded for this file only.",
+              "sha256": "186f6acb1c1289ad04a8e6f05eb42a0365ef44dce1bba3e6d95ad764ce560144"
+            },
+            "yale-12507": {
+              "at": "2026-12-08",
+              "by": "Tassos",
+              "note": "Owner approved this puzzle file in chat on 2026-12-08: \"Yes, approve five\", in answer to \"Do you approve the five re-encoded puzzle files (Irises, Wheatstacks, Strawberry Thief, The Night Café, Roses in a Vase)?\", after seeing the contact sheet of the crops with the cut lines and the before/after comparison of the re-encode. Judged on screen: there is no printed sample, the first paid order is the print check. Recorded for this file only.",
+              "sha256": "3d6b956e7d9c116dc7d29026af64da96cab672f15bc9f08ef45e6c7866c6f6cb"
+            },
+            "cma-1941.14": {
+              "at": "2026-12-08",
+              "by": "Tassos",
+              "note": "Owner approved this puzzle file in chat on 2026-12-08: \"Yes, approve five\", in answer to \"Do you approve the five re-encoded puzzle files (Irises, Wheatstacks, Strawberry Thief, The Night Café, Roses in a Vase)?\", after seeing the contact sheet of the crops with the cut lines and the before/after comparison of the re-encode. Judged on screen: there is no printed sample, the first paid order is the print check. Recorded for this file only.",
+              "sha256": "0b7ded640a76fd5fe7e1425ebfcfd19fe239080c5af7fdf78a4bf80089b69b5c"
+            }
           }
         }
       }

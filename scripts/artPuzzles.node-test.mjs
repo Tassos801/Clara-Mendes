@@ -364,11 +364,17 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
     for (const fee of ['7.49', '9.99', '12.49', '15.49'])
       assert.ok(record.note.includes(`EUR ${fee}`), fee);
   }
-  // With it, the real six lose only that line: the others still hold.
+  // With it, the real six lose that line. The file approval is open only
+  // for the Great Wave (the other five were approved on 2026-12-08); the
+  // mapping still holds every one.
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
     assert.ok(!issues.includes(PROFILE_ISSUE), product.handle);
-    assert.ok(issues.includes(FILE_ISSUE), product.handle);
+    assert.equal(
+      issues.includes(FILE_ISSUE),
+      product.handle === WAVE_HANDLE,
+      product.handle,
+    );
     assert.ok(
       issues.includes('a verified fulfilment mapping of the current file'),
       product.handle,
@@ -450,16 +456,36 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
 test('each puzzle file needs the owner’s own approval, bound to its sha256', () => {
   // A puzzle page is a new cut of the work, placed per work: the work's
   // crop approval and suppliedApprovals for other families' files do not
-  // cover it. No approval is recorded yet, so all six are blocked.
+  // cover it. The owner approved the five Museum Masterpieces files on
+  // 8 Dec 2026 (after their re-encode); the Great Wave has no approval.
   assert.equal(family.FAMILY_SPECS.puzzle.fileApproval, true);
   assert.equal(family.FAMILY_SPECS.puzzle.detail, undefined);
-  for (const slug of ['floating-world', 'museum-masterpieces'])
-    assert.equal(artCollectionOf(slug).families.puzzle.detailApprovals, undefined);
+  assert.equal(
+    artCollectionOf('floating-world').families.puzzle.detailApprovals,
+    undefined,
+  );
+  const approvals =
+    artCollectionOf('museum-masterpieces').families.puzzle.detailApprovals;
+  assert.deepEqual(Object.keys(approvals).sort(), [
+    'cma-1937.696',
+    'cma-1941.14',
+    'getty-90.PA.20',
+    'getty-95.PA.63',
+    'yale-12507',
+  ]);
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
-    assert.ok(issues.includes(FILE_ISSUE), product.handle);
+    const approved = product.collection === 'museum-masterpieces';
+    assert.equal(issues.includes(FILE_ISSUE), !approved, product.handle);
     assert.ok(!issues.includes('crop approval'), product.handle);
-    assert.equal(family.detailApproved(product), false, product.handle);
+    assert.equal(family.detailApproved(product), approved, product.handle);
+    // Each approval names the file the catalogue holds today.
+    if (approved)
+      assert.equal(
+        approvals[product.artworkId].sha256,
+        family.variantFile(product, product.variants[0]).sha256,
+        product.handle,
+      );
   }
   // An approval naming the current file clears that work only.
   const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
