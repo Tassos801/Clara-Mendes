@@ -3879,3 +3879,67 @@ work, each naming the sha256 of the file the catalogue holds.
 - `scripts/artPuzzles.node-test.mjs` now pins this state: five approvals,
   each equal to its file's sha256; none for the Great Wave.
 - Nothing is on sale.
+
+## 2026-12-08 — Jigsaw puzzles: final print files (FOGRA39), box template, support question sent
+
+On the owner's word ("do all remaining", 8 Dec 2026, in answer to: fetch
+the colour profile and the Cloudprinter template, upload the print PDFs,
+send the support question). Nothing in the store or the catalogue changed;
+nothing is on sale.
+
+- **Downloads.** Cloudprinter's template package for product 1575
+  (`puzzle_680x480_mm_1000_pieces_product.zip`, from Cloudprinter's own
+  assets bucket) and ECI's offset profiles (`eci_offset_2009.zip`, from
+  eci.org). The product template's page is 690 × 490 mm, as our files.
+- **Final print PDFs.** Rebuilt with the output intent the dashboard asks
+  for: identifier FOGRA39, registry `http://www.color.org`, embedded
+  profile "ISO Coated v2 (ECI)" (`ISOcoated_v2_eci.icc`). The image stays
+  sRGB. The JPEG qualities are pinned, so all six approved or prepared
+  JPEGs are byte for byte what they were (sha256 compared before and
+  after), and the `mapped` step's own check finds each PDF's pixels equal
+  to the catalogue's file.
+- **A wrong assumption, stated.** The size budget of the re-encode left
+  room for a 0.65 MB profile. The ECI profile is 1.83 MB (1.37 MB
+  compressed), so the PDFs are larger than the 19.5 MB the earlier entry
+  names:
+
+  | Work | Print PDF, bytes |
+  | --- | --- |
+  | Irises | 20,024,900 |
+  | Roses in a Vase | 19,955,390 |
+  | Wheatstacks (Snow Effect, Morning) | 19,750,170 |
+  | Strawberry Thief | 19,734,959 |
+  | The Night Café | 19,380,541 |
+  | The Great Wave off Kanagawa | 14,225,387 |
+
+  Irises is 24,900 bytes over 20,000,000. Whether Shopify Files counts
+  "20 MB" as 20,000,000 or 20 × 1024 × 1024 bytes is not tested. PDF
+  predictors and other zlib settings do not make the profile small enough
+  (best 1.357 MB; 1.340 MB is needed). Ways out if it is refused: a
+  smaller FOGRA39 profile (Adobe's needs its licence accepted, the
+  owner's call) or Irises one quality step lower (a new file, so a new
+  approval).
+- **Upload: not done.** The Admin API access has no file permission
+  (`stagedUploadsCreate` for a FILE answers ACCESS_DENIED; no
+  `write_files`), and the browser tool used for admin work cannot send a
+  file over about 10 MB. The upload waits for the owner (Shopify admin,
+  Content, Files) or for that permission. So no mapping is recorded.
+- **Box.** The template package holds a box template: one sheet of
+  521 × 421 mm = lid 373 × 273 + four sides of 56 + folded edges of 15 +
+  3 mm of bleed on every side, corners die-cut. So the box takes its own
+  artwork. A box sheet was laid out to these measures for each of the six
+  works (picture, title, artist, "1000 pieces · 68 × 48 cm" and the logo
+  on the lid and the four sides) and lines up with the supplier's
+  template. They are proposals: no address or barcode on them, not
+  approved by the owner, and the API file type is unknown
+  (`CLOUDPRINTER_BOX_FILE_TYPE` stays `null`).
+- **Support question sent** through the dashboard's "Contact support" form
+  (8 Dec 2026, confirmed received): does the box need its own file and
+  which API file type; does Cloudprinter print the order barcode and the
+  postal address on the box; is every EU order printed in Germany; the
+  colour of the pieces' back. No answer yet.
+- Still open before any release: the hosting above; Cloudprinter's
+  answers; the owner's approval of the box artwork; invoice details,
+  payment method and the Live API key (the owner's own steps); the Great
+  Wave (file approval and ppi exception); a sandbox order. No PDF/X tool
+  has validated the files.
