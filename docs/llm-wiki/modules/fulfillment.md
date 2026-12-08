@@ -676,9 +676,10 @@ call a JSON POST with the key in the body (`apikey`), so request bodies
 must never be logged. Calls: `quote`, `priceLookup`, `orderInfo`,
 `addOrder`.
 
-**Puzzle print files.** The PDFs (PDF/X-4, tens of MB) are not in the repo
-or `public/`: the repo is public, Oxygen ships `public/` with every deploy,
-and Shopify admin Files caps generic files at 20 MB. They go to file
+**Puzzle print files.** The PDFs (PDF/X-4, 13 to 19 MB each) are not in the
+repo or `public/`: the repo is public and Oxygen ships `public/` with every
+deploy. Since 8 Dec 2026 every one is under 19.5 MB, so Shopify admin
+Files (generic files up to 20 MB) can hold them. They go to file
 storage the owner controls, reachable by HTTPS; Cloudprinter downloads them
 after accepting the order and checks the MD5. A mapping's path is either a
 full https URL or a path joined to `CLOUDPRINTER_FILES_BASE` (which may

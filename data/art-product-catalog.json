@@ -15157,18 +15157,18 @@
       "assets": {
         "box": null,
         "ppi": 332.1,
-        "preparedAt": "2026-12-08T11:00:38.710Z",
+        "preparedAt": "2026-12-08T13:32:27.211Z",
         "preview": {
           "height": 2000,
           "path": "museum-masterpieces/puzzle/web/irises-jigsaw-puzzle.webp",
-          "sha256": "47c5f59cbe8e42f2a0b06c85a0f803aee34b952bb6f1aad7ee54332f8ef3776b",
+          "sha256": "b3b5e4175853596a2d4b337d4f9fe42134e413c8229d1a8970d6c7bcd44133ed",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
           "path": "museum/seven-products-mm/products/getty-90.PA.20/getty-90.PA.20-puzzle-1000.jpg",
-          "sha256": "04543fdad8631a0a7c58e153d4905702e8458456eae5d997552dfe588612f2d1",
+          "sha256": "a7cfa1bb724b5c2e51ee5a1b6d759ec0799b885a0f7c3ee1b6c472e2604b6915",
           "width": 8150
         },
         "files": {
@@ -15177,8 +15177,8 @@
             "height": 5787,
             "path": "museum/seven-products-mm/products/getty-90.PA.20/getty-90.PA.20-puzzle-1000.jpg",
             "ppi": 332.1,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full width; top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[9021,6406],"block_positions":[[0,-358]],"crop_box":[0,358,9021,6764],"crop_box_original":[0,358,9021,6764],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"irises","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.31}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-90.PA.20/puzzle.png","masterSha256":"5c040df2fc44abe88b35392dc74e0a20429cf454bd1f1b2e49dc1c35b456f4ec","rotated90":false},
-            "sha256": "04543fdad8631a0a7c58e153d4905702e8458456eae5d997552dfe588612f2d1",
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full width; top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[9021,6406],"block_positions":[[0,-358]],"crop_box":[0,358,9021,6764],"crop_box_original":[0,358,9021,6764],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"irises","built":"2026-12-08T13:28:15+00:00","file_vs_crop_mean":0.58,"jpeg_quality":83}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-90.PA.20/puzzle.png","masterSha256":"5c040df2fc44abe88b35392dc74e0a20429cf454bd1f1b2e49dc1c35b456f4ec","rotated90":false},
+            "sha256": "a7cfa1bb724b5c2e51ee5a1b6d759ec0799b885a0f7c3ee1b6c472e2604b6915",
             "width": 8150
           }
         },
@@ -15206,18 +15206,18 @@
       "assets": {
         "box": null,
         "ppi": 362.6,
-        "preparedAt": "2026-12-08T13:04:36.325Z",
+        "preparedAt": "2026-12-08T13:32:28.851Z",
         "preview": {
           "height": 2000,
           "path": "museum-masterpieces/puzzle/web/wheatstacks-snow-effect-morning-jigsaw-puzzle.webp",
-          "sha256": "b622cdfb31d05c9bf353fe6af7c7ecd10b343503465accab9acad2a73d1c85db",
+          "sha256": "b59e544d822bfbb7d60293aa199efe500180c54659541c72752c98db9c88dd00",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
           "path": "museum/seven-products-mm/products/getty-95.PA.63/getty-95.PA.63-puzzle-1000.jpg",
-          "sha256": "9f8715c510670d29f4a9998b67f1403c7ac976ac403b3726bc1cd71863029be3",
+          "sha256": "ce66ba5e164d1e0166689170a2eb9c62e1cf29cdef6b2bf542648535be262045",
           "width": 8150
         },
         "files": {
@@ -15226,8 +15226,8 @@
             "height": 5787,
             "path": "museum/seven-products-mm/products/getty-95.PA.63/getty-95.PA.63-puzzle-1000.jpg",
             "ppi": 362.6,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the ratio of the page less its bottom bleed, resampled (Lanczos-3 downsample to 300 ppi; the painting fills the top 5728 of 5787 rows (its bottom edge on the cut line) and the 59 rows of bottom bleed mirror the 59 rows above them). Crop: full height, with the painting's own bottom edge ON the cut line: Monet's signature (lower left) runs to the edge of the canvas, and a cut 5 mm higher went through the bottoms of its letters. The 5 mm bottom bleed, which the die cuts away, mirrors the last 5 mm of the painting (the only mirrored pixels; none inside the cut). The whole width cut is taken from the right so the signature keeps its \"C\". CHANGED from the crop sheet (centred).","map_mode":"none (no AI)","fit":"cover","canvas":[9951,6994],"block_positions":[[0,0]],"crop_box":[0,0,9951,6994],"crop_box_original":[0,0,9951,6994],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"wheatstacks-snow-effect-morning","built":"2026-12-08T13:02:49+00:00","file_vs_crop_mean":0.29,"edge_on_cut":{"side":"bottom","bleed_px":59,"art_px":[8150,5728],"bleed_vs_mirror_mean":0.11}}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-95.PA.63/puzzle.png","masterSha256":"ae220e1a34070548dc2fb46ac781f64d9aef2a4de007faff9bfa807b11e4cff1","rotated90":false},
-            "sha256": "9f8715c510670d29f4a9998b67f1403c7ac976ac403b3726bc1cd71863029be3",
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the ratio of the page less its bottom bleed, resampled (Lanczos-3 downsample to 300 ppi; the painting fills the top 5728 of 5787 rows (its bottom edge on the cut line) and the 59 rows of bottom bleed mirror the 59 rows above them). Crop: full height, with the painting's own bottom edge ON the cut line: Monet's signature (lower left) runs to the edge of the canvas, and a cut 5 mm higher went through the bottoms of its letters. The 5 mm bottom bleed, which the die cuts away, mirrors the last 5 mm of the painting (the only mirrored pixels; none inside the cut). The whole width cut is taken from the right so the signature keeps its \"C\". CHANGED from the crop sheet (centred).","map_mode":"none (no AI)","fit":"cover","canvas":[9951,6994],"block_positions":[[0,0]],"crop_box":[0,0,9951,6994],"crop_box_original":[0,0,9951,6994],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"wheatstacks-snow-effect-morning","built":"2026-12-08T13:23:15+00:00","file_vs_crop_mean":0.49,"jpeg_quality":86,"edge_on_cut":{"side":"bottom","bleed_px":59,"art_px":[8150,5728],"bleed_vs_mirror_mean":0.21}}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-95.PA.63/puzzle.png","masterSha256":"ae220e1a34070548dc2fb46ac781f64d9aef2a4de007faff9bfa807b11e4cff1","rotated90":false},
+            "sha256": "ce66ba5e164d1e0166689170a2eb9c62e1cf29cdef6b2bf542648535be262045",
             "width": 8150
           }
         },
@@ -15255,18 +15255,18 @@
       "assets": {
         "box": null,
         "ppi": 434.1,
-        "preparedAt": "2026-12-08T11:00:41.552Z",
+        "preparedAt": "2026-12-08T13:32:30.569Z",
         "preview": {
           "height": 2000,
           "path": "museum-masterpieces/puzzle/web/strawberry-thief-jigsaw-puzzle.webp",
-          "sha256": "389f8b816c6f743c7ac9cd9638c06b87a5ea01e8f69755f22d037edd22240c73",
+          "sha256": "a6215cdc4d142b0631077d332f056f6f53cc875841d89f3f64c16b5a707379db",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
           "path": "museum/seven-products-mm/products/cma-1937.696/cma-1937.696-puzzle-1000.jpg",
-          "sha256": "b1452599e7cd0d3be7956a3a883978605f22d31f05e75bb3bb50d15eb236c7d6",
+          "sha256": "186f6acb1c1289ad04a8e6f05eb42a0365ef44dce1bba3e6d95ad764ce560144",
           "width": 8150
         },
         "files": {
@@ -15275,8 +15275,8 @@
             "height": 5787,
             "path": "museum/seven-products-mm/products/cma-1937.696/cma-1937.696-puzzle-1000.jpg",
             "ppi": 434.1,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: registry trim + printed area (no plain borders, no selvedge mark); full width of the pattern, top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[11794,8375],"block_positions":[[-499,-1462]],"crop_box":[499,1462,12293,9837],"crop_box_original":[739,1722,12533,10097],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"strawberry-thief","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.29}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/cma-1937.696/puzzle.png","masterSha256":"d33118c23030eb74332f97fb21e5e9815051f65a2538767109f845ae27143500","rotated90":false},
-            "sha256": "b1452599e7cd0d3be7956a3a883978605f22d31f05e75bb3bb50d15eb236c7d6",
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: registry trim + printed area (no plain borders, no selvedge mark); full width of the pattern, top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[11794,8375],"block_positions":[[-499,-1462]],"crop_box":[499,1462,12293,9837],"crop_box_original":[739,1722,12533,10097],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"strawberry-thief","built":"2026-12-08T13:28:15+00:00","file_vs_crop_mean":0.59,"jpeg_quality":83}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/cma-1937.696/puzzle.png","masterSha256":"d33118c23030eb74332f97fb21e5e9815051f65a2538767109f845ae27143500","rotated90":false},
+            "sha256": "186f6acb1c1289ad04a8e6f05eb42a0365ef44dce1bba3e6d95ad764ce560144",
             "width": 8150
           }
         },
@@ -15304,18 +15304,18 @@
       "assets": {
         "box": null,
         "ppi": 272.7,
-        "preparedAt": "2026-12-08T11:07:38.249Z",
+        "preparedAt": "2026-12-08T13:32:32.923Z",
         "preview": {
           "height": 2000,
           "path": "museum-masterpieces/puzzle/web/the-night-cafe-jigsaw-puzzle.webp",
-          "sha256": "d300a0e70dab2639156a001978967fc9aab6c5cdbbd6ae64b45e2d4c1408f17d",
+          "sha256": "5f21f7d0d95723f914d1778d4ddd074c1a12798a2d5d985bff2e1a2da499a649",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
           "path": "museum/seven-products-mm/products/yale-12507/yale-12507-puzzle-1000.jpg",
-          "sha256": "1540ca66126d301d5e238f760afa8ed39684aba28fe0c1c70fd7f0262645b412",
+          "sha256": "3d6b956e7d9c116dc7d29026af64da96cab672f15bc9f08ef45e6c7866c6f6cb",
           "width": 8150
         },
         "files": {
@@ -15324,8 +15324,8 @@
             "height": 5787,
             "path": "museum/seven-products-mm/products/yale-12507/yale-12507-puzzle-1000.jpg",
             "ppi": 272.7,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (ENLARGED x1.100: Lanczos-3 only, no sharpening (no AI, no generated detail); source 272.7 ppi at the page). Crop: full width; the whole cut is taken from the top so the inscription \"Vincent / le cafe de nuit\" (lower right) stays inside the safe line. CHANGED from the crop sheet, which cut it.","map_mode":"none (no AI)","fit":"cover","canvas":[7408,5261],"block_positions":[[0,-587]],"crop_box":[0,587,7408,5848],"crop_box_original":[0,587,7408,5848],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-night-cafe","built":"2026-12-08T11:06:32+00:00","file_vs_crop_mean":0.28}},"aspectTrimPercent":0.02,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/yale-12507/puzzle.png","masterSha256":"fc31abf20a1183e1f8cae0e88131a68661237e67068aaa0f1da17c6ef5d78c3f","rotated90":false},
-            "sha256": "1540ca66126d301d5e238f760afa8ed39684aba28fe0c1c70fd7f0262645b412",
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (ENLARGED x1.100: Lanczos-3 only, no sharpening (no AI, no generated detail); source 272.7 ppi at the page). Crop: full width; the whole cut is taken from the top so the inscription \"Vincent / le cafe de nuit\" (lower right) stays inside the safe line. CHANGED from the crop sheet, which cut it.","map_mode":"none (no AI)","fit":"cover","canvas":[7408,5261],"block_positions":[[0,-587]],"crop_box":[0,587,7408,5848],"crop_box_original":[0,587,7408,5848],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-night-cafe","built":"2026-12-08T13:30:10+00:00","file_vs_crop_mean":0.32,"jpeg_quality":93}},"aspectTrimPercent":0.02,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/yale-12507/puzzle.png","masterSha256":"fc31abf20a1183e1f8cae0e88131a68661237e67068aaa0f1da17c6ef5d78c3f","rotated90":false},
+            "sha256": "3d6b956e7d9c116dc7d29026af64da96cab672f15bc9f08ef45e6c7866c6f6cb",
             "width": 8150
           }
         },
@@ -15353,18 +15353,18 @@
       "assets": {
         "box": null,
         "ppi": 536.6,
-        "preparedAt": "2026-12-08T11:00:42.948Z",
+        "preparedAt": "2026-12-08T13:32:35.017Z",
         "preview": {
           "height": 2000,
           "path": "museum-masterpieces/puzzle/web/roses-in-a-vase-jigsaw-puzzle.webp",
-          "sha256": "41a0c004c61db1e05798d57f3a43e7c109e3b6acb42c884a41c64c1f0aba3544",
+          "sha256": "7cc04ae35a2c8019086b2306823b7c825f5c2c5deba16c5daf8a1cacab45efad",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
           "path": "museum/seven-products-mm/products/cma-1941.14/cma-1941.14-puzzle-1000.jpg",
-          "sha256": "fd2b991d16de83b8e7e485e3e76cb0767eef4e3ba827ae723214afe127c8763c",
+          "sha256": "0b7ded640a76fd5fe7e1425ebfcfd19fe239080c5af7fdf78a4bf80089b69b5c",
           "width": 8150
         },
         "files": {
@@ -15373,8 +15373,8 @@
             "height": 5787,
             "path": "museum/seven-products-mm/products/cma-1941.14/cma-1941.14-puzzle-1000.jpg",
             "ppi": 536.6,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full width; top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[14577,10352],"block_positions":[[0,-117]],"crop_box":[0,117,14577,10469],"crop_box_original":[0,117,14577,10469],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"roses-in-a-vase","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.28}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/cma-1941.14/puzzle.png","masterSha256":"58e411e978832652977a1c6526872ee5502502a50f1c5c440afc697a5c0b3ff0","rotated90":false},
-            "sha256": "fd2b991d16de83b8e7e485e3e76cb0767eef4e3ba827ae723214afe127c8763c",
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full width; top and bottom cut evenly (crop sheet)","map_mode":"none (no AI)","fit":"cover","canvas":[14577,10352],"block_positions":[[0,-117]],"crop_box":[0,117,14577,10469],"crop_box_original":[0,117,14577,10469],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"roses-in-a-vase","built":"2026-12-08T13:28:15+00:00","file_vs_crop_mean":0.37,"jpeg_quality":91}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/cma-1941.14/puzzle.png","masterSha256":"58e411e978832652977a1c6526872ee5502502a50f1c5c440afc697a5c0b3ff0","rotated90":false},
+            "sha256": "0b7ded640a76fd5fe7e1425ebfcfd19fe239080c5af7fdf78a4bf80089b69b5c",
             "width": 8150
           }
         },

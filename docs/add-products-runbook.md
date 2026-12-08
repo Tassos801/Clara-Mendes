@@ -375,7 +375,13 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        build log names it (`edge_on_cut`), the installer then compares the
        crop with the rows that hold the painting and the bleed rows with
        their mirror, and the file's log in the catalogue says so in its
-       `note`. Whether the box needs its own
+       `note`. The JPEG is 4:4:4 at the highest quality that keeps the
+       print PDF under 19.5 MB (Shopify Files takes generic files up to
+       20 MB), never below 80 and at most 95; the quality is found once
+       per work, then pinned in the build script, so a rebuild (for
+       example with another output intent) gives the same JPEG, and the
+       catalogue's log records it (`puzzle.jpeg_quality`). Whether the
+       box needs its own
        file is not confirmed. The preview shows the file less its bleed,
        flat on linen. The row, its log and the file are written by
        `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
@@ -483,9 +489,13 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           Approve only final files. Wheatstacks was rebuilt on 8 Dec
           2026 (its cut went through the bottoms of the signature's
           letters; the painting's bottom edge is now on the cut line), so
-          its approval must name the new file. A print PDF over the
-          host's size limit has to be re-encoded, which changes the file
-          and its sha256: settle that before the approvals.
+          its approval must name the new file. On 8 Dec 2026, on the
+          owner's word, the five files whose print PDF was over 20 MB
+          (all but the Great Wave) were re-encoded to fit: JPEG quality
+          93 The Night Café, 91 Roses in a Vase, 86 Wheatstacks, 83
+          Irises and Strawberry Thief (before: 95), same crop and
+          pixel size. Every approval must name the files of that
+          re-encode (the sha256 values now in the catalogue).
        8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
           ppi, below the family's 150 floor, and there is no sample to
           judge it. It is not releasable without the owner's recorded
