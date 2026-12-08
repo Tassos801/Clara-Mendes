@@ -3702,3 +3702,18 @@ are blocked. Approvals come after the files are final: the Wheatstacks
 crop may be rebuilt (its cut goes through the bottoms of the signature's
 letters). Still open: staging, the file approvals, the Great Wave's ppi,
 the checkout check, Cloudprinter's box and account gates.
+
+## 2026-12-08 — Jigsaw puzzles: six Drafts staged
+
+On the owner's "Yes, create drafts", `stage <collection> --family puzzle
+--apply` created the six puzzle Drafts in Shopify (floating-world: the
+Great Wave; museum-masterpieces: Irises, Wheatstacks, Strawberry Thief, the
+Night Café, Roses): EUR 39.99, tracked at 0 with DENY, published nowhere,
+product type "Jigsaw Puzzles". The step's readback verified all six and
+found every other product unchanged; the ids are in
+`data/art-product-catalog.json`. Checked in the admin as well. Nothing is
+on sale: release still needs the owner's approval of each file, the
+puzzles' shipping profile with a recorded checkout check, a verified
+Cloudprinter mapping, and the Great Wave's ppi exception or a better file.
+Next step in `status`: `handoff`, the print PDFs uploaded, then `mapped
+--family puzzle --cloudprinter <file>`.

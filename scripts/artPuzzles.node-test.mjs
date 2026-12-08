@@ -145,7 +145,7 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
   );
 });
 
-test('six works are in the data: priced, prepared, staged nowhere, not on sale', () => {
+test('six works are in the data: priced, prepared, staged as Drafts, not on sale', () => {
   assert.deepEqual(
     puzzles().map((product) => [
       product.handle,
@@ -179,7 +179,18 @@ test('six works are in the data: priced, prepared, staged nowhere, not on sale',
     const prepared = product.handle in PREPARED;
     assert.equal(product.released, false, product.handle);
     assert.equal(product.orientation, 'landscape', product.handle);
-    assert.equal(product.shopify, undefined, product.handle);
+    // Staged 2026-12-08 on the owner's "Yes, create drafts": Shopify Drafts,
+    // published nowhere. The ids are Shopify's own.
+    assert.match(
+      product.shopify.productId,
+      /^gid:\/\/shopify\/Product\/\d+$/,
+      product.handle,
+    );
+    assert.match(
+      product.shopify.variantIds['1000'],
+      /^gid:\/\/shopify\/ProductVariant\/\d+$/,
+      product.handle,
+    );
     if (prepared) {
       assert.equal(product.assets.ppi, PREPARED[product.handle]);
       const file = product.assets.files['puzzle-1000'];
@@ -199,19 +210,25 @@ test('six works are in the data: priced, prepared, staged nowhere, not on sale',
       tracked: true,
     });
     assert.deepEqual(variant.mapping, {verified: false});
+    const {next, ...status} = familyStatus(product);
     assert.deepEqual(
-      familyStatus(product),
+      status,
       {
         current: prepared,
         mapped: false,
-        next: prepared ? 'stage --families' : 'prepare --families',
         released: false,
         retired: null,
-        staged: false,
+        staged: true,
       },
       product.handle,
     );
+    assert.match(next, /^handoff → .*mapped --family puzzle --cloudprinter/);
   }
+  // One Shopify product each: no id is shared.
+  assert.equal(
+    new Set(puzzles().map((product) => product.shopify.productId)).size,
+    puzzles().length,
+  );
   assert.ok(!family.releasedArtProductTypes().includes('Jigsaw Puzzles'));
   assert.ok(!shopProductTypes().includes('Jigsaw Puzzles'));
   assert.deepEqual(family.validateArtProductCatalog(), []);

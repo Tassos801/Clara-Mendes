@@ -7446,6 +7446,12 @@
           }
         },
         "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"b410eeec0473c4e63eef12434a5a7c4613401c6e18670718d7727f36a441495c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.011,\"top\":0.013,\"right\":0.989,\"bottom\":0.984}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16332573049166",
+        "variantIds": {
+          "1000": "gid://shopify/ProductVariant/61992497742158"
+        }
       }
     },
     {
@@ -15167,6 +15173,12 @@
           }
         },
         "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"850f8998766eb8d626207e3f7b4a1f55050ed60dbeed65b2741e5b02f5ba01ba\",\"trim\":[0,0,0,0],\"area\":null}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16332573933902",
+        "variantIds": {
+          "1000": "gid://shopify/ProductVariant/61992499118414"
+        }
       }
     },
     {
@@ -15210,6 +15222,12 @@
           }
         },
         "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"66189e7cae5e4f8ff9a8af075884683a5174dfaea7ce7772749621761a1d7e92\",\"trim\":[0,0,0,0],\"area\":null}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16332574064974",
+        "variantIds": {
+          "1000": "gid://shopify/ProductVariant/61992499446094"
+        }
       }
     },
     {
@@ -15253,6 +15271,12 @@
           }
         },
         "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"cec116afe04e393c6e9aa92697f2bb50495e6c08db24db980072b626f6ea646c\",\"trim\":[240,260,240,290],\"area\":{\"left\":0.039,\"top\":0,\"right\":0.961,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16332574163278",
+        "variantIds": {
+          "1000": "gid://shopify/ProductVariant/61992499741006"
+        }
       }
     },
     {
@@ -15296,6 +15320,12 @@
           }
         },
         "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"a445d912b91966cd7ce1ffeb2be7a04e86860faad83c79e49ca0edffd450fc02\",\"trim\":[0,0,0,0],\"area\":null}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16332574261582",
+        "variantIds": {
+          "1000": "gid://shopify/ProductVariant/61992499904846"
+        }
       }
     },
     {
@@ -15339,6 +15369,12 @@
           }
         },
         "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"c9fdb890dc9cd32b89951e48161160a9f988be05f721fff702e8eea6943d7e91\",\"trim\":[0,0,0,0],\"area\":null}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16332574359886",
+        "variantIds": {
+          "1000": "gid://shopify/ProductVariant/61992500232526"
+        }
       }
     }
   ]
