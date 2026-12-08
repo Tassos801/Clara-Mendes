@@ -3810,3 +3810,48 @@ the pipeline's figure over the whole page height).
   (2026-04) for a print already on sale: it answers the shop's published
   flat rates (Austria 16.00, Cyprus 3.99 EUR). Quoting a puzzle itself
   still waits for a release.
+
+## 2026-12-08 — Jigsaw puzzles: five print files re-encoded to fit under 20 MB
+
+On the owner's word ("Yes, re-encode", 8 Dec 2026). Five of the six print
+PDFs were over 20 MB, the size Shopify Files takes for a generic file. They
+are rebuilt from the same crops at a lower JPEG quality, 4:4:4 kept:
+
+| Work | Quality (before 95) | Print PDF before | now |
+| --- | --- | --- | --- |
+| Irises | 83 | 33.0 MB | 18.8 MB |
+| Strawberry Thief | 83 | 36.9 MB | 18.5 MB |
+| Wheatstacks (Snow Effect, Morning) | 86 | 30.6 MB | 18.5 MB |
+| Roses in a Vase | 91 | 27.3 MB | 18.8 MB |
+| The Night Café | 93 | 21.5 MB | 18.2 MB |
+| The Great Wave off Kanagawa | 95 (unchanged) | 13.0 MB | 13.0 MB |
+
+- The build takes, per work, the highest quality whose PDF stays under
+  19.5 MB (room left for a larger output-intent profile), never below 80.
+  The values found are pinned in the build script: a rebuild with a pinned
+  value gave a byte-identical JPEG (checked on The Night Café), so the
+  later rebuild with the printer's output intent will not change the
+  approved pixels.
+- Old against new, same crop: at full size the two differ by 1.3 to 4.1
+  levels of 255 on average; averaged to 150 ppi (about what a press
+  resolves) the PSNR is 40 to 49 dB. Side by side at 100 %, 200 % and
+  300 %, in detailed and in the smoothest areas, no difference is seen and
+  no block grid shows. This is a screen comparison, not a print: there is
+  no sample.
+- The installer's checks pass for all five (file against the crop of the
+  original: 0.32 to 0.59 of 255, limit 4.0; Wheatstacks' bleed against its
+  mirror: 0.21, limit 1.0) and its log now records `puzzle.jpeg_quality`.
+- `prepare museum-masterpieces --family puzzle --only <the five>` recorded
+  the new files (sha256) in `data/art-product-catalog.json`; crops, ppi
+  figures and everything else are unchanged. `stage` dry run: all five
+  "already a Draft". Each of the six print PDFs was opened by the `mapped`
+  step's own check against the catalogue's file: identical pixels; an old
+  quality-95 PDF is refused.
+- A mistake found and undone on the way: the edge-on-cut change of the
+  same day had made the build crop a full page in the px ratio
+  (8150:5787) where every earlier file used the mm ratio (690:490). That
+  moves the crop of the four ordinary works by one source pixel. The
+  first re-encode had that shift; the files recorded here do not (their
+  crop boxes equal those of the quality-95 files).
+- The owner's approval of each file is still open and must name these
+  files. Nothing is on sale.
