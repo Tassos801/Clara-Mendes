@@ -49,6 +49,8 @@ export type ShopifyOrderWebhook = {
     address2?: string | null;
     city?: string | null;
     province?: string | null;
+    province_code?: string | null;
+    company?: string | null;
     zip?: string | null;
     country_code?: string | null;
     phone?: string | null;
