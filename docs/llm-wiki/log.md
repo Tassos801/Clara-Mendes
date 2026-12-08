@@ -3611,3 +3611,20 @@ with the old gap (`clamp(18px, 1.7vw, 36px)`), so the gap is now
 1920 (one row, no page overflow) and the phone ring at 375 (12 prints,
 Socks between Mugs and Artists). See [brand voice](brand-voice.md#line-rail).
 Test: `scripts/lineRail.node-test.mjs`.
+
+## 2026-12-08 — Homepage rail: story circles
+
+The owner asked for the rail "like instagram stories". Each line is now a
+story circle instead of a square paper mount: the picture is cut round
+(`clip-path: circle(50%)`, as WebKit lets a transformed picture escape a
+rounded overflow box), a 3px gradient ring (gold → orange → rose → plum,
+Instagram's direction, a little warmer) sits round it with a 3px gap the
+band shows through (the ring is a masked `::before`, so the gap is
+transparent on the oat band and in the phone ring's light), and the label
+is centred under the circle. On hover or keyboard focus the ring turns half
+a circle and the picture zooms a little; touch screens and reduced motion
+keep both still. Sizes, gaps, order, links and the phone ring's mechanics
+are unchanged; the ring's shade on a turned circle is round, and the front
+circle no longer takes a clay rule (the shadow still deepens). See
+[brand voice](brand-voice.md#line-rail). Test:
+`scripts/lineRail.node-test.mjs` ("each line is a story circle").

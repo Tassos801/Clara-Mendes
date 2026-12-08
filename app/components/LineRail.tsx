@@ -8,12 +8,13 @@ import {
 } from '~/lib/lineRailRing';
 
 /**
- * The product lines as a row of miniature mounted prints under the homepage
- * hero: one centred row on desktop, a swipe row on tablets and narrow
- * windows whose last visible print is cut at the edge so the row reads as
- * scrollable, and on phones a ring the visitor turns by swiping
- * (lineRailRing.ts). Each link is named by its label, so the photo in the
- * mount is decorative.
+ * The product lines as a row of story circles under the homepage hero (a
+ * round photo in a gradient ring, as in Instagram's story row; the owner's
+ * choice of 8 Dec 2026, replacing the square paper mounts): one centred row
+ * on desktop, a swipe row on tablets and narrow windows whose last visible
+ * circle is cut at the edge so the row reads as scrollable, and on phones a
+ * ring the visitor turns by swiping (lineRailRing.ts). Each link is named
+ * by its label, so the photo in the circle is decorative.
  */
 export function LineRail({entries}: {entries: readonly LineRailEntry[]}) {
   const turnRef = useRef<HTMLDivElement | null>(null);
@@ -116,9 +117,9 @@ const lineRailCss = `
   padding: 0;
 }
 
-/* The label starts at the mount's left edge, as a caption under a print. */
+/* The label is centred under its circle, as under an Instagram story. */
 .line-rail__link {
-  align-items: flex-start;
+  align-items: center;
   color: var(--color-ink);
   display: flex;
   flex-direction: column;
@@ -132,19 +133,39 @@ const lineRailCss = `
   outline-offset: 4px;
 }
 
-/* A square paper mount: a 4px paper inset inside a fine neutral rule. */
+/* A story circle, as in Instagram's story row: the photo in a circle, a
+   gradient ring round it and a clear gap between the two. The gap is
+   transparent, so the band (or the phone ring's light) shows through. */
 .line-rail__mount {
-  background: var(--color-paper);
-  border: 1px solid var(--color-soft);
+  --story-ring: 3px;
+  border-radius: 50%;
   box-sizing: border-box;
   display: block;
   height: var(--mount);
-  padding: 4px;
-  transition: border-color 200ms ease;
+  padding: calc(var(--story-ring) + 3px);
+  position: relative;
   width: var(--mount);
 }
 
+/* The ring: a gradient disc masked to its outer 3px. It turns half a
+   circle on hover, as a story ring spins while a story opens. */
+.line-rail__mount::before {
+  background: linear-gradient(45deg, #f6c25a, #ee8a3c 28%, #dc4470 62%, #9640a8);
+  border-radius: 50%;
+  content: "";
+  inset: 0;
+  -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--story-ring) - 0.5px), #000 calc(100% - var(--story-ring)));
+  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--story-ring) - 0.5px), #000 calc(100% - var(--story-ring)));
+  pointer-events: none;
+  position: absolute;
+  transition: transform 700ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+/* clip-path, not only the radius: WebKit lets a transformed picture
+   escape a rounded overflow box. */
 .line-rail__window {
+  border-radius: 50%;
+  clip-path: circle(50%);
   display: block;
   height: 100%;
   overflow: hidden;
@@ -159,9 +180,9 @@ const lineRailCss = `
   width: 100%;
 }
 
-.line-rail__link:hover .line-rail__mount,
-.line-rail__link:focus-visible .line-rail__mount {
-  border-color: var(--color-clay);
+.line-rail__link:hover .line-rail__mount::before,
+.line-rail__link:focus-visible .line-rail__mount::before {
+  transform: rotate(180deg);
 }
 
 .line-rail__link:hover img,
@@ -364,20 +385,17 @@ const lineRailCss = `
 }
 
 /* --pop is 1 on the front print and 0 on the others; --face is 1 on a
-   print seen head-on and falls to 0 as it turns side-on. The front print
-   takes the clay rule and a deeper shadow. The selector outweighs the
-   touch rule below that resets the border after a tap. */
+   print seen head-on and falls to 0 as it turns side-on. The front circle
+   takes a deeper shadow. */
 .line-rail__turn.is-ring .line-rail__item .line-rail__link .line-rail__mount {
-  border-color: color-mix(in srgb, var(--color-clay) calc(var(--pop, 0) * 100%), var(--color-soft));
   box-shadow: 0 calc(6px + 10px * var(--pop, 0)) calc(14px + 14px * var(--pop, 0)) -8px
     rgb(58 44 30 / calc(0.16 + 0.22 * var(--pop, 0)));
-  position: relative;
-  transition: none;
 }
 
-/* A print turned away takes less light. */
+/* A circle turned away takes less light. */
 .line-rail__turn.is-ring .line-rail__mount::after {
   background: rgb(46 36 26 / calc((1 - var(--face, 1)) * 0.4));
+  border-radius: 50%;
   content: "";
   inset: 0;
   pointer-events: none;
@@ -432,9 +450,10 @@ const lineRailCss = `
   scroll-snap-align: start;
 }
 
+/* A tap leaves :hover stuck on touch screens; the ring and photo rest. */
 @media (hover: none) {
-  .line-rail__link:hover:not(:focus-visible) .line-rail__mount {
-    border-color: var(--color-soft);
+  .line-rail__link:hover:not(:focus-visible) .line-rail__mount::before {
+    transform: none;
   }
 
   .line-rail__link:hover:not(:focus-visible) img {
@@ -443,11 +462,13 @@ const lineRailCss = `
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .line-rail__mount,
+  .line-rail__mount::before,
   .line-rail__window img {
     transition: none;
   }
 
+  .line-rail__link:hover .line-rail__mount::before,
+  .line-rail__link:focus-visible .line-rail__mount::before,
   .line-rail__link:hover img,
   .line-rail__link:focus-visible img {
     transform: none;

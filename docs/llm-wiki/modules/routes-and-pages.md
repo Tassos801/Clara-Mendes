@@ -41,7 +41,8 @@ clothing), the name in the serif, then the price. Only the first word of an
 artwork or design name is italic (`app/lib/cardTitle.ts`). During a sale
 the card shows a small tag beside the price (`blackFridayCardTag`) with the
 full line as its tooltip. Artwork images keep square corners; only buttons
-and panels are rounded. Card photos show in their own colours: no filter
+and panels are rounded. Exception: the homepage line rail's pictures are
+round story circles (owner's choice, 8 Dec 2026). Card photos show in their own colours: no filter
 and no shade over them (removed 2026-11-25); the quick-add button carries
 its own dark glass, so its "+" stays legible on pale and dark photos.
 
