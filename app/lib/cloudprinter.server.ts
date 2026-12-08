@@ -166,8 +166,12 @@ export function summarizeCloudprinterError(status: number, body: unknown) {
   return parts.join(', ');
 }
 
-/** Statuses `orders/info` uses for "no order with that reference". */
-export const CLOUDPRINTER_ORDER_NOT_FOUND = new Set([204, 410]);
+/**
+ * Statuses `orders/info` may use for "no order with that reference": 410
+ * (documented), 204 (the list call's "nothing") and 404. NOT YET SEEN from
+ * the live API; the first sandbox run confirms which one it is.
+ */
+export const CLOUDPRINTER_ORDER_NOT_FOUND = new Set([204, 404, 410]);
 
 export function createCloudprinterClient(
   env: {CLOUDPRINTER_API_KEY?: string},

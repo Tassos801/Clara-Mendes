@@ -11,26 +11,26 @@
  * delivery already placed is not placed again.
  */
 import {
+  CLOUDPRINTER_TIMEOUT_STATUS,
   CloudprinterNotConfiguredError,
   CloudprinterRequestError,
   createCloudprinterClient,
   summarizeCloudprinterError,
+  type CloudprinterOrderInfo,
 } from '../cloudprinter.server.ts';
 import type {ShopifyOrderWebhook} from '../sky/fulfilment.ts';
 import {SUPPORT_EMAIL} from '../storefrontBasics.ts';
 import {
   buildCloudprinterOrderFromShopify,
   cloudprinterReference,
-  DEFAULT_PUZZLE_CONFIG,
   puzzleLines,
+  type PuzzleBuild,
   type PuzzleConfig,
 } from './fulfilment.ts';
 
 export type PuzzleEnv = {
   CLOUDPRINTER_API_KEY?: string;
-  /** 'true' only while the key's CloudCore API Interface is in Sandbox mode. */
-  CLOUDPRINTER_SANDBOX?: string;
-  /** https base for print file paths in printFiles.ts (may carry an access key). */
+  /** https base for the print file paths in the catalogue mappings (may carry an access key). */
   CLOUDPRINTER_FILES_BASE?: string;
   /** Phone given to Cloudprinter when the order has none (it requires one). */
   CLOUDPRINTER_FALLBACK_PHONE?: string;
@@ -47,11 +47,36 @@ type Log = Pick<Console, 'error' | 'warn'>;
  */
 export const CLOUDPRINTER_DEADLINE_MS = 4_000;
 
-/** Statuses that mean the order itself is wrong; a retry sends the same bytes. */
-const CLOUDPRINTER_REJECTED_PAYLOAD = new Set([400, 409, 422]);
+/** A key Cloudprinter refuses: no retry can cure it. */
+const CLOUDPRINTER_KEY_REFUSED = new Set([401, 403]);
 
-export function isCloudprinterSandbox(env: PuzzleEnv) {
-  return env.CLOUDPRINTER_SANDBOX === 'true';
+/**
+ * Whether a retry can cure a failed request: a timeout, a rate limit or a
+ * server error. A network error never reaches here as a status (it is not a
+ * CloudprinterRequestError) and is retryable too.
+ */
+function retryableStatus(status: number) {
+  return (
+    status === CLOUDPRINTER_TIMEOUT_STATUS || status === 429 || status >= 500
+  );
+}
+
+/**
+ * Whether an existing order's state means it will not be printed:
+ * cancelled (500), a sandbox order (501, never printed), or a state code
+ * naming a cancel, failure, error or rejection. NOT YET SEEN from the live
+ * API: the codes come from the state definitions page only.
+ */
+export function cloudprinterOrderDead(
+  info: Pick<CloudprinterOrderInfo, 'state' | 'state_code'>,
+) {
+  const state = String(info.state ?? '').trim();
+  const code = String(info.state_code ?? '');
+  return (
+    state === '500' ||
+    state === '501' ||
+    /cancel|fail|error|reject|sandbox/i.test(code)
+  );
 }
 
 function needsAttention(log: Log, order: ShopifyOrderWebhook, detail: string) {
@@ -61,15 +86,21 @@ function needsAttention(log: Log, order: ShopifyOrderWebhook, detail: string) {
   );
 }
 
+function errorDetail(error: unknown) {
+  return error instanceof CloudprinterRequestError
+    ? summarizeCloudprinterError(error.status, error.body)
+    : error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : String(error);
+}
+
+/**
+ * The puzzle part. Never throws: an unforeseen error degrades to a NEEDS
+ * ATTENTION line, so it can never cost the Prodigi part its answer.
+ */
 export async function handlePuzzleLines(
   order: ShopifyOrderWebhook,
-  {
-    env,
-    attempt,
-    log = console,
-    config = DEFAULT_PUZZLE_CONFIG,
-    deadlineMs = CLOUDPRINTER_DEADLINE_MS,
-  }: {
+  args: {
     env: PuzzleEnv;
     /** "attempt N min after the event", from the Prodigi part's helper. */
     attempt: string;
@@ -78,16 +109,51 @@ export async function handlePuzzleLines(
     deadlineMs?: number;
   },
 ): Promise<PuzzleAnswer | null> {
+  const log = args.log ?? console;
+  try {
+    return await puzzlePart(order, {...args, log});
+  } catch (error) {
+    try {
+      needsAttention(
+        log,
+        order,
+        `not sent, unexpected error: ${errorDetail(error)}`,
+      );
+    } catch {
+      // A broken logger must not take the answer down either.
+    }
+    return {status: 200, body: 'Needs attention'};
+  }
+}
+
+async function puzzlePart(
+  order: ShopifyOrderWebhook,
+  {
+    env,
+    attempt,
+    log,
+    config,
+    deadlineMs = CLOUDPRINTER_DEADLINE_MS,
+  }: {
+    env: PuzzleEnv;
+    attempt: string;
+    log: Log;
+    config?: PuzzleConfig;
+    deadlineMs?: number;
+  },
+): Promise<PuzzleAnswer | null> {
   const lines = puzzleLines(order);
   if (lines.length === 0) return null;
 
-  // A Shopify test order took no money: it may reach a sandbox key, never a
-  // live one, which would print and charge for it.
-  if (order.test === true && !isCloudprinterSandbox(env)) {
+  // A Shopify test order took no money and is never sent: a live key would
+  // print and charge for it. The first end-to-end check is the hand-run
+  // scripts/cloudprinter-sandbox-order.mjs instead. The order is answered
+  // as if it had no puzzle part.
+  if (order.test === true) {
     log.warn(
-      `orders/paid: order ${order.id} (${order.name}) is a Shopify test order; puzzle lines not sent to the live Cloudprinter API.`,
+      `orders/paid: order ${order.id} (${order.name}) is a Shopify test order, puzzle line not sent`,
     );
-    return {status: 200, body: 'Test order: puzzle not sent'};
+    return null;
   }
 
   if (!env.CLOUDPRINTER_API_KEY) {
@@ -101,59 +167,104 @@ export async function handlePuzzleLines(
     return {status: 200, body: 'Cloudprinter not configured'};
   }
 
-  const build = buildCloudprinterOrderFromShopify(order, {
-    supportEmail: SUPPORT_EMAIL,
-    filesBase: env.CLOUDPRINTER_FILES_BASE,
-    fallbackPhone: env.CLOUDPRINTER_FALLBACK_PHONE,
-    config,
-  });
+  let build: PuzzleBuild;
+  try {
+    build = buildCloudprinterOrderFromShopify(order, {
+      supportEmail: SUPPORT_EMAIL,
+      filesBase: env.CLOUDPRINTER_FILES_BASE,
+      fallbackPhone: env.CLOUDPRINTER_FALLBACK_PHONE,
+      config,
+    });
+  } catch (error) {
+    needsAttention(
+      log,
+      order,
+      `not sent, the order could not be built: ${errorDetail(error)}`,
+    );
+    return {status: 200, body: 'Needs attention'};
+  }
   if (build.kind === 'problem') {
     needsAttention(log, order, `not sent, ${build.reason}`);
     return {status: 200, body: 'Needs attention'};
   }
 
-  const sandbox = isCloudprinterSandbox(env) ? ' sandbox' : '';
   const reference = cloudprinterReference(order);
+  const client = createCloudprinterClient(env, {
+    signal: AbortSignal.timeout(deadlineMs),
+  });
+
+  // 1. Is it placed already? (204/404/410 = no such order yet.)
+  let existing: CloudprinterOrderInfo | null;
   try {
-    const client = createCloudprinterClient(env, {
-      signal: AbortSignal.timeout(deadlineMs),
-    });
-    const existing = await client.orderInfo(reference);
-    if (existing) {
-      log.warn(
-        `orders/paid: ${order.name} → Cloudprinter${sandbox} already has ${reference} (state ${existing.state_code ?? existing.state ?? '?'}); not sent again`,
-      );
-      return {status: 200, body: 'Cloudprinter: already placed'};
-    }
-    const placed = await client.addOrder(build.order);
-    log.warn(
-      `orders/paid: ${order.name} → Cloudprinter${sandbox} placed ${placed?.order ?? reference} (${build.order.items.length} item(s))`,
-    );
-    return {status: 200, body: 'Cloudprinter: placed'};
+    existing = await client.orderInfo(reference);
   } catch (error) {
-    if (error instanceof CloudprinterNotConfiguredError) {
-      needsAttention(log, order, `not sent, CLOUDPRINTER_API_KEY is not set (${attempt})`);
-      return {status: 200, body: 'Cloudprinter not configured'};
-    }
-    if (
-      error instanceof CloudprinterRequestError &&
-      CLOUDPRINTER_REJECTED_PAYLOAD.has(error.status)
-    ) {
+    return failure(error, 'lookup');
+  }
+  if (existing) {
+    const state = existing.state_code ?? existing.state ?? '?';
+    if (cloudprinterOrderDead(existing)) {
       needsAttention(
         log,
         order,
-        `Cloudprinter rejected order ${reference}: ${summarizeCloudprinterError(error.status, error.body)}`,
+        `Cloudprinter already has ${reference} but in state ${state} (cancelled, failed or sandbox): it will not be printed; not sent again, place it by hand`,
       );
       return {status: 200, body: 'Needs attention'};
     }
-    // Retryable (auth, outage, network, timeout, anything unforeseen).
-    const detail =
-      error instanceof CloudprinterRequestError
-        ? summarizeCloudprinterError(error.status, error.body)
-        : error instanceof Error
-          ? `${error.name}: ${error.message}`
-          : String(error);
-    needsAttention(log, order, `not sent, Shopify will retry (${attempt}): ${detail}`);
+    log.warn(
+      `orders/paid: ${order.name} → Cloudprinter already has ${reference} (state ${state}); not sent again`,
+    );
+    return {status: 200, body: 'Cloudprinter: already placed'};
+  }
+
+  // 2. Place it.
+  try {
+    const placed = await client.addOrder(build.order);
+    log.warn(
+      `orders/paid: ${order.name} → Cloudprinter placed ${placed?.order ?? reference} (${build.order.items.length} item(s))`,
+    );
+    return {status: 200, body: 'Cloudprinter: placed'};
+  } catch (error) {
+    return failure(error, 'add');
+  }
+
+  function failure(error: unknown, step: 'lookup' | 'add'): PuzzleAnswer {
+    if (error instanceof CloudprinterNotConfiguredError) {
+      needsAttention(
+        log,
+        order,
+        `not sent, CLOUDPRINTER_API_KEY is not set (${attempt})`,
+      );
+      return {status: 200, body: 'Cloudprinter not configured'};
+    }
+    if (error instanceof CloudprinterRequestError) {
+      const detail = summarizeCloudprinterError(error.status, error.body);
+      if (CLOUDPRINTER_KEY_REFUSED.has(error.status)) {
+        // No retry can cure a refused key: say so and acknowledge, so the
+        // webhook never ends up failing for good (and Prodigi lines with it).
+        needsAttention(
+          log,
+          order,
+          `not sent, Cloudprinter refused the API key (${detail}); fix CLOUDPRINTER_API_KEY, then place ${reference} by hand (${attempt})`,
+        );
+        return {status: 200, body: 'Needs attention'};
+      }
+      if (!retryableStatus(error.status)) {
+        needsAttention(
+          log,
+          order,
+          step === 'lookup'
+            ? `not sent, the order lookup of ${reference} failed (${detail}); check the dashboard, then place it by hand (${attempt})`
+            : `Cloudprinter rejected order ${reference}: ${detail}`,
+        );
+        return {status: 200, body: 'Needs attention'};
+      }
+    }
+    // Retryable: timeout, rate limit, 5xx, network error.
+    needsAttention(
+      log,
+      order,
+      `not sent, Shopify will retry (${attempt}): ${errorDetail(error)}`,
+    );
     return {status: 502, body: 'Cloudprinter error'};
   }
 }

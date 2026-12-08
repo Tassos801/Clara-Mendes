@@ -263,8 +263,8 @@
           }
         },
         "puzzle": {
-          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with box option puzzle_box_printed_373x273x56_mm",
-          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it and sends the box file with the box option",
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed",
           "proposedPrices": {
             "1000": "39.99"
           }
@@ -753,8 +753,8 @@
           }
         },
         "puzzle": {
-          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with box option puzzle_box_printed_373x273x56_mm",
-          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it and sends the box file with the box option",
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with options puzzle_box_printed_373x273x56_mm and puzzle_cardboard",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it; every order carries the box and material options, and whether the box needs its own file is not yet confirmed",
           "proposedPrices": {
             "1000": "39.99"
           }
@@ -7415,7 +7415,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-FW-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-FW-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ]
     },
     {
@@ -15106,7 +15106,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ]
     },
     {
@@ -15119,7 +15119,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ]
     },
     {
@@ -15132,7 +15132,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ]
     },
     {
@@ -15145,7 +15145,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ]
     },
     {
@@ -15158,7 +15158,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
       ]
     }
   ]

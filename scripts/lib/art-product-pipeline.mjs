@@ -44,6 +44,7 @@ import {
   sourceCredit,
 } from '../../app/lib/artRegistry.ts';
 import {MUSEUM_CROPS} from '../../app/lib/museumCrops.ts';
+import {cloudprinterMappingIssues} from '../../app/lib/puzzle/cloudprinterMapping.ts';
 import {
   MUSEUM_TAG,
   museumSource,
@@ -1068,7 +1069,7 @@ export function familyStatus(
         : route === 'printful'
           ? 'handoff → sync in Printful → mapped --family'
           : route === 'cloudprinter'
-            ? 'handoff → Cloudprinter fulfilment records the mapping'
+            ? 'handoff → print PDFs uploaded → mapped --family puzzle --cloudprinter <file>'
             : 'mapped --family phone-case';
   else if (!product.released) next = 'owner reviews → release --family';
   return {
@@ -1186,7 +1187,12 @@ export function familyHandoffRows(
               ? {
                   cloudprinterProduct:
                     variant.mapping.cloudprinterProduct ?? '',
-                  printFileUrl: variant.mapping.printFileUrl ?? '',
+                  cloudprinterPrintFile: variant.mapping.printFile?.path ?? '',
+                  cloudprinterPrintMd5: variant.mapping.printFile?.md5 ?? '',
+                  cloudprinterBoxFile:
+                    typeof variant.mapping.boxFile === 'object'
+                      ? variant.mapping.boxFile.path
+                      : (variant.mapping.boxFile ?? ''),
                 }
               : {
                   prodigiChannelProductId:
@@ -1224,10 +1230,93 @@ export function parseFamilyMappings(collection, family, pairs) {
       throw new Error(`"${pair}": phone cases have no channel product id`);
     if (FAMILY_SPECS[family].route === 'cloudprinter')
       throw new Error(
-        `${family} is made by Cloudprinter: its mapping (Cloudprinter product and print-file URL) is recorded by the Cloudprinter fulfilment work, not by \`mapped\``,
+        `${family} is made by Cloudprinter: record its mapping from a file, \`mapped ${collection.slug} --family ${family} --cloudprinter <file>\``,
       );
     return {id: id ?? null, slug};
   });
+}
+
+/**
+ * The Cloudprinter mappings a local mapping file asks for, checked before
+ * anything is written. The file (kept outside the repo, e.g. in the launch
+ * folder) names, per product (by handle or SKU), the print PDF as uploaded
+ * (a path under CLOUDPRINTER_FILES_BASE or a full https URL) and its md5,
+ * and the box decision, per product or once for all:
+ *
+ *   {
+ *     "boxFile": "none-needed",
+ *     "products": {
+ *       "irises-jigsaw-puzzle": {
+ *         "printFile": {"path": "puzzle/irises-1000.pdf", "md5": "<32 hex>"}
+ *       }
+ *     }
+ *   }
+ *
+ * A box file is `{"path": …, "md5": …}` instead of "none-needed". Every
+ * mapping must pass cloudprinterMappingIssues (the release gate and the
+ * webhook's own check); with any problem nothing is recorded. Products of
+ * the selection the file does not name are left as they are.
+ */
+export function cloudprinterMappingPlan(products, input, {today}) {
+  const problems = [];
+  const entries = [];
+  if (!input || typeof input !== 'object' || Array.isArray(input))
+    return {entries, problems: ['the mapping file must be a JSON object']};
+  const named = input.products;
+  if (!named || typeof named !== 'object' || Array.isArray(named))
+    return {entries, problems: ['the mapping file has no "products" object']};
+  for (const [key, value] of Object.entries(named)) {
+    const wanted = key.trim().toUpperCase();
+    const product = products.find(
+      (entry) =>
+        entry.handle.toUpperCase() === wanted ||
+        entry.variants.some((variant) => variant.sku.toUpperCase() === wanted),
+    );
+    if (!product) {
+      problems.push(`${key}: not a selected Cloudprinter product`);
+      continue;
+    }
+    if (FAMILY_SPECS[product.family].route !== 'cloudprinter') {
+      problems.push(`${product.handle}: not made by Cloudprinter`);
+      continue;
+    }
+    if (entries.some((entry) => entry.product === product)) {
+      problems.push(`${product.handle}: named twice`);
+      continue;
+    }
+    // Only the two fields of a file go into the catalogue.
+    const ref = (file) =>
+      file && typeof file === 'object'
+        ? {md5: file.md5, path: file.path}
+        : file;
+    const boxFile = ref(value?.boxFile ?? input.boxFile);
+    const mappings = {};
+    for (const variant of product.variants) {
+      const file = variantFile(product, variant);
+      const mapping = {
+        assetSha256: file?.sha256,
+        ...(boxFile === undefined ? {} : {boxFile}),
+        cloudprinterProduct: variant.providerSku,
+        ...(value?.printFile === undefined
+          ? {}
+          : {printFile: ref(value.printFile)}),
+        verified: true,
+        verifiedAt: today,
+      };
+      if (!file?.sha256)
+        problems.push(`${product.handle}: no prepared file to map`);
+      problems.push(
+        ...cloudprinterMappingIssues({...variant, mapping}).map(
+          (issue) => `${product.handle} (${variant.sku}): ${issue}`,
+        ),
+      );
+      mappings[variant.key] = mapping;
+    }
+    entries.push({mappings, product});
+  }
+  if (!entries.length && !problems.length)
+    problems.push('the mapping file names no product');
+  return {entries, problems};
 }
 
 const numericId = (gid) =>

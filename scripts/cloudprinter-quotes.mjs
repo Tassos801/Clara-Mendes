@@ -14,7 +14,8 @@
 //     [--country DE,NL] [--currency EUR] [--endpoint lookup|quote]
 //     [--run] [--env-dir <dir>] [--json <file>]
 //
-// The product reference defaults to app/lib/puzzle/printFiles.ts. Prices
+// The product reference and options default to the catalogue's puzzle
+// variant (PUZZLE_1000 in app/lib/artProductCatalog.ts). Prices
 // are the owner's account prices: keep the output out of the public repo.
 
 import {writeFileSync} from 'node:fs';
@@ -25,7 +26,7 @@ import {
   CLOUDPRINTER_API_BASE,
   quoteBody,
 } from '../app/lib/cloudprinter.server.ts';
-import {PUZZLE_PRODUCTS} from '../app/lib/puzzle/printFiles.ts';
+import {PUZZLE_1000} from '../app/lib/artProductCatalog.ts';
 import {loadLocalEnv} from './lib/env.mjs';
 
 export const EU_27 = [
@@ -47,9 +48,15 @@ const {values: args} = parseArgs({
 });
 
 const pieces = Number(args.pieces);
-const configured = PUZZLE_PRODUCTS[pieces];
-const product = args.product ?? configured?.product ?? null;
-const options = configured?.options ?? [];
+const configured = pieces === PUZZLE_1000.pieces;
+const product =
+  args.product ?? (configured ? PUZZLE_1000.supplierProduct : null);
+const options = configured
+  ? [PUZZLE_1000.boxOption, PUZZLE_1000.materialOption].map((type) => ({
+      type,
+      count: '1',
+    }))
+  : [];
 const countries = (args.country ? args.country.split(',') : EU_27)
   .map((code) => code.trim().toUpperCase())
   .filter(Boolean);
@@ -79,7 +86,7 @@ if (!args.run) {
   }
   if (!product) {
     console.log(
-      `\nNo product reference for ${pieces} pieces in app/lib/puzzle/printFiles.ts; pass --product <ref>.`,
+      `\nNo product reference for ${pieces} pieces in the catalogue (PUZZLE_1000); pass --product <ref>.`,
     );
   }
   process.exit(0);

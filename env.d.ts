@@ -45,9 +45,7 @@ declare global {
     PRODIGI_API_BASE?: string;
     /** Cloudprinter CloudCore API key; without it puzzle lines are logged, not sent. */
     CLOUDPRINTER_API_KEY?: string;
-    /** 'true' only while that key's API interface is in Sandbox mode (lets Shopify test orders through). */
-    CLOUDPRINTER_SANDBOX?: string;
-    /** https base for the puzzle print file paths in app/lib/puzzle/printFiles.ts. */
+    /** https base for the puzzle print file paths in the catalogue mappings (data/art-product-catalog.json). */
     CLOUDPRINTER_FILES_BASE?: string;
     /** Phone sent to Cloudprinter when an order has none (Cloudprinter requires one). */
     CLOUDPRINTER_FALLBACK_PHONE?: string;

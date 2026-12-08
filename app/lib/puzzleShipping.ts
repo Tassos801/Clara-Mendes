@@ -17,7 +17,7 @@ import {SHIPPING_COUNTRY_CODES} from './storefrontBasics.ts';
  *
  * This one table is read by the product page's fee line (products.$handle),
  * the Merchant Center feeds (merchantFeed.ts) and the tests. While it is
- * empty, no puzzle can be released (familyReleaseIssues).
+ * missing any EU-27 country, no puzzle can be released (familyReleaseIssues).
  */
 export const PUZZLE_SHIPPING_FEES: Readonly<Record<string, string>> = {};
 
@@ -27,11 +27,21 @@ export const PUZZLE_PRODUCT_TYPE = 'Jigsaw Puzzles';
 const AMOUNT = /^\d+\.\d{2}$/;
 const EU: readonly string[] = SHIPPING_COUNTRY_CODES;
 
-/** Whether the table has at least one country's fee. */
+/**
+ * Whether the table has a fee for every one of the EU-27 countries, the
+ * puzzles' whole delivery area: the release gate (familyReleaseIssues).
+ */
 export function hasPuzzleShippingFees(
   fees: Readonly<Record<string, string>> = PUZZLE_SHIPPING_FEES,
 ) {
-  return Object.keys(fees).length > 0;
+  return missingPuzzleFeeCountries(fees).length === 0;
+}
+
+/** The EU-27 countries the table has no fee for. */
+export function missingPuzzleFeeCountries(
+  fees: Readonly<Record<string, string>> = PUZZLE_SHIPPING_FEES,
+): string[] {
+  return EU.filter((country) => !fees[country]);
 }
 
 /**

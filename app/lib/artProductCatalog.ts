@@ -31,6 +31,11 @@ import {
   PUZZLE_SHIPPING_FEES,
   puzzleFeeTableIssues,
 } from './puzzleShipping.ts';
+import {
+  cloudprinterMappingIssues,
+  type CloudprinterBoxDecision,
+  type CloudprinterFileRef,
+} from './puzzle/cloudprinterMapping.ts';
 import type {PrintfulTechnique} from './storefrontBasics.ts';
 import {TOUGH_CASE_PHONES} from './toughCase.ts';
 
@@ -412,10 +417,9 @@ const SOCKS_DEFS: ArtVariantDef[] = [
  * so every work's file is the same wide file. The print PDF (PDF/X-4, a
  * 690 × 490 mm page) is made from this file by the fulfilment work.
  *
- * PROVISIONAL (`provisional`): where it is printed (Cloudprinter routes an
- * order to a printer near the buyer; all six quotes of 2026-11-20 were
- * printed in Germany) and the windows in storefrontBasics.ts
- * (CLOUDPRINTER_*). Changing a fact here changes the file contract
+ * PROVISIONAL (`provisional`): where it is printed (the copy says "the
+ * EU" until Cloudprinter names the country in writing) and the windows in
+ * storefrontBasics.ts (CLOUDPRINTER_*), until the first orders. Changing a fact here changes the file contract
  * (`suppliedFiles.puzzle-1000`) and the copy together.
  */
 export const PUZZLE_1000 = {
@@ -425,15 +429,22 @@ export const PUZZLE_1000 = {
   boardMm: 1.9,
   /** The printed cardboard box (the copy says "about 37 × 27 × 6 cm"). */
   boxMm: {depth: 56, height: 273, width: 373},
-  /** Where Cloudprinter's quotes of 2026-11-20 had it printed. */
-  printedIn: 'Germany',
+  /**
+   * Where the buyer is told it is printed. Cloudprinter's quotes of
+   * 2026-11-20 were all printed in Germany, but it routes each order to a
+   * printer of its choice, so the copy names a country only once
+   * Cloudprinter confirms it in writing (docs/add-products-runbook.md).
+   */
+  printedIn: 'the EU',
   /** Bleed on each side of the finished size: a 690 × 490 mm page. */
   bleedMm: 5,
   dpi: 300,
   /** Cloudprinter's product reference (the variant's providerSku). */
   supplierProduct: 'puzzle_680x480_mm_1000_pieces',
-  /** Cloudprinter's box option, sent with every puzzle. */
+  /** Cloudprinter's box option ("Puzzle addon"), sent with every puzzle. */
   boxOption: 'puzzle_box_printed_373x273x56_mm',
+  /** Cloudprinter's material option ("Product material"), sent with every puzzle. */
+  materialOption: 'puzzle_cardboard',
   provisional: ['printedIn'] as readonly string[],
 } as const;
 
@@ -456,7 +467,10 @@ const PUZZLE_DEFS: ArtVariantDef[] = [
     key: '1000',
     priceKey: '1000',
     providerSku: PUZZLE_1000.supplierProduct,
-    providerAttributes: {box: PUZZLE_1000.boxOption},
+    providerAttributes: {
+      box: PUZZLE_1000.boxOption,
+      material: PUZZLE_1000.materialOption,
+    },
     skuSuffix: `PUZZLE${PUZZLE_1000.pieces}`,
     values: [`${PUZZLE_1000.pieces} pieces`],
   },
@@ -970,7 +984,7 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
       'A detail of the work on a pair of crew socks, from a public-domain museum image.',
     shippingReach: 'selected',
   },
-  // The first family Cloudprinter makes (2026-12): printed in Germany and
+  // The first family Cloudprinter makes (2026-12): printed in the EU and
   // sent tracked inside the EU only. Its shipping fee differs per country,
   // so a release waits for the fee table in puzzleShipping.ts.
   puzzle: {
@@ -1018,7 +1032,7 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
       },
       {
         label: 'Printed in',
-        text: `${PUZZLE_1000.printedIn}, to order, and sent tracked inside the EU.`,
+        text: `${PUZZLE_1000.printedIn[0].toUpperCase()}${PUZZLE_1000.printedIn.slice(1)}, to order, and sent tracked to addresses in the EU.`,
       },
       // 2009/48/EC, Annex I, point 8: puzzles with more than 500 pieces
       // are not toys.
@@ -1162,12 +1176,14 @@ export type ArtProductMapping = {
   printfulSyncVariantId?: string;
   /**
    * Cloudprinter families: the Cloudprinter product the order line is sent
-   * as (the variant's providerSku) and the URL Cloudprinter fetches the
-   * print file from. Recorded by the Cloudprinter fulfilment work, never by
-   * this pipeline's `mapped` step.
+   * as (the variant's providerSku), the print PDF Cloudprinter fetches
+   * (a path under CLOUDPRINTER_FILES_BASE or a full https URL, and its md5)
+   * and the box decision. Written by `mapped --cloudprinter <file>`; the
+   * webhook and the release gate check them with cloudprinterMappingIssues.
    */
   cloudprinterProduct?: string;
-  printFileUrl?: string;
+  printFile?: CloudprinterFileRef;
+  boxFile?: CloudprinterBoxDecision;
   /** The print file the verified mapping uses. */
   assetSha256?: string;
   /** Edition products: the asset signature the mapping was verified on. */
@@ -1802,7 +1818,9 @@ export function familyReleaseIssues(
   // Cloudprinter's fee differs per country: no puzzle goes on sale before
   // the page and the feeds can state it (app/lib/puzzleShipping.ts).
   if (spec?.route === 'cloudprinter' && !hasPuzzleShippingFees(fees))
-    issues.push('a shipping fee per country in app/lib/puzzleShipping.ts');
+    issues.push(
+      'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts',
+    );
   if (
     spec?.suppliedFiles &&
     product.variants.some((variant) => {
@@ -1919,11 +1937,9 @@ export function variantMappingCurrent(
     return Boolean(
       mapping.printfulSyncProductId && mapping.printfulSyncVariantId,
     );
+  // Exactly what the orders/paid webhook needs to place the order.
   if (route === 'cloudprinter')
-    return Boolean(
-      mapping.cloudprinterProduct === variant.providerSku &&
-      mapping.printFileUrl?.trim(),
-    );
+    return cloudprinterMappingIssues(variant).length === 0;
   return mapping.printUrlPath === casePrintUrlPath(product);
 }
 

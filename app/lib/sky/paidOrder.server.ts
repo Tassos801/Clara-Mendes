@@ -95,13 +95,15 @@ export async function handlePaidOrder(
     triggeredAt?: string | null;
     now?: number;
     log?: Log;
-    /** Tests only: products and print files in place of printFiles.ts. */
+    /** Tests only: a catalogue and box file type in place of the shipped ones. */
     puzzleConfig?: PuzzleConfig;
   },
 ): Promise<PaidOrderAnswer> {
   // Jigsaw puzzle lines go to Cloudprinter (puzzle/paidOrder.server.ts), in
   // parallel with the Prodigi part so both fit in Shopify's 5 s. An order
-  // without puzzle lines gets exactly the Prodigi part's answer.
+  // without puzzle lines gets exactly the Prodigi part's answer. The puzzle
+  // part never throws (it degrades to a NEEDS ATTENTION line); the catch is
+  // a second guard so it can never cost the Prodigi part its answer.
   const [prodigi, puzzle] = await Promise.all([
     handleProdigiPart(order, {env, triggeredAt, now, log}),
     handlePuzzleLines(order, {
@@ -109,7 +111,10 @@ export async function handlePaidOrder(
       attempt: attemptNote(triggeredAt, now),
       log,
       ...(puzzleConfig ? {config: puzzleConfig} : {}),
-    }),
+    }).catch((): {status: number; body: string} => ({
+      status: 200,
+      body: 'Needs attention',
+    })),
   ]);
   return combineAnswers(prodigi, puzzle);
 }
