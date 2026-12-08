@@ -16,6 +16,7 @@ import type {
   CloudprinterOrder,
   CloudprinterOrderItem,
 } from '../cloudprinter.server.ts';
+import {PUZZLE_SHIPPING_FEES} from '../puzzleShipping.ts';
 import type {ShopifyOrderWebhook} from '../sky/fulfilment.ts';
 import {
   CLOUDPRINTER_BOX_FILE_TYPE,
@@ -212,8 +213,16 @@ export function buildCloudprinterOrderFromShopify(
         'No phone number on the order and CLOUDPRINTER_FALLBACK_PHONE is not set; Cloudprinter requires one.',
     };
   }
-  const street2 = a.address2?.trim();
+  // The shipping profile is the usual guard, but a draft order made in the
+  // admin or an order edit bypasses it: only the fee table's countries.
   const country = a.country_code.trim().toUpperCase();
+  if (!Object.hasOwn(PUZZLE_SHIPPING_FEES, country)) {
+    return {
+      kind: 'problem',
+      reason: `Destination ${country} is not a country the puzzle is sold to.`,
+    };
+  }
+  const street2 = a.address2?.trim();
   const state =
     country === 'US' || country === 'CA' ? a.province_code?.trim() : undefined;
 

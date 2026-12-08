@@ -74,6 +74,7 @@ import {
   roomMediaPlan,
 } from './lib/print-room-scenes.mjs';
 import {borderedLayout, PILOT_TARGET_PPI} from './lib/museum-layout.mjs';
+import {checkCloudprinterPrintPdf} from './lib/art-product-assets.mjs';
 import {createFamilySteps} from './lib/art-product-steps.mjs';
 import {
   ART_CATALOG_PATH,
@@ -97,7 +98,7 @@ const option = (name) => {
   return index >= 0 ? rest[index + 1] : undefined;
 };
 const optionValues = new Set(
-  ['only', 'size', 'origin', 'family', 'printful', 'files', 'cloudprinter']
+  ['only', 'size', 'origin', 'family', 'printful', 'files', 'cloudprinter', 'print-dir']
     .map((name) => option(name))
     .filter(Boolean),
 );
@@ -1264,6 +1265,7 @@ async function runFamilyStep() {
     helpers: {
       addToCart,
       adminClient,
+      checkPrintPdf: checkCloudprinterPrintPdf,
       defaultOrigin: DEFAULT_ORIGIN,
       delay,
       htmlText,
