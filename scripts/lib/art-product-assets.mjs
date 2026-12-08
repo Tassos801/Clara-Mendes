@@ -111,6 +111,41 @@ export async function checkCloudprinterPrintPdf({pdfPath, preparedPath}) {
   return {md5: md5(pdfBytes), preparedSha256: sha256(prepared)};
 }
 
+/**
+ * The local copy of a box PDF, checked before its mapping is recorded: a
+ * readable PDF of one page whose page is the box sheet of the box option
+ * (`sheetMm`, Cloudprinter's template; half a millimetre of tolerance).
+ * Answers its md5, which Cloudprinter checks after the download, or the
+ * problem. What is drawn on the sheet is the owner's to approve; this check
+ * only stops a wrong file (the puzzle's own PDF, an old lid, a typo).
+ */
+export async function checkCloudprinterBoxPdf({pdfPath, sheetMm}) {
+  if (!(existsSync(pdfPath) && statSync(pdfPath).isFile()))
+    return {problem: `no local box PDF at ${pdfPath}`};
+  const name = path.basename(pdfPath);
+  const pdfBytes = readFileSync(pdfPath);
+  let doc;
+  try {
+    doc = await PDFDocument.load(pdfBytes, {updateMetadata: false});
+  } catch (error) {
+    return {problem: `${name} is not a readable PDF (${error.message})`};
+  }
+  const pages = doc.getPages();
+  if (pages.length !== 1)
+    return {problem: `${name} has ${pages.length} pages, not 1`};
+  const mm = (points) => (points / 72) * 25.4;
+  const {width, height} = pages[0].getMediaBox();
+  const page = {height: mm(height), width: mm(width)};
+  if (
+    Math.abs(page.width - sheetMm.width) > 0.5 ||
+    Math.abs(page.height - sheetMm.height) > 0.5
+  )
+    return {
+      problem: `${name}'s page is ${page.width.toFixed(1)} × ${page.height.toFixed(1)} mm, the box sheet is ${sheetMm.width} × ${sheetMm.height} mm`,
+    };
+  return {md5: md5(pdfBytes)};
+}
+
 /** The approved crop, cut from the original once (no intermediate). */
 function cropped(plan) {
   return sharp(plan.source.file).extract(plan.extract);

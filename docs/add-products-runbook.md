@@ -383,13 +383,14 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        stand-in output-intent profile. The final PDFs (output intent
        FOGRA39, profile "ISO Coated v2 (ECI)" from eci.org, which is
        larger) are 14.2 to 20.0 MB: four of them are over 19.5 MB and
-       Irises is 20,024,900 bytes. Shopify Files takes generic files up
-       to "20 MB"; whether that is 20,000,000 or 20 × 1024 × 1024 bytes
-       is not tested, so Irises may be refused there. The box takes its
-       own file by Cloudprinter's template (one sheet of 521 × 421 mm:
-       lid 373 × 273, four sides of 56, folded edges of 15 and 3 mm of
-       bleed on every side, corners die-cut); its API file type and what
-       Cloudprinter prints on the box are not confirmed (asked in
+       Irises is 20,024,900 bytes. Shopify Files (generic files up to
+       "20 MB") took all five on 8 Dec 2026, Irises too. The box takes
+       its own file: one sheet of 521 × 421 mm by Cloudprinter's template
+       (lid 373 × 273, four sides of 56, folded edges of 15 and 3 mm of
+       bleed on every side, corners die-cut), sent as API file type
+       `box` (`CLOUDPRINTER_BOX_FILE_TYPE`; the API refuses the order
+       without it, seen 8 Dec 2026). What Cloudprinter prints on the box
+       (order barcode, postal addresses) is not confirmed (asked in
        writing on 8 Dec 2026). The preview shows the file less its bleed,
        flat on linen. The row, its log and the file are written by
        `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
@@ -443,21 +444,24 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        `scripts/lib/art-product-pipeline.mjs`): per product (handle or
        SKU) `printFile` = `{path, md5}` (path under
        `CLOUDPRINTER_FILES_BASE` or a full https URL; the md5 may be left
-       out) and the box decision `boxFile` (`"none-needed"` or
-       `{path, md5}`; per product or once for all). Put a local copy of
-       every uploaded print PDF in one folder, named as the basename of its
-       `printFile.path`. Then
+       out) and the box file `boxFile` = `{path, md5}` (each work has its
+       own box sheet; the md5 may be left out). A printed box needs its
+       file: `"none-needed"` is refused for it, as Cloudprinter refuses
+       the order. Put a local copy of every uploaded print PDF and box PDF
+       in one folder, each named as the basename of its path. Then
        `npm run product -- mapped <collection> --family puzzle --cloudprinter <file> --print-dir <folder>`
-       opens each local PDF, requires one page holding exactly one JPEG
-       image, and compares its decoded pixels with the product's prepared
-       file (identical size and pixels); it computes the PDF's md5 itself
-       (a different md5 in the mapping file is refused) and prints what it
+       opens each local print PDF, requires one page holding exactly one
+       JPEG image, and compares its decoded pixels with the product's
+       prepared file (identical size and pixels). Each local box PDF must
+       be one page of the box option's sheet (521 × 421 mm,
+       `CLOUDPRINTER_BOX_SHEETS_MM`); what is drawn on it is the owner's
+       to approve, not this step's. The step computes both md5s itself (a
+       different md5 in the mapping file is refused) and prints what it
        would record; add `--apply` to write
        `data/art-product-catalog.json`. It refuses everything if any PDF
        fails a check (one line per product), if `--print-dir` is missing,
        or if any mapping fails the `orders/paid` webhook's own check
-       (`cloudprinterMappingIssues`), and a box file is refused while
-       `CLOUDPRINTER_BOX_FILE_TYPE` is unset. The webhook finds a paid line
+       (`cloudprinterMappingIssues`). The webhook finds a paid line
        by its SKU in the catalogue and sends exactly that mapping. In
        Shopify, the Prodigi fulfil switch stays off on every puzzle.
        Before placing any puzzle order by hand (after a NEEDS ATTENTION
@@ -466,18 +470,20 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      - **Release gates (no sample order: the first paid order is the first
        print).** Do not release a puzzle until every one is done and
        recorded:
-       1. Box file and box markings confirmed with Cloudprinter in writing:
-          whether the printed box needs its own file and which API file
-          type (then set `CLOUDPRINTER_BOX_FILE_TYPE`), and whether
-          Cloudprinter prints the order barcode and the maker's and
-          marketer's postal addresses the German product-safety rule wants
-          on the box.
+       1. The box. Known from the API itself (8 Dec 2026): the printed
+          box needs its own file, sent as type `box`. Still to do: the
+          owner approves each work's box sheet (no code checks this
+          approval: record it in the log), and Cloudprinter says in
+          writing whether it prints the order barcode and the maker's and
+          marketer's postal addresses the German product-safety rule
+          wants on the box, or whether they must be in our file.
        2. Cloudprinter invoice details (company, VAT ID) and payment method
           set; account name (the label's sender) set.
        3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
           `CLOUDPRINTER_FILES_BASE` and `CLOUDPRINTER_FALLBACK_PHONE`; the
           sandbox order check passed first
-          (`docs/llm-wiki/modules/fulfillment.md`).
+          (`docs/llm-wiki/modules/fulfillment.md`; passed on 8 Dec 2026
+          with a stand-in box file, to be repeated with the real mapping).
        4. Print files uploaded, each local copy compared with its prepared
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.

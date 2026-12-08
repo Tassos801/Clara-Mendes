@@ -545,17 +545,19 @@ order line needs: `providerSku` (`puzzle_680x480_mm_1000_pieces`),
 `providerAttributes.box` (`puzzle_box_printed_373x273x56_mm`) and
 `.material` (`puzzle_cardboard`), sent on every item as
 `options: [{type, count: "1"}]`, and the mapping: `cloudprinterProduct`,
-`printFile` `{path, md5}` and `boxFile` (`{path, md5}` or
-`"none-needed"`). `cloudprinterMappingIssues`
+`printFile` `{path, md5}` and `boxFile` (`{path, md5}`; `"none-needed"`
+only for a box that is not printed). `cloudprinterMappingIssues`
 ([`app/lib/puzzle/cloudprinterMapping.ts`](../../../app/lib/puzzle/cloudprinterMapping.ts))
 checks exactly these fields: verified, product reference matches, both
 options present, file path present (https URL or a path under
 `CLOUDPRINTER_FILES_BASE`), md5 32 lower-case hex, box decision recorded,
-and, for a box file, `CLOUDPRINTER_BOX_FILE_TYPE` set. The release gate
+a box file for a printed box (`cloudprinterBoxNeedsFile`), and, for a box
+file, `CLOUDPRINTER_BOX_FILE_TYPE` set. The release gate
 (`variantMappingCurrent`) and the order builder both use it, so "released"
 can never be true while a paid order would be refused.
-`CLOUDPRINTER_BOX_FILE_TYPE` is `null` (UNCONFIRMED): set it only from
-Cloudprinter's written answer. The mapping is written by
+`CLOUDPRINTER_BOX_FILE_TYPE` is `box`: on 8 Dec 2026 `orders/add` refused
+the puzzle with only its product file ("Required: product and box") and
+accepted it with a second file of type `box`. The mapping is written by
 `npm run product -- mapped <collection> --family puzzle --cloudprinter <file> --print-dir <dir>`
 (dry; `--apply` writes the catalogue), never by hand. `--print-dir` holds a
 local copy of every print PDF (`<dir>/<basename of printFile.path>`); the
@@ -564,7 +566,11 @@ JPEG (`/DCTDecode`), and compares that image's decoded pixels with the
 product's prepared file (same size, identical pixels; never file bytes, as
 the prepared file carries an ICC marker the PDF's JPEG does not). It
 computes the PDF's md5 itself and records that one (a different md5 in the
-mapping file is refused). A product that fails any check is refused with a
+mapping file is refused). A box file's local copy
+(`<dir>/<basename of boxFile.path>`) must be one page of the box option's
+sheet (`CLOUDPRINTER_BOX_SHEETS_MM`: 521 × 421 mm for the printed box); its
+md5 is computed and recorded the same way. That check stops a wrong file;
+it does not judge the artwork. A product that fails any check is refused with a
 one-line reason and nothing is recorded; without `--print-dir` a
 Cloudprinter mapping is refused. So `verified: true` means "this PDF was
 compared with the file `assetSha256` names". The item title is
@@ -645,39 +651,66 @@ table; the quotes show which countries lack ground.
    fixture order (made-up recipient, reference `sandbox-<time>`);
    `--mapping` lays a mapping file over the catalogue in memory only.
 4. Add `--run`: it posts `orders/add` and reads the order back with
-   `orders/info`. A state other than 501 (the sandbox state), or no state,
-   prints a loud warning that this was NOT a sandbox order, that it will be
-   printed, shipped and charged, and that it must be cancelled in the
-   dashboard now; the script then exits with code 3. Check the order in
-   the dashboard, then record the statuses and states seen here.
+   `orders/info` every 10 seconds, for up to 3 minutes, until its state is
+   501 (the sandbox state; a new sandbox order starts in state 5). If it
+   never gets there, or no state can be read, a loud warning says that
+   this was NOT a sandbox order, that it will be printed, shipped and
+   charged, and that it must be cancelled in the dashboard now; the script
+   then exits with code 3. A refused add prints Cloudprinter's own error
+   text (the order is a fixture, so it holds no buyer's data; the webhook
+   never logs an error body). Check the order in the dashboard, then
+   record the statuses and states seen here.
 5. Switch the interface to Live (a live key), put it in Oxygen.
 
-**Not yet seen from the live API** (the first sandbox run confirms or
-corrects each):
+**First run, 8 Dec 2026** (the account's one interface, mode Sandbox;
+Irises, to a made-up address in Germany):
 
-- `orders/info` for an unknown reference answers 410 (documented), 204 or
-  404; all three are treated as "no such order yet".
-- `orders/info` for a known order answers 200 with `state` and
-  `state_code`; cancelled is state 500, a sandbox order 501; the
-  `state_code` strings for cancelled or failed orders contain
-  cancel/fail/error/reject (guessed).
-- `orders/add` answers 201 `{"order": "<reference>"}`; a bad order 400
-  with `error`/`info` fields; a duplicate reference 409 (guessed).
-- A refused key answers 401 (seen 8 Dec on `prices/lookup` without a key;
-  403 assumed to mean the same).
-- Item options are accepted as `{type: <option reference>, count: "1"}`.
-- Whether the printed box needs its own file, and its `files[].type`.
-  Cloudprinter's template package for the product (8 Dec 2026) holds a box
-  template beside the product template: one sheet of 521 × 421 mm (lid
-  373 × 273, four sides of 56, folded edges of 15, 3 mm bleed on every
-  side, corners die-cut). The product template's page is 690 × 490 mm, as
-  our print files.
+- `prices/lookup` (read-only) answered 200 for the product reference with
+  both options sent as `{type, count: "1"}`.
+- `orders/add` with the product file only: **400**, body
+  `{"error": {"type": "item_files_missing", "info": "The files for item
+  'line-1' are incorrect. Required: product and box. Provided: product.",
+  "errors": [...]}}`. So the printed box needs its own file, of type `box`.
+- `orders/add` with a second file of type `box`: **201**
+  `{"order": "<reference>"}`.
+- `orders/info` for that order: 200. `state` is a number, not a string: 5
+  (`order_state_verify`) at once, then 6, 8, 9, 10, 30, 32
+  (`order_state_rendered`), 37, 38, 33 and 501
+  (`order_state_sandbox_done`) about 40 seconds after the add. The body
+  also holds `is_cancelable`, `status_logs`, and per item a numeric
+  `state` with `state_code` (1 `item_state_new`, 25 `item_state_verified`,
+  75 `item_state_production_shipped`), the option names, both files,
+  `shipping_level_reference` `cp_ground`, the carrier's name in
+  `shipping_option` and, at the end, a `tracking` string.
+- `orders/info` for an unknown reference: **410**, empty body.
+- The box file of that run was a stand-in (the puzzle's own PDF, the wrong
+  size) and still passed. **The sandbox does not prove a box file is
+  right**; the `mapped` step's page check and the owner's eye do.
+- This run used a scratch copy of the script's order. The script itself
+  then showed two faults, both fixed the same day: it took the first
+  read-back (state 5) for "not a sandbox order", and it hid the text of a
+  refused add.
+
+**Not yet seen from the API:**
+
+- The state and `state_code` of a cancelled or failed order (cancelled is
+  documented as 500; the code treats `state_code` strings containing
+  cancel/fail/error/reject as dead, which is a guess).
+- The answer to a duplicate reference (409 guessed).
+- A refused key: 401 was seen on `prices/lookup` without a key (8 Dec);
+  403 is assumed to mean the same.
+- A Live order: every call above was on the Sandbox interface.
 - Whether Cloudprinter prints the order barcode and the postal addresses
-  the German product-safety rule wants on the box.
+  the German product-safety rule wants on the box, or whether they must be
+  in our box file. Asked through the dashboard's support form on 8 Dec
+  2026, with the country of production and the colour of the board's
+  back. No answer yet.
 
-The two box questions, the country of production and the colour of the
-board's back were sent to Cloudprinter through the dashboard's support
-form on 8 Dec 2026. No answer yet.
+**The box sheet.** Cloudprinter's template package for the product (8 Dec
+2026) holds a box template beside the product template: one sheet of
+521 × 421 mm (lid 373 × 273, four sides of 56, folded edges of 15, 3 mm
+bleed on every side, corners die-cut). The product template's page is
+690 × 490 mm, as our print files.
 
 **Client.** [`app/lib/cloudprinter.server.ts`](../../../app/lib/cloudprinter.server.ts):
 CloudCore API v1.0, base `https://api.cloudprinter.com/cloudcore/1.0`, every
@@ -694,11 +727,14 @@ Cloudprinter's dashboard asks for as "Coated FOGRA39". How Cloudprinter's
 RIP uses the output intent is not confirmed, and no PDF/X tool has
 validated the files. Sizes in bytes (8 Dec 2026): Irises 20,024,900, Roses
 in a Vase 19,955,390, Wheatstacks 19,750,170, Strawberry Thief 19,734,959,
-The Night Café 19,380,541, The Great Wave 14,225,387. Shopify admin Files
-takes generic files up to "20 MB"; whether Irises passes is not tested.
-**Not hosted yet** (8 Dec 2026): the Admin API access has no file
-permission (`write_files`), so the upload is a manual step in Shopify
-admin (Content, Files) unless that permission is added. They go to file
+The Night Café 19,380,541, The Great Wave 14,225,387. **Hosted since
+8 Dec 2026** on Shopify admin Files (generic files up to "20 MB"; it took
+Irises at 20,024,900 bytes): the five approved works, uploaded by the
+owner by hand, because the Admin API access has no file permission
+(`write_files`). Their addresses are
+`https://cdn.shopify.com/s/files/1/1027/6533/0766/files/<slug>-puzzle-1000.pdf`;
+each was fetched back and its md5 equals the local file's. The Great Wave
+and the box sheets are not hosted. They go to file
 storage the owner controls, reachable by HTTPS; Cloudprinter downloads them
 after accepting the order and checks the MD5. A mapping's path is either a
 full https URL or a path joined to `CLOUDPRINTER_FILES_BASE` (which may

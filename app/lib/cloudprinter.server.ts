@@ -40,8 +40,13 @@ export type CloudprinterShippingLevel =
 
 export type CloudprinterOption = {type: string; count: string};
 
-/** Item file types the API documents for `items[].files[].type`. */
-export type CloudprinterItemFileType = 'product' | 'cover' | 'book';
+/**
+ * Item file types for `items[].files[].type`. The API docs list `product`,
+ * `cover` and `book`. `box` is not in that list: it is what `orders/add`
+ * itself asks for, and accepts, for a puzzle with a printed box (seen
+ * 8 Dec 2026; see CLOUDPRINTER_BOX_FILE_TYPE).
+ */
+export type CloudprinterItemFileType = 'product' | 'cover' | 'book' | 'box';
 
 export type CloudprinterFile = {
   type: CloudprinterItemFileType;

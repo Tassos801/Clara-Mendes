@@ -3943,3 +3943,51 @@ nothing is on sale.
   payment method and the Live API key (the owner's own steps); the Great
   Wave (file approval and ppi exception); a sandbox order. No PDF/X tool
   has validated the files.
+
+## 2026-12-08 — Jigsaw puzzles: print files hosted, sandbox order passed, the box needs its own file (type `box`)
+
+The owner uploaded the five approved print PDFs to Shopify Files and put
+the Sandbox key of the Cloudprinter account into the local key file
+(`.env.cloudprinter.local`, git-ignored; never read into this repo).
+Nothing in the catalogue changed and nothing is on sale.
+
+- **Hosted.** Shopify Files took all five, Irises at 20,024,900 bytes too,
+  so its "20 MB" is not 20,000,000 bytes. Each hosted file was fetched
+  back: its md5 equals the local file's. `mapped museum-masterpieces
+  --family puzzle --cloudprinter <file> --print-dir <dir>` with those
+  addresses, dry: all five PDFs hold the approved pictures. Not applied:
+  the box files are not ready.
+- **The API, first calls** (the account's one interface, mode Sandbox).
+  The read-only price check works for the product reference with both
+  options. An order with the product file only was refused: 400
+  `item_files_missing`, "Required: product and box. Provided: product."
+  With a second file of type `box` it was accepted (201) and reached the
+  sandbox end state 501 about 40 seconds later. Details, states and the
+  unknown-order answer (410) are in `modules/fulfillment.md`.
+- **So the box question is answered by the API itself:** the printed box
+  needs its own file, type `box`. `CLOUDPRINTER_BOX_FILE_TYPE` is `box`
+  (it was `null`), and `box` joins the API file types.
+- **Fail closed on the box.** A mapping of `"none-needed"` for a printed
+  box is now refused by the release gate and the webhook
+  (`cloudprinterBoxNeedsFile`): Cloudprinter would refuse that order. The
+  `mapped` step checks the local copy of each box PDF (one page of the
+  box option's sheet, 521 × 421 mm, `checkCloudprinterBoxPdf`) and
+  records its computed md5. The six box sheets built on 8 Dec pass that
+  check; a puzzle PDF given as the box is refused.
+- **The sandbox does not check the box file.** The box file of the
+  accepted order was a stand-in (the puzzle's own PDF, the wrong size) and
+  passed. A sandbox pass says the order's shape is right, not its files.
+- **Two faults in `scripts/cloudprinter-sandbox-order.mjs`, fixed.** It
+  read the order back once, at once: state 5, which it would have called
+  "not a sandbox order" (a new sandbox order is 501 only after about 40
+  seconds). It now reads every 10 seconds for up to 3 minutes. And it hid
+  the text of a refused add; it now prints it (the order is a fixture, no
+  buyer's data). The accepted order above was sent with a scratch copy of
+  the script's order, because the script could not yet send a box file
+  type or show the refusal.
+- Open before any release: the owner's approval of each box sheet (no
+  code checks it), the box sheets hosted and mapped, Cloudprinter's
+  written answer on the barcode and the postal addresses on the box, the
+  account's invoice details and payment method, the Live key in Oxygen,
+  the sandbox order repeated through the script with the real mapping,
+  and the Great Wave's file approval and ppi exception.

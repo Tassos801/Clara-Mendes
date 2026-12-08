@@ -1274,7 +1274,8 @@ export function localPrintPdfName(printFilePath) {
  *     }
  *   }
  *
- * A box file is `{"path": …, "md5": …}` instead of "none-needed". Every
+ * A box file is `{"path": …, "md5": …}` instead of "none-needed", per
+ * product (each work has its own box); a printed box needs one. Every
  * mapping must pass cloudprinterMappingIssues (the release gate and the
  * webhook's own check); with any problem nothing is recorded. Products of
  * the selection the file does not name are left as they are.
@@ -1287,11 +1288,16 @@ export function localPrintPdfName(printFilePath) {
  * md5 recorded is the computed one (the mapping file's md5, when given, must
  * equal it). So `verified: true` means "this PDF was compared with the file
  * assetSha256 names".
+ *
+ * `boxChecks` holds, per product handle, what the step found in the local
+ * copy of the box PDF (checkCloudprinterBoxPdf): its md5, or the problem. A
+ * box file without a passed check is refused, and its md5 is the computed
+ * one, as for the print file.
  */
 export function cloudprinterMappingPlan(
   products,
   input,
-  {today, printChecks = {}},
+  {today, printChecks = {}, boxChecks = {}},
 ) {
   const problems = [];
   const entries = [];
@@ -1319,7 +1325,25 @@ export function cloudprinterMappingPlan(
       file && typeof file === 'object'
         ? {md5: file.md5, path: file.path}
         : file;
-    const boxFile = ref(value?.boxFile ?? input.boxFile);
+    let boxFile = ref(value?.boxFile ?? input.boxFile);
+    if (boxFile && typeof boxFile === 'object') {
+      const box = Object.hasOwn(boxChecks, product.handle)
+        ? boxChecks[product.handle]
+        : undefined;
+      if (box?.problem) {
+        problems.push(`${product.handle}: ${box.problem}`);
+      } else if (!box?.md5) {
+        problems.push(
+          `${product.handle}: the box PDF was not checked (pass --print-dir <dir> holding a local copy of it)`,
+        );
+      } else {
+        if (boxFile.md5 !== undefined && boxFile.md5 !== box.md5)
+          problems.push(
+            `${product.handle}: the mapping file's box md5 ${boxFile.md5} is not the local box PDF's md5 ${box.md5}`,
+          );
+        boxFile = {md5: box.md5, path: boxFile.path};
+      }
+    }
     let printFile = value?.printFile === undefined ? undefined : ref(value.printFile);
     const checked = Object.hasOwn(printChecks, product.handle)
       ? printChecks[product.handle]

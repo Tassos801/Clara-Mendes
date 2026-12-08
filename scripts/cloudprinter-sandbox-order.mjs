@@ -20,10 +20,14 @@
 // never used, and one that differs from the file's stops --run before any
 // request (the message names the two sources, never the values).
 //
-// After --run the order is read back: a state other than 501 (Cloudprinter's
-// sandbox state), or no state at all, prints a loud warning that this was
-// NOT a sandbox order, that it will be printed and charged, and that it must
-// be cancelled in the dashboard now; the script then exits with code 3.
+// After --run the order is read back every 10 seconds, for up to 3 minutes,
+// until it is in state 501 (Cloudprinter's sandbox state; a new sandbox
+// order starts in state 5 and was 501 about 40 seconds later on 8 Dec 2026).
+// If it never gets there, or no state can be read, a loud warning says that
+// this was NOT a sandbox order, that it will be printed and charged, and
+// that it must be cancelled in the dashboard now; the script then exits
+// with code 3. A refused add prints Cloudprinter's own error text: the
+// order is a fixture, so it holds no buyer's data.
 //
 //   node scripts/cloudprinter-sandbox-order.mjs [--sku CM-MM-01-PUZZLE1000]
 //     [--mapping <mapping.json>] [--country DE] [--env-dir <dir>] [--run]
@@ -50,8 +54,11 @@ import {buildCloudprinterOrderFromShopify} from '../app/lib/puzzle/fulfilment.ts
 import {SUPPORT_EMAIL} from '../app/lib/storefrontBasics.ts';
 import {
   SANDBOX_KEY_FILE,
+  SANDBOX_POLL_MS,
   sandboxApiKey,
+  sandboxKeepWaiting,
   sandboxOrderVerdict,
+  sandboxRefusalText,
 } from './lib/cloudprinter-sandbox.mjs';
 import {loadLocalEnv} from './lib/env.mjs';
 
@@ -179,21 +186,31 @@ try {
   console.error(
     `Failed: ${error.message}${error.status ? ` (status ${error.status})` : ''}`,
   );
+  // The fixture order holds no buyer's data, so Cloudprinter's own words
+  // can be shown (the webhook never logs an error body).
+  const said = sandboxRefusalText(error.body);
+  if (said) console.error(`Cloudprinter answered: ${said}`);
   process.exit(1);
 }
 console.log(`orders/add answered: ${JSON.stringify(placed)}`);
+// A new sandbox order is not 501 at once: read it until it is, or time is up.
 let info = null;
-try {
-  info = await client.orderInfo(order.reference);
-  console.log(
-    info
-      ? `orders/info: state ${info.state} (${info.state_code}), ${info.items?.length ?? 0} item(s)`
-      : 'orders/info: not found yet',
-  );
-} catch (error) {
-  console.error(
-    `orders/info failed: ${error.message}${error.status ? ` (status ${error.status})` : ''}`,
-  );
+const started = Date.now();
+for (;;) {
+  try {
+    info = await client.orderInfo(order.reference);
+    console.log(
+      info
+        ? `orders/info: state ${info.state} (${info.state_code}), ${info.items?.length ?? 0} item(s)`
+        : 'orders/info: not found yet',
+    );
+  } catch (error) {
+    console.error(
+      `orders/info failed: ${error.message}${error.status ? ` (status ${error.status})` : ''}`,
+    );
+  }
+  if (!sandboxKeepWaiting(info, {elapsedMs: Date.now() - started})) break;
+  await new Promise((resolve) => setTimeout(resolve, SANDBOX_POLL_MS));
 }
 const verdict = sandboxOrderVerdict(info, order.reference);
 if (!verdict.sandbox) {

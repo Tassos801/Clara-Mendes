@@ -975,7 +975,9 @@ no Shopify ids, no approved price, `released: false`. Handles
   product reference, the options and the print file.
 - **Mapping.** `mapped <collection> --family puzzle --cloudprinter <file> --print-dir <dir>`
   (dry; `--apply` writes) records `cloudprinterProduct`, `printFile`
-  `{path, md5}` and `boxFile` (`{path, md5}` or `"none-needed"`). Each
+  `{path, md5}` and `boxFile` (`{path, md5}`; `"none-needed"` is refused
+  for a printed box). A box PDF's local copy must be one page of the box
+  option's sheet (`checkCloudprinterBoxPdf`, `helpers.checkBoxPdf`). Each
   print PDF's local copy (`<dir>/<basename of printFile.path>`) is checked
   first (`checkCloudprinterPrintPdf` in
   `scripts/lib/art-product-assets.mjs`, injected as `helpers.checkPrintPdf`):

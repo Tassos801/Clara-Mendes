@@ -74,7 +74,10 @@ import {
   roomMediaPlan,
 } from './lib/print-room-scenes.mjs';
 import {borderedLayout, PILOT_TARGET_PPI} from './lib/museum-layout.mjs';
-import {checkCloudprinterPrintPdf} from './lib/art-product-assets.mjs';
+import {
+  checkCloudprinterBoxPdf,
+  checkCloudprinterPrintPdf,
+} from './lib/art-product-assets.mjs';
 import {createFamilySteps} from './lib/art-product-steps.mjs';
 import {
   ART_CATALOG_PATH,
@@ -1265,6 +1268,7 @@ async function runFamilyStep() {
     helpers: {
       addToCart,
       adminClient,
+      checkBoxPdf: checkCloudprinterBoxPdf,
       checkPrintPdf: checkCloudprinterPrintPdf,
       defaultOrigin: DEFAULT_ORIGIN,
       delay,
