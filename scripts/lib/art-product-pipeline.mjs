@@ -45,6 +45,7 @@ import {
 } from '../../app/lib/artRegistry.ts';
 import {MUSEUM_CROPS} from '../../app/lib/museumCrops.ts';
 import {cloudprinterMappingIssues} from '../../app/lib/puzzle/cloudprinterMapping.ts';
+import {puzzleFeeProbes} from '../../app/lib/puzzleShipping.ts';
 import {
   MUSEUM_TAG,
   museumSource,
@@ -1584,4 +1585,25 @@ export function familyArtwork(product, registry = ART_REGISTRY) {
   const artwork = findArtwork(product.artworkId, registry);
   if (!artwork) throw new Error(`${product.handle}: unknown artwork`);
   return artwork;
+}
+
+/**
+ * The cart quotes `verify` takes for released Cloudprinter products (the
+ * puzzles), whose fee differs per country: every one in the first probe
+ * country of the fee table, and the first one also in each other probe
+ * country (one country per distinct fee, puzzleFeeProbes). Empty when no
+ * Cloudprinter product is released, so `verify` then makes no cart for
+ * them.
+ */
+export function cloudprinterQuotePlan(released, fees) {
+  const products = released.filter(
+    (product) => FAMILY_SPECS[product.family]?.route === 'cloudprinter',
+  );
+  const probes = puzzleFeeProbes(fees);
+  if (!products.length || !probes.length) return [];
+  const [first, ...others] = probes;
+  return [
+    ...products.map((product) => ({product, ...first})),
+    ...others.map((probe) => ({product: products[0], ...probe})),
+  ];
 }

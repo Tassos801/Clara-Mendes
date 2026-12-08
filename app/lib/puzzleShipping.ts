@@ -18,10 +18,13 @@ import {SHIPPING_COUNTRY_CODES} from './storefrontBasics.ts';
  * This one table is read by the product page's fee line (products.$handle),
  * the Merchant Center feeds (merchantFeed.ts) and the tests. While it is
  * missing any EU-27 country, no puzzle can be released (familyReleaseIssues).
- * A full table is not proof that checkout charges it: release also needs a
- * recorded check that Shopify checkout charges these rates for a puzzle,
- * with its evidence (`families.puzzle.shippingProfile` in
- * data/art-product-catalog.json).
+ * A full table is not proof that checkout charges it. Release also needs a
+ * recorded check that the puzzles' Shopify shipping profile holds these
+ * rates: the profile as read in Shopify admin (profile, zones, rates, the
+ * variants in it), `families.puzzle.shippingProfile` in
+ * data/art-product-catalog.json. What checkout really charges can only be
+ * quoted once a puzzle is on sale: `verify` quotes a cart per fee
+ * (puzzleFeeProbes, puzzleQuoteCheck) after release.
  *
  * The owner approved these amounts on 2026-12-08 ("Yes, approve both").
  */
@@ -126,4 +129,48 @@ export function puzzleFeeEntries(
   fees: Readonly<Record<string, string>> = PUZZLE_SHIPPING_FEES,
 ): Array<[string, string]> {
   return Object.entries(fees);
+}
+
+/**
+ * The countries `verify` quotes a released puzzle's cart in: one per
+ * distinct fee, the alphabetically first country charging it, cheapest
+ * fee first. One cart per fee checks every zone of the profile without a
+ * cart per country (a burst of carts gets the IP throttled).
+ */
+export function puzzleFeeProbes(
+  fees: Readonly<Record<string, string>> = PUZZLE_SHIPPING_FEES,
+): Array<{country: string; fee: string}> {
+  const byFee = new Map<string, string>();
+  for (const country of Object.keys(fees).sort()) {
+    const fee = fees[country];
+    if (fee && !byFee.has(fee)) byFee.set(fee, country);
+  }
+  return [...byFee]
+    .map(([fee, country]) => ({country, fee}))
+    .sort((a, b) => Number(a.fee) - Number(b.fee));
+}
+
+/**
+ * Whether a cart quote charges the table's fee: at least one delivery
+ * option, every option in EUR, every option equal to the fee (two
+ * decimals). `detail` says what was quoted.
+ */
+export function puzzleQuoteCheck(
+  options: ReadonlyArray<{amount: string; currencyCode: string}>,
+  fee: string,
+): {detail: string; ok: boolean} {
+  if (!options.length) return {detail: 'no delivery option', ok: false};
+  const quoted = options.map(
+    (option) => `${option.currencyCode} ${Number(option.amount).toFixed(2)}`,
+  );
+  const ok = options.every(
+    (option) =>
+      option.currencyCode === 'EUR' &&
+      Number.isFinite(Number(option.amount)) &&
+      Number(option.amount).toFixed(2) === Number(fee).toFixed(2),
+  );
+  return {
+    detail: `quoted ${quoted.join(', ')}; the table says EUR ${fee}`,
+    ok,
+  };
 }

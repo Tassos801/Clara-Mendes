@@ -1270,6 +1270,7 @@ async function runFamilyStep() {
       page,
       printfulApi,
       publish,
+      quoteCart,
       sitemapProductUrls,
       stamp,
       storefront,
@@ -1718,6 +1719,55 @@ async function addToCart(merchandiseId) {
     subtotal: result.cart
       ? `${result.cart.cost.subtotalAmount.amount} ${result.cart.cost.subtotalAmount.currencyCode}`
       : '',
+  };
+}
+
+/**
+ * What checkout charges to deliver one variant to a country: one new cart
+ * in that country with a country-only delivery address, as
+ * scripts/build-shipping-fees.mjs quotes (cart `delivery.addresses` needs
+ * Storefront API 2025-01 or later; `storefront()` uses 2026-04 unless the
+ * env pins another). No checkout, no order; Shopify counts the cart as a
+ * visit that added to cart, so callers space new carts 20 s apart.
+ */
+async function quoteCart(merchandiseId, country) {
+  const data = await storefront(
+    `mutation VerifyQuote($input: CartInput!, $country: CountryCode)
+    @inContext(country: $country) {
+      cartCreate(input: $input) {
+        cart {
+          deliveryGroups(first: 5) {
+            nodes { deliveryOptions { estimatedCost { amount currencyCode } } }
+          }
+        }
+        userErrors { message }
+        warnings { message }
+      }
+    }`,
+    {
+      country,
+      input: {
+        buyerIdentity: {countryCode: country},
+        delivery: {
+          addresses: [
+            {
+              address: {deliveryAddress: {countryCode: country}},
+              selected: true,
+              validationStrategy: 'COUNTRY_CODE_ONLY',
+            },
+          ],
+        },
+        lines: [{merchandiseId, quantity: 1}],
+      },
+    },
+  );
+  const result = data.cartCreate;
+  return {
+    errors: result.userErrors.map((entry) => entry.message),
+    options: (result.cart?.deliveryGroups.nodes ?? [])
+      .flatMap((group) => group.deliveryOptions)
+      .map((option) => option.estimatedCost),
+    warnings: result.warnings.map((entry) => entry.message),
   };
 }
 
