@@ -506,3 +506,100 @@ is deleted the same way.
 Test: `scripts/paidOrderWebhook.node-test.mjs`. Not covered by a real
 delivery: nobody placed a test order or forced an outage against the live
 endpoint.
+
+## 2026-12-08 - Jigsaw puzzles: Cloudprinter API from the paid-order webhook
+
+Built on branch `claude/puzzle-cloudprinter`; nothing is live. Puzzles
+(1000 pieces, 68 × 48 cm, cardboard box) are printed by Cloudprinter in
+Germany. Orders reach it through the same `orders/paid` webhook as the
+Prodigi API lines, not through Cloudprinter's Shopify app.
+
+**Routing.** A line is a puzzle when its SKU ends in `-PUZZLE<pieces>`
+(`/-PUZZLE\d+$/`, contract with the catalogue). The artwork id is the SKU
+without that ending, upper case (`CM-IRISES-PUZZLE1000` → `CM-IRISES`).
+`handlePaidOrder` in
+[`app/lib/sky/paidOrder.server.ts`](../../../app/lib/sky/paidOrder.server.ts)
+runs the Prodigi part and the puzzle part
+([`app/lib/puzzle/paidOrder.server.ts`](../../../app/lib/puzzle/paidOrder.server.ts))
+in parallel and answers once:
+
+- no puzzle line: exactly the Prodigi part's answer, as before;
+- puzzle lines only: the puzzle part's answer;
+- both (a mixed cart): the higher status wins, bodies joined with `; `.
+  A 5xx from either part makes Shopify retry the whole order; both parts are
+  idempotent, so the part that succeeded does not repeat.
+
+Printful and Prodigi app lines are never touched by either part.
+
+**Puzzle part, in order.**
+
+1. No puzzle line: no answer of its own.
+2. Shopify test order and `CLOUDPRINTER_SANDBOX` is not `true`: 200, one
+   "is a Shopify test order" line, nothing sent.
+3. No `CLOUDPRINTER_API_KEY`: 200, NEEDS ATTENTION line ("place the order by
+   hand"), nothing sent. It never makes Shopify retry on its own.
+4. The order cannot be built: 200 and the NEEDS ATTENTION line. Causes: no
+   Cloudprinter product for the piece count, no print file entry for the
+   artwork, a relative file path without `CLOUDPRINTER_FILES_BASE`, a bad
+   md5, no address or name, or no phone (Cloudprinter requires one;
+   `CLOUDPRINTER_FALLBACK_PHONE` covers orders without one).
+5. `orders/info` with reference `shopify-<order id>`: if Cloudprinter has
+   it, 200 "already placed" and nothing is sent (the idempotency check;
+   the API has no idempotency key, but references are unique per account).
+6. `orders/add`: 201 → "→ Cloudprinter placed" line. 400/409/422 → 200 and
+   the NEEDS ATTENTION line (only status and field names are logged, never
+   values). Anything else (401/403, 5xx, network, the shared 4 s deadline)
+   → 502 and the line; Shopify retries.
+
+The puzzle NEEDS ATTENTION lines read
+`orders/paid NEEDS ATTENTION order <id> (<name>): Cloudprinter puzzle: …`.
+`scripts/sky-replay-order.mjs` does not replay them: place such an order by
+hand in the Cloudprinter dashboard with reference `shopify-<order id>`.
+
+**Client.** [`app/lib/cloudprinter.server.ts`](../../../app/lib/cloudprinter.server.ts):
+CloudCore API v1.0, base `https://api.cloudprinter.com/cloudcore/1.0`, every
+call a JSON POST with the key in the body (`apikey`), so request bodies
+must never be logged. Sandbox or live is the key's mode in the dashboard,
+not a URL. Calls: `quote`, `priceLookup`, `orderInfo`, `addOrder`.
+
+**Data.** [`app/lib/puzzle/printFiles.ts`](../../../app/lib/puzzle/printFiles.ts)
+holds the Cloudprinter product reference per piece count (null until read
+from the account: the dashboard's price-check id 1575 is not the API
+reference), the shipping level (`cp_ground`, tracked) and the print files
+per artwork (`type`, `file`, `md5`). It ships empty, so nothing can be sent
+before it is filled in.
+
+**Puzzle print files.** The PDFs (PDF/X-4, tens of MB) are not in the repo
+or `public/`: the repo is public, Oxygen ships `public/` with every deploy,
+and Shopify admin Files caps generic files at 20 MB. They go to file
+storage the owner controls, reachable by HTTPS; Cloudprinter downloads them
+after accepting the order and checks the MD5. A file entry is either a full
+https URL or a path joined to `CLOUDPRINTER_FILES_BASE` (which may carry an
+access key in its query, as Cloudprinter recommends; it stays in Oxygen).
+Cloudprinter downloads from 52.214.176.230, 46.51.157.175 and
+54.216.74.45. A PDF of 20 MB or less could instead live in Shopify Files
+(full `cdn.shopify.com` URL in the entry). A changed file needs a new md5.
+Whether the box is a second file (and of which `type`) is not documented;
+it is a list per artwork so a box file can be added.
+
+**Environment** (Oxygen, production): `CLOUDPRINTER_API_KEY`,
+`CLOUDPRINTER_SANDBOX` (`true` only while the key is in Sandbox mode),
+`CLOUDPRINTER_FILES_BASE`, `CLOUDPRINTER_FALLBACK_PHONE`. Types in
+`env.d.ts`; table in [`docs/your-sky-release.md`](../../your-sky-release.md).
+
+**Not built.** Tracking: Cloudprinter sends `ItemShipped` (tracking code
+and URL) to one CloudSignal webhook endpoint, but no endpoint exists yet;
+mark puzzle lines fulfilled by hand from the dashboard or `orders/info`.
+Cancel and reorder are dashboard tasks.
+
+**Quotes.** `node scripts/cloudprinter-quotes.mjs` prints the read-only
+`prices/lookup` request for one puzzle to each EU-27 country; `--run` sends
+them when `CLOUDPRINTER_API_KEY` is set (`.env.cloudprinter.local` or the
+environment). Its output is the owner's prices: keep it out of the repo.
+
+Test: `scripts/cloudprinterPuzzle.node-test.mjs` (payloads, routing,
+idempotency, missing files, no key, test orders, failures, deadline, mixed
+carts, the dry quotes run). Not tested against Cloudprinter: no key exists
+on this PC, so no sandbox order, quote or error body has been seen; the
+`orders/info` not-found status (410, or 204) and the 400 body come from the
+docs only.
