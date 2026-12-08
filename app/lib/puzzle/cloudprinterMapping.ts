@@ -15,14 +15,27 @@ import type {
 } from '../cloudprinter.server.ts';
 
 /**
- * UNCONFIRMED: the API file type (`items[].files[].type`) of a printed box
- * file. The API documents `product`, `cover` and `book`; which one a puzzle
- * box takes (and whether the box needs its own file at all) is not known
- * until the box template is read and Cloudprinter confirms it. While this is
- * null, a mapping that names a box file is refused by the release gate and
- * by the webhook. Set it only from Cloudprinter's written answer.
+ * The API file type (`items[].files[].type`) of a printed box file: `box`.
+ * The API itself said so (sandbox interface, 8 Dec 2026). An order for the
+ * puzzle with the printed box option and only the product file was refused:
+ * 400 `item_files_missing`, "Required: product and box. Provided:
+ * product." The same order with a second file of type `box` was accepted
+ * (201) and read back with both files. While this is null, a mapping that
+ * names a box file is refused by the release gate and by the webhook.
  */
-export const CLOUDPRINTER_BOX_FILE_TYPE: CloudprinterItemFileType | null = null;
+export const CLOUDPRINTER_BOX_FILE_TYPE: CloudprinterItemFileType | null =
+  'box';
+
+/**
+ * The page of the box file, by box option: Cloudprinter's own box template
+ * for the option (read 8 Dec 2026). One sheet holds the lid, its four
+ * sides, the folded edges and `bleed` mm of bleed on every side.
+ */
+export const CLOUDPRINTER_BOX_SHEETS_MM: Readonly<
+  Record<string, {bleed: number; height: number; width: number}>
+> = {
+  puzzle_box_printed_373x273x56_mm: {bleed: 3, height: 421, width: 521},
+};
 
 /**
  * Tracked ground delivery. Cloudprinter serves a level it lacks for a
@@ -37,7 +50,11 @@ export const CLOUDPRINTER_OPTION_KEYS = ['box', 'material'] as const;
 /** A file Cloudprinter fetches: a full https URL or a path under CLOUDPRINTER_FILES_BASE. */
 export type CloudprinterFileRef = {path: string; md5: string};
 
-/** The box decision: its own file, or none needed (the option covers it). */
+/**
+ * The box decision: its own file, or none needed. A printed box always
+ * takes its own file (cloudprinterBoxNeedsFile), so "none-needed" is only
+ * for a box option that is not printed.
+ */
 export type CloudprinterBoxDecision = CloudprinterFileRef | 'none-needed';
 
 export type CloudprinterMappingFields = {
@@ -78,6 +95,30 @@ function fileRefIssues(label: string, ref: unknown): string[] {
   return issues;
 }
 
+/** The box sheet of this variant's box option, or null when none is known. */
+export function cloudprinterBoxSheetMm(
+  variant: Pick<CloudprinterVariantFields, 'providerAttributes'>,
+) {
+  return (
+    CLOUDPRINTER_BOX_SHEETS_MM[variant.providerAttributes?.box?.trim() ?? ''] ??
+    null
+  );
+}
+
+/**
+ * Whether this variant's box is printed, so that Cloudprinter refuses an
+ * order line without a box file: an option with a known box sheet, or one
+ * whose reference says "printed".
+ */
+export function cloudprinterBoxNeedsFile(
+  variant: Pick<CloudprinterVariantFields, 'providerAttributes'>,
+): boolean {
+  return (
+    cloudprinterBoxSheetMm(variant) !== null ||
+    /(^|_)printed(_|$)/i.test(variant.providerAttributes?.box ?? '')
+  );
+}
+
 /**
  * What stops this variant's mapping from producing a complete Cloudprinter
  * order line; empty when it can. `boxFileType` is for tests.
@@ -104,7 +145,12 @@ export function cloudprinterMappingIssues(
   const box = mapping?.boxFile;
   if (box === undefined || box === null)
     issues.push('no box decision (boxFile)');
-  else if (box !== 'none-needed') {
+  else if (box === 'none-needed') {
+    if (cloudprinterBoxNeedsFile(variant))
+      issues.push(
+        `the printed box (${variant.providerAttributes?.box}) needs its own box file, Cloudprinter refuses the order without one: boxFile must be {path, md5}`,
+      );
+  } else {
     if (typeof box !== 'object')
       issues.push('boxFile must be {path, md5} or "none-needed"');
     else {

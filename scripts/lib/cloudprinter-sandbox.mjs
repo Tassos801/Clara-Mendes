@@ -7,6 +7,36 @@ export const CLOUDPRINTER_SANDBOX_STATE = '501';
 export const SANDBOX_KEY_FILE = '.env.cloudprinter.local';
 
 /**
+ * How long --run waits for a new order to reach the sandbox state. Seen
+ * 8 Dec 2026: an accepted sandbox order reads back as state 5
+ * (order_state_verify) at once, passes 6, 8, 9, 10, 30, 32, 37, 38 and 33,
+ * and is 501 (order_state_sandbox_done) about 40 seconds after the add.
+ */
+export const SANDBOX_WAIT_MS = 180_000;
+export const SANDBOX_POLL_MS = 10_000;
+
+/**
+ * Whether to read the order again: not yet 501, and time left. A live
+ * order never becomes 501, so the wait always ends in the loud warning.
+ */
+export function sandboxKeepWaiting(info, {elapsedMs, waitMs = SANDBOX_WAIT_MS}) {
+  return (
+    !sandboxOrderVerdict(info, '').sandbox && elapsedMs + SANDBOX_POLL_MS <= waitMs
+  );
+}
+
+/**
+ * The text of a refused sandbox add, for the operator. The order is the
+ * script's own fixture (a made-up recipient), so the body holds no buyer's
+ * data; the webhook's logs never print error bodies.
+ */
+export function sandboxRefusalText(body) {
+  if (body === null || body === undefined) return '';
+  const text = typeof body === 'string' ? body : JSON.stringify(body);
+  return text.length > 1500 ? `${text.slice(0, 1500)}…` : text;
+}
+
+/**
  * Which API key --run may use. The key file wins: a key in the shell never
  * replaces the sandbox key, and a shell key that differs from the file's
  * stops the run before any request. Messages name the sources, never the
@@ -53,7 +83,8 @@ export function sandboxOrderVerdict(info, reference) {
       '################################################################',
       '#  WARNING: THIS WAS NOT A SANDBOX ORDER                       #',
       '################################################################',
-      `#  orders/info for ${reference}: ${seen}; a sandbox order has state ${CLOUDPRINTER_SANDBOX_STATE}.`,
+      `#  orders/info for ${reference}: ${seen}; a sandbox order reaches state ${CLOUDPRINTER_SANDBOX_STATE}`,
+      '#  (about a minute after the add; the script waited for it).',
       '#  Unless it is cancelled, it WILL BE PRINTED, SHIPPED AND CHARGED.',
       `#  CANCEL ${reference} in the Cloudprinter dashboard NOW,`,
       '#  then set the key\'s "CloudCore API Interface" to SANDBOX.',

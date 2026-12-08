@@ -46,6 +46,7 @@ import {
 } from '../../app/lib/artProductCatalog.ts';
 import {retiredProductRedirects} from '../../app/lib/retiredProducts.ts';
 import {puzzleQuoteCheck} from '../../app/lib/puzzleShipping.ts';
+import {cloudprinterBoxSheetMm} from '../../app/lib/puzzle/cloudprinterMapping.ts';
 import {findArtwork, masterSize} from '../../app/lib/artRegistry.ts';
 import toughCaseManifest from '../../data/art-tough-phone-case.json' with {type: 'json'};
 import {
@@ -1292,6 +1293,9 @@ export function createFamilySteps({
    * copy of every print PDF, `<dir>/<basename of printFile.path>`: each is
    * opened and its one image compared, pixel for pixel, with the product's
    * prepared file (helpers.checkPrintPdf), and its md5 is computed here.
+   * A box file's local copy, `<dir>/<basename of boxFile.path>`, must be a
+   * one-page PDF of the box option's sheet (helpers.checkBoxPdf); its md5
+   * is computed here too.
    * Dry by default: prints what it would record; `--apply` writes
    * data/art-product-catalog.json (nothing else, no network). Every mapping
    * must pass these checks and the webhook's own, or nothing is recorded.
@@ -1305,13 +1309,14 @@ export function createFamilySteps({
     const printDir = option('print-dir');
     assert.ok(
       printDir && existsSync(printDir),
-      'Pass --print-dir <dir> holding a local copy of every print PDF: each is compared with its prepared file before a Cloudprinter mapping is recorded',
+      'Pass --print-dir <dir> holding a local copy of every print PDF (and box PDF): each is compared with its prepared file before a Cloudprinter mapping is recorded',
     );
     const products = selected().filter((product) => product.family === family);
     assert.ok(products.length, `no ${family} products selected`);
     const input = JSON.parse(readFileSync(file, 'utf8'));
     // Each named print PDF, compared with the prepared file of every variant.
     const printChecks = {};
+    const boxChecks = {};
     for (const [key, value] of Object.entries(
       input?.products &&
         typeof input.products === 'object' &&
@@ -1320,6 +1325,29 @@ export function createFamilySteps({
         : {},
     )) {
       const product = mappingFileProduct(products, key);
+      // The box PDF (a file of its own per product, or one for all).
+      const box = value?.boxFile ?? input.boxFile;
+      const boxName =
+        box && typeof box === 'object' ? localPrintPdfName(box.path) : '';
+      if (product && boxName) {
+        const sheets = [
+          ...new Set(
+            product.variants.map((variant) =>
+              JSON.stringify(cloudprinterBoxSheetMm(variant)),
+            ),
+          ),
+        ];
+        const sheetMm = sheets.length === 1 ? JSON.parse(sheets[0]) : null;
+        boxChecks[product.handle] = sheetMm
+          ? await helpers.checkBoxPdf({
+              pdfPath: path.join(printDir, boxName),
+              sheetMm,
+            })
+          : {
+              problem:
+                'no single box sheet size is known for its box option; a box file cannot be checked',
+            };
+      }
       const pdfName = localPrintPdfName(value?.printFile?.path);
       if (!product || !pdfName) continue; // the plan names the problem
       const prepared = [
@@ -1340,6 +1368,7 @@ export function createFamilySteps({
       });
     }
     const {entries, problems} = cloudprinterMappingPlan(products, input, {
+      boxChecks,
       printChecks,
       today,
     });
@@ -1368,6 +1397,8 @@ export function createFamilySteps({
               typeof mapping.boxFile === 'object'
                 ? mapping.boxFile.path
                 : mapping.boxFile,
+            boxMd5:
+              typeof mapping.boxFile === 'object' ? mapping.boxFile.md5 : '',
           };
         }),
       ),

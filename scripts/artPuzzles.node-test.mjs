@@ -34,6 +34,7 @@ import {
   SHIPPING_COUNTRY_CODES,
 } from '../app/lib/storefrontBasics.ts';
 import {
+  checkCloudprinterBoxPdf,
   checkCloudprinterPrintPdf,
   md5 as md5Of,
   renderSuppliedPreview,
@@ -83,6 +84,7 @@ const PROFILE_ISSUE =
   'a recorded check that the puzzles’ Shopify shipping profile holds the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
 const FILE_ISSUE = 'the owner’s approval of this jigsaw puzzle file (its crop)';
 const MD5 = '0123456789abcdef0123456789abcdef';
+const BOX_MD5 = 'fedcba9876543210fedcba9876543210';
 
 /** A copy of the catalogue where the Great Wave puzzle is on sale. */
 function withWaveReleased() {
@@ -825,14 +827,16 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
   const today = '2026-12-08';
   // The step's comparison of the local PDF with the prepared file passed.
   const printChecks = {[WAVE_HANDLE]: {md5: MD5, preparedSha256: 'a'.repeat(64)}};
-  const plan = (input) =>
-    cloudprinterMappingPlan([product], input, {printChecks, today});
+  // And its check of the local box PDF.
+  const boxChecks = {[WAVE_HANDLE]: {md5: BOX_MD5}};
+  const plan = (input, checks = {}) =>
+    cloudprinterMappingPlan([product], input, {boxChecks, printChecks, today, ...checks});
 
-  // The mapping file: print file path + md5 per product, the box decision.
+  // The mapping file: per product, the print file and the box file (path + md5).
   const good = plan({
-    boxFile: 'none-needed',
     products: {
       [WAVE_HANDLE]: {
+        boxFile: {extra: 'dropped', path: 'puzzle/wave-box.pdf'},
         printFile: {extra: 'dropped', md5: MD5, path: 'puzzle/wave-1000.pdf'},
       },
     },
@@ -840,7 +844,7 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
   assert.deepEqual(good.problems, []);
   assert.deepEqual(good.entries[0].mappings['1000'], {
     assetSha256: 'a'.repeat(64),
-    boxFile: 'none-needed',
+    boxFile: {md5: BOX_MD5, path: 'puzzle/wave-box.pdf'},
     cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
     printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'},
     verified: true,
@@ -851,7 +855,7 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
     plan({
       products: {
         'CM-FW-01-PUZZLE1000': {
-          boxFile: 'none-needed',
+          boxFile: {md5: BOX_MD5, path: 'https://files.example/wave-box.pdf'},
           printFile: {md5: MD5, path: 'https://files.example/wave.pdf'},
         },
       },
@@ -867,12 +871,36 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
       `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): no box decision (boxFile)`,
     ],
   );
-  assert.match(
+  // A printed box without its file: Cloudprinter would refuse the order.
+  assert.deepEqual(
     plan({
-      boxFile: {md5: MD5, path: 'puzzle/wave-box.pdf'},
+      boxFile: 'none-needed',
       products: {[WAVE_HANDLE]: {printFile: {md5: MD5, path: 'a.pdf'}}},
-    }).problems.join('\n'),
-    /box file's API file type is unconfirmed/,
+    }).problems,
+    [
+      `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): the printed box (puzzle_box_printed_373x273x56_mm) needs its own box file, Cloudprinter refuses the order without one: boxFile must be {path, md5}`,
+    ],
+  );
+  // A box file is recorded only after the step checked its local copy.
+  const boxed = {
+    products: {
+      [WAVE_HANDLE]: {
+        boxFile: {md5: BOX_MD5, path: 'puzzle/wave-box.pdf'},
+        printFile: {md5: MD5, path: 'a.pdf'},
+      },
+    },
+  };
+  assert.deepEqual(plan(boxed, {boxChecks: {}}).problems, [
+    `${WAVE_HANDLE}: the box PDF was not checked (pass --print-dir <dir> holding a local copy of it)`,
+  ]);
+  assert.deepEqual(
+    plan(boxed, {boxChecks: {[WAVE_HANDLE]: {problem: "wave-box.pdf's page is 690.0 × 490.0 mm, the box sheet is 521 × 421 mm"}}}).problems,
+    [`${WAVE_HANDLE}: wave-box.pdf's page is 690.0 × 490.0 mm, the box sheet is 521 × 421 mm`],
+  );
+  // A wrong md5 in the mapping file: refused; the computed one is recorded.
+  assert.deepEqual(
+    plan({products: {[WAVE_HANDLE]: {boxFile: {md5: 'f'.repeat(32), path: 'puzzle/wave-box.pdf'}, printFile: {path: 'a.pdf'}}}}).problems,
+    [`${WAVE_HANDLE}: the mapping file's box md5 ${'f'.repeat(32)} is not the local box PDF's md5 ${BOX_MD5}`],
   );
   assert.deepEqual(plan({products: {'irises-jigsaw-puzzle': {}}}).problems, [
     'irises-jigsaw-puzzle: not a selected Cloudprinter product',
@@ -900,7 +928,7 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
   assert.equal(row.providerSku, family.PUZZLE_1000.supplierProduct);
   assert.equal(row.cloudprinterPrintFile, 'puzzle/wave-1000.pdf');
   assert.equal(row.cloudprinterPrintMd5, MD5);
-  assert.equal(row.cloudprinterBoxFile, 'none-needed');
+  assert.equal(row.cloudprinterBoxFile, 'puzzle/wave-box.pdf');
   assert.ok(!('prodigiChannelProductId' in row));
 });
 
@@ -1098,15 +1126,66 @@ test('a print PDF passes only when its one JPEG holds the prepared file’s pixe
   );
 });
 
+test('a box PDF is one page of the box sheet; anything else is refused', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'cp-box-'));
+  const sheetMm = {bleed: 3, height: 421, width: 521};
+  const pt = (mm) => (mm / 25.4) * 72;
+  const pdf = async (pagesMm) => {
+    const doc = await PDFDocument.create();
+    for (const [width, height] of pagesMm) doc.addPage([pt(width), pt(height)]);
+    return Buffer.from(await doc.save());
+  };
+  const write = (name, bytes) => {
+    const file = path.join(dir, name);
+    writeFileSync(file, bytes);
+    return file;
+  };
+  const good = await checkCloudprinterBoxPdf({pdfPath: write('box.pdf', await pdf([[521, 421]])), sheetMm});
+  assert.match(good.md5, /^[0-9a-f]{32}$/);
+  assert.equal(good.problem, undefined);
+  // The puzzle's own PDF (690 × 490 mm) is not a box sheet.
+  assert.equal(
+    (await checkCloudprinterBoxPdf({pdfPath: write('puzzle.pdf', await pdf([[690, 490]])), sheetMm})).problem,
+    "puzzle.pdf's page is 690.0 × 490.0 mm, the box sheet is 521 × 421 mm",
+  );
+  // Nor is the lid alone, or the sheet turned.
+  assert.match(
+    (await checkCloudprinterBoxPdf({pdfPath: write('lid.pdf', await pdf([[379, 279]])), sheetMm})).problem,
+    /lid\.pdf's page is 379\.0 × 279\.0 mm/,
+  );
+  assert.match(
+    (await checkCloudprinterBoxPdf({pdfPath: write('turned.pdf', await pdf([[421, 521]])), sheetMm})).problem,
+    /the box sheet is 521 × 421 mm/,
+  );
+  assert.equal(
+    (await checkCloudprinterBoxPdf({pdfPath: write('two.pdf', await pdf([[521, 421], [521, 421]])), sheetMm})).problem,
+    'two.pdf has 2 pages, not 1',
+  );
+  assert.match(
+    (await checkCloudprinterBoxPdf({pdfPath: path.join(dir, 'missing.pdf'), sheetMm})).problem,
+    /no local box PDF at /,
+  );
+  assert.match(
+    (await checkCloudprinterBoxPdf({pdfPath: write('junk.pdf', 'not a pdf'), sheetMm})).problem,
+    /junk\.pdf is not a readable PDF/,
+  );
+});
+
 test('the mapping plan records only a compared PDF, with its computed md5', () => {
   const product = structuredClone(wavePuzzle());
   product.assets = {
     files: {'puzzle-1000': {path: 'x.jpg', sha256: 'a'.repeat(64)}},
     print: {path: 'x.jpg', sha256: 'a'.repeat(64)},
   };
-  const input = (printFile) => ({boxFile: 'none-needed', products: {[WAVE_HANDLE]: {printFile}}});
+  const input = (printFile) => ({
+    products: {[WAVE_HANDLE]: {boxFile: {path: 'puzzle/wave-box.pdf'}, printFile}},
+  });
   const plan = (printFile, printChecks) =>
-    cloudprinterMappingPlan([product], input(printFile), {printChecks, today: '2026-12-08'});
+    cloudprinterMappingPlan([product], input(printFile), {
+      boxChecks: {[WAVE_HANDLE]: {md5: BOX_MD5}},
+      printChecks,
+      today: '2026-12-08',
+    });
   const checked = {[WAVE_HANDLE]: {md5: MD5, preparedSha256: 'a'.repeat(64)}};
 
   // No comparison (no --print-dir): refused.
@@ -1142,17 +1221,26 @@ test('mapped --cloudprinter needs --print-dir and checks each PDF before anythin
   writeFileSync(
     mappingFile,
     JSON.stringify({
-      boxFile: 'none-needed',
-      products: {[WAVE_HANDLE]: {printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'}}},
+      products: {
+        [WAVE_HANDLE]: {
+          boxFile: {path: 'https://files.example/puzzle/wave-box.pdf?v=1'},
+          printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'},
+        },
+      },
     }),
   );
   const calls = [];
+  const boxCalls = [];
   const steps = (options) =>
     createFamilySteps({
       apply: false,
       collection: FW,
       families: ['puzzle'],
       helpers: {
+        checkBoxPdf: async (args) => {
+          boxCalls.push(args);
+          return {problem: `no local box PDF at ${args.pdfPath}`};
+        },
         checkPrintPdf: async (args) => {
           calls.push(args);
           return {problem: `no local print PDF at ${args.pdfPath}`};
@@ -1180,9 +1268,15 @@ test('mapped --cloudprinter needs --print-dir and checks each PDF before anythin
     (error) => {
       assert.match(error.message, /Cloudprinter mapping file does not pass; nothing recorded/);
       assert.ok(error.message.includes(`${WAVE_HANDLE}: no local print PDF at ${path.join(dir, 'wave-1000.pdf')}`), error.message);
+      assert.ok(error.message.includes(`${WAVE_HANDLE}: no local box PDF at ${path.join(dir, 'wave-box.pdf')}`), error.message);
       return true;
     },
   );
+  // The box PDF is looked for by the basename of its path, against the sheet
+  // of the product's box option.
+  assert.deepEqual(boxCalls, [
+    {pdfPath: path.join(dir, 'wave-box.pdf'), sheetMm: {bleed: 3, height: 421, width: 521}},
+  ]);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].pdfPath, path.join(dir, 'wave-1000.pdf'));
   const wave = wavePuzzle();
