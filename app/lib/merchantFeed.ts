@@ -1,4 +1,10 @@
-import {artProductFeedColours} from './artProductCatalog.ts';
+import {
+  ART_PRODUCT_CATALOG,
+  artProductByHandle,
+  artProductFeedColours,
+  isArtProductOnSale,
+  type ArtProductCatalog,
+} from './artProductCatalog.ts';
 import {productArtistFullName, titleWithArtist} from './artistShops.ts';
 import {isListedProduct} from './catalogFilters.ts';
 import {
@@ -12,6 +18,7 @@ import {
   FIXED_RATES,
   HANDLING,
   SHIPPING_COLUMN,
+  countryShippingCells,
   feedAmount,
   shippingCells,
   usFixedRate,
@@ -24,6 +31,7 @@ import {
   type ShippingFee,
 } from './printfulShipping.ts';
 import {getProductDescription} from './productCopy.ts';
+import {puzzleFeeEntries} from './puzzleShipping.ts';
 import {
   filterGalleryImagesForSize,
   selectedPrintSize,
@@ -34,9 +42,10 @@ import {APPAREL_PRODUCT_TYPES} from './storefrontBasics.ts';
 // Merchant Center product feeds as tab-separated text, two per market:
 //   EUR (Cyprus market; listed in the EU and worldwide)
 //     feeds.google-merchant[.txt].tsx           lines with a fixed EUR rate
-//     feeds.google-merchant-printful[.txt].tsx  Printful lines (mugs, cushions,
-//                                               blankets, socks, clothing),
-//                                               EU only
+//     feeds.google-merchant-printful[.txt].tsx  quoted-fee lines, EU only:
+//                                               Printful (mugs, cushions,
+//                                               blankets, socks, clothing)
+//                                               and Cloudprinter (puzzles)
 //   USD (United States market; listed in the US only)
 //     feeds.google-merchant-us[.txt].tsx
 //     feeds.google-merchant-printful-us[.txt].tsx
@@ -117,14 +126,21 @@ export type FeedProduct = {
 
 export type PrintfulLine =
   'mug' | 'cushion-cover' | 'cushion-insert' | 'blanket' | 'socks' | 'apparel';
-/** The shipping table an item uses: a fixed one, or a Printful profile. */
-export type FeedLine = FixedRateLine | PrintfulLine;
+/** Lines Cloudprinter makes, each with its own per-country fee table. */
+export type CloudprinterLine = 'puzzle';
+/**
+ * The shipping table an item uses: a fixed one, a Printful profile, or a
+ * Cloudprinter fee table (puzzleShipping.ts).
+ */
+export type FeedLine = FixedRateLine | PrintfulLine | CloudprinterLine;
 /** The market a feed's `shipping` values are for. */
 export type FeedShipping =
   | {
       market: 'CY';
       /** False once the US market sells in USD: the USD feeds list the US. */
       includeUs: boolean;
+      /** The puzzles' fee table (puzzleShipping.ts); tests pass their own. */
+      puzzleFees?: Readonly<Record<string, string>>;
     }
   | {market: 'US'};
 
@@ -162,7 +178,13 @@ const PAPER = 'Archival matte paper';
 // Hanger, acrylic and metal prints, cards and postcards were retired on
 // 2026-12-02: their rows stay for a return, and no retired product reaches
 // them (merchantFeedRows).
-const MUSEUM: Record<string, [FixedRateLine | 'printful', string, string]> = {
+// Jigsaw puzzles are Cloudprinter's, with a fee per country: a row only for
+// a puzzle on sale (released in the art catalogue), and only for the
+// countries its fee table prices.
+const MUSEUM: Record<
+  string,
+  [FixedRateLine | 'printful' | 'cloudprinter', string, string]
+> = {
   'Art Prints': ['print', ART, PAPER],
   'Hanger Prints': ['print', ART, `${PAPER} with wooden hanger`],
   'Acrylic Prints': ['mounted', ART, '10 mm high-gloss acrylic'],
@@ -187,10 +209,27 @@ const MUSEUM: Record<string, [FixedRateLine | 'printful', string, string]> = {
     'Apparel & Accessories > Clothing > Underwear & Socks > Socks',
     'Nylon/Cotton/Spandex',
   ],
+  // Google product taxonomy 2618 (taxonomy-with-ids.en-US.txt).
+  'Jigsaw Puzzles': [
+    'cloudprinter',
+    'Toys & Games > Puzzles > Jigsaw Puzzles',
+    'Cardboard',
+  ],
 };
 
+const CLOUDPRINTER_LINES: readonly FeedLine[] = ['puzzle'];
+
+/** A line with a fixed rate table (merchantFeedShipping.ts): the main feed. */
+export function isFixedLine(line: FeedLine): line is FixedRateLine {
+  return line in FIXED_RATES;
+}
+
+export function isCloudprinterLine(line: FeedLine): line is CloudprinterLine {
+  return CLOUDPRINTER_LINES.includes(line);
+}
+
 export function isPrintfulLine(line: FeedLine): line is PrintfulLine {
-  return !(line in FIXED_RATES);
+  return !isFixedLine(line) && !isCloudprinterLine(line);
 }
 
 function skyItem(o: Record<string, string>): Item {
@@ -275,6 +314,8 @@ const HOME_TITLES: Record<
   },
   Mugs: {suffix: 'Mug', lead: () => 'Ceramic Mug'},
   Socks: {suffix: 'Socks', lead: () => 'Art Socks', shows: 'a detail of '},
+  // "Jigsaw Puzzle, Irises by Vincent van Gogh, 1000 pieces"
+  'Jigsaw Puzzles': {suffix: 'Jigsaw Puzzle', lead: () => 'Jigsaw Puzzle'},
 };
 const METRIC_SIZES: Record<string, string> = {
   '50 × 60 in': '127 × 152 cm',
@@ -307,6 +348,7 @@ function homeParts(p: HomeProduct, o: Record<string, string>) {
   const metric = METRIC_SIZES[o.Size ?? ''];
   return {
     lead: spec.lead(o),
+    pieces: o.Pieces ?? '',
     shows: spec.shows ?? '',
     work: `${work}${by}${edition}`,
     size: o.Size ? `${o.Size}${metric ? ` (${metric})` : ''}` : '',
@@ -326,7 +368,7 @@ export function homeFeedTitle(
 ): string | null {
   const parts = homeParts(p, o);
   if (!parts) return null;
-  return `${parts.lead}, ${parts.work}${parts.size ? ` — ${parts.size}` : ''}`;
+  return `${parts.lead}, ${parts.work}${parts.pieces ? `, ${parts.pieces}` : ''}${parts.size ? ` — ${parts.size}` : ''}`;
 }
 
 const ENTITIES: Record<string, string> = {
@@ -377,7 +419,10 @@ export function homeFeedDescription(
   const parts = homeParts(p, o);
   if (!parts) return null;
   const product = parts.lead.charAt(0) + parts.lead.slice(1).toLowerCase();
-  const size = parts.size ? `, ${parts.size}` : '';
+  const size = [parts.pieces, parts.size]
+    .filter(Boolean)
+    .map((part) => `, ${part}`)
+    .join('');
   const facts: string[] = [];
   let rest = page.replace(/\s+/g, ' ').trim();
   for (const fact of listItems(p.descriptionHtml)) {
@@ -396,11 +441,21 @@ export function homeFeedDescription(
     .trim();
 }
 
-function museumItem(p: FeedProduct, o: Record<string, string>): Item | null {
+function museumItem(
+  p: FeedProduct,
+  o: Record<string, string>,
+  artProducts: ArtProductCatalog = ART_PRODUCT_CATALOG,
+): Item | null {
   const spec = MUSEUM[p.productType];
   if (!spec) return null;
   const [table, category, material] = spec;
   if (table === 'printful' && !isPrintfulArtProduct(p.handle)) return null;
+  // A puzzle is listed only while the art catalogue has it on sale.
+  const puzzle = table === 'cloudprinter';
+  if (puzzle) {
+    const product = artProductByHandle(p.handle, artProducts);
+    if (!product || !isArtProductOnSale(product, artProducts)) return null;
+  }
   // A sock has no colour option, so its colours are recorded per work in
   // the art catalogue. Google lists no sock without one: a work that has
   // none stays out of the feeds.
@@ -414,8 +469,9 @@ function museumItem(p: FeedProduct, o: Record<string, string>): Item | null {
     : o.Filling
       ? `, ${o.Filling.toLowerCase()}`
       : '';
-  const line: FeedLine =
-    table !== 'printful'
+  const line: FeedLine = puzzle
+    ? 'puzzle'
+    : table !== 'printful'
       ? table
       : p.productType === 'Mugs'
         ? 'mug'
@@ -429,13 +485,15 @@ function museumItem(p: FeedProduct, o: Record<string, string>): Item | null {
   return {
     line,
     title:
-      (table === 'printful' ? homeFeedTitle(p, o) : null) ??
+      (table === 'printful' || puzzle ? homeFeedTitle(p, o) : null) ??
       (o.Size ? `${name} — ${o.Size}${extra}` : name),
     size: o.Size ?? '',
     material: hanger ? `${PAPER} with ${hanger} wooden hanger` : material,
     color: colours || (o.Hanger ?? ''),
     google_product_category: category,
     ...(socks ? {gender: 'unisex', age_group: 'adult'} : {}),
+    // Over 500 pieces a puzzle is not a toy (2009/48/EC, Annex I): adults.
+    ...(puzzle ? {age_group: 'adult'} : {}),
   };
 }
 
@@ -492,6 +550,7 @@ const SECTIONS: Record<FeedLine, string> = {
   blanket: 'Home',
   socks: 'Accessories',
   apparel: 'Clothing',
+  puzzle: 'Puzzles',
 };
 
 /**
@@ -510,18 +569,24 @@ export function feedProductType(
     item.line === 'apparel'
       ? item.custom_label_0
       : productArtistFullName(p.handle, p.tags);
-  return [SECTIONS[item.line], p.productType, name].filter(Boolean).join(' > ');
+  // "Puzzles > Vincent van Gogh": the section already names the type.
+  const type = item.line === 'puzzle' ? '' : p.productType;
+  return [SECTIONS[item.line], type, name].filter(Boolean).join(' > ');
 }
 
 const money = (amount: number, currencyCode: string) =>
   `${amount.toFixed(2)} ${currencyCode}`;
 
-function itemFor(p: FeedProduct, o: Record<string, string>) {
+function itemFor(
+  p: FeedProduct,
+  o: Record<string, string>,
+  artProducts?: ArtProductCatalog,
+) {
   if (p.handle === 'your-sky-star-map') return skyItem(o);
   const art = p.tags.includes('Clara Mendes Original')
     ? studioItem(p, o)
     : p.tags.includes('Museum Reproduction')
-      ? museumItem(p, o)
+      ? museumItem(p, o, artProducts)
       : null;
   return art ?? clothingItem(p, o);
 }
@@ -543,7 +608,7 @@ export function fixedRateLineFor(
     {...product, title: '', description: '', variants: {nodes: []}},
     options,
   )?.line;
-  return line && !isPrintfulLine(line) ? line : null;
+  return line && isFixedLine(line) ? line : null;
 }
 
 /**
@@ -555,7 +620,14 @@ export function merchantFeedRows(
   products: FeedProduct[],
   feed: 'fixed' | 'printful',
   market: FeedMarket = 'CY',
-  {withUnavailable = false}: {withUnavailable?: boolean} = {},
+  {
+    artProducts,
+    withUnavailable = false,
+  }: {
+    /** The art catalogue that says which puzzles are on sale (tests). */
+    artProducts?: ArtProductCatalog;
+    withUnavailable?: boolean;
+  } = {},
 ) {
   const currency = FEED_CURRENCY[market];
   const rows: FeedRow[] = [];
@@ -567,11 +639,13 @@ export function merchantFeedRows(
       const options = Object.fromEntries(
         v.selectedOptions.map((s) => [s.name, s.value]),
       );
-      const item = itemFor(p, options);
+      const item = itemFor(p, options, artProducts);
       const image = v.image?.url ?? p.featuredImage?.url;
       if (!item || !v.sku || !image) continue;
       if (!v.availableForSale && !withUnavailable) continue;
-      if (isPrintfulLine(item.line) !== (feed === 'printful')) continue;
+      // The main feed holds the fixed-rate lines; the second, the lines
+      // with a quoted fee (Printful and Cloudprinter).
+      if (isFixedLine(item.line) === (feed === 'printful')) continue;
       if (v.price.currencyCode !== currency)
         throw new Error(
           `${market} prices are in ${v.price.currencyCode}, not ${currency}`,
@@ -606,7 +680,7 @@ export function merchantFeedRows(
         // The Printful home lines say what the item is first (see
         // homeFeedDescription); every other line states the page's copy.
         description: (
-          (isPrintfulLine(item.line) && item.line !== 'apparel'
+          (!isFixedLine(item.line) && item.line !== 'apparel'
             ? homeFeedDescription(p, options, page)
             : null) ?? page
         ).slice(0, 4900),
@@ -627,7 +701,8 @@ export function merchantFeedRows(
 }
 
 function handlingFor(line: FeedLine) {
-  if (!isPrintfulLine(line)) return HANDLING.prodigi;
+  if (isCloudprinterLine(line)) return HANDLING.cloudprinter;
+  if (isFixedLine(line)) return HANDLING.prodigi;
   return line === 'mug' || line === 'blanket' || line === 'socks'
     ? HANDLING.sublimation
     : HANDLING.cutSew;
@@ -636,6 +711,11 @@ function handlingFor(line: FeedLine) {
 /** One row's `shipping` values; none when no table has a rate for it. */
 function rowShipping(row: FeedRow, shipping: FeedShipping) {
   const handling = handlingFor(row.line);
+  // Cloudprinter sends puzzles inside the EU only, at a fee per country.
+  if (isCloudprinterLine(row.line))
+    return shipping.market === 'US'
+      ? []
+      : countryShippingCells(puzzleFeeEntries(shipping.puzzleFees), handling);
   if (shipping.market === 'US') {
     const rate = isPrintfulLine(row.line)
       ? row.printfulFee && feedAmount(row.printfulFee)
@@ -650,7 +730,7 @@ function rowShipping(row: FeedRow, shipping: FeedShipping) {
     return rate ? [usShippingCell(rate, handling, transit)] : [];
   }
   const omit = shipping.includeUs ? [] : ['US'];
-  if (!isPrintfulLine(row.line))
+  if (isFixedLine(row.line))
     return shippingCells(FIXED_RATES[row.line], handling, omit);
   // Printful charges one fee across the EU, Cyprus included (the fee table's
   // rebuild quotes Cyprus, Germany and Slovakia and stops if they differ).

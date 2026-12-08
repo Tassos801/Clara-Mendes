@@ -58,7 +58,9 @@ const productOf = (catalog, print, kind) =>
   );
 
 test('seven supplied families follow the rendered ones, each its own product type', () => {
-  assert.deepEqual(family.ART_PRODUCT_FAMILIES.slice(-7), SUPPLIED);
+  // Jigsaw puzzles (2026-12, Cloudprinter) follow them: artPuzzles.node-test.mjs.
+  assert.deepEqual(family.ART_PRODUCT_FAMILIES.slice(-8, -1), SUPPLIED);
+  assert.equal(family.ART_PRODUCT_FAMILIES.at(-1), 'puzzle');
   for (const kind of SUPPLIED) {
     const spec = family.FAMILY_SPECS[kind];
     assert.ok(spec.suppliedFiles, kind);

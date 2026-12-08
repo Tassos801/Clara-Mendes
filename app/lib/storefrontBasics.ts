@@ -214,6 +214,24 @@ export type PrintfulTechnique = 'sublimation' | 'cut-sew';
 export const PRINTFUL_SUBLIMATION_PRODUCTION_WINDOW_BUSINESS_DAYS = '2–5';
 export const PRINTFUL_SUBLIMATION_DISPATCH_WINDOW_BUSINESS_DAYS = '3–6';
 
+// Cloudprinter's products (the jigsaw puzzles: the `cloudprinter` route in
+// app/lib/artProductCatalog.ts), printed in Germany and sent tracked inside
+// the EU. Cloudprinter publishes 4 business days' production for puzzles
+// and 3–7 days' tracked ground transit (puzzles-2026-12/notes/
+// cloudprinter-connection.md, 2026-12-08); dispatch adds a day for the
+// order to reach the printer. PROVISIONAL until the first orders show the
+// real times (one app review reports slower dispatch). Transit stays within
+// the shared EU window above.
+export const CLOUDPRINTER_PRODUCT_TYPES = ['Jigsaw Puzzles'] as const;
+export const CLOUDPRINTER_PRODUCTION_WINDOW_BUSINESS_DAYS = '4–5';
+export const CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS = '4–6';
+
+export function isCloudprinterProductType(productType?: string | null) {
+  return (CLOUDPRINTER_PRODUCT_TYPES as readonly string[]).includes(
+    productType?.trim() ?? '',
+  );
+}
+
 // Counter-Diagonal (Printful, read 2026-11-05 by the cd-apparel session from
 // help.printful.com "How long does fulfillment take?", the live "Average
 // fulfillment times" table on printful.com/recent-updates and its notices).
@@ -257,7 +275,8 @@ export function counterDiagonalTechnique(
 /**
  * Production and dispatch windows: Prodigi's, unless Printful makes the
  * product (the all-over-print activewear, Counter-Diagonal, or a museum
- * product with a `printfulTechnique`). Other future garments have no
+ * product with a `printfulTechnique`), or Cloudprinter does (the puzzles).
+ * Other future garments have no
  * supplier estimate until their merchant copy states it.
  */
 export function fulfilmentWindows(
@@ -285,6 +304,11 @@ export function fulfilmentWindows(
     };
   if (isClothingProduct({productType, tags}) && !isQuietCurrentProduct(handle))
     return null;
+  if (isCloudprinterProductType(productType))
+    return {
+      production: CLOUDPRINTER_PRODUCTION_WINDOW_BUSINESS_DAYS,
+      dispatch: CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS,
+    };
   if (isQuietCurrentProduct(handle) || printfulTechnique === 'cut-sew')
     return {
       production: APPAREL_PRODUCTION_WINDOW_BUSINESS_DAYS,

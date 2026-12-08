@@ -3628,3 +3628,16 @@ are unchanged; the ring's shade on a turned circle is round, and the front
 circle no longer takes a clay rule (the shadow still deepens). See
 [brand voice](brand-voice.md#line-rail). Test:
 `scripts/lineRail.node-test.mjs` ("each line is a story circle").
+
+## 2026-12-08 — Jigsaw puzzles staged: a third supplier (Cloudprinter)
+
+- **Family.** `puzzle` (route `cloudprinter`) with six works in the data,
+  unreleased, unstaged and unpriced; SKUs `CM-<code>-<nn>-PUZZLE1000`.
+- **Gates.** The proposed EUR 39.99 sits in `proposedPrices`, which stages
+  nothing. A puzzle cannot be released while `PUZZLE_SHIPPING_FEES`
+  (`app/lib/puzzleShipping.ts`) is empty.
+- **Surfaces.** Product type tab, artist shops, `llms.txt`, meta
+  descriptions and the quoted-fee feed list puzzles only once released.
+- **Checked.** A local build's EUR feeds, Meta country feed and `llms.txt`
+  are the same before and after. See
+  [catalog and products](modules/catalog-and-products.md).

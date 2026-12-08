@@ -949,3 +949,45 @@ Drafts, approved by the owner and released the same day:
   check of the print.
 
 Tests: `scripts/artSocks.node-test.mjs`.
+
+## 2026-12-08 - Jigsaw puzzles: a third supplier, Cloudprinter (staged, not released)
+
+Six museum works as 1000-piece jigsaw puzzles, in the catalogue data only:
+no Shopify ids, no approved price, `released: false`. Handles
+`<print>-jigsaw-puzzle`: `the-great-wave-off-kanagawa-jigsaw-puzzle`
+(Floating World, `CM-FW-01-PUZZLE1000`), `irises-jigsaw-puzzle`
+(`CM-MM-01-PUZZLE1000`), `wheatstacks-snow-effect-morning-jigsaw-puzzle`
+(`CM-MM-03-PUZZLE1000`), `strawberry-thief-jigsaw-puzzle`
+(`CM-MM-06-PUZZLE1000`), `the-night-cafe-jigsaw-puzzle`
+(`CM-MM-07-PUZZLE1000`) and `roses-in-a-vase-jigsaw-puzzle`
+(`CM-MM-09-PUZZLE1000`), all in Museum Masterpieces but the Wave.
+
+- **The product.** Family `puzzle` in `FAMILY_SPECS`, route `cloudprinter`
+  (the fourth route, beside Prodigi's `channel` and `api` and `printful`).
+  Product type `Jigsaw Puzzles`, artist-shop family `Puzzles`, option
+  `Pieces`. All facts are in `PUZZLE_1000`: 680 × 480 mm, 1.9 mm board,
+  box 373 × 273 × 56 mm, a 690 × 490 mm file (5 mm bleed) at 300 dpi =
+  8150 × 5787 px, Cloudprinter product `puzzle_680x480_mm_1000_pieces`,
+  box option `puzzle_box_printed_373x273x56_mm` (dashboard, 2026-12-08).
+  The SKU suffix `-PUZZLE1000` is the contract with the Cloudprinter
+  fulfilment work, which routes order lines by `/-PUZZLE\d+$/`.
+- **Mapping.** A puzzle's variant mapping is current when it names the
+  variant's Cloudprinter product (`cloudprinterProduct`) and a
+  `printFileUrl`, for the current file. The fulfilment work records it;
+  `mapped` refuses a puzzle.
+- **Price gate.** `proposedPrices` holds a proposal (EUR 39.99) that
+  nothing stages or shows; `prices` stays empty until the owner approves.
+- **Shipping gate.** `app/lib/puzzleShipping.ts` holds the per-country fee
+  (EUR with VAT, what checkout charges). The product page's fee line and
+  the feeds read it; `familyReleaseIssues` blocks a puzzle while it is
+  empty. Windows: `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business
+  days' production, provisional).
+- **Copy.** "Printed in Germany" (provisional: Cloudprinter routes to a
+  printer near the buyer) and "For adults; not a toy." (2009/48/EC,
+  Annex I, point 8: puzzles over 500 pieces are not toys).
+- **Surfaces once released.** The Product type tab (after Socks), artist
+  shops, `llms.txt`, museum meta descriptions. Not the homepage rail.
+- **Feeds.** Line `puzzle` in the quoted-fee EUR feed, released puzzles
+  only; Google category 2618, product type `Puzzles > <artist>`.
+
+Tests: `scripts/artPuzzles.node-test.mjs`.
