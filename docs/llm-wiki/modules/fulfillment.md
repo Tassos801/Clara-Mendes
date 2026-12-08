@@ -556,8 +556,18 @@ and, for a box file, `CLOUDPRINTER_BOX_FILE_TYPE` set. The release gate
 can never be true while a paid order would be refused.
 `CLOUDPRINTER_BOX_FILE_TYPE` is `null` (UNCONFIRMED): set it only from
 Cloudprinter's written answer. The mapping is written by
-`npm run product -- mapped <collection> --family puzzle --cloudprinter <file>`
-(dry; `--apply` writes the catalogue), never by hand. The item title is
+`npm run product -- mapped <collection> --family puzzle --cloudprinter <file> --print-dir <dir>`
+(dry; `--apply` writes the catalogue), never by hand. `--print-dir` holds a
+local copy of every print PDF (`<dir>/<basename of printFile.path>`); the
+step opens each one, requires one page with exactly one image stored as a
+JPEG (`/DCTDecode`), and compares that image's decoded pixels with the
+product's prepared file (same size, identical pixels; never file bytes, as
+the prepared file carries an ICC marker the PDF's JPEG does not). It
+computes the PDF's md5 itself and records that one (a different md5 in the
+mapping file is refused). A product that fails any check is refused with a
+one-line reason and nothing is recorded; without `--print-dir` a
+Cloudprinter mapping is refused. So `verified: true` means "this PDF was
+compared with the file `assetSha256` names". The item title is
 the product title and option ("Irises Jigsaw Puzzle, 1000 pieces"); the
 count is the line's `current_quantity` when the payload has it (a line
 edited down to 0 is not printed), else `quantity`.
@@ -573,10 +583,18 @@ edited down to 0 is not printed), else `quantity`.
 4. The order cannot be built: 200 and NEEDS ATTENTION. Causes: SKU not in
    the catalogue, mapping incomplete (the reason lists each missing
    field), a relative path without `CLOUDPRINTER_FILES_BASE`, no address
-   or name, or no phone (`CLOUDPRINTER_FALLBACK_PHONE` covers orders
-   without one).
+   or name, no phone (`CLOUDPRINTER_FALLBACK_PHONE` covers orders
+   without one), or a destination outside the 27 countries of
+   `PUZZLE_SHIPPING_FEES` ("Destination US is not a country the puzzle is
+   sold to."; the shipping profile is the usual guard, but a draft order
+   made in the admin or an order edit bypasses it).
 5. `orders/info` with reference `shopify-<order id>`:
    - 204, 404 or 410: no such order yet, go on;
+   - 200 with a body that is not this order (not a plain object whose
+     `reference` is `shopify-<order id>` and that has a `state` or
+     `state_code`; `cloudprinterOrderInfoRecognised`): 200 and NEEDS
+     ATTENTION "answered a body this code does not recognise" (field names
+     only), nothing sent; check the dashboard, then place it by hand;
    - found, live state: 200 "already placed", nothing sent;
    - found, state cancelled, failed or sandbox (state 500 or 501, or a
      state code naming cancel/fail/error/reject/sandbox): 200 and NEEDS
@@ -586,15 +604,24 @@ edited down to 0 is not printed), else `quantity`.
    - 429, 5xx, network error, timeout: 502, Shopify retries.
 6. `orders/add`: 201 → "→ Cloudprinter placed". 401/403 → 200, NEEDS
    ATTENTION, key refused (no retry can cure it, and a webhook that fails
-   for good would take Prodigi lines with it). Any other 4xx → 200, NEEDS
-   ATTENTION "rejected" (only status and field names are logged, never
-   values). 429, 5xx, network error, the shared 4 s deadline → 502;
+   for good would take Prodigi lines with it). Any other 4xx: the order is
+   looked up once more (same deadline), because a refused add may be a
+   duplicate reference (two deliveries raced, or the first lookup lagged).
+   Found and live → 200 "already placed" ("found after a rejected add");
+   found but dead → the dead-state NEEDS ATTENTION; not found, not
+   recognised or the lookup failed → 200, NEEDS ATTENTION "Cloudprinter
+   rejected order shopify-<id>: …; check the dashboard for shopify-<id>
+   before placing it by hand" (only status and field names are logged,
+   never values). 429, 5xx, network error, the shared 4 s deadline → 502;
    Shopify retries.
 
 The puzzle NEEDS ATTENTION lines read
 `orders/paid NEEDS ATTENTION order <id> (<name>): Cloudprinter puzzle: …`.
-`scripts/sky-replay-order.mjs` does not replay them: place such an order by
-hand in the Cloudprinter dashboard with reference `shopify-<order id>`.
+`scripts/sky-replay-order.mjs` does not replay them. **Before placing any
+puzzle order by hand, search the Cloudprinter dashboard for the reference
+`shopify-<order id>`**: if it is there (and not cancelled), it is placed
+already, and a second one would print the puzzle twice. Only if it is not
+there, place it by hand with that reference.
 
 **Shipping level.** Every item ships `cp_ground` (tracked,
 `PUZZLE_SHIPPING_LEVEL`). Cloudprinter serves a level it lacks for a
@@ -607,7 +634,10 @@ table; the quotes show which countries lack ground.
 1. In the Cloudprinter dashboard, set the key's "CloudCore API Interface"
    to **Sandbox**. Sandbox or live is the key's mode, not a URL.
 2. Put that key (and `CLOUDPRINTER_FILES_BASE`) in
-   `.env.cloudprinter.local` (git-ignored) on the operator's PC.
+   `.env.cloudprinter.local` (git-ignored) on the operator's PC. For the
+   key that file always wins: a `CLOUDPRINTER_API_KEY` in the shell is
+   never used, and one that differs from the file's stops `--run` before
+   any request (the message names the two sources, never the values).
 3. `node scripts/cloudprinter-sandbox-order.mjs [--sku CM-MM-01-PUZZLE1000] [--mapping <file>]`
    prints, loudly, that the interface must be Sandbox, and the order it
    would send (key and file-URL access keys redacted). It builds the order
@@ -615,8 +645,11 @@ table; the quotes show which countries lack ground.
    fixture order (made-up recipient, reference `sandbox-<time>`);
    `--mapping` lays a mapping file over the catalogue in memory only.
 4. Add `--run`: it posts `orders/add` and reads the order back with
-   `orders/info`. Check the order in the dashboard, then record the
-   statuses and states seen here.
+   `orders/info`. A state other than 501 (the sandbox state), or no state,
+   prints a loud warning that this was NOT a sandbox order, that it will be
+   printed, shipped and charged, and that it must be cancelled in the
+   dashboard now; the script then exits with code 3. Check the order in
+   the dashboard, then record the statuses and states seen here.
 5. Switch the interface to Live (a live key), put it in Oxygen.
 
 **Not yet seen from the live API** (the first sandbox run confirms or
@@ -651,7 +684,8 @@ after accepting the order and checks the MD5. A mapping's path is either a
 full https URL or a path joined to `CLOUDPRINTER_FILES_BASE` (which may
 carry an access key in its query, as Cloudprinter recommends; it stays in
 Oxygen). Cloudprinter downloads from 52.214.176.230, 46.51.157.175 and
-54.216.74.45. A changed file needs a new md5 and a new `mapped` run.
+54.216.74.45. A changed file needs a new `mapped` run with its local copy
+in `--print-dir` (the step computes the new md5).
 
 **Environment** (Oxygen, production): `CLOUDPRINTER_API_KEY` (the Live
 key), `CLOUDPRINTER_FILES_BASE`, `CLOUDPRINTER_FALLBACK_PHONE`. There is no
@@ -674,6 +708,9 @@ prices: keep it out of the repo.
 Test: `scripts/cloudprinterPuzzle.node-test.mjs` (the six real SKUs refused
 as shipped and complete once mapped, the box decision, the gate equals the
 webhook, the 27-country fee gate, payloads, test orders, the status table,
-idempotency and dead states, mixed carts, the unexpected-error guard, the
-deadline, the dry quotes and sandbox scripts). Not tested against
+idempotency and dead states, unrecognised lookup bodies, the second lookup
+after a rejected add, non-EU destinations, mixed carts, the
+unexpected-error guard, the deadline, the dry quotes and sandbox scripts,
+the sandbox script's key and state decisions). `scripts/artPuzzles.node-test.mjs`
+covers the print PDF check of `mapped`. Not tested against
 Cloudprinter: no key exists on this PC.

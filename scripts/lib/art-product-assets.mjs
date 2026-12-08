@@ -12,8 +12,9 @@
 
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync, readFileSync} from 'node:fs';
+import {existsSync, readFileSync, statSync} from 'node:fs';
 import path from 'node:path';
+import {PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream} from 'pdf-lib';
 import sharp from 'sharp';
 import {caseMasks, renderPreview} from '../generate-tough-case-assets.mjs';
 import {REPO_ROOT} from './product-pipeline.mjs';
@@ -29,6 +30,86 @@ const POSTCARD_STAMP = '#b7aea0';
 
 export const sha256 = (buffer) =>
   createHash('sha256').update(buffer).digest('hex');
+
+export const md5 = (buffer) => createHash('md5').update(buffer).digest('hex');
+
+/** Decoded pixels, without any ICC conversion (the PDF's JPEG has no profile). */
+async function rawPixels(buffer) {
+  const {data, info} = await sharp(buffer, {ignoreIcc: true})
+    .raw()
+    .toBuffer({resolveWithObject: true});
+  return {channels: info.channels, data, height: info.height, width: info.width};
+}
+
+/**
+ * Checks a local copy of a Cloudprinter print PDF against the prepared file
+ * the owner approved: the PDF must be one page holding exactly one image,
+ * stored as a JPEG (/DCTDecode, the stream bytes are the JPEG), whose decoded
+ * pixels are those of the prepared file (same size, identical bytes). Pixels
+ * are compared, never file bytes: the prepared file carries an ICC profile
+ * marker the PDF's JPEG does not. Answers the PDF's md5 and the prepared
+ * file's sha256, or a one-line problem.
+ */
+export async function checkCloudprinterPrintPdf({pdfPath, preparedPath}) {
+  const isFile = (file) => existsSync(file) && statSync(file).isFile();
+  if (!isFile(pdfPath)) return {problem: `no local print PDF at ${pdfPath}`};
+  if (!isFile(preparedPath))
+    return {problem: `no prepared file at ${preparedPath}`};
+  const pdfBytes = readFileSync(pdfPath);
+  const prepared = readFileSync(preparedPath);
+  let doc;
+  try {
+    doc = await PDFDocument.load(pdfBytes, {updateMetadata: false});
+  } catch (error) {
+    return {problem: `${path.basename(pdfPath)} is not a readable PDF (${error.message})`};
+  }
+  const pages = doc.getPages();
+  if (pages.length !== 1)
+    return {problem: `${path.basename(pdfPath)} has ${pages.length} pages, not 1`};
+  const resources = pages[0].node.Resources();
+  const xObjects = resources?.lookupMaybe(PDFName.of('XObject'), PDFDict);
+  const images = [];
+  let others = 0;
+  for (const [, ref] of xObjects?.entries() ?? []) {
+    const stream = doc.context.lookup(ref);
+    const subtype = stream?.dict?.get(PDFName.of('Subtype'));
+    if (subtype === PDFName.of('Image')) images.push(stream);
+    else others += 1;
+  }
+  if (images.length !== 1 || others)
+    return {
+      problem: `${path.basename(pdfPath)}'s page holds ${images.length} image(s)${others ? ` and ${others} other XObject(s)` : ''}, not exactly one image`,
+    };
+  const [image] = images;
+  let filter = image.dict.lookup(PDFName.of('Filter'));
+  if (filter instanceof PDFArray && filter.size() === 1) filter = filter.lookup(0);
+  if (filter !== PDFName.of('DCTDecode') || !(image instanceof PDFRawStream))
+    return {
+      problem: `${path.basename(pdfPath)}'s image is not stored as a plain JPEG (/DCTDecode); its filter is ${filter ?? 'none'}`,
+    };
+  let fromPdf;
+  let fromPrepared;
+  try {
+    fromPdf = await rawPixels(Buffer.from(image.contents));
+  } catch (error) {
+    return {problem: `${path.basename(pdfPath)}'s JPEG cannot be decoded (${error.message})`};
+  }
+  try {
+    fromPrepared = await rawPixels(prepared);
+  } catch (error) {
+    return {problem: `the prepared file ${path.basename(preparedPath)} cannot be decoded (${error.message})`};
+  }
+  const size = (pixels) => `${pixels.width}×${pixels.height}×${pixels.channels}`;
+  if (size(fromPdf) !== size(fromPrepared))
+    return {
+      problem: `${path.basename(pdfPath)}'s image is ${size(fromPdf)}, the prepared file ${path.basename(preparedPath)} is ${size(fromPrepared)}`,
+    };
+  if (!fromPdf.data.equals(fromPrepared.data))
+    return {
+      problem: `${path.basename(pdfPath)}'s image is not the prepared file ${path.basename(preparedPath)} (the pixels differ)`,
+    };
+  return {md5: md5(pdfBytes), preparedSha256: sha256(prepared)};
+}
 
 /** The approved crop, cut from the original once (no intermediate). */
 function cropped(plan) {

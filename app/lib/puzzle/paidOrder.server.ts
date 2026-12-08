@@ -14,6 +14,7 @@ import {
   CLOUDPRINTER_TIMEOUT_STATUS,
   CloudprinterNotConfiguredError,
   CloudprinterRequestError,
+  cloudprinterOrderInfoRecognised,
   createCloudprinterClient,
   summarizeCloudprinterError,
   type CloudprinterOrderInfo,
@@ -194,26 +195,23 @@ async function puzzlePart(
   });
 
   // 1. Is it placed already? (204/404/410 = no such order yet.)
-  let existing: CloudprinterOrderInfo | null;
+  let existing: unknown;
   try {
     existing = await client.orderInfo(reference);
   } catch (error) {
     return failure(error, 'lookup');
   }
   if (existing) {
-    const state = existing.state_code ?? existing.state ?? '?';
-    if (cloudprinterOrderDead(existing)) {
+    if (!cloudprinterOrderInfoRecognised(existing, reference)) {
+      // A 200 body that is not this order is no proof it was placed.
       needsAttention(
         log,
         order,
-        `Cloudprinter already has ${reference} but in state ${state} (cancelled, failed or sandbox): it will not be printed; not sent again, place it by hand`,
+        `not sent, the order lookup of ${reference} answered a body this code does not recognise (${summarizeCloudprinterError(200, existing)}); check the dashboard, then place it by hand (${attempt})`,
       );
       return {status: 200, body: 'Needs attention'};
     }
-    log.warn(
-      `orders/paid: ${order.name} → Cloudprinter already has ${reference} (state ${state}); not sent again`,
-    );
-    return {status: 200, body: 'Cloudprinter: already placed'};
+    return foundOrder(existing, '');
   }
 
   // 2. Place it.
@@ -224,7 +222,58 @@ async function puzzlePart(
     );
     return {status: 200, body: 'Cloudprinter: placed'};
   } catch (error) {
+    if (
+      error instanceof CloudprinterRequestError &&
+      error.status >= 400 &&
+      error.status < 500 &&
+      !retryableStatus(error.status) &&
+      !CLOUDPRINTER_KEY_REFUSED.has(error.status)
+    ) {
+      return rejectedAdd(error);
+    }
     return failure(error, 'add');
+  }
+
+  /** An order Cloudprinter already has: live = done, dead = by hand. */
+  function foundOrder(info: CloudprinterOrderInfo, when: string): PuzzleAnswer {
+    const state = info.state_code ?? info.state ?? '?';
+    if (cloudprinterOrderDead(info)) {
+      needsAttention(
+        log,
+        order,
+        `Cloudprinter already has ${reference}${when} but in state ${state} (cancelled, failed or sandbox): it will not be printed; not sent again, place it by hand`,
+      );
+      return {status: 200, body: 'Needs attention'};
+    }
+    log.warn(
+      `orders/paid: ${order.name} → Cloudprinter already has ${reference}${when} (state ${state}); not sent again`,
+    );
+    return {status: 200, body: 'Cloudprinter: already placed'};
+  }
+
+  /**
+   * A refused add may be a duplicate reference (two deliveries raced, or the
+   * first lookup lagged): look once more before anyone places it by hand.
+   */
+  async function rejectedAdd(
+    error: CloudprinterRequestError,
+  ): Promise<PuzzleAnswer> {
+    const detail = summarizeCloudprinterError(error.status, error.body);
+    let again: unknown = null;
+    try {
+      again = await client.orderInfo(reference);
+    } catch {
+      again = null;
+    }
+    if (cloudprinterOrderInfoRecognised(again, reference)) {
+      return foundOrder(again, ' (found after a rejected add)');
+    }
+    needsAttention(
+      log,
+      order,
+      `Cloudprinter rejected order ${reference}: ${detail}; check the dashboard for ${reference} before placing it by hand`,
+    );
+    return {status: 200, body: 'Needs attention'};
   }
 
   function failure(error: unknown, step: 'lookup' | 'add'): PuzzleAnswer {
@@ -254,7 +303,7 @@ async function puzzlePart(
           order,
           step === 'lookup'
             ? `not sent, the order lookup of ${reference} failed (${detail}); check the dashboard, then place it by hand (${attempt})`
-            : `Cloudprinter rejected order ${reference}: ${detail}`,
+            : `Cloudprinter rejected order ${reference}: ${detail}; check the dashboard for ${reference} before placing it by hand`,
         );
         return {status: 200, body: 'Needs attention'};
       }

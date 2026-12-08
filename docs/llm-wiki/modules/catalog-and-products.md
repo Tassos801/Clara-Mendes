@@ -973,9 +973,16 @@ no Shopify ids, no approved price, `released: false`. Handles
   `-PUZZLE1000` routes a paid line to Cloudprinter; the webhook then finds
   the variant by its full SKU in the catalogue, the single source of the
   product reference, the options and the print file.
-- **Mapping.** `mapped <collection> --family puzzle --cloudprinter <file>`
+- **Mapping.** `mapped <collection> --family puzzle --cloudprinter <file> --print-dir <dir>`
   (dry; `--apply` writes) records `cloudprinterProduct`, `printFile`
-  `{path, md5}` and `boxFile` (`{path, md5}` or `"none-needed"`). A
+  `{path, md5}` and `boxFile` (`{path, md5}` or `"none-needed"`). Each
+  print PDF's local copy (`<dir>/<basename of printFile.path>`) is checked
+  first (`checkCloudprinterPrintPdf` in
+  `scripts/lib/art-product-assets.mjs`, injected as `helpers.checkPrintPdf`):
+  one page, exactly one `/DCTDecode` image whose decoded pixels equal the
+  prepared file's; the md5 recorded is the one computed from the PDF. Any
+  failure, or no `--print-dir`, refuses the whole run; `verified: true`
+  means the PDF was compared with the file `assetSha256` names. A
   mapping is current only when `cloudprinterMappingIssues`
   (`app/lib/puzzle/cloudprinterMapping.ts`) finds nothing: the same check
   the `orders/paid` webhook makes before it sends, so a released puzzle

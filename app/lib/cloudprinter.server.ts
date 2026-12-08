@@ -173,6 +173,27 @@ export function summarizeCloudprinterError(status: number, body: unknown) {
  */
 export const CLOUDPRINTER_ORDER_NOT_FOUND = new Set([204, 404, 410]);
 
+/**
+ * Whether an `orders/info` answer is an order this code recognises: a plain
+ * object whose `reference` is the one asked for and that has a state. Any
+ * other 200 body (`{}`, an error object, an array) is not proof that the
+ * order was placed.
+ */
+export function cloudprinterOrderInfoRecognised(
+  info: unknown,
+  reference: string,
+): info is CloudprinterOrderInfo {
+  if (!info || typeof info !== 'object' || Array.isArray(info)) return false;
+  const record = info as Record<string, unknown>;
+  const text = (value: unknown) =>
+    typeof value === 'string' || typeof value === 'number'
+      ? String(value).trim()
+      : '';
+  const asked = String(reference).trim();
+  if (!asked || text(record.reference) !== asked) return false;
+  return text(record.state) !== '' || text(record.state_code) !== '';
+}
+
 export function createCloudprinterClient(
   env: {CLOUDPRINTER_API_KEY?: string},
   {

@@ -15205,19 +15205,19 @@
       ],
       "assets": {
         "box": null,
-        "ppi": 362.5,
-        "preparedAt": "2026-12-08T11:00:40.055Z",
+        "ppi": 362.6,
+        "preparedAt": "2026-12-08T13:04:36.325Z",
         "preview": {
           "height": 2000,
           "path": "museum-masterpieces/puzzle/web/wheatstacks-snow-effect-morning-jigsaw-puzzle.webp",
-          "sha256": "d6f447c1717194551bbc0db02bd06eec02b987794e725b0ea595d7a8459400f5",
+          "sha256": "b622cdfb31d05c9bf353fe6af7c7ecd10b343503465accab9acad2a73d1c85db",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
           "path": "museum/seven-products-mm/products/getty-95.PA.63/getty-95.PA.63-puzzle-1000.jpg",
-          "sha256": "7df235251d5ff17beff03f73d64bea38f0f3cacc84663156847ba36a4114c6e5",
+          "sha256": "9f8715c510670d29f4a9998b67f1403c7ac976ac403b3726bc1cd71863029be3",
           "width": 8150
         },
         "files": {
@@ -15225,9 +15225,9 @@
             "dpi": 300,
             "height": 5787,
             "path": "museum/seven-products-mm/products/getty-95.PA.63/getty-95.PA.63-puzzle-1000.jpg",
-            "ppi": 362.5,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: full height; the whole cut is taken from the right so the signature (lower left) keeps its \"C\". CHANGED from the crop sheet (centred).","map_mode":"none (no AI)","fit":"cover","canvas":[9849,6994],"block_positions":[[0,0]],"crop_box":[0,0,9849,6994],"crop_box_original":[0,0,9849,6994],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"wheatstacks-snow-effect-morning","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.29}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-95.PA.63/puzzle.png","masterSha256":"961aff6eb05e58004c8d887c4d78e76c5f0ff045c48207123d9d62b907e11782","rotated90":false},
-            "sha256": "7df235251d5ff17beff03f73d64bea38f0f3cacc84663156847ba36a4114c6e5",
+            "ppi": 362.6,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the ratio of the page less its bottom bleed, resampled (Lanczos-3 downsample to 300 ppi; the painting fills the top 5728 of 5787 rows (its bottom edge on the cut line) and the 59 rows of bottom bleed mirror the 59 rows above them). Crop: full height, with the painting's own bottom edge ON the cut line: Monet's signature (lower left) runs to the edge of the canvas, and a cut 5 mm higher went through the bottoms of its letters. The 5 mm bottom bleed, which the die cuts away, mirrors the last 5 mm of the painting (the only mirrored pixels; none inside the cut). The whole width cut is taken from the right so the signature keeps its \"C\". CHANGED from the crop sheet (centred).","map_mode":"none (no AI)","fit":"cover","canvas":[9951,6994],"block_positions":[[0,0]],"crop_box":[0,0,9951,6994],"crop_box_original":[0,0,9951,6994],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"wheatstacks-snow-effect-morning","built":"2026-12-08T13:02:49+00:00","file_vs_crop_mean":0.29,"edge_on_cut":{"side":"bottom","bleed_px":59,"art_px":[8150,5728],"bleed_vs_mirror_mean":0.11}}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products-mm/masters/getty-95.PA.63/puzzle.png","masterSha256":"ae220e1a34070548dc2fb46ac781f64d9aef2a4de007faff9bfa807b11e4cff1","rotated90":false},
+            "sha256": "9f8715c510670d29f4a9998b67f1403c7ac976ac403b3726bc1cd71863029be3",
             "width": 8150
           }
         },

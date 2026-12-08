@@ -365,7 +365,17 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        `puzzle_680x480_mm_1000_pieces`) and an AI-fill log entry
        (`block_identical: true`) in the collection's `suppliedFiles` folder,
        as for every supplied family. The fulfilment work turns this file
-       into the PDF/X-4 Cloudprinter prints. Whether the box needs its own
+       into the PDF/X-4 Cloudprinter prints. The file is a crop of the
+       museum original, resampled: nothing is drawn or filled. One
+       exception, for a work whose own edge carries something a cut 5 mm
+       inside it would damage (Wheatstacks: Monet's signature runs to the
+       bottom edge of the canvas): the painting's edge lies ON the cut
+       line and the 5 mm of bleed beyond it, which the die cuts away,
+       mirrors the last 5 mm. No mirrored pixel lies inside the cut. The
+       build log names it (`edge_on_cut`), the installer then compares the
+       crop with the rows that hold the painting and the bleed rows with
+       their mirror, and the file's log in the catalogue says so in its
+       `note`. Whether the box needs its own
        file is not confirmed. The preview shows the file less its bleed,
        flat on linen. The row, its log and the file are written by
        `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
@@ -418,17 +428,27 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        file outside the repo (format in `cloudprinterMappingPlan`,
        `scripts/lib/art-product-pipeline.mjs`): per product (handle or
        SKU) `printFile` = `{path, md5}` (path under
-       `CLOUDPRINTER_FILES_BASE` or a full https URL; md5 32 lower-case
-       hex) and the box decision `boxFile` (`"none-needed"` or
-       `{path, md5}`; per product or once for all). Then
-       `npm run product -- mapped <collection> --family puzzle --cloudprinter <file>`
-       prints what it would record; add `--apply` to write
-       `data/art-product-catalog.json`. It refuses everything if any
-       mapping fails the `orders/paid` webhook's own check
+       `CLOUDPRINTER_FILES_BASE` or a full https URL; the md5 may be left
+       out) and the box decision `boxFile` (`"none-needed"` or
+       `{path, md5}`; per product or once for all). Put a local copy of
+       every uploaded print PDF in one folder, named as the basename of its
+       `printFile.path`. Then
+       `npm run product -- mapped <collection> --family puzzle --cloudprinter <file> --print-dir <folder>`
+       opens each local PDF, requires one page holding exactly one JPEG
+       image, and compares its decoded pixels with the product's prepared
+       file (identical size and pixels); it computes the PDF's md5 itself
+       (a different md5 in the mapping file is refused) and prints what it
+       would record; add `--apply` to write
+       `data/art-product-catalog.json`. It refuses everything if any PDF
+       fails a check (one line per product), if `--print-dir` is missing,
+       or if any mapping fails the `orders/paid` webhook's own check
        (`cloudprinterMappingIssues`), and a box file is refused while
        `CLOUDPRINTER_BOX_FILE_TYPE` is unset. The webhook finds a paid line
        by its SKU in the catalogue and sends exactly that mapping. In
        Shopify, the Prodigi fulfil switch stays off on every puzzle.
+       Before placing any puzzle order by hand (after a NEEDS ATTENTION
+       line), search the Cloudprinter dashboard for its reference
+       `shopify-<order id>` first: if it is there, it is placed already.
      - **Release gates (no sample order: the first paid order is the first
        print).** Do not release a puzzle until every one is done and
        recorded:
@@ -444,8 +464,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           `CLOUDPRINTER_FILES_BASE` and `CLOUDPRINTER_FALLBACK_PHONE`; the
           sandbox order check passed first
           (`docs/llm-wiki/modules/fulfillment.md`).
-       4. Print files uploaded, md5s recorded with
-          `mapped --cloudprinter <file> --apply`.
+       4. Print files uploaded, each local copy compared with its prepared
+          file and its md5 recorded with
+          `mapped --cloudprinter <file> --print-dir <folder> --apply`.
        5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
           2026-12-08) held by the puzzles' Shopify shipping profile, the
           read recorded as `families.puzzle.shippingProfile` (checked by
@@ -459,9 +480,12 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           flag makes release need `families.puzzle.detailApprovals[<artwork
           id>]` `{at, by, note, sha256}` naming the sha256 of the current
           file, as the socks' details do; a rebuilt file needs a new one.
-          Approve only final files: the Wheatstacks crop may still be
-          rebuilt (its cut goes through the bottoms of the signature's
-          letters).
+          Approve only final files. Wheatstacks was rebuilt on 8 Dec
+          2026 (its cut went through the bottoms of the signature's
+          letters; the painting's bottom edge is now on the cut line), so
+          its approval must name the new file. A print PDF over the
+          host's size limit has to be re-encoded, which changes the file
+          and its sha256: settle that before the approvals.
        8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
           ppi, below the family's 150 floor, and there is no sample to
           judge it. It is not releasable without the owner's recorded

@@ -1237,6 +1237,27 @@ export function parseFamilyMappings(collection, family, pairs) {
   });
 }
 
+/** The product a mapping file's key names, by handle or by variant SKU. */
+export function mappingFileProduct(products, key) {
+  const wanted = key.trim().toUpperCase();
+  return products.find(
+    (entry) =>
+      entry.handle.toUpperCase() === wanted ||
+      entry.variants.some((variant) => variant.sku.toUpperCase() === wanted),
+  );
+}
+
+/**
+ * The local copy of a print PDF: `<print dir>/<basename of its path>` (a
+ * full https URL's query and fragment are dropped).
+ */
+export function localPrintPdfName(printFilePath) {
+  return String(printFilePath ?? '')
+    .split(/[?#]/)[0]
+    .split('/')
+    .pop();
+}
+
 /**
  * The Cloudprinter mappings a local mapping file asks for, checked before
  * anything is written. The file (kept outside the repo, e.g. in the launch
@@ -1257,8 +1278,21 @@ export function parseFamilyMappings(collection, family, pairs) {
  * mapping must pass cloudprinterMappingIssues (the release gate and the
  * webhook's own check); with any problem nothing is recorded. Products of
  * the selection the file does not name are left as they are.
+ *
+ * `printChecks` holds, per product handle, what the step found when it
+ * compared the local copy of the print PDF with the prepared file
+ * (checkCloudprinterPrintPdf): the PDF's own md5 and the sha256 of the
+ * prepared file it holds, or the problem it found. A print file without a
+ * passed check is refused; the
+ * md5 recorded is the computed one (the mapping file's md5, when given, must
+ * equal it). So `verified: true` means "this PDF was compared with the file
+ * assetSha256 names".
  */
-export function cloudprinterMappingPlan(products, input, {today}) {
+export function cloudprinterMappingPlan(
+  products,
+  input,
+  {today, printChecks = {}},
+) {
   const problems = [];
   const entries = [];
   if (!input || typeof input !== 'object' || Array.isArray(input))
@@ -1267,12 +1301,7 @@ export function cloudprinterMappingPlan(products, input, {today}) {
   if (!named || typeof named !== 'object' || Array.isArray(named))
     return {entries, problems: ['the mapping file has no "products" object']};
   for (const [key, value] of Object.entries(named)) {
-    const wanted = key.trim().toUpperCase();
-    const product = products.find(
-      (entry) =>
-        entry.handle.toUpperCase() === wanted ||
-        entry.variants.some((variant) => variant.sku.toUpperCase() === wanted),
-    );
+    const product = mappingFileProduct(products, key);
     if (!product) {
       problems.push(`${key}: not a selected Cloudprinter product`);
       continue;
@@ -1291,6 +1320,25 @@ export function cloudprinterMappingPlan(products, input, {today}) {
         ? {md5: file.md5, path: file.path}
         : file;
     const boxFile = ref(value?.boxFile ?? input.boxFile);
+    let printFile = value?.printFile === undefined ? undefined : ref(value.printFile);
+    const checked = Object.hasOwn(printChecks, product.handle)
+      ? printChecks[product.handle]
+      : undefined;
+    if (printFile && typeof printFile === 'object') {
+      if (checked?.problem) {
+        problems.push(`${product.handle}: ${checked.problem}`);
+      } else if (!checked?.md5) {
+        problems.push(
+          `${product.handle}: the print PDF was not compared with the prepared file (pass --print-dir <dir> holding a local copy of it)`,
+        );
+      } else {
+        if (printFile.md5 !== undefined && printFile.md5 !== checked.md5)
+          problems.push(
+            `${product.handle}: the mapping file's md5 ${printFile.md5} is not the local PDF's md5 ${checked.md5}`,
+          );
+        printFile = {md5: checked.md5, path: printFile.path};
+      }
+    }
     const mappings = {};
     for (const variant of product.variants) {
       const file = variantFile(product, variant);
@@ -1298,14 +1346,16 @@ export function cloudprinterMappingPlan(products, input, {today}) {
         assetSha256: file?.sha256,
         ...(boxFile === undefined ? {} : {boxFile}),
         cloudprinterProduct: variant.providerSku,
-        ...(value?.printFile === undefined
-          ? {}
-          : {printFile: ref(value.printFile)}),
+        ...(printFile === undefined ? {} : {printFile}),
         verified: true,
         verifiedAt: today,
       };
       if (!file?.sha256)
         problems.push(`${product.handle}: no prepared file to map`);
+      else if (checked?.md5 && checked.preparedSha256 !== file.sha256)
+        problems.push(
+          `${product.handle} (${variant.sku}): the print PDF was compared with a file other than the prepared one (sha256 ${file.sha256})`,
+        );
       problems.push(
         ...cloudprinterMappingIssues({...variant, mapping}).map(
           (issue) => `${product.handle} (${variant.sku}): ${issue}`,

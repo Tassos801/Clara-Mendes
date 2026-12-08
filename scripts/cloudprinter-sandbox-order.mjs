@@ -16,6 +16,14 @@
 // file URLs redacted) and exits. --run needs CLOUDPRINTER_API_KEY in
 // .env.cloudprinter.local (in --env-dir or the cwd); CLOUDPRINTER_FILES_BASE
 // is read from there too when the mapping's file paths are relative.
+// For the key the file always wins: a CLOUDPRINTER_API_KEY in the shell is
+// never used, and one that differs from the file's stops --run before any
+// request (the message names the two sources, never the values).
+//
+// After --run the order is read back: a state other than 501 (Cloudprinter's
+// sandbox state), or no state at all, prints a loud warning that this was
+// NOT a sandbox order, that it will be printed and charged, and that it must
+// be cancelled in the dashboard now; the script then exits with code 3.
 //
 //   node scripts/cloudprinter-sandbox-order.mjs [--sku CM-MM-01-PUZZLE1000]
 //     [--mapping <mapping.json>] [--country DE] [--env-dir <dir>] [--run]
@@ -40,6 +48,11 @@ import {
 } from '../app/lib/cloudprinter.server.ts';
 import {buildCloudprinterOrderFromShopify} from '../app/lib/puzzle/fulfilment.ts';
 import {SUPPORT_EMAIL} from '../app/lib/storefrontBasics.ts';
+import {
+  SANDBOX_KEY_FILE,
+  sandboxApiKey,
+  sandboxOrderVerdict,
+} from './lib/cloudprinter-sandbox.mjs';
 import {loadLocalEnv} from './lib/env.mjs';
 
 const {values: args} = parseArgs({
@@ -64,10 +77,11 @@ const BANNER = [
 ].join('\n');
 console.log(BANNER);
 
-const env = {
-  ...loadLocalEnv('.env.cloudprinter.local', args['env-dir'] ?? process.cwd()),
-  ...process.env,
-};
+const fileEnv = loadLocalEnv(
+  SANDBOX_KEY_FILE,
+  args['env-dir'] ?? process.cwd(),
+);
+const env = {...fileEnv, ...process.env};
 
 /** The catalogue, with the mapping file laid over it in memory. */
 function catalogWithMapping(file) {
@@ -144,33 +158,49 @@ if (!args.run) {
   process.exit(0);
 }
 
-if (!env.CLOUDPRINTER_API_KEY) {
-  console.error(
-    'CLOUDPRINTER_API_KEY is not set. Put the SANDBOX key in .env.cloudprinter.local (git-ignored).',
-  );
+// The key file wins over the shell; a different shell key stops here.
+const apiKey = sandboxApiKey({fileEnv, shellEnv: process.env});
+if (apiKey.error) {
+  console.error(apiKey.error);
   process.exit(2);
 }
 
-const client = createCloudprinterClient(env, {timeoutMs: 20_000});
-console.log(
-  `Sending ${order.reference} to ${CLOUDPRINTER_API_BASE}/orders/add …`,
+const client = createCloudprinterClient(
+  {CLOUDPRINTER_API_KEY: apiKey.key},
+  {timeoutMs: 20_000},
 );
+console.log(
+  `Sending ${order.reference} to ${CLOUDPRINTER_API_BASE}/orders/add (key from ${apiKey.source}) …`,
+);
+let placed;
 try {
-  const placed = await client.addOrder(order);
-  console.log(`orders/add answered: ${JSON.stringify(placed)}`);
-  const info = await client.orderInfo(order.reference);
-  console.log(
-    info
-      ? `orders/info: state ${info.state} (${info.state_code}), ${info.items?.length ?? 0} item(s)`
-      : 'orders/info: not found yet',
-  );
-  console.log(
-    'Check the order in the dashboard: it must be marked as a sandbox order. Record the statuses seen in docs/llm-wiki/modules/fulfillment.md.',
-  );
+  placed = await client.addOrder(order);
 } catch (error) {
   console.error(
     `Failed: ${error.message}${error.status ? ` (status ${error.status})` : ''}`,
   );
   process.exit(1);
 }
+console.log(`orders/add answered: ${JSON.stringify(placed)}`);
+let info = null;
+try {
+  info = await client.orderInfo(order.reference);
+  console.log(
+    info
+      ? `orders/info: state ${info.state} (${info.state_code}), ${info.items?.length ?? 0} item(s)`
+      : 'orders/info: not found yet',
+  );
+} catch (error) {
+  console.error(
+    `orders/info failed: ${error.message}${error.status ? ` (status ${error.status})` : ''}`,
+  );
+}
+const verdict = sandboxOrderVerdict(info, order.reference);
+if (!verdict.sandbox) {
+  console.error(verdict.warning);
+  process.exit(verdict.exitCode);
+}
+console.log(
+  'Sandbox order confirmed (state 501). Check it in the dashboard too, and record the statuses seen in docs/llm-wiki/modules/fulfillment.md.',
+);
 /* eslint-enable no-console */

@@ -1,5 +1,9 @@
 import assert from 'node:assert/strict';
+import {mkdtempSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import test from 'node:test';
+import {PDFDocument} from 'pdf-lib';
 import sharp from 'sharp';
 import * as family from '../app/lib/artProductCatalog.ts';
 import {shopProductTypes} from '../app/lib/catalogFilters.ts';
@@ -29,7 +33,11 @@ import {
   fulfilmentWindows,
   SHIPPING_COUNTRY_CODES,
 } from '../app/lib/storefrontBasics.ts';
-import {renderSuppliedPreview} from './lib/art-product-assets.mjs';
+import {
+  checkCloudprinterPrintPdf,
+  md5 as md5Of,
+  renderSuppliedPreview,
+} from './lib/art-product-assets.mjs';
 import {createFamilySteps} from './lib/art-product-steps.mjs';
 import {
   buildFamilyProductInput,
@@ -173,7 +181,7 @@ test('six works are in the data: priced, prepared, staged as Drafts, not on sale
   const PREPARED = {
     [WAVE_HANDLE]: 132.1,
     'irises-jigsaw-puzzle': 332.1,
-    'wheatstacks-snow-effect-morning-jigsaw-puzzle': 362.5,
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle': 362.6, // file rebuilt 2026-12-08 (edge on the cut line)
     'strawberry-thief-jigsaw-puzzle': 434.1,
     'the-night-cafe-jigsaw-puzzle': 272.7,
     'roses-in-a-vase-jigsaw-puzzle': 536.6,
@@ -789,7 +797,10 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
   };
   const [variant] = product.variants;
   const today = '2026-12-08';
-  const plan = (input) => cloudprinterMappingPlan([product], input, {today});
+  // The step's comparison of the local PDF with the prepared file passed.
+  const printChecks = {[WAVE_HANDLE]: {md5: MD5, preparedSha256: 'a'.repeat(64)}};
+  const plan = (input) =>
+    cloudprinterMappingPlan([product], input, {printChecks, today});
 
   // The mapping file: print file path + md5 per product, the box decision.
   const good = plan({
@@ -826,7 +837,7 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
     plan({products: {[WAVE_HANDLE]: {printFile: {md5: 'x', path: 'a.pdf'}}}})
       .problems,
     [
-      `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): print file md5 must be 32 lower-case hex characters`,
+      `${WAVE_HANDLE}: the mapping file's md5 x is not the local PDF's md5 ${MD5}`,
       `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): no box decision (boxFile)`,
     ],
   );
@@ -947,4 +958,210 @@ test('the Great Wave is below the puzzle ppi floor: no release without the owner
     [],
   );
   assert.ok(!family.familyReleaseIssues(product, {catalog}).includes(PPI_ISSUE));
+});
+
+/* ---------- the mapping step checks each print PDF itself ---------- */
+
+/** A JPEG's bytes without its APP2 (ICC profile) segments; the scan is untouched. */
+function withoutIcc(jpeg) {
+  const parts = [jpeg.subarray(0, 2)];
+  let at = 2;
+  while (at < jpeg.length && jpeg[at] === 0xff && jpeg[at + 1] !== 0xda) {
+    const length = jpeg.readUInt16BE(at + 2);
+    if (jpeg[at + 1] !== 0xe2) parts.push(jpeg.subarray(at, at + 2 + length));
+    at += 2 + length;
+  }
+  parts.push(jpeg.subarray(at));
+  return Buffer.concat(parts);
+}
+
+/** A small prepared JPEG with an ICC profile, as `prepare` writes them. */
+async function preparedJpeg(colour = {r: 200, g: 40, b: 90}) {
+  const width = 24;
+  const height = 16;
+  const pixels = Buffer.alloc(width * height * 3);
+  for (let i = 0; i < width * height; i += 1) {
+    pixels[i * 3] = (colour.r + i) % 256;
+    pixels[i * 3 + 1] = (colour.g + 3 * i) % 256;
+    pixels[i * 3 + 2] = colour.b;
+  }
+  return sharp(pixels, {raw: {channels: 3, height, width}})
+    .withIccProfile('srgb')
+    .jpeg({quality: 90})
+    .toBuffer();
+}
+
+/** A one-page PDF holding this JPEG's stream as is (embedJpg keeps it). */
+async function printPdf(jpegs) {
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([200, 140]);
+  for (const jpeg of jpegs) {
+    // A copy: pdf-lib reads the bytes from offset 0 of the backing buffer.
+    const image = await doc.embedJpg(new Uint8Array(jpeg));
+    page.drawImage(image, {height: 140, width: 200, x: 0, y: 0});
+  }
+  return Buffer.from(await doc.save({useObjectStreams: false}));
+}
+
+test('a print PDF passes only when its one JPEG holds the prepared file’s pixels', async () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'cp-print-pdf-'));
+  const write = (name, bytes) => {
+    const file = path.join(dir, name);
+    writeFileSync(file, bytes);
+    return file;
+  };
+  const prepared = await preparedJpeg();
+  const preparedPath = write('prepared.jpg', prepared);
+  const plain = withoutIcc(prepared);
+  assert.ok(plain.length < prepared.length, 'the PDF copy has no ICC marker');
+
+  // Matching: passes, with the PDF's own md5 and the prepared file's sha256.
+  const pdf = await printPdf([plain]);
+  const good = await checkCloudprinterPrintPdf({
+    pdfPath: write('wave-1000.pdf', pdf),
+    preparedPath,
+  });
+  assert.equal(good.problem, undefined, good.problem);
+  assert.equal(good.md5, md5Of(pdf));
+  assert.match(good.md5, /^[0-9a-f]{32}$/);
+  assert.equal(good.preparedSha256.length, 64);
+
+  // Another picture in the PDF: refused.
+  const other = await checkCloudprinterPrintPdf({
+    pdfPath: write('other.pdf', await printPdf([withoutIcc(await preparedJpeg({r: 10, g: 200, b: 30}))])),
+    preparedPath,
+  });
+  assert.match(other.problem, /other\.pdf's image is not the prepared file prepared\.jpg \(the pixels differ\)/);
+
+  // Another size: refused.
+  const small = await sharp(prepared).resize(12, 8).jpeg().toBuffer();
+  assert.match(
+    (await checkCloudprinterPrintPdf({pdfPath: write('small.pdf', await printPdf([small])), preparedPath})).problem,
+    /small\.pdf's image is 12×8×3, the prepared file prepared\.jpg is 24×16×3/,
+  );
+
+  // Two images, or two pages: refused.
+  assert.match(
+    (await checkCloudprinterPrintPdf({pdfPath: write('two.pdf', await printPdf([plain, small])), preparedPath})).problem,
+    /holds 2 image\(s\), not exactly one image/,
+  );
+  const twoPages = await PDFDocument.load(pdf);
+  twoPages.addPage();
+  assert.match(
+    (await checkCloudprinterPrintPdf({pdfPath: write('pages.pdf', Buffer.from(await twoPages.save())), preparedPath})).problem,
+    /pages\.pdf has 2 pages, not 1/,
+  );
+
+  // A PNG image (not /DCTDecode): refused with the filter named.
+  const pngDoc = await PDFDocument.create();
+  const png = await pngDoc.embedPng(await sharp(prepared).png().toBuffer());
+  pngDoc.addPage([200, 140]).drawImage(png, {height: 140, width: 200, x: 0, y: 0});
+  assert.match(
+    (await checkCloudprinterPrintPdf({pdfPath: write('png.pdf', Buffer.from(await pngDoc.save())), preparedPath})).problem,
+    /png\.pdf's image is not stored as a plain JPEG \(\/DCTDecode\); its filter is \/FlateDecode/,
+  );
+
+  // No local PDF, or not a PDF: refused.
+  assert.match(
+    (await checkCloudprinterPrintPdf({pdfPath: path.join(dir, 'missing.pdf'), preparedPath})).problem,
+    /no local print PDF at .*missing\.pdf/,
+  );
+  assert.match(
+    (await checkCloudprinterPrintPdf({pdfPath: write('junk.pdf', 'not a pdf'), preparedPath})).problem,
+    /junk\.pdf is not a readable PDF/,
+  );
+});
+
+test('the mapping plan records only a compared PDF, with its computed md5', () => {
+  const product = structuredClone(wavePuzzle());
+  product.assets = {
+    files: {'puzzle-1000': {path: 'x.jpg', sha256: 'a'.repeat(64)}},
+    print: {path: 'x.jpg', sha256: 'a'.repeat(64)},
+  };
+  const input = (printFile) => ({boxFile: 'none-needed', products: {[WAVE_HANDLE]: {printFile}}});
+  const plan = (printFile, printChecks) =>
+    cloudprinterMappingPlan([product], input(printFile), {printChecks, today: '2026-12-08'});
+  const checked = {[WAVE_HANDLE]: {md5: MD5, preparedSha256: 'a'.repeat(64)}};
+
+  // No comparison (no --print-dir): refused.
+  assert.deepEqual(plan({md5: MD5, path: 'puzzle/wave-1000.pdf'}).problems, [
+    `${WAVE_HANDLE}: the print PDF was not compared with the prepared file (pass --print-dir <dir> holding a local copy of it)`,
+  ]);
+  // The md5 may be left out: the computed one is recorded.
+  const computed = plan({path: 'puzzle/wave-1000.pdf'}, checked);
+  assert.deepEqual(computed.problems, []);
+  assert.deepEqual(computed.entries[0].mappings['1000'].printFile, {md5: MD5, path: 'puzzle/wave-1000.pdf'});
+  assert.equal(computed.entries[0].mappings['1000'].verified, true);
+  // A wrong md5 in the mapping file: refused.
+  assert.deepEqual(plan({md5: 'f'.repeat(32), path: 'puzzle/wave-1000.pdf'}, checked).problems, [
+    `${WAVE_HANDLE}: the mapping file's md5 ${'f'.repeat(32)} is not the local PDF's md5 ${MD5}`,
+  ]);
+  // A failed comparison: its one-line reason.
+  assert.deepEqual(
+    plan({md5: MD5, path: 'puzzle/wave-1000.pdf'}, {[WAVE_HANDLE]: {problem: "wave-1000.pdf's image is not the prepared file x.jpg (the pixels differ)"}}).problems,
+    [`${WAVE_HANDLE}: wave-1000.pdf's image is not the prepared file x.jpg (the pixels differ)`],
+  );
+  // Compared with some other file than the prepared one: refused.
+  assert.match(
+    plan({path: 'puzzle/wave-1000.pdf'}, {[WAVE_HANDLE]: {md5: MD5, preparedSha256: 'b'.repeat(64)}}).problems.join('\n'),
+    /compared with a file other than the prepared one/,
+  );
+});
+
+test('mapped --cloudprinter needs --print-dir and checks each PDF before anything is recorded', async (t) => {
+  t.mock.method(console, 'log', () => {});
+  t.mock.method(console, 'table', () => {});
+  const dir = mkdtempSync(path.join(tmpdir(), 'cp-mapped-'));
+  const mappingFile = path.join(dir, 'mapping.json');
+  writeFileSync(
+    mappingFile,
+    JSON.stringify({
+      boxFile: 'none-needed',
+      products: {[WAVE_HANDLE]: {printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'}}},
+    }),
+  );
+  const calls = [];
+  const steps = (options) =>
+    createFamilySteps({
+      apply: false,
+      collection: FW,
+      families: ['puzzle'],
+      helpers: {
+        checkPrintPdf: async (args) => {
+          calls.push(args);
+          return {problem: `no local print PDF at ${args.pdfPath}`};
+        },
+        writeJson: () => assert.fail('nothing is written'),
+      },
+      launchDir: 'X:/launches/floating-world',
+      launchRoot: 'X:/launches',
+      only: undefined,
+      option: (name) => options[name],
+      positional: [],
+    });
+
+  // No --print-dir: refused before any PDF is read.
+  await assert.rejects(
+    steps({cloudprinter: mappingFile}).mapped(),
+    /Pass --print-dir <dir> holding a local copy of every print PDF/,
+  );
+  assert.equal(calls.length, 0);
+
+  // With it: the named PDF is checked against the product's prepared file,
+  // and its problem refuses the whole run.
+  await assert.rejects(
+    steps({cloudprinter: mappingFile, 'print-dir': dir}).mapped(),
+    (error) => {
+      assert.match(error.message, /Cloudprinter mapping file does not pass; nothing recorded/);
+      assert.ok(error.message.includes(`${WAVE_HANDLE}: no local print PDF at ${path.join(dir, 'wave-1000.pdf')}`), error.message);
+      return true;
+    },
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].pdfPath, path.join(dir, 'wave-1000.pdf'));
+  const wave = wavePuzzle();
+  assert.equal(
+    calls[0].preparedPath,
+    path.join('X:/launches', ...family.variantFile(wave, wave.variants[0]).path.split('/')),
+  );
 });

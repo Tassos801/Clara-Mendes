@@ -3739,3 +3739,74 @@ ES, CY and BG (one country per fee, `puzzleFeeProbes`), carts 20 s apart,
 each compared with the table (`puzzleQuoteCheck`). With no puzzle
 released it makes no cart. If `verify`'s quote fails right after a
 release, the puzzles go back to Draft until the profile is fixed.
+
+## 2026-12-08 — Jigsaw puzzles: five fixes after an independent review
+
+Nothing is on sale and Cloudprinter's API has still not been called; these
+change what the puzzle path does when something is off.
+
+- **A lookup answer that is not the order no longer counts as placed.**
+  If Cloudprinter's `orders/info` answers 200 with a body that is not a
+  plain object carrying the reference asked for and a state, the webhook
+  sends nothing and logs a NEEDS ATTENTION line (field names only): check
+  the dashboard, then place it by hand.
+- **A rejected order is looked up again before anyone places it by hand.**
+  When `orders/add` refuses an order with a 4xx (other than a refused
+  key), the webhook asks `orders/info` once more: two deliveries may have
+  raced. If the order is there and live, the answer is "already placed";
+  otherwise the NEEDS ATTENTION line says to check the dashboard for
+  `shopify-<order id>` before placing it by hand. The wiki now says to
+  search the dashboard for that reference before placing any puzzle order
+  by hand, so a puzzle is never printed twice.
+- **Puzzles go only to the 27 countries of the fee table.** An order to
+  any other country (a draft order made in the admin, or an edited
+  address, bypasses the shipping profile) is not sent; the NEEDS
+  ATTENTION line names the country code only.
+- **The sandbox script cannot place a real order silently.** The key in
+  `.env.cloudprinter.local` always wins; a different key in the shell
+  stops `--run` before any request. After `--run`, an order whose state is
+  not 501 (sandbox) prints a loud warning to cancel it in the dashboard
+  now, and the script exits with an error.
+- **The mapping step checks each print PDF itself.** `mapped --family
+  puzzle --cloudprinter <file>` now needs `--print-dir <folder>` with a
+  local copy of every print PDF. Each must be one page with one JPEG image
+  whose pixels are exactly those of the prepared file; the step computes
+  the md5 it records. Another work's PDF, a wrong md5 or a missing file
+  refuses the whole run.
+
+Also: `scripts/artPuzzles.node-test.mjs` expected the Wheatstacks file's
+old 362.5 ppi; the rebuilt file of the same day gives 362.6.
+
+## 2026-12-08 — Jigsaw puzzles: Wheatstacks file rebuilt, the edge on the cut line
+
+The cut of the Wheatstacks puzzle went through the bottoms of the letters
+of Monet's signature: the signature runs to the bottom edge of the canvas,
+and a full-height crop puts the last 5 mm of the painting in the bleed.
+The file is rebuilt with the painting's own bottom edge ON the cut line.
+The 5 mm of bottom bleed, which the die cuts away, mirrors the last 5 mm
+of the painting; no mirrored pixel lies inside the cut. This is the one
+exception to "a puzzle file is a crop of the original, nothing drawn,
+filled or mirrored" (runbook, "The file"). The crop is now 9951 × 6994 px
+of the original (366.3 source px per printed inch; the catalogue's 362.6 is
+the pipeline's figure over the whole page height).
+
+- The build log of the print work records `edge_on_cut`; the launch
+  folder's `install_puzzles.py` compares the crop with the rows that hold
+  the painting and the bleed rows with their mirror, and refuses a file
+  that fails either.
+- `prepare museum-masterpieces --family puzzle --only
+  wheatstacks-snow-effect-morning` recorded the new file (sha256) and its
+  log in `data/art-product-catalog.json`. The Draft in Shopify needs no
+  change (`stage` dry run: already a Draft).
+- The other five puzzle files were looked at along all four cut lines: no
+  signature or inscription is cut (Renoir's and Van Gogh's inscriptions
+  lie inside the safe line; Hokusai's signature column just inside it).
+- The owner's approval of this file is still open, as for the other five.
+- Open, the owner's call: five of the six print PDFs are over 20 MB (only
+  the Great Wave is under). Fitting a 20 MB host means a lower JPEG
+  quality, which changes the files; it has to be settled before the file
+  approvals.
+- `verify`'s cart-quote mutation was sent once to the live Storefront API
+  (2026-04) for a print already on sale: it answers the shop's published
+  flat rates (Austria 16.00, Cyprus 3.99 EUR). Quoting a puzzle itself
+  still waits for a release.

@@ -15,7 +15,7 @@
  *   npm run product -- mapped   <collection> --family phone-case <print> …
  *   npm run product -- printful <collection> --family <printful family> [--apply] [--files <json>]
  *   npm run product -- mapped   <collection> --family <printful family> --printful <readback.json>
- *   npm run product -- mapped   <collection> --family puzzle --cloudprinter <mapping.json> [--apply]
+ *   npm run product -- mapped   <collection> --family puzzle --cloudprinter <mapping.json> --print-dir <dir> [--apply]
  *   npm run product -- release  <collection> --family <f> [--only a,b] [--apply]
  *   npm run product -- media    <collection> --family <f> [--only a,b] [--apply]
  *   npm run product -- verify   <collection> --families [--origin https://…]
@@ -68,6 +68,8 @@ import {
   casePublicFile,
   cloudprinterMappingPlan,
   cloudprinterQuotePlan,
+  localPrintPdfName,
+  mappingFileProduct,
   descriptionText,
   familyAssetPlan,
   familyHandoffRows,
@@ -1210,7 +1212,7 @@ export function createFamilySteps({
 
   // --------------------------------------------------------------- mapped --
 
-  function mapped() {
+  async function mapped() {
     assert.equal(
       families.length,
       1,
@@ -1223,7 +1225,7 @@ export function createFamilySteps({
       return;
     }
     if (FAMILY_SPECS[family].route === 'cloudprinter') {
-      mappedCloudprinter(family, today);
+      await mappedCloudprinter(family, today);
       return;
     }
     for (const {slug, id} of parseFamilyMappings(
@@ -1286,24 +1288,61 @@ export function createFamilySteps({
    * Cloudprinter families: `--cloudprinter <mapping.json>` names, per
    * product, the uploaded print PDF (path under CLOUDPRINTER_FILES_BASE or
    * full https URL, and its md5) and the box decision (see
-   * cloudprinterMappingPlan). Dry by default: prints what it would record;
-   * `--apply` writes data/art-product-catalog.json (nothing else, no
-   * network). Every mapping must pass the webhook's own check, or nothing is
-   * recorded.
+   * cloudprinterMappingPlan). `--print-dir <dir>` (required) holds a local
+   * copy of every print PDF, `<dir>/<basename of printFile.path>`: each is
+   * opened and its one image compared, pixel for pixel, with the product's
+   * prepared file (helpers.checkPrintPdf), and its md5 is computed here.
+   * Dry by default: prints what it would record; `--apply` writes
+   * data/art-product-catalog.json (nothing else, no network). Every mapping
+   * must pass these checks and the webhook's own, or nothing is recorded.
    */
-  function mappedCloudprinter(family, today) {
+  async function mappedCloudprinter(family, today) {
     const file = option('cloudprinter');
     assert.ok(
       file && existsSync(file),
       'Pass --cloudprinter <mapping.json> (print file path + md5 per product, and the box decision)',
     );
+    const printDir = option('print-dir');
+    assert.ok(
+      printDir && existsSync(printDir),
+      'Pass --print-dir <dir> holding a local copy of every print PDF: each is compared with its prepared file before a Cloudprinter mapping is recorded',
+    );
     const products = selected().filter((product) => product.family === family);
     assert.ok(products.length, `no ${family} products selected`);
-    const {entries, problems} = cloudprinterMappingPlan(
-      products,
-      JSON.parse(readFileSync(file, 'utf8')),
-      {today},
-    );
+    const input = JSON.parse(readFileSync(file, 'utf8'));
+    // Each named print PDF, compared with the prepared file of every variant.
+    const printChecks = {};
+    for (const [key, value] of Object.entries(
+      input?.products &&
+        typeof input.products === 'object' &&
+        !Array.isArray(input.products)
+        ? input.products
+        : {},
+    )) {
+      const product = mappingFileProduct(products, key);
+      const pdfName = localPrintPdfName(value?.printFile?.path);
+      if (!product || !pdfName) continue; // the plan names the problem
+      const prepared = [
+        ...new Set(
+          product.variants
+            .map((variant) => variantFile(product, variant)?.path)
+            .filter(Boolean),
+        ),
+      ];
+      printChecks[product.handle] =
+        prepared.length !== 1
+          ? {
+              problem: `its variants print ${prepared.length} different files; one print PDF cannot match them`,
+            }
+          : await helpers.checkPrintPdf({
+        pdfPath: path.join(printDir, pdfName),
+        preparedPath: absolute(prepared[0]),
+      });
+    }
+    const {entries, problems} = cloudprinterMappingPlan(products, input, {
+      printChecks,
+      today,
+    });
     for (const {product} of entries)
       if (!(familyStatus(product).current && assetsOnDisk(product)))
         problems.push(
@@ -1324,6 +1363,7 @@ export function createFamilySteps({
             product: mapping.cloudprinterProduct,
             printFile: mapping.printFile.path,
             md5: mapping.printFile.md5,
+            comparedWith: mapping.assetSha256.slice(0, 12),
             boxFile:
               typeof mapping.boxFile === 'object'
                 ? mapping.boxFile.path

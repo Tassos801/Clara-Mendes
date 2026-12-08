@@ -14,6 +14,7 @@ import {
 import {
   addOrderBody,
   CLOUDPRINTER_API_BASE,
+  cloudprinterOrderInfoRecognised,
   createCloudprinterClient,
   quoteBody,
   summarizeCloudprinterError,
@@ -31,8 +32,10 @@ import {
 } from '../app/lib/puzzle/fulfilment.ts';
 import {handlePuzzleLines} from '../app/lib/puzzle/paidOrder.server.ts';
 import {parsePuzzleSku, puzzleVariantForSku} from '../app/lib/puzzle/printFiles.ts';
+import {PUZZLE_SHIPPING_FEES} from '../app/lib/puzzleShipping.ts';
 import {SHIPPING_COUNTRY_CODES} from '../app/lib/storefrontBasics.ts';
 import {handlePaidOrder} from '../app/lib/sky/paidOrder.server.ts';
+import {sandboxApiKey, sandboxOrderVerdict} from './lib/cloudprinter-sandbox.mjs';
 
 /**
  * Jigsaw puzzles → Cloudprinter from the orders/paid webhook. The order
@@ -423,11 +426,36 @@ test('names, phones and states follow Cloudprinter rules', () => {
 
   // No customer email: the shop's own address so Cloudprinter can still reach someone.
   assert.equal(build({email: ''}).order.addresses[0].email, 'hello@shop.test');
-  // State is only for the US and Canada.
+  // State is only for the US and Canada, and neither is a puzzle country:
+  // no EU address carries one.
   assert.equal('state' in build({}).order.addresses[0], false);
-  const us = build({shipping_address: {...order([]).shipping_address, country_code: 'us', province_code: 'NY'}});
-  assert.equal(us.order.addresses[0].state, 'NY');
-  assert.equal(us.order.addresses[0].country, 'US');
+  // A lower-case EU code is upper-cased and accepted.
+  assert.equal(build({shipping_address: {...order([]).shipping_address, country_code: 'at'}}).order.addresses[0].country, 'AT');
+});
+
+test('a destination outside the 27 EU puzzle countries is refused, naming the code only', () => {
+  const build = (country_code) =>
+    buildCloudprinterOrderFromShopify(
+      order([puzzleLine()], {shipping_address: {...order([]).shipping_address, country_code, province_code: 'NY'}}),
+      {supportEmail: 'hello@shop.test', filesBase: FILES_BASE, config: CONFIG},
+    );
+  // Formerly a US fixture tested the state field; the US is now refused on purpose.
+  for (const code of ['us', 'US', 'GB', 'CH', 'NO', 'CA']) {
+    const refused = build(code);
+    assert.equal(refused.kind, 'problem', code);
+    assert.equal(refused.reason, `Destination ${code.toUpperCase()} is not a country the puzzle is sold to.`);
+    assert.equal(hasCustomerData(refused.reason), false);
+  }
+  for (const code of Object.keys(PUZZLE_SHIPPING_FEES)) assert.equal(build(code).kind, 'order', code);
+  assert.equal(Object.keys(PUZZLE_SHIPPING_FEES).length, 27);
+});
+
+test('webhook: a non-EU destination is never sent and needs attention', async () => {
+  const us = order([puzzleLine()], {shipping_address: {...order([]).shipping_address, country_code: 'US'}});
+  const got = await deliverPuzzle(us, ENV);
+  assert.deepEqual(got.answer, {status: 200, body: 'Needs attention'});
+  assert.equal(got.requests.length, 0);
+  assert.deepEqual(got.lines, [`${NEEDS}not sent, Destination US is not a country the puzzle is sold to.`]);
 });
 
 test('print file URLs: https only, base may carry a query', () => {
@@ -508,6 +536,107 @@ test('idempotency: an existing live order is not placed again; a dead one needs 
   }
 });
 
+test('orders/info: only a plain object with the asked reference and a state is recognised', () => {
+  const ok = {reference: 'shopify-9001', state: '1', state_code: 'order_state_new'};
+  assert.equal(cloudprinterOrderInfoRecognised(ok, 'shopify-9001'), true);
+  assert.equal(cloudprinterOrderInfoRecognised({reference: ' shopify-9001 ', state_code: 'x'}, 'shopify-9001'), true);
+  assert.equal(cloudprinterOrderInfoRecognised({reference: 'shopify-9001', state: '0'}, ' shopify-9001'), true);
+  for (const body of [
+    null,
+    {},
+    [],
+    [ok],
+    'shopify-9001',
+    {error: 'Invalid reference'},
+    {reference: 'shopify-9002', state: '1'},
+    {reference: 'shopify-9001'},
+    {reference: 'shopify-9001', state: '', state_code: '  '},
+    {reference: {}, state: '1'},
+  ]) {
+    assert.equal(cloudprinterOrderInfoRecognised(body, 'shopify-9001'), false, JSON.stringify(body));
+  }
+});
+
+test('an unrecognised 200 lookup body is never taken for "already placed"', async () => {
+  for (const body of [{}, {error: 'Invalid zip 10115', info: 'Lena'}, [{reference: 'shopify-9001'}], {reference: 'shopify-1', state: '1'}]) {
+    const got = await deliverPuzzle(order([puzzleLine()]), ENV, cloudprinterFake({info: () => json(200, body)}));
+    const label = JSON.stringify(body);
+    assert.deepEqual(got.answer, {status: 200, body: 'Needs attention'}, label);
+    assert.deepEqual(cpPaths(got.requests), ['/orders/info'], label);
+    assert.equal(got.lines.length, 1, label);
+    assert.ok(got.lines[0].startsWith(NEEDS), label);
+    assert.match(got.lines[0], /the order lookup of shopify-9001 answered a body this code does not recognise \(status 200.*\); check the dashboard, then place it by hand/);
+    assert.equal(hasCustomerData(got.lines[0]), false, got.lines[0]);
+  }
+  const fields = await deliverPuzzle(order([puzzleLine()]), ENV, cloudprinterFake({info: () => json(200, {error: 'x', info: 'Lena'})}));
+  assert.match(fields.lines[0], /\(status 200, fields error, info\)/);
+});
+
+test('a rejected add is looked up again before anyone places it by hand', async () => {
+  const body = {error: 'Duplicate reference', info: 'Lena Vogel'};
+  const lookups = (...answers) => {
+    let n = 0;
+    return () => {
+      const answer = answers[Math.min(n++, answers.length - 1)];
+      if (answer instanceof Error) throw answer;
+      return answer;
+    };
+  };
+  // Two deliveries raced: the second add is refused, the second lookup finds the order.
+  const raced = await deliverPuzzle(
+    order([puzzleLine()]),
+    ENV,
+    cloudprinterFake({
+      info: lookups(json(410, null), json(200, {reference: 'shopify-9001', state: '1', state_code: 'order_state_new'})),
+      add: () => json(409, body),
+    }),
+  );
+  assert.deepEqual(raced.answer, {status: 200, body: 'Cloudprinter: already placed'});
+  assert.deepEqual(cpPaths(raced.requests), ['/orders/info', '/orders/add', '/orders/info']);
+  assert.deepEqual(raced.lines, [
+    'orders/paid: #3001 → Cloudprinter already has shopify-9001 (found after a rejected add) (state order_state_new); not sent again',
+  ]);
+
+  // Found but dead: the dead-state wording.
+  const dead = await deliverPuzzle(
+    order([puzzleLine()]),
+    ENV,
+    cloudprinterFake({
+      info: lookups(json(410, null), json(200, {reference: 'shopify-9001', state: '500', state_code: 'order_state_cancelled'})),
+      add: () => json(400, body),
+    }),
+  );
+  assert.deepEqual(dead.answer, {status: 200, body: 'Needs attention'});
+  assert.ok(dead.lines[0].startsWith(NEEDS));
+  assert.match(dead.lines[0], /already has shopify-9001 \(found after a rejected add\) but in state order_state_cancelled .*will not be printed; not sent again, place it by hand/);
+
+  // Not found, unrecognised, or the second lookup failed: check the dashboard first.
+  for (const [label, second] of [
+    ['not found', json(410, null)],
+    ['unrecognised', json(200, {})],
+    ['other reference', json(200, {reference: 'shopify-1', state: '1'})],
+    ['server error', json(500, null)],
+    ['network', new TypeError('fetch failed')],
+  ]) {
+    const got = await deliverPuzzle(
+      order([puzzleLine()]),
+      ENV,
+      cloudprinterFake({info: lookups(json(410, null), second), add: () => json(422, body)}),
+    );
+    assert.deepEqual(got.answer, {status: 200, body: 'Needs attention'}, label);
+    assert.deepEqual(cpPaths(got.requests), ['/orders/info', '/orders/add', '/orders/info'], label);
+    assert.deepEqual(got.lines, [
+      `${NEEDS}Cloudprinter rejected order shopify-9001: status 422, fields error, info; check the dashboard for shopify-9001 before placing it by hand`,
+    ], label);
+  }
+
+  // A refused key or a retryable add error is not looked up again.
+  for (const status of [401, 403, 429, 500]) {
+    const got = await deliverPuzzle(order([puzzleLine()]), ENV, cloudprinterFake({add: () => json(status, body)}));
+    assert.deepEqual(cpPaths(got.requests), ['/orders/info', '/orders/add'], String(status));
+  }
+});
+
 test('a puzzle SKU with no complete catalogue mapping is refused with a clear line', async () => {
   const unknown = await deliverPuzzle(order([puzzleLine(11, 'CM-MM-01-PUZZLE500')]), ENV);
   assert.deepEqual(unknown.answer, {status: 200, body: 'Needs attention'});
@@ -573,7 +702,7 @@ const STATUS_TABLE = [
   ['lookup', 503, 502, /Shopify will retry .*status 503/],
   ['add', 401, 200, /refused the API key \(status 401/],
   ['add', 403, 200, /refused the API key \(status 403/],
-  ['add', 400, 200, /rejected order shopify-9001: status 400, fields error, info/],
+  ['add', 400, 200, /rejected order shopify-9001: status 400, fields error, info; check the dashboard for shopify-9001 before placing it by hand/],
   ['add', 404, 200, /rejected order shopify-9001: status 404/],
   ['add', 409, 200, /rejected order shopify-9001: status 409/],
   ['add', 422, 200, /rejected order shopify-9001: status 422/],
@@ -809,4 +938,59 @@ test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own b
   });
   assert.equal(noKey.status, 2);
   assert.match(noKey.stderr, /CLOUDPRINTER_API_KEY is not set/);
+
+  // --run with a shell key that differs from the key file: stopped before any
+  // request, the two sources named, neither value printed.
+  writeFileSync(path.join(dir, '.env.cloudprinter.local'), 'CLOUDPRINTER_API_KEY=file-sandbox-key\n');
+  const clash = run(['--mapping', mapping, '--run'], {
+    CLOUDPRINTER_API_KEY: 'shell-live-key',
+    CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print',
+  });
+  assert.equal(clash.status, 2);
+  assert.match(clash.stderr, /\.env\.cloudprinter\.local and CLOUDPRINTER_API_KEY in the shell environment differ\. Nothing was sent/);
+  assert.doesNotMatch(clash.stdout + clash.stderr, /file-sandbox-key|shell-live-key|Sending/);
+});
+
+test('sandbox script: the key file wins; a different shell key stops the run', () => {
+  const file = {CLOUDPRINTER_API_KEY: 'sandbox-key'};
+  assert.deepEqual(sandboxApiKey({fileEnv: file, shellEnv: {}}), {key: 'sandbox-key', source: '.env.cloudprinter.local'});
+  assert.deepEqual(sandboxApiKey({fileEnv: file, shellEnv: {CLOUDPRINTER_API_KEY: ' sandbox-key '}}), {
+    key: 'sandbox-key',
+    source: '.env.cloudprinter.local',
+  });
+  const clash = sandboxApiKey({fileEnv: file, shellEnv: {CLOUDPRINTER_API_KEY: 'live-key'}});
+  assert.match(clash.error, /in \.env\.cloudprinter\.local and CLOUDPRINTER_API_KEY in the shell environment differ/);
+  assert.doesNotMatch(clash.error, /sandbox-key|live-key/);
+  assert.equal(clash.key, undefined);
+  const shellOnly = sandboxApiKey({fileEnv: {}, shellEnv: {CLOUDPRINTER_API_KEY: 'live-key'}});
+  assert.match(shellOnly.error, /only in the shell environment/);
+  assert.equal(shellOnly.key, undefined);
+  assert.match(sandboxApiKey({}).error, /CLOUDPRINTER_API_KEY is not set/);
+});
+
+test('sandbox script: only state 501 is a sandbox order; anything else is a loud failure', () => {
+  assert.deepEqual(sandboxOrderVerdict({reference: 'sandbox-1', state: '501', state_code: 'x'}, 'sandbox-1'), {
+    sandbox: true,
+    exitCode: 0,
+    warning: null,
+  });
+  assert.equal(sandboxOrderVerdict({state: 501}, 'sandbox-1').sandbox, true);
+  for (const info of [
+    {state: '1', state_code: 'order_state_new'},
+    {state: '500'},
+    {state_code: 'order_state_sandbox'},
+    {},
+    null,
+    [],
+  ]) {
+    const verdict = sandboxOrderVerdict(info, 'sandbox-1');
+    const label = JSON.stringify(info);
+    assert.equal(verdict.sandbox, false, label);
+    assert.notEqual(verdict.exitCode, 0, label);
+    assert.match(verdict.warning, /NOT A SANDBOX ORDER/, label);
+    assert.match(verdict.warning, /PRINTED, SHIPPED AND CHARGED/, label);
+    assert.match(verdict.warning, /CANCEL sandbox-1 in the Cloudprinter dashboard NOW/, label);
+    assert.ok(verdict.warning.split('\n').length > 3, label);
+  }
+  assert.match(sandboxOrderVerdict({state: '1', state_code: 'order_state_new'}, 'sandbox-1').warning, /state 1 \(order_state_new\)/);
 });
