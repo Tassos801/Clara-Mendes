@@ -1013,11 +1013,15 @@ export function createFamilySteps({
     const products = selected().filter(
       (product) => FAMILY_SPECS[product.family].route === 'channel',
     );
+    const cloudprinter = selected().filter(
+      (product) => FAMILY_SPECS[product.family].route === 'cloudprinter',
+    );
     assert.ok(
-      products.length || printful.length,
-      'no channel-mapped or Printful family products selected',
+      products.length || printful.length || cloudprinter.length,
+      'no channel-mapped, Printful or Cloudprinter family products selected',
     );
     if (printful.length) printfulHandoff(printful);
+    if (cloudprinter.length) cloudprinterHandoff(cloudprinter);
     if (!products.length) return;
     for (const product of products) {
       assert.ok(
@@ -1086,6 +1090,53 @@ export function createFamilySteps({
     );
     console.log(
       `Handoff written to ${launchDir} (prodigi-handoff-${handoffSuffix}.csv/.md)`,
+    );
+  }
+
+  /**
+   * The Cloudprinter rows: each Shopify variant with its SKU (the orders/paid
+   * webhook finds the line by it), the Cloudprinter product and the file to
+   * send. Nothing is sent to Cloudprinter here: the fulfilment work turns
+   * each file into the print PDF, puts it where Cloudprinter fetches it and
+   * records the mapping.
+   */
+  function cloudprinterHandoff(products) {
+    for (const product of products)
+      assert.ok(
+        product.shopify?.productId && product.assets,
+        `${product.handle}: prepare and stage --apply first`,
+      );
+    const rows = familyHandoffRows(products, {
+      artCollection,
+      collection,
+      launchRoot,
+      route: 'cloudprinter',
+      sha256: (file) => {
+        assert.ok(existsSync(file), `Missing ${file} — run prepare`);
+        return fileSha(file);
+      },
+    });
+    const stale = rows.filter((row) => row.sha256 !== row.recordedSha256);
+    assert.equal(
+      stale.length,
+      0,
+      `files changed since prepare: ${stale.map((row) => row.handle).join(', ')}`,
+    );
+    writeFileSync(
+      path.join(launchDir, `cloudprinter-handoff-${handoffSuffix}.csv`),
+      toCsv(rows),
+    );
+    console.table(
+      rows.map(({handle, sku, providerSku, pixels, verified}) => ({
+        handle,
+        sku,
+        providerSku,
+        pixels,
+        verified,
+      })),
+    );
+    console.log(
+      `Cloudprinter handoff written to ${launchDir} (cloudprinter-handoff-${handoffSuffix}.csv)`,
     );
   }
 
@@ -1164,6 +1215,11 @@ export function createFamilySteps({
       mappedPrintful(family, today);
       return;
     }
+    assert.notEqual(
+      FAMILY_SPECS[family].route,
+      'cloudprinter',
+      `${family} is made by Cloudprinter: the Cloudprinter fulfilment work records its mapping (product and print-file URL), not \`mapped\``,
+    );
     for (const {slug, id} of parseFamilyMappings(
       collection,
       family,

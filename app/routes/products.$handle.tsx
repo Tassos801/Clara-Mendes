@@ -160,6 +160,7 @@ import {clothingSwatchBackground} from '~/lib/clothingPresentation';
 import {imagesForColour, isColourOptionName} from '~/lib/garmentColours';
 import {fixedShippingFee} from '~/lib/fixedShippingFee';
 import {printfulShippingFee, shippingFeeText} from '~/lib/printfulShipping';
+import {puzzleShippingFee} from '~/lib/puzzleShipping';
 import {
   APPAREL_SHIPPING_DETAIL_ID,
   ApparelShippingLine,
@@ -762,14 +763,16 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     ),
   ]);
   // Checkout's fee for one piece to this buyer from checked-in tables:
-  // Printful pieces (clothing, museum mugs, blankets, cushions) and, for EU
-  // buyers, Prodigi's flat rates. Never a cart: Shopify counts each cart as
-  // a visit that added to cart.
+  // Printful pieces (clothing, museum mugs, blankets, cushions), for EU
+  // buyers Prodigi's flat rates, and Cloudprinter's puzzles per country.
+  // Never a cart: Shopify counts each cart as a visit that added to cart.
   const feeVariant = product.selectedOrFirstAvailableVariant;
   const clothingShipping =
     printfulShippingFee(product, feeVariant, visitorCountry, {
       ships: Boolean(feeVariant?.availableForSale),
-    }) ?? fixedShippingFee(product, feeVariant, visitorCountry);
+    }) ??
+    fixedShippingFee(product, feeVariant, visitorCountry) ??
+    puzzleShippingFee(product, feeVariant, visitorCountry);
   const allImages = await colourImages;
   const selectedColour =
     product.selectedOrFirstAvailableVariant?.selectedOptions.find((option) =>

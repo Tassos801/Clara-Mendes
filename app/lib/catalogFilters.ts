@@ -214,6 +214,7 @@ export const SHOP_PRODUCT_TYPE_ORDER: readonly string[] = [
   'Cushions',
   'Blankets',
   'Socks',
+  'Jigsaw Puzzles',
   'Plant Pots',
   'Book Nooks',
 ];

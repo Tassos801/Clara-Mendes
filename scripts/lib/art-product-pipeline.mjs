@@ -573,6 +573,15 @@ export function suppliedAssetPlan(
       problems.push(
         `${product.handle}: ${key} was drawn for "${row.sku}", the variants use Printful variants ${skus.join(', ')}`,
       );
+    // A Cloudprinter file's row names the Cloudprinter product it is for.
+    if (
+      spec.route === 'cloudprinter' &&
+      (!row.sku.startsWith('Cloudprinter') ||
+        skus.some((sku) => !row.sku.includes(sku)))
+    )
+      problems.push(
+        `${product.handle}: ${key} was drawn for "${row.sku}", the variants use Cloudprinter product ${[...new Set(skus)].join(', ')}`,
+      );
     if (edition) {
       if (key !== edition.base.file)
         problems.push(
@@ -1058,7 +1067,9 @@ export function familyStatus(
         ? 'handoff → map in Prodigi → mapped --family'
         : route === 'printful'
           ? 'handoff → sync in Printful → mapped --family'
-          : 'mapped --family phone-case';
+          : route === 'cloudprinter'
+            ? 'handoff → Cloudprinter fulfilment records the mapping'
+            : 'mapped --family phone-case';
   else if (!product.released) next = 'owner reviews → release --family';
   return {
     current,
@@ -1128,8 +1139,9 @@ export function familyGalleryPlan(live, {scene = false} = {}) {
 
 /**
  * One handoff row per variant of the products mapped in a supplier's
- * dashboard: Prodigi channel families (`route` 'channel', the default) or
- * Printful families ('printful'). Each row names the variant's own file.
+ * dashboard: Prodigi channel families (`route` 'channel', the default),
+ * Printful families ('printful') or Cloudprinter families ('cloudprinter').
+ * Each row names the variant's own file.
  */
 export function familyHandoffRows(
   products,
@@ -1170,9 +1182,16 @@ export function familyHandoffRows(
                 printfulSyncVariantId:
                   variant.mapping.printfulSyncVariantId ?? '',
               }
-            : {
-                prodigiChannelProductId: variant.mapping.channelProductId ?? '',
-              }),
+            : route === 'cloudprinter'
+              ? {
+                  cloudprinterProduct:
+                    variant.mapping.cloudprinterProduct ?? '',
+                  printFileUrl: variant.mapping.printFileUrl ?? '',
+                }
+              : {
+                  prodigiChannelProductId:
+                    variant.mapping.channelProductId ?? '',
+                }),
           verified: variant.mapping.verified === true,
           collection: collection.slug,
         };
@@ -1203,6 +1222,10 @@ export function parseFamilyMappings(collection, family, pairs) {
       throw new Error(`"${pair}": the Printful sync product id must be digits`);
     if (FAMILY_SPECS[family].route === 'api' && id !== undefined)
       throw new Error(`"${pair}": phone cases have no channel product id`);
+    if (FAMILY_SPECS[family].route === 'cloudprinter')
+      throw new Error(
+        `${family} is made by Cloudprinter: its mapping (Cloudprinter product and print-file URL) is recorded by the Cloudprinter fulfilment work, not by \`mapped\``,
+      );
     return {id: id ?? null, slug};
   });
 }

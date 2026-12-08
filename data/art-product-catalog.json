@@ -261,6 +261,13 @@
               "sha256": "2466bec92b43e697be99da2ab131b03ccef30dfd4fd6fd25f1dbb265d0986133"
             }
           }
+        },
+        "puzzle": {
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with box option puzzle_box_printed_373x273x56_mm",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it and sends the box file with the box option",
+          "proposedPrices": {
+            "1000": "39.99"
+          }
         }
       }
     },
@@ -743,6 +750,13 @@
               "note": "Owner approved this detail in chat on 2026-12-04 after seeing the review sheet of the six sock designs (the flat pair and the worn view of each): \"Yes, approve all six\". Recorded for this file only.",
               "sha256": "37edb0b30ad29134b354ec93514ad3d0f52499f303e4b2abc717afa3e0474028"
             }
+          }
+        },
+        "puzzle": {
+          "providerSku": "Cloudprinter puzzle_680x480_mm_1000_pieces with box option puzzle_box_printed_373x273x56_mm",
+          "providerSettings": "One landscape file per work: the 690 × 490 mm page (680 × 480 mm puzzle plus 5 mm bleed a side) at 300 dpi; the fulfilment work makes the PDF/X-4 from it and sends the box file with the box option",
+          "proposedPrices": {
+            "1000": "39.99"
           }
         }
       }
@@ -7390,6 +7404,19 @@
           "xl": "gid://shopify/ProductVariant/61926206341454"
         }
       }
+    },
+    {
+      "handle": "the-great-wave-off-kanagawa-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "floating-world",
+      "print": "the-great-wave-off-kanagawa",
+      "artworkId": "met-39799",
+      "title": "The Great Wave off Kanagawa Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-FW-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ]
     },
     {
       "handle": "improvisation-no-30-cannons-framed-print",
@@ -15068,6 +15095,71 @@
           "xl": "gid://shopify/ProductVariant/61926206832974"
         }
       }
+    },
+    {
+      "handle": "irises-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "irises",
+      "artworkId": "getty-90.PA.20",
+      "title": "Irises Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ]
+    },
+    {
+      "handle": "wheatstacks-snow-effect-morning-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "wheatstacks-snow-effect-morning",
+      "artworkId": "getty-95.PA.63",
+      "title": "Wheatstacks, Snow Effect, Morning Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ]
+    },
+    {
+      "handle": "strawberry-thief-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "strawberry-thief",
+      "artworkId": "cma-1937.696",
+      "title": "Strawberry Thief Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ]
+    },
+    {
+      "handle": "the-night-cafe-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "the-night-cafe",
+      "artworkId": "yale-12507",
+      "title": "The Night Café Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ]
+    },
+    {
+      "handle": "roses-in-a-vase-jigsaw-puzzle",
+      "family": "puzzle",
+      "collection": "museum-masterpieces",
+      "print": "roses-in-a-vase",
+      "artworkId": "cma-1941.14",
+      "title": "Roses in a Vase Jigsaw Puzzle",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ]
     }
   ]
 }
