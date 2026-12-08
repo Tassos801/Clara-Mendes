@@ -9,7 +9,8 @@ export async function loader() {
 
 /**
  * Shopify `orders/paid` → one Prodigi order per Shopify order covering every
- * signed personalised line and every Art Tough Phone Case line. This route
+ * signed personalised line and every Art Tough Phone Case line, and one
+ * Cloudprinter order covering every jigsaw puzzle line. This route
  * checks that the delivery is Shopify's; `handlePaidOrder` decides what to
  * do with the order, logs and answers. A 2xx tells Shopify we are done; any
  * other answer makes it retry 8 times over the next 4 hours.
