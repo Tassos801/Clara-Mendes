@@ -987,8 +987,12 @@ no Shopify ids, no approved price, `released: false`. Handles
   (EUR with VAT, what checkout charges; owner-approved 2026-12-08, all 27
   countries). The product page's fee line and the feeds read it;
   `familyReleaseIssues` blocks a puzzle until it holds all 27 EU countries
-  and until `families.puzzle.shippingProfile` records a check (evidence
-  in `note`) that Shopify checkout charges those fees. Windows:
+  and until `families.puzzle.shippingProfile` records a read of the
+  puzzles' Shopify shipping profile (profile, zones, rates, variants)
+  showing it holds those fees (recorded 2026-12-08, DeliveryProfile
+  151571202382). A Draft cannot be quoted, so `verify` quotes a cart per
+  distinct fee (`puzzleFeeProbes`, `puzzleQuoteCheck`,
+  `cloudprinterQuotePlan`) once a puzzle is on sale. Windows:
   `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business days' production,
   provisional).
 - **File approval.** Each puzzle page is a new cut of the work, so the

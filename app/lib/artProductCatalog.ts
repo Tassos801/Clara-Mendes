@@ -1331,7 +1331,12 @@ export const MIN_SUPPLIED_EXCEPTION_PPI = 40;
  * is a new layout, so neither the work's crop approval nor an approval of
  * another file stands in for it.
  */
-/** A recorded check of what checkout charges: when, who, and the evidence. */
+/**
+ * A recorded read of a Shopify shipping profile: when, who, and the
+ * evidence (the profile as read in Shopify admin: profile, zones, rates,
+ * the variants in it). What checkout really charges can only be quoted
+ * once a product is on sale; `verify` does that after release.
+ */
 export type ShippingProfileConfirmation = {
   /** YYYY-MM-DD. */
   confirmedAt: string;
@@ -1496,12 +1501,14 @@ export type ArtFamilyConfig = {
    */
   feedColours?: Record<string, string>;
   /**
-   * Cloudprinter families (the puzzles): a recorded check that Shopify
-   * checkout charges the fee table of app/lib/puzzleShipping.ts for one of
-   * the family's products (e.g. a cart quote per fee group), with the
-   * evidence in `note`. A fact, not an owner decision: whoever checks
-   * records it. Absent until the family's shipping profile exists and has
-   * been checked; no product of the family is released without it.
+   * Cloudprinter families (the puzzles): a recorded check that the
+   * family's Shopify shipping profile holds the fee table of
+   * app/lib/puzzleShipping.ts. The record is the profile as read in
+   * Shopify admin (profile, zones, rates, the variants in it), with that
+   * evidence in `note`; a fact, not an owner decision. No product of the
+   * family is released without it. What checkout really charges can only
+   * be quoted once a puzzle is on sale (a Draft has no cart and no
+   * draft-order line): `verify` quotes it after release.
    */
   shippingProfile?: ShippingProfileConfirmation;
   /** Set while the owner has the family off sale in this collection. */
@@ -1856,15 +1863,18 @@ export function familyReleaseIssues(
     issues.push(
       'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts',
     );
-  // A full table is not proof checkout charges it: someone checks a cart
-  // quote against it and records the evidence.
+  // A full table is not proof checkout charges it. Before release the proof
+  // is a recorded read of the profile in Shopify admin (profile, zones,
+  // rates, the variants in it): a Draft cannot be quoted in a cart or a
+  // draft order. What checkout really charges is quoted by `verify` once a
+  // puzzle is on sale.
   if (
     spec?.route === 'cloudprinter' &&
     !catalog.collections.find((entry) => entry.slug === product.collection)
       ?.families?.[product.family]?.shippingProfile
   )
     issues.push(
-      'a recorded check that Shopify checkout charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)',
+      'a recorded check that the puzzles’ Shopify shipping profile holds the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)',
     );
   if (
     spec?.suppliedFiles &&
