@@ -987,9 +987,14 @@ no Shopify ids, no approved price, `released: false`. Handles
   (EUR with VAT, what checkout charges; owner-approved 2026-12-08, all 27
   countries). The product page's fee line and the feeds read it;
   `familyReleaseIssues` blocks a puzzle until it holds all 27 EU countries
-  and until `families.puzzle.shippingProfile` records the owner's
-  confirmation that the Shopify profile charges those fees. Windows: `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business
-  days' production, provisional).
+  and until `families.puzzle.shippingProfile` records a check (evidence
+  in `note`) that Shopify checkout charges those fees. Windows:
+  `CLOUDPRINTER_*` in `storefrontBasics.ts` (4 business days' production,
+  provisional).
+- **File approval.** Each puzzle page is a new cut of the work, so the
+  family's `fileApproval` flag makes release need the owner's approval of
+  that very file in `families.puzzle.detailApprovals` (sha256-bound, as
+  socks); the work's crop approval and `suppliedApprovals` do not count.
 - **Copy.** "Printed in: The EU" (Cloudprinter routes each order to a
   printer of its choice; a country is named only once Cloudprinter
   confirms it in writing) and "For adults; not a toy." (2009/48/EC,

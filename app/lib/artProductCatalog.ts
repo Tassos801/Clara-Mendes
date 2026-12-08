@@ -226,6 +226,14 @@ export type ArtFamilySpec = {
    */
   detail?: boolean;
   /**
+   * A family whose file is a new cut of the whole work in its own ratio,
+   * placed per work (the puzzle page). As for `detail`, neither the work's
+   * crop approval nor a `suppliedApprovals` entry covers it: release needs
+   * the owner's approval of that very file (ArtFamilyConfig.detailApprovals,
+   * bound to its sha256). Nothing else about the family changes.
+   */
+  fileApproval?: boolean;
+  /**
    * The family's `reproduction` is said of every product, whatever its
    * files' logs call their fit (a puzzle fits a painting and a pattern to
    * the same wide shape, so the cover sentence is not true of it).
@@ -1016,6 +1024,8 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
     noun: 'jigsaw puzzle',
     reproduction: PUZZLE_REPRODUCTION,
     ownReproduction: true,
+    // Each work's page is its own cut (anchors chosen per work).
+    fileApproval: true,
     bullets: [
       `${PUZZLE_PIECES}-piece jigsaw puzzle, ${PUZZLE_SIZE} when finished`,
       `Printed on ${PUZZLE_1000.boardMm} mm board and cut into ${PUZZLE_PIECES} pieces`,
@@ -1321,7 +1331,7 @@ export const MIN_SUPPLIED_EXCEPTION_PPI = 40;
  * is a new layout, so neither the work's crop approval nor an approval of
  * another file stands in for it.
  */
-/** Who confirmed a Shopify shipping profile's rates, when, and how. */
+/** A recorded check of what checkout charges: when, who, and the evidence. */
 export type ShippingProfileConfirmation = {
   /** YYYY-MM-DD. */
   confirmedAt: string;
@@ -1472,7 +1482,8 @@ export type ArtFamilyConfig = {
   /** Owner exceptions to the family's ppi floor, by artwork id. */
   ppiExceptions?: Record<string, PpiException>;
   /**
-   * Detail families (ArtFamilySpec.detail): the owner's approval of each
+   * Detail and fileApproval families (ArtFamilySpec.detail, .fileApproval):
+   * the owner's approval of each
    * work's detail, by artwork id, naming the sha256 of the file approved.
    * A file cut again from another part of the work needs a new approval.
    */
@@ -1485,9 +1496,11 @@ export type ArtFamilyConfig = {
    */
   feedColours?: Record<string, string>;
   /**
-   * Cloudprinter families (the puzzles): the owner's confirmation that the
-   * family's own Shopify shipping profile charges the fees of
-   * app/lib/puzzleShipping.ts. Absent until that profile exists and has
+   * Cloudprinter families (the puzzles): a recorded check that Shopify
+   * checkout charges the fee table of app/lib/puzzleShipping.ts for one of
+   * the family's products (e.g. a cart quote per fee group), with the
+   * evidence in `note`. A fact, not an owner decision: whoever checks
+   * records it. Absent until the family's shipping profile exists and has
    * been checked; no product of the family is released without it.
    */
   shippingProfile?: ShippingProfileConfirmation;
@@ -1820,8 +1833,11 @@ export function familyReleaseIssues(
   } else {
     // Supplied files are cut to the approved printed area too, unless the
     // owner approved a work's supplied files as they are.
+    // A family whose every file needs its own approval (fileApproval) is
+    // checked below instead: these approvals were given for other cuts.
     const suppliedApproved = Boolean(spec?.suppliedFiles && approval);
     if (
+      !spec?.fileApproval &&
       (spec?.shape || spec?.suppliedFiles) &&
       !cropsApproved(product.artworkId, crops) &&
       !suppliedApproved
@@ -1830,21 +1846,25 @@ export function familyReleaseIssues(
   }
   if (spec?.detail && !detailApproved(product, catalog))
     issues.push('the owner’s approval of this detail of the work');
+  if (spec?.fileApproval && !detailApproved(product, catalog))
+    issues.push(
+      `the owner’s approval of this ${spec.noun ?? product.family} file (its crop)`,
+    );
   // Cloudprinter's fee differs per country: no puzzle goes on sale before
   // the page and the feeds can state it (app/lib/puzzleShipping.ts).
   if (spec?.route === 'cloudprinter' && !hasPuzzleShippingFees(fees))
     issues.push(
       'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts',
     );
-  // A full table is not proof checkout charges it: the owner confirms the
-  // family's Shopify shipping profile has those rates.
+  // A full table is not proof checkout charges it: someone checks a cart
+  // quote against it and records the evidence.
   if (
     spec?.route === 'cloudprinter' &&
     !catalog.collections.find((entry) => entry.slug === product.collection)
       ?.families?.[product.family]?.shippingProfile
   )
     issues.push(
-      'the owner’s confirmation that the Shopify shipping profile charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)',
+      'a recorded check that Shopify checkout charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)',
     );
   if (
     spec?.suppliedFiles &&
@@ -1890,9 +1910,9 @@ export function familyReleaseIssues(
 }
 
 /**
- * Whether the owner approved the very file a detail product prints: its
- * collection's `detailApprovals` entry for the work names that file's
- * sha256. True of a family that is not a detail family.
+ * Whether the owner approved the very file a detail (or fileApproval)
+ * product prints: its collection's `detailApprovals` entry for the work
+ * names that file's sha256. True of a family that needs no such approval.
  */
 export function detailApproved(
   product: Pick<
@@ -1901,7 +1921,8 @@ export function detailApproved(
   >,
   catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
 ) {
-  if (!FAMILY_SPECS[product.family]?.detail) return true;
+  const spec = FAMILY_SPECS[product.family];
+  if (!spec?.detail && !spec?.fileApproval) return true;
   const approval = catalog.collections.find(
     (entry) => entry.slug === product.collection,
   )?.families[product.family]?.detailApprovals?.[product.artworkId];
@@ -2360,7 +2381,8 @@ export function validateArtProductCatalog(
       }
       if (
         config?.detailApprovals &&
-        !FAMILY_SPECS[family as ArtProductFamily]?.detail
+        !FAMILY_SPECS[family as ArtProductFamily]?.detail &&
+        !FAMILY_SPECS[family as ArtProductFamily]?.fileApproval
       )
         problems.push(
           `${at}: ${family} shows the whole work or its approved crop: detailApprovals are for detail families`,

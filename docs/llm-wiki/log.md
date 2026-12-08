@@ -3687,8 +3687,18 @@ floating-world and museum-masterpieces (the proposal is gone) and
 `PUZZLE_SHIPPING_FEES` in `app/lib/puzzleShipping.ts` for all 27 EU
 countries (buyer prices, EUR with VAT). A full table no longer blocks a
 release, so a new fact does: `families.puzzle.shippingProfile`
-`{confirmedAt, by, note}`, the owner's confirmation that the puzzles'
-Shopify shipping profile charges the table. It is absent; the profile can
-be made only once the Drafts exist. Still open: staging, crop approvals,
-the Great Wave's ppi, rights and master reviews, Cloudprinter's box and
-account gates.
+`{confirmedAt, by, note}`, a recorded check (evidence in `note`, e.g. a
+cart quote per fee group) that Shopify checkout charges the table for a
+puzzle. A fact, not an owner decision. It is absent; the profile can be
+made only once the Drafts exist.
+
+Crop approval was not a real gate for the puzzles: it is keyed by work, so
+the work's print-crop approval or the 2026-11-12 `suppliedApprovals` of
+other families' files passed it. A puzzle page is a new cut of the work,
+placed per work, so the family now has `fileApproval`: release needs the
+owner's approval of that very file in `families.puzzle.detailApprovals`
+(`{at, by, note, sha256}`, the socks' mechanism). None is recorded; all six
+are blocked. Approvals come after the files are final: the Wheatstacks
+crop may be rebuilt (its cut goes through the bottoms of the signature's
+letters). Still open: staging, the file approvals, the Great Wave's ppi,
+the checkout check, Cloudprinter's box and account gates.

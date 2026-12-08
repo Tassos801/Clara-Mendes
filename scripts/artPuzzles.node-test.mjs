@@ -68,7 +68,8 @@ const ALL_FEES = {
 const FEE_ISSUE =
   'a shipping fee for every EU-27 country in app/lib/puzzleShipping.ts';
 const PROFILE_ISSUE =
-  'the owner’s confirmation that the Shopify shipping profile charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
+  'a recorded check that Shopify checkout charges the fees of app/lib/puzzleShipping.ts (families.puzzle.shippingProfile)';
+const FILE_ISSUE = 'the owner’s approval of this jigsaw puzzle file (its crop)';
 const MD5 = '0123456789abcdef0123456789abcdef';
 
 /** A copy of the catalogue where the Great Wave puzzle is on sale. */
@@ -320,7 +321,7 @@ test('no puzzle is released until the fee table holds all 27 EU countries', () =
   );
 });
 
-test('no puzzle is released until the owner confirms the Shopify profile charges the table', () => {
+test('no puzzle is released until a recorded check shows checkout charges the table', () => {
   // The table is what the page and the feeds state; checkout charges the
   // puzzles' own Shopify shipping profile, which exists only once the
   // Drafts do. Nothing is recorded yet.
@@ -343,8 +344,8 @@ test('no puzzle is released until the owner confirms the Shopify profile charges
   const confirmed = structuredClone(released);
   artCollectionOf('floating-world', confirmed).families.puzzle.shippingProfile = {
     confirmedAt: '2026-12-09',
-    by: 'Owner',
-    note: 'Test: the profile rates match the table.',
+    by: 'Checker',
+    note: 'Test: a cart quote per fee group matched the table.',
   };
   assert.ok(
     !family
@@ -383,6 +384,58 @@ test('no puzzle is released until the owner confirms the Shopify profile charges
     ),
     problems.join('\n'),
   );
+});
+
+test('each puzzle file needs the owner’s own approval, bound to its sha256', () => {
+  // A puzzle page is a new cut of the work, placed per work: the work's
+  // crop approval and suppliedApprovals for other families' files do not
+  // cover it. No approval is recorded yet, so all six are blocked.
+  assert.equal(family.FAMILY_SPECS.puzzle.fileApproval, true);
+  assert.equal(family.FAMILY_SPECS.puzzle.detail, undefined);
+  for (const slug of ['floating-world', 'museum-masterpieces'])
+    assert.equal(artCollectionOf(slug).families.puzzle.detailApprovals, undefined);
+  for (const product of puzzles()) {
+    const issues = family.familyReleaseIssues({...product, released: true});
+    assert.ok(issues.includes(FILE_ISSUE), product.handle);
+    assert.ok(!issues.includes('crop approval'), product.handle);
+    assert.equal(family.detailApproved(product), false, product.handle);
+  }
+  // An approval naming the current file clears that work only.
+  const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  const irises = catalog.products.find(
+    (product) => product.handle === 'irises-jigsaw-puzzle',
+  );
+  const sha256 = family.variantFile(irises, irises.variants[0]).sha256;
+  const record = {
+    at: '2026-12-09',
+    by: 'Owner',
+    note: 'Test: approved this puzzle file.',
+    sha256,
+  };
+  artCollectionOf('museum-masterpieces', catalog).families.puzzle.detailApprovals =
+    {[irises.artworkId]: record};
+  assert.deepEqual(family.validateArtProductCatalog(catalog), []);
+  const issuesOf = (handle, data) =>
+    family.familyReleaseIssues(
+      {
+        ...data.products.find((product) => product.handle === handle),
+        released: true,
+      },
+      {catalog: data},
+    );
+  assert.ok(!issuesOf('irises-jigsaw-puzzle', catalog).includes(FILE_ISSUE));
+  for (const handle of [
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle',
+    'strawberry-thief-jigsaw-puzzle',
+    'the-night-cafe-jigsaw-puzzle',
+    'roses-in-a-vase-jigsaw-puzzle',
+  ])
+    assert.ok(issuesOf(handle, catalog).includes(FILE_ISSUE), handle);
+  // A rebuilt file (another sha256) needs a new approval.
+  const rebuilt = structuredClone(catalog);
+  artCollectionOf('museum-masterpieces', rebuilt).families.puzzle.detailApprovals =
+    {[irises.artworkId]: {...record, sha256: 'b'.repeat(64)}};
+  assert.ok(issuesOf('irises-jigsaw-puzzle', rebuilt).includes(FILE_ISSUE));
 });
 
 test('the page fee line reads the table by country', () => {

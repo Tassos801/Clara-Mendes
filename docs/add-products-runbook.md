@@ -396,10 +396,12 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        gets no fee line and no feed `shipping` value (Slovenia never has
        one: Google does not list it). A full table is not proof checkout
        charges it: once the Drafts exist, make the puzzles' own Shopify
-       shipping profile with these rates, check it, and record the owner's
-       confirmation as `families.puzzle.shippingProfile`
-       `{confirmedAt, by, note}` in each collection. Without it no puzzle
-       is released. Production and dispatch windows are
+       shipping profile with these rates, check that checkout charges them
+       for a puzzle (for example a cart quote per fee group), and record
+       the check as `families.puzzle.shippingProfile`
+       `{confirmedAt, by, note}` in each collection, the evidence in
+       `note`. It is a fact, not an owner decision: whoever checks records
+       it. Without it no puzzle is released. Production and dispatch windows are
        `CLOUDPRINTER_*` in `app/lib/storefrontBasics.ts` (provisional).
      - **Mapping.** `handoff` writes `cloudprinter-handoff-*.csv` (SKU,
        product, options, file). Make each print PDF from the current file,
@@ -436,11 +438,20 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        4. Print files uploaded, md5s recorded with
           `mapped --cloudprinter <file> --apply`.
        5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
-          2026-12-08) equal to the Shopify "Puzzles" shipping profile,
-          recorded as `families.puzzle.shippingProfile` (checked by
+          2026-12-08) charged by checkout, the check recorded as
+          `families.puzzle.shippingProfile` (checked by
           `familyReleaseIssues`).
        6. Owner price approval (`prices`): done 2026-12-08, EUR 39.99.
-       7. Per-work crop approval.
+       7. The owner's approval of each puzzle file. A puzzle page is a new
+          cut of the work in the page's ratio, placed per work, so neither
+          the work's crop approval nor a `suppliedApprovals` entry (given
+          for other families' files) counts. The family's `fileApproval`
+          flag makes release need `families.puzzle.detailApprovals[<artwork
+          id>]` `{at, by, note, sha256}` naming the sha256 of the current
+          file, as the socks' details do; a rebuilt file needs a new one.
+          Approve only final files: the Wheatstacks crop may still be
+          rebuilt (its cut goes through the bottoms of the signature's
+          letters).
        8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
           ppi, below the family's 150 floor, and there is no sample to
           judge it. It is not releasable without the owner's recorded

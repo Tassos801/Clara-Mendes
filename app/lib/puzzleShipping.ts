@@ -18,9 +18,10 @@ import {SHIPPING_COUNTRY_CODES} from './storefrontBasics.ts';
  * This one table is read by the product page's fee line (products.$handle),
  * the Merchant Center feeds (merchantFeed.ts) and the tests. While it is
  * missing any EU-27 country, no puzzle can be released (familyReleaseIssues).
- * A full table is not proof that checkout charges it: release also needs
- * the owner's confirmation that the Shopify profile has these rates
- * (`families.puzzle.shippingProfile` in data/art-product-catalog.json).
+ * A full table is not proof that checkout charges it: release also needs a
+ * recorded check that Shopify checkout charges these rates for a puzzle,
+ * with its evidence (`families.puzzle.shippingProfile` in
+ * data/art-product-catalog.json).
  *
  * The owner approved these amounts on 2026-12-08 ("Yes, approve both").
  */
