@@ -606,9 +606,17 @@ test('status table: only what a retry can cure answers 502', async () => {
 
 test('a request that outlives the deadline answers 502 so Shopify retries', async () => {
   const realFetch = globalThis.fetch;
+  // AbortSignal.timeout's timer does not keep Node's event loop alive, and a
+  // real request's socket would; hold the loop open the same way, or Node can
+  // end the test before the deadline fires (it did on CI, as in
+  // prodigiClient.node-test.mjs).
   globalThis.fetch = (url, init) =>
     new Promise((_, reject) => {
-      init.signal.addEventListener('abort', () => reject(init.signal.reason));
+      const socket = setTimeout(() => {}, 10_000);
+      init.signal.addEventListener('abort', () => {
+        clearTimeout(socket);
+        reject(init.signal.reason);
+      });
     });
   const lines = [];
   try {
