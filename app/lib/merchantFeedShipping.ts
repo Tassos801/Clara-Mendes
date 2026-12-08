@@ -2,6 +2,7 @@ import type {ShippingFee} from './printfulShipping.ts';
 import {US_FIXED_SHIPPING_FEES} from './printfulShippingFees.ts';
 import {
   APPAREL_DISPATCH_WINDOW_BUSINESS_DAYS,
+  CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS,
   DELIVERY_EU_BUSINESS_DAYS,
   DELIVERY_INTERNATIONAL_BUSINESS_DAYS,
   DELIVERY_US_BUSINESS_DAYS,
@@ -132,6 +133,7 @@ export const HANDLING = {
   prodigi: businessDays(DISPATCH_WINDOW_BUSINESS_DAYS),
   sublimation: businessDays(PRINTFUL_SUBLIMATION_DISPATCH_WINDOW_BUSINESS_DAYS),
   cutSew: businessDays(APPAREL_DISPATCH_WINDOW_BUSINESS_DAYS),
+  cloudprinter: businessDays(CLOUDPRINTER_DISPATCH_WINDOW_BUSINESS_DAYS),
 };
 const TRANSIT_EU = businessDays(DELIVERY_EU_BUSINESS_DAYS);
 const TRANSIT_INTERNATIONAL = businessDays(
@@ -166,6 +168,22 @@ export function shippingCells(
       : [],
   );
   return [...eu, ...international];
+}
+
+/**
+ * One `shipping` value per EU country of a per-country fee table (the
+ * puzzles', app/lib/puzzleShipping.ts), in the feeds' country order. A
+ * country the table has no fee for, or that Google does not list (SI), has
+ * no value.
+ */
+export function countryShippingCells(
+  fees: ReadonlyArray<readonly [string, string]>,
+  handling: string,
+) {
+  const rate = new Map(fees);
+  return FEED_EU_COUNTRIES.flatMap((c) =>
+    rate.has(c) ? [`${c}:${rate.get(c)} EUR:${handling}:${TRANSIT_EU}`] : [],
+  );
 }
 
 /**
