@@ -3666,3 +3666,14 @@ order: the first paid order is the first print, so it all fails closed.
 - **Gates.** The fee table must hold all 27 EU countries; the runbook
   lists the puzzle release gates. Copy says "Printed in: The EU".
   See [fulfillment](modules/fulfillment.md).
+
+## 2026-12-08 — Jigsaw puzzles: five works prepared from their print files
+
+The puzzle print files (8150 × 5787 px at 300 dpi, crops of the museum
+originals) are installed in the collections' supplied-files folders by
+`museum/puzzles/install_puzzles.py` in the launch folder, and `prepare
+--family puzzle --only …` recorded them: the Great Wave (132.1 ppi, below
+the 150 floor: release waits for the owner's exception or a better file),
+Irises, Wheatstacks, Strawberry Thief and Roses. The Night Café is not
+prepared: its file is 7408 × 5261 px, not the puzzle size. Nothing staged.
+See the puzzle bullet of [the runbook](../add-products-runbook.md).

@@ -367,7 +367,14 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        as for every supplied family. The fulfilment work turns this file
        into the PDF/X-4 Cloudprinter prints. Whether the box needs its own
        file is not confirmed. The preview shows the file less its bleed,
-       flat on linen.
+       flat on linen. The row, its log and the file are written by
+       `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
+       [--apply]` in the launch folder (dry by default; it touches only the
+       `puzzle-1000` rows and `<id>/puzzle` logs, backs up both files first,
+       and can be run again after a crop changes). Then
+       `prepare <collection> --family puzzle --only <slugs>`: without
+       `--only`, `prepare` adds a puzzle for every print of the collection
+       and fails on their missing files.
      - **The copy** says "Printed in: The EU, to order, and sent tracked to
        addresses in the EU" (never "made in"; the country may be named,
        in `PUZZLE_1000.printedIn`, once Cloudprinter confirms it in

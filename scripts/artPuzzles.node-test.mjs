@@ -159,11 +159,28 @@ test('six works are in the data: staged nowhere, unpriced, not on sale', () => {
       ['roses-in-a-vase-jigsaw-puzzle', ['CM-MM-09-PUZZLE1000']],
     ],
   );
+  // Prepared 2026-12-08 from the puzzle print files (supplied, checked
+  // against their manifest rows); the Night Café file is not the puzzle size
+  // yet, so it is not prepared.
+  const PREPARED = {
+    [WAVE_HANDLE]: 132.1,
+    'irises-jigsaw-puzzle': 332.1,
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle': 362.5,
+    'strawberry-thief-jigsaw-puzzle': 434.1,
+    'roses-in-a-vase-jigsaw-puzzle': 536.6,
+  };
   for (const product of puzzles()) {
+    const prepared = product.handle in PREPARED;
     assert.equal(product.released, false, product.handle);
     assert.equal(product.orientation, 'landscape', product.handle);
     assert.equal(product.shopify, undefined, product.handle);
-    assert.equal(product.assets, undefined, product.handle);
+    if (prepared) {
+      assert.equal(product.assets.ppi, PREPARED[product.handle]);
+      const file = product.assets.files['puzzle-1000'];
+      assert.deepEqual([file.width, file.height, file.dpi], [8150, 5787, 300]);
+      assert.equal(file.provenance.aiFill.block_identical, true);
+      assert.match(file.provenance.manifestSku, /^Cloudprinter puzzle_680x480_mm_1000_pieces/);
+    } else assert.equal(product.assets, undefined, product.handle);
     assert.equal(family.isArtProductOnSale(product), false);
     assert.equal(family.isUnreleasedArtProductHandle(product.handle), true);
     assert.equal(family.artProductPage(product.handle), null);
@@ -179,9 +196,9 @@ test('six works are in the data: staged nowhere, unpriced, not on sale', () => {
     assert.deepEqual(
       familyStatus(product),
       {
-        current: false,
+        current: prepared,
         mapped: false,
-        next: 'prepare --families',
+        next: prepared ? 'stage --families' : 'prepare --families',
         released: false,
         retired: null,
         staged: false,
