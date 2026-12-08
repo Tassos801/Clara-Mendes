@@ -149,6 +149,28 @@ test('the rail component swipes on phones and names links by label', () => {
   assert.match(source, /loading=\{index < 2 \? 'eager' : 'lazy'\}/);
 });
 
+test('each line is a story circle: round photo, gradient ring, clear gap', () => {
+  const source = readFileSync(
+    path.join(ROOT, 'app/components/LineRail.tsx'),
+    'utf8',
+  );
+  // The owner asked for Instagram story circles on 8 Dec 2026.
+  assert.match(source, /\.line-rail__mount \{[^}]*border-radius: 50%;/);
+  assert.match(source, /\.line-rail__window \{[^}]*clip-path: circle\(50%\);/);
+  // The ring is a gradient masked to a band, so the gap is see-through.
+  assert.match(source, /\.line-rail__mount::before \{[^}]*linear-gradient\(45deg,/);
+  assert.match(source, /mask-image: radial-gradient\(farthest-side, transparent/);
+  // Labels sit centred under the circle.
+  assert.match(source, /\.line-rail__link \{\s*align-items: center;/);
+  // The phone ring's shade on a turned circle is round too.
+  assert.match(
+    source,
+    /\.line-rail__turn\.is-ring \.line-rail__mount::after \{[^}]*border-radius: 50%;/,
+  );
+  // No square paper mount is left.
+  assert.doesNotMatch(source, /border: 1px solid var\(--color-soft\)/);
+});
+
 test('the phone ring is an upgrade: the flat row is the markup and the fallback', () => {
   const component = readFileSync(
     path.join(ROOT, 'app/components/LineRail.tsx'),

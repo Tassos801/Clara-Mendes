@@ -51,8 +51,10 @@ page, and the rail leads there. Design:
 
 ## Line rail
 
-`app/lib/lineRail.ts` lists the product lines as miniature mounted prints
-(square paper mounts, since 25 Nov 2026) under the hero
+`app/lib/lineRail.ts` lists the product lines as story circles (since 8
+Dec 2026 at the owner's request: a round photo in a 3px gradient ring with
+a 3px see-through gap, as in Instagram's story row, labels centred below;
+square paper mounts 25 Nov – 8 Dec 2026, clay circles before) under the hero
 (Prints, Gifts, Blankets, Cushions, Mugs, Socks, Artists, Clothing, Book
 Nooks, Cases, Your Sky, Pots), each with a link and a decorative picture (since 12
 Nov 2026 one set of square still lifes on a warm cream backdrop with small
