@@ -15184,7 +15184,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-01-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"a7cfa1bb724b5c2e51ee5a1b6d759ec0799b885a0f7c3ee1b6c472e2604b6915","boxFile":{"md5":"667f54b358a99c829ec69923409cc912","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/irises-puzzle-1000-box.pdf"},"cloudprinterProduct":"puzzle_680x480_mm_1000_pieces","printFile":{"md5":"6d5cd2c4a2a6a6ddbc28194bf6bccf49","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/irises-puzzle-1000.pdf"},"verified":true,"verifiedAt":"2026-12-08"}}
       ],
       "assets": {
         "box": null,
@@ -15233,7 +15233,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-03-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"ce66ba5e164d1e0166689170a2eb9c62e1cf29cdef6b2bf542648535be262045","boxFile":{"md5":"99ef1a1b16e422a41171cf1e675f709f","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/wheatstacks-snow-effect-morning-puzzle-1000-box.pdf"},"cloudprinterProduct":"puzzle_680x480_mm_1000_pieces","printFile":{"md5":"99db8531d7417ad9baa18a29526a4ccd","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/wheatstacks-snow-effect-morning-puzzle-1000.pdf"},"verified":true,"verifiedAt":"2026-12-08"}}
       ],
       "assets": {
         "box": null,
@@ -15282,7 +15282,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-06-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"186f6acb1c1289ad04a8e6f05eb42a0365ef44dce1bba3e6d95ad764ce560144","boxFile":{"md5":"e5c1c9d463171423bdf1ed73e37c83d9","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/strawberry-thief-puzzle-1000-box.pdf"},"cloudprinterProduct":"puzzle_680x480_mm_1000_pieces","printFile":{"md5":"92ae0d423f8167164cd34af8d1ca7f67","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/strawberry-thief-puzzle-1000.pdf"},"verified":true,"verifiedAt":"2026-12-08"}}
       ],
       "assets": {
         "box": null,
@@ -15331,7 +15331,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-07-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"3d6b956e7d9c116dc7d29026af64da96cab672f15bc9f08ef45e6c7866c6f6cb","boxFile":{"md5":"44ccdd99d5c9289925741b7ef015a0c1","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/the-night-cafe-puzzle-1000-box.pdf"},"cloudprinterProduct":"puzzle_680x480_mm_1000_pieces","printFile":{"md5":"41c0141d666282cb800b34ec2ec7bf94","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/the-night-cafe-puzzle-1000.pdf"},"verified":true,"verifiedAt":"2026-12-08"}}
       ],
       "assets": {
         "box": null,
@@ -15380,7 +15380,7 @@
       "orientation": "landscape",
       "released": false,
       "variants": [
-        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"1000","option":"1000 pieces","sku":"CM-MM-09-PUZZLE1000","priceEUR":"39.99","providerSku":"puzzle_680x480_mm_1000_pieces","providerAttributes":{"box":"puzzle_box_printed_373x273x56_mm","material":"puzzle_cardboard"},"file":"puzzle-1000","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"assetSha256":"0b7ded640a76fd5fe7e1425ebfcfd19fe239080c5af7fdf78a4bf80089b69b5c","boxFile":{"md5":"09d339a808aa26d6819770ee7325022d","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/roses-in-a-vase-puzzle-1000-box.pdf"},"cloudprinterProduct":"puzzle_680x480_mm_1000_pieces","printFile":{"md5":"5f96fbad908b52fd0a63fa071364e172","path":"https://cdn.shopify.com/s/files/1/1027/6533/0766/files/roses-in-a-vase-puzzle-1000.pdf"},"verified":true,"verifiedAt":"2026-12-08"}}
       ],
       "assets": {
         "box": null,

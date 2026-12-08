@@ -63,6 +63,10 @@ const SKUS = [
   'CM-MM-07-PUZZLE1000',
   'CM-MM-09-PUZZLE1000',
 ];
+/** The one puzzle without a recorded mapping (file and ppi exception not approved). */
+const WAVE_SKU = 'CM-FW-01-PUZZLE1000';
+/** Where the five mapped puzzles' print PDFs and box sheets are hosted. */
+const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/';
 const MD5_A = '0123456789abcdef0123456789abcdef';
 const MD5_B = 'fedcba9876543210fedcba9876543210';
 const BOX = 'puzzle_box_printed_373x273x56_mm';
@@ -211,22 +215,53 @@ test('puzzle SKUs are recognised by their -PUZZLE<pieces> ending only', () => {
   assert.equal(puzzleVariantForSku(caseLine.sku), null);
 });
 
-test('the shipped catalogue: each of the six SKUs is refused with a clear reason', () => {
+test('the shipped catalogue: the five mapped SKUs build an order with their hosted files, the Great Wave is refused with a clear reason', () => {
   // What orders/add itself asked for and accepted on 8 Dec 2026 (sandbox).
   assert.equal(CLOUDPRINTER_BOX_FILE_TYPE, 'box');
   for (const sku of SKUS) {
-    const {variant} = puzzleVariantForSku(sku);
-    assert.deepEqual(variant.mapping, {verified: false});
+    const {product, variant} = puzzleVariantForSku(sku);
     assert.deepEqual(variant.providerAttributes, {box: BOX, material: MATERIAL});
-    const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
-      supportEmail: 'hello@shop.test',
-      filesBase: FILES_BASE,
-    });
-    assert.equal(build.kind, 'problem', sku);
-    assert.equal(
-      build.reason,
-      `Line 11 (${sku}): mapping incomplete: mapping not verified; mapping product (none) is not puzzle_680x480_mm_1000_pieces; no print file; no box decision (boxFile) (npm run product -- mapped ${puzzleVariantForSku(sku).product.collection} --family puzzle --cloudprinter <file>).`,
-    );
+    if (sku === WAVE_SKU) {
+      // Not mapped: its file and its ppi exception are not approved.
+      assert.deepEqual(variant.mapping, {verified: false});
+      const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
+        supportEmail: 'hello@shop.test',
+        filesBase: FILES_BASE,
+      });
+      assert.equal(build.kind, 'problem', sku);
+      assert.equal(
+        build.reason,
+        `Line 11 (${sku}): mapping incomplete: mapping not verified; mapping product (none) is not puzzle_680x480_mm_1000_pieces; no print file; no box decision (boxFile) (npm run product -- mapped ${product.collection} --family puzzle --cloudprinter <file>).`,
+      );
+      continue;
+    }
+    // Mapped 2026-12-08: print PDF and box sheet on Shopify Files, recorded
+    // as full https addresses. So the order needs no files base, and a files
+    // base (which may carry an access key) is never joined to them.
+    const slug = product.handle.replace(/-jigsaw-puzzle$/, '');
+    const files = [
+      {
+        type: 'product',
+        url: `${SHOPIFY_FILES}${slug}-puzzle-1000.pdf`,
+        md5sum: variant.mapping.printFile.md5,
+      },
+      {
+        type: 'box',
+        url: `${SHOPIFY_FILES}${slug}-puzzle-1000-box.pdf`,
+        md5sum: variant.mapping.boxFile.md5,
+      },
+    ];
+    for (const filesBase of [undefined, FILES_BASE]) {
+      const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
+        supportEmail: 'hello@shop.test',
+        filesBase,
+      });
+      assert.equal(build.kind, 'order', `${sku}: ${build.reason}`);
+      assert.equal(build.order.items.length, 1);
+      assert.equal(build.order.items[0].product, 'puzzle_680x480_mm_1000_pieces');
+      assert.deepEqual(build.order.items[0].options, OPTIONS);
+      assert.deepEqual(build.order.items[0].files, files, sku);
+    }
   }
 });
 
@@ -712,10 +747,21 @@ test('a puzzle SKU with no complete catalogue mapping is refused with a clear li
   assert.equal(noBase.requests.length, 0);
   assert.match(noBase.lines[0], /CLOUDPRINTER_FILES_BASE/);
 
-  // The shipped catalogue refuses every puzzle.
-  const shipped = await deliverPuzzle(order([puzzleLine()]), ENV, undefined, {});
+  // The shipped catalogue refuses the one puzzle without a mapping.
+  const shipped = await deliverPuzzle(order([puzzleLine(11, WAVE_SKU)]), ENV, undefined, {});
   assert.equal(shipped.requests.length, 0);
   assert.match(shipped.lines[0], /mapping incomplete: mapping not verified/);
+
+  // One unmapped line holds back a whole order: nothing is sent for the
+  // mapped line beside it either.
+  const mixed = await deliverPuzzle(
+    order([puzzleLine(11, 'CM-MM-01-PUZZLE1000'), puzzleLine(12, WAVE_SKU)]),
+    ENV,
+    undefined,
+    {},
+  );
+  assert.equal(mixed.requests.length, 0);
+  assert.match(mixed.lines[0], /Line 12 \(CM-FW-01-PUZZLE1000\): mapping incomplete/);
 });
 
 test('no key: the puzzle path logs and does nothing, and other orders are untouched', async () => {
@@ -978,11 +1024,26 @@ test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own b
       env: {...process.env, CLOUDPRINTER_API_KEY: '', CLOUDPRINTER_FILES_BASE: '', ...env},
     });
 
-  // The catalogue as shipped: refused with the webhook's reason.
-  const refused = run([]);
+  // The catalogue as shipped, a puzzle without a mapping (the Great Wave):
+  // refused with the webhook's reason.
+  const refused = run(['--sku', WAVE_SKU]);
   assert.equal(refused.status, 2);
   assert.match(refused.stdout, /MUST be set to\s+#\s+#\s+SANDBOX/);
   assert.match(refused.stderr, /The webhook would refuse this order: .*mapping incomplete/);
+
+  // The catalogue as shipped, the default SKU (Irises, mapped 2026-12-08):
+  // the dry run prints the order with its hosted files, no files base needed.
+  const shipped = run([]);
+  assert.equal(shipped.status, 0, shipped.stderr);
+  assert.match(shipped.stdout, /DRY RUN: POST https:\/\/api\.cloudprinter\.com\/cloudcore\/1\.0\/orders\/add/);
+  const shippedBody = JSON.parse(shipped.stdout.slice(shipped.stdout.indexOf('{')));
+  assert.deepEqual(
+    shippedBody.items[0].files.map((file) => [file.type, file.url]),
+    [
+      ['product', `${SHOPIFY_FILES}irises-puzzle-1000.pdf`],
+      ['box', `${SHOPIFY_FILES}irises-puzzle-1000-box.pdf`],
+    ],
+  );
 
   // With a mapping: the order is printed, the access key redacted, nothing sent.
   const dry = run(['--mapping', mapping], {

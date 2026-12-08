@@ -989,7 +989,10 @@ no Shopify ids, no approved price, `released: false`. Handles
   (`app/lib/puzzle/cloudprinterMapping.ts`) finds nothing: the same check
   the `orders/paid` webhook makes before it sends, so a released puzzle
   always builds a complete order. A box file is refused while
-  `CLOUDPRINTER_BOX_FILE_TYPE` is unset (unconfirmed).
+  `CLOUDPRINTER_BOX_FILE_TYPE` is unset (it is `box` since 8 Dec 2026).
+  Recorded on 8 Dec 2026 for the five Museum Masterpieces puzzles (print
+  PDF and box sheet on Shopify Files, each with its md5,
+  `verified: true`); the Great Wave has no mapping.
 - **Price.** `prices` `{"1000": "39.99"}`, the owner's approval of
   2026-12-08. A family with only `proposedPrices` stages nothing.
 - **Shipping gate.** `app/lib/puzzleShipping.ts` holds the per-country fee
