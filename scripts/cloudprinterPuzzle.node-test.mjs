@@ -459,3 +459,23 @@ test('without a Cloudprinter key every non-puzzle order gets the same answer as 
   assert.equal(puzzleOnly.requests.length, 0);
   assert.ok(puzzleOnly.lines[0].startsWith(NEEDS));
 });
+
+/* ---------- quotes helper script ---------- */
+
+test('cloudprinter-quotes.mjs is dry by default: 27 EU requests printed, key redacted, nothing sent', async () => {
+  const {execFileSync} = await import('node:child_process');
+  const out = execFileSync(
+    process.execPath,
+    [new URL('./cloudprinter-quotes.mjs', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'), '--product', 'puzzle_test_1000'],
+    {encoding: 'utf8', env: {...process.env, CLOUDPRINTER_API_KEY: 'cp-secret-key'}},
+  );
+  const bodies = out
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith('{'))
+    .map((line) => JSON.parse(line));
+  assert.equal(bodies.length, 27);
+  assert.equal(new Set(bodies.map((b) => b.country)).size, 27);
+  assert.ok(bodies.every((b) => b.apikey === '<CLOUDPRINTER_API_KEY>' && b.items[0].product === 'puzzle_test_1000'));
+  assert.match(out, /^DRY RUN: 27 POST https:\/\/api\.cloudprinter\.com\/cloudcore\/1\.0\/prices\/lookup/);
+  assert.doesNotMatch(out, /cp-secret-key/);
+});
