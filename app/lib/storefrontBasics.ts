@@ -215,11 +215,11 @@ export const PRINTFUL_SUBLIMATION_PRODUCTION_WINDOW_BUSINESS_DAYS = '2–5';
 export const PRINTFUL_SUBLIMATION_DISPATCH_WINDOW_BUSINESS_DAYS = '3–6';
 
 // Cloudprinter's products (the jigsaw puzzles: the `cloudprinter` route in
-// app/lib/artProductCatalog.ts), printed in Germany and sent tracked inside
-// the EU. Cloudprinter publishes 4 business days' production for puzzles
-// and 3–7 days' tracked ground transit (puzzles-2026-12/notes/
-// cloudprinter-connection.md, 2026-12-08); dispatch adds a day for the
-// order to reach the printer. PROVISIONAL until the first orders show the
+// app/lib/artProductCatalog.ts), printed in the EU (PUZZLE_1000.printedIn)
+// and sent tracked inside the EU. Cloudprinter publishes 4 business days'
+// production for puzzles and 3–7 days' tracked ground transit (its product
+// and help pages, read 2026-12-08); dispatch adds a day for the order to
+// reach the printer. PROVISIONAL until the first orders show the
 // real times (one app review reports slower dispatch). Transit stays within
 // the shared EU window above.
 export const CLOUDPRINTER_PRODUCT_TYPES = ['Jigsaw Puzzles'] as const;
