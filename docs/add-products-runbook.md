@@ -457,7 +457,15 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        picker does not list Drafts), so what checkout really charges is
        quoted by `verify --families` after release: one cart per distinct
        fee (`puzzleFeeProbes`: AT 7.49, ES 9.99, CY 12.49, BG 15.49), every
-       released puzzle in AT, carts 20 s apart. Done 2026-12-08: profile
+       released puzzle in AT, carts 20 s apart. A probe country whose
+       addresses carry a province is quoted with a city, province and
+       post code (`quoteAddress`): from the country alone Shopify gave
+       no delivery option for Spain, Italy, Portugal, Ireland and
+       Romania (9 Dec 2026), and the profile's rate with a province.
+       The probes are euro countries; a market with its own currency is
+       charged in it (Romania was quoted RON 69.00 that day, where the
+       table says EUR 12.49). Passed 33 of 33 on 9 Dec 2026, after the
+       release of the five. Done 2026-12-08: profile
        "Jigsaw puzzles — Cloudprinter" (DeliveryProfile 151571202382), rate
        "Tracked delivery". If `verify`'s quote fails right after a
        release, put the puzzles back to Draft until the profile is fixed.

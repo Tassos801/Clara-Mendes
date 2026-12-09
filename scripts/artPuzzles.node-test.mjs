@@ -49,6 +49,7 @@ import {
   familyImageAlt,
   familyStatus,
   parseFamilyMappings,
+  quoteAddress,
 } from './lib/art-product-pipeline.mjs';
 
 /**
@@ -599,6 +600,28 @@ test('each puzzle file needs the owner’s own approval, bound to its sha256', (
   artCollectionOf('museum-masterpieces', rebuilt).families.puzzle.detailApprovals =
     {[irises.artworkId]: {...record, sha256: 'b'.repeat(64)}};
   assert.ok(issuesOf('irises-jigsaw-puzzle', rebuilt).includes(FILE_ISSUE));
+});
+
+test('a cart quote sends a province for the countries that need one', () => {
+  // Shopify quotes Austria, Bulgaria, Cyprus and France from the country.
+  for (const country of ['AT', 'BG', 'CY', 'FR'])
+    assert.deepEqual(quoteAddress(country), {countryCode: country});
+  // Spain, Ireland, Italy, Portugal and Romania got no delivery option
+  // without a province on 2026-12-09, and the profile's rate with one.
+  for (const country of ['ES', 'IE', 'IT', 'PT', 'RO']) {
+    const {countryCode, ...rest} = quoteAddress(country);
+    assert.equal(countryCode, country);
+    assert.deepEqual(Object.keys(rest).sort(), ['city', 'provinceCode', 'zip']);
+    for (const value of Object.values(rest)) assert.ok(value, country);
+  }
+  assert.deepEqual(quoteAddress('ES'), {
+    city: 'Madrid',
+    countryCode: 'ES',
+    provinceCode: 'M',
+    zip: '28013',
+  });
+  // Spain is one of today's probes: the 9.99 fee was not quoted without it.
+  assert.ok(puzzleFeeProbes().some((probe) => probe.country === 'ES'));
 });
 
 test('verify quotes one cart per distinct fee, cheapest first', () => {

@@ -4264,3 +4264,33 @@ before launch.
   screenshots from the owner's Chrome. After the first paid order: look
   for `shopify-<order id>` in Cloudprinter's dashboard, and mark the
   line fulfilled by hand (no tracking endpoint yet).
+
+## 2026-12-09 — Jigsaw puzzles: the five are live; `verify` passes; its cart quote sends a province
+
+- The owner merged the release (#264); Oxygen deployed it. The five
+  pages answer 200, and the shop has a Product tab "Jigsaw Puzzles"
+  with five products.
+- `verify museum-masterpieces --family puzzle`: 32 of 33 on the first
+  run. The one failure was the quote for Spain, "no delivery option".
+  The profile was right: the same cart with a city, province and post
+  code quoted "Tracked delivery" EUR 9.99. From the country alone
+  Shopify gave no option for Spain, Italy, Portugal, Ireland and
+  Romania, and one for Austria, Bulgaria, Cyprus and France.
+- Fix: `quoteAddress(country)` in `scripts/lib/art-product-pipeline.mjs`
+  gives those five countries an address in the capital, and `quoteCart`
+  in `scripts/product.mjs` sends it. Test in `artPuzzles`. 976 pass;
+  lint and typecheck clean.
+- With the fix: 33 of 33 (one run between failed on a network error for
+  the same quote and passed when repeated). Storefront price EUR 39.99
+  and add to cart for each of the five; shipping AT 7.49 for each, and
+  ES 9.99, CY 12.49, BG 15.49 for Irises.
+- Seen in passing: a market with its own currency is charged in it.
+  Romania's quote was RON 69.00, where the table says EUR 12.49. The
+  page shows its fee line only for a price in EUR, so it claims nothing
+  there.
+- Screenshots from the owner's Chrome, in the launch folder
+  (`puzzle/live-2026-12-09/`): the shop tab, the Irises page (price,
+  fee line, add to cart) and the cart after add to cart. The test cart
+  was emptied; no order was placed.
+- Not seen yet, all on the first paid order: the Live key accepted, a
+  card charge for an order, the print, the box, the delivery time.
