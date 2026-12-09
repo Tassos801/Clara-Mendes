@@ -68,7 +68,7 @@ function everyFamilyOffered() {
 
 test('every museum family on sale leads with type, size, work and artist', () => {
   // On sale since 2026-12-02: six families and the art prints; socks since
-  // 2026-12-04.
+  // 2026-12-04; jigsaw puzzles since 2026-12-09.
   assert.deepEqual(
     [...releasedSamples().keys()].sort(),
     [
@@ -79,6 +79,7 @@ test('every museum family on sale leads with type, size, work and artist', () =>
       'phone-case',
       'print',
       'printful-mug',
+      'puzzle',
       'socks',
     ],
   );

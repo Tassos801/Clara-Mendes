@@ -962,6 +962,12 @@ no Shopify ids, no approved price, `released: false`. Handles
 (`CM-MM-07-PUZZLE1000`) and `roses-in-a-vase-jigsaw-puzzle`
 (`CM-MM-09-PUZZLE1000`), all in Museum Masterpieces but the Wave.
 
+**State, 9 Dec 2026:** the five Museum Masterpieces puzzles are released
+(the owner: "Yes, release five"): Active, stock not counted, published to
+the channels Clara Mendes and Clara Mendes Headless, `released: true`. The
+Great Wave stays a Draft (runbook, gate 8). The paragraph above is the
+state of 8 Dec.
+
 - **The product.** Family `puzzle` in `FAMILY_SPECS`, route `cloudprinter`
   (the fourth route, beside Prodigi's `channel` and `api` and `printful`).
   Product type `Jigsaw Puzzles`, artist-shop family `Puzzles`, option
