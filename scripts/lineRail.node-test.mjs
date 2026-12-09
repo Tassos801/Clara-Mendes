@@ -28,6 +28,7 @@ const LABELS = [
   'Cushions',
   'Mugs',
   'Socks',
+  'Puzzles',
   'Artists',
   'Clothing',
   'Book Nooks',
@@ -97,6 +98,31 @@ test('socks open the shop filtered to Socks, right after mugs, while on sale', (
   assert.ok(!keys(lineRailEntries({artProductTypes: []})).includes('socks'));
 });
 
+test('puzzles open the shop filtered to Jigsaw Puzzles, right after socks, while on sale', () => {
+  const entryKeys = keys(LINE_RAIL_ENTRIES);
+  const puzzles = LINE_RAIL_ENTRIES.find((entry) => entry.key === 'puzzles');
+  // The shop's Product type tab reads the type from the query string.
+  assert.equal(puzzles?.href, '/collections/all?type=Jigsaw+Puzzles');
+  assert.equal(
+    new URLSearchParams(puzzles.href.split('?')[1]).get('type'),
+    'Jigsaw Puzzles',
+  );
+  assert.equal(puzzles?.label, 'Puzzles');
+  assert.equal(entryKeys.indexOf('puzzles'), entryKeys.indexOf('socks') + 1);
+  const picture = (today) =>
+    lineRailEntries({today}).find((entry) => entry.key === 'puzzles').image
+      .src;
+  assert.equal(picture('2026-06-01'), '/images/line-rail/puzzles.jpg');
+  assert.equal(
+    picture('2026-12-09'),
+    '/images/line-rail/puzzles-christmas.jpg',
+  );
+  assert.ok(!keys(lineRailEntries({artProductTypes: []})).includes('puzzles'));
+  assert.ok(
+    !keys(lineRailEntries({artProductTypes: ['Socks']})).includes('puzzles'),
+  );
+});
+
 test('an unreleased line never appears', () => {
   assert.ok(!keys(lineRailEntries({artists: 0})).includes('artists'));
   assert.ok(!keys(lineRailEntries({bookNooks: 0})).includes('book-nooks'));
@@ -122,6 +148,7 @@ test('every line released gives the full rail in order', () => {
     'cushions',
     'mugs',
     'socks',
+    'puzzles',
     'artists',
     'clothing',
     'book-nooks',
@@ -317,7 +344,7 @@ test('the Christmas pictures show 1 November to 6 January, then revert', async (
   for (const today of ['2026-10-31', '2027-01-07', '2027-01-15']) {
     const year = srcs(today);
     assert.ok(year.every((src) => !src.includes('christmas')), today);
-    assert.equal(year.length, 12);
+    assert.equal(year.length, 13);
     assert.equal(heroBackdropFor(today).large, '/images/backdrops/hero-interior.jpg');
   }
   // Every local picture exists in public/.

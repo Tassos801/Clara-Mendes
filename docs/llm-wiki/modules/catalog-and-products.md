@@ -1042,7 +1042,8 @@ is the state of 8 Dec.
   is not known: no back of a piece, no piece size, no box. Rules:
   runbook, family `puzzle`, "Photos".
 - **Surfaces once released.** The Product type tab (after Socks), artist
-  shops, `llms.txt`, museum meta descriptions. Not the homepage rail.
+  shops, `llms.txt`, museum meta descriptions, and since 9 Dec 2026 the
+  homepage rail (the Puzzles print after Socks, `app/lib/lineRail.ts`).
 - **Feeds.** Line `puzzle` in the quoted-fee EUR feed, released puzzles
   only; Google category 2618, product type `Puzzles > <artist>`.
 

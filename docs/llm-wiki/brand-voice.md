@@ -55,8 +55,8 @@ page, and the rail leads there. Design:
 Dec 2026 at the owner's request: a round photo in a 3px gradient ring with
 a 3px see-through gap, as in Instagram's story row, labels centred below;
 square paper mounts 25 Nov – 8 Dec 2026, clay circles before) under the hero
-(Prints, Gifts, Blankets, Cushions, Mugs, Socks, Artists, Clothing, Book
-Nooks, Cases, Your Sky, Pots), each with a link and a decorative picture (since 12
+(Prints, Gifts, Blankets, Cushions, Mugs, Socks, Puzzles, Artists, Clothing,
+Book Nooks, Cases, Your Sky, Pots), each with a link and a decorative picture (since 12
 Nov 2026 one set of square still lifes on a warm cream backdrop with small
 Christmas touches, made with the Codex image tool from our own product
 photos, 360 px JPEGs in `public/images/line-rail/`). Blankets, Cushions and
@@ -66,9 +66,16 @@ scenes, their year pictures crops of the plain product photos. Socks
 (added 4 Dec 2026) open `/collections/all?type=Socks` and show while a sock
 is on sale (`releasedArtProductTypes()`); both their pictures are the flat
 product photo of the Great Wave pair, as no Christmas scene exists yet.
+Puzzles (added 9 Dec 2026, the owner: "i want them sellable with
+chategorisation on the landing page") open
+`/collections/all?type=Jigsaw+Puzzles` and show while a puzzle is on sale;
+both their pictures are a square cut from the Irises puzzle's close-up
+(loose pieces beside a finished corner), as no Christmas scene exists yet.
 `app/components/LineRail.tsx` renders them, one centred row from 1200px
-(80px rings there, 120px on wide screens; gap `clamp(14px, 1.2vw, 36px)` so
-twelve fit with a desktop scrollbar) and a snap-scrolling row below,
+(74px rings there, 120px on wide screens; gap `clamp(13px, 1.1vw, 36px)` so
+thirteen fit with a desktop scrollbar; in that row each print is exactly as
+wide as its ring, so a label wider than the ring, "Book Nooks" at 1200px,
+runs a few pixels into the gaps) and a snap-scrolling row below,
 with a thin scrollbar for a mouse. A line shows only
 when released, with the navigation's gates (`publicArtists`,
 `releasedBookNooks`, `PRODUCT_RELEASE_FLAGS`, `PERSONALISED_RELEASE_FLAGS`).

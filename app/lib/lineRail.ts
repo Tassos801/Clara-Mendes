@@ -22,6 +22,7 @@ export type LineRailEntry = {
     | 'cushions'
     | 'mugs'
     | 'socks'
+    | 'puzzles'
     | 'artists'
     | 'clothing'
     | 'book-nooks'
@@ -105,6 +106,14 @@ const PICTURES: Record<
   socks: {
     year: square('/images/line-rail/socks.jpg'),
     christmas: square('/images/line-rail/socks-christmas.jpg'),
+  },
+  // Van Gogh's Irises as a jigsaw: loose pieces beside a finished corner,
+  // cut from the puzzle's own close-up photo. Puzzles joined the rail on
+  // 9 Dec 2026, after the Christmas scenes were made, so the Christmas
+  // file is the same photo until a scene exists.
+  puzzles: {
+    year: square('/images/line-rail/puzzles.jpg'),
+    christmas: square('/images/line-rail/puzzles-christmas.jpg'),
   },
   artists: {
     year: {
@@ -220,6 +229,14 @@ export function lineRailEntries(gates: LineRailGates = {}): LineRailEntry[] {
           key: 'socks',
           label: 'Socks',
           href: '/collections/all?type=Socks',
+        },
+      ],
+      [
+        artProductTypes.includes('Jigsaw Puzzles'),
+        {
+          key: 'puzzles',
+          label: 'Puzzles',
+          href: '/collections/all?type=Jigsaw+Puzzles',
         },
       ],
       [

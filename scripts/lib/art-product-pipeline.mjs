@@ -931,6 +931,34 @@ export function familyStageAction(product, input, found) {
 }
 
 /**
+ * The text of an existing Draft that no longer says what the catalogue
+ * says: the fields `stage --apply` rewrites (the description, the SEO
+ * pair), or null when both are current. A Draft's text goes stale when
+ * its source changes after it was staged: a file made from another scan
+ * of the work carries that scan's museum credit. Nothing else of a Draft
+ * is rewritten (a different title, tag, price or SKU still stops the
+ * step), and nothing of a product that is not a Draft. A field the lookup
+ * did not read is left alone.
+ */
+export function familyDraftCopyUpdate(input, found) {
+  if (!found || found.status !== 'DRAFT') return null;
+  const update = {};
+  if (
+    found.descriptionHtml !== undefined &&
+    descriptionText(found.descriptionHtml) !==
+      descriptionText(input.descriptionHtml)
+  )
+    update.descriptionHtml = input.descriptionHtml;
+  if (
+    found.seo !== undefined &&
+    (found.seo?.title !== input.seo.title ||
+      found.seo?.description !== input.seo.description)
+  )
+    update.seo = input.seo;
+  return Object.keys(update).length ? update : null;
+}
+
+/**
  * Compares a fresh Admin readback with the input `stage` sent. Returns
  * problems; empty means the Draft is exactly what the catalog describes.
  */

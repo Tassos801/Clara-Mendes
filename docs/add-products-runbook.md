@@ -221,7 +221,12 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      `stage-families-dry-run-<stamp>.json`), then `--apply`: Drafts tracked
      at 0 with DENY, pending tags, museum copy and credit, the family's
      product type and option (`Size`, or `Device` for cases), the preview as
-     the image. Idempotent by handle; refuses non-Drafts.
+     the image. Idempotent by handle; refuses non-Drafts. A Draft that
+     exists already keeps everything but its text: when its description or
+     SEO pair no longer says what the catalogue says (its file now comes
+     from another scan, with another museum's credit), the dry run shows
+     `update text` and `--apply` rewrites those fields only
+     (`familyDraftCopyUpdate`). Any other difference still stops the step.
    - Before release, put the products in the right Shopify shipping
      profile (cards and postcards: Letter post; canvas, framed and cases:
      their own profiles); new products land in General.
@@ -650,7 +655,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        pieces", Google category 2618 "Toys & Games > Puzzles > Jigsaw
        Puzzles", product type `Puzzles > <artist>`, material `Cardboard`,
        age group `adult`, `identifier_exists` `no`. Not in the USD feeds.
-     - Not on the homepage rail until puzzles sell.
+     - On the homepage rail since 9 Dec 2026: the Puzzles print, after
+       Socks, opens the shop filtered to Jigsaw Puzzles and shows while a
+       puzzle is on sale (`app/lib/lineRail.ts`).
      - **Photos.** A puzzle's gallery is its preview, then three photos
        in its photos folder (see `media` below): `01-assembled.jpg` (the
        finished puzzle on a table), `02-pieces.jpg` (a finished corner

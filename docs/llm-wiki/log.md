@@ -4386,3 +4386,47 @@ before launch.
   and its text still credits the Met until the next `stage --apply`.
 - Left, each on the owner's word: `stage --apply` (text), `media
   --apply` (photos from the new file), `release`.
+
+## 2026-12-09 — Puzzles on the homepage rail; `stage` rewrites a Draft's stale text; Great Wave Draft's text and photos
+
+- The owner's word: "yes i want them sellable with chategorisation on the
+  landing page" (after: "Shall I update the Draft's text on Shopify and
+  prepare the three photos from the new file for your review?").
+- **Homepage rail.** A thirteenth print, Puzzles, after Socks
+  (`app/lib/lineRail.ts`): opens `/collections/all?type=Jigsaw+Puzzles`,
+  shows while a puzzle is on sale (`releasedArtProductTypes`). Picture: a
+  360 px square cut from the Irises puzzle's close-up; the Christmas file
+  is the same picture until a scene is made. Thirteen did not fit one
+  desktop row at 1200px, so the rings start at 74px (were 80px), the gap
+  is `clamp(13px, 1.1vw, 36px)`, the smaller label size holds to 1559px,
+  and in the one-row layout each print is exactly as wide as its ring.
+  Checked in the local preview: one row with no overflow at 1200, 1280,
+  1366, 1440, 1560 and 1920px; the row swipes below 1200px; the phone
+  ring turns with thirteen; the link lists the five puzzles on sale
+  under the Jigsaw Puzzles tab.
+- **Pipeline gap closed.** `stage --apply` did not touch a Draft that
+  exists, and stopped on "description differs" when its text was stale;
+  `release` checks the description only after it has activated the
+  product. Now `stage` rewrites the description and the SEO pair of an
+  unreleased Draft when they differ from the catalogue
+  (`familyDraftCopyUpdate`; the lookup reads both fields), and nothing
+  else. The dry run shows `update text`.
+- **Great Wave Draft.** `stage floating-world --family puzzle --apply`
+  rewrote its description: the work line and the source line now give
+  the Minneapolis Institute of Art's record (object 8747, Bequest of
+  Richard P. Gale, Public Domain Mark); the readback matches the
+  catalogue and 382 other products are unchanged.
+- **Photos.** The three gallery photos were made again from the file of
+  the Minneapolis scan, with the same plates and cut pattern as the
+  other five (`images/src/config.json` now names `mia-8747`; the
+  composite ran for the Great Wave only; the other five puzzles' files
+  are byte for byte the same). They are in the launch folder
+  (`floating-world/puzzle/photos/`). `media` dry run: new preview, three
+  photos, the old preview kept last. Not uploaded: the owner approves
+  the set first.
+- Tests: `artProductPipeline` (the text update: only stale fields, only
+  Drafts), `lineRail` (the Puzzles print, its link, its place, its gate;
+  thirteen lines). Lint and typecheck clean.
+- Left: the owner's approval of the three photos, then `media --apply`,
+  `release --apply`, `verify`. The old preview image (made from the Met
+  scan) stays on the product until it is deleted in the admin.
