@@ -514,8 +514,9 @@ test('artist shop Featured lists one section per type, in family order', () => {
 test('artist shop drops groups that cannot narrow it, and their URL values', () => {
   const range = floatingWorldRange('katsushika-hokusai');
   // Six works × seven product types (twelve before the five formats were
-  // retired on 2026-12-02), and the Great Wave socks (2026-12-04).
-  assert.equal(range.length, 43);
+  // retired on 2026-12-02), the Great Wave socks (2026-12-04) and the Great
+  // Wave jigsaw puzzle (2026-12-09).
+  assert.equal(range.length, 44);
   // Every Hokusai is a landscape Fuji view of Floating World.
   const view = shops.artistShopView(
     range,
@@ -528,7 +529,7 @@ test('artist shop drops groups that cannot narrow it, and their URL values', () 
     ['type'],
   );
   assert.equal(view.activeCount, 0);
-  assert.equal(view.products.length, 43);
+  assert.equal(view.products.length, 44);
 });
 
 test('artist shop filters AND across groups, OR within one, and drop stale values', () => {

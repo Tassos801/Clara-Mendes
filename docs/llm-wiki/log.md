@@ -4430,3 +4430,30 @@ before launch.
 - Left: the owner's approval of the three photos, then `media --apply`,
   `release --apply`, `verify`. The old preview image (made from the Met
   scan) stays on the product until it is deleted in the admin.
+
+## 2026-12-09 — Great Wave puzzle released (all six puzzles on sale)
+
+- The owner's word, asked "Do you approve the three photos and deleting
+  the old Met picture, so I can release the Great Wave puzzle?": "Yes,
+  release it".
+- `media floating-world --family puzzle --apply`: the new preview and the
+  three approved photos uploaded; five images, preview first.
+- The old preview (the picture made from the Met scan) was removed from
+  the product in the Shopify admin: the Media card, "Remove", Save. Four
+  images are left; a `media` dry run finds the gallery in place.
+- `release floating-world --family puzzle --apply`: stock no longer
+  counted, the two pending tags removed, the product Active. Publishing
+  is by hand for this app token: in the admin's Manage publishing dialog
+  the product was put on Clara Mendes and Clara Mendes Headless, and no
+  other channel. The second `release --apply` found it sellable through
+  the Storefront API (EUR 39.99) and wrote `released: true`.
+- `createFamilySteps` takes an `artCatalog` for tests (never written
+  back): with every puzzle on sale, the test that `verify` makes no cart
+  for an unreleased puzzle works on a copy with the release undone.
+- Tests follow the release: six puzzles on sale; Hokusai's shop lists 44
+  Floating World products and has a Puzzles type; 122 Floating World
+  products are ranked, the puzzle last; 232 released family products.
+  983 pass; lint and typecheck clean.
+- Left: the owner merges this change; after the deploy, `verify
+  floating-world --family puzzle` (page, feeds, cart quotes) and
+  screenshots of the shop filter, the product page and the cart.

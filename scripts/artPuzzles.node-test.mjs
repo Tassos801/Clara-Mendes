@@ -173,7 +173,7 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
 
 const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/';
 
-test('six works are in the data: priced, prepared and mapped; five on sale, the Great Wave a Draft', () => {
+test('six works are in the data: priced, prepared, mapped and on sale', () => {
   assert.deepEqual(
     puzzles().map((product) => [
       product.handle,
@@ -206,9 +206,10 @@ test('six works are in the data: priced, prepared and mapped; five on sale, the 
   assert.equal(Object.keys(PREPARED).length, puzzles().length);
   for (const product of puzzles()) {
     const prepared = product.handle in PREPARED;
-    // Released 2026-12-09 on the owner's "Yes, release five": the five
-    // Museum Masterpieces puzzles. The Great Wave stays a Draft.
-    const onSale = product.handle !== WAVE_HANDLE;
+    // Released 2026-12-09: the five Museum Masterpieces puzzles on the
+    // owner's "Yes, release five", and the Great Wave, with its file from
+    // the Minneapolis scan, on his "Yes, release it".
+    const onSale = true;
     assert.equal(product.released, onSale, product.handle);
     assert.equal(product.orientation, 'landscape', product.handle);
     // Staged 2026-12-08 on the owner's "Yes, create drafts". The ids are
@@ -297,7 +298,6 @@ test('six works are in the data: priced, prepared and mapped; five on sale, the 
       },
       product.handle,
     );
-    // The Great Wave waits only for the owner's word to release.
     assert.match(next, onSale ? /^verify$/ : /^owner reviews → release --family$/);
   }
   // One Shopify product each: no id is shared.
@@ -697,10 +697,16 @@ test('verify makes no cart for a puzzle that is not released', async (t) => {
     calls.push(name);
     return value(...args);
   };
+  // Every puzzle is on sale since 2026-12-09, so the Draft here is the
+  // Great Wave in a copy of the catalogue with its release undone.
+  const artCatalog = structuredClone(family.ART_PRODUCT_CATALOG);
+  const draft = wavePuzzle(artCatalog);
+  draft.released = false;
+  for (const variant of draft.variants)
+    variant.inventory = {policy: 'DENY', quantity: 0, tracked: true};
   const steps = createFamilySteps({
     apply: false,
-    // The Great Wave: the one puzzle still a Draft (the five of Museum
-    // Masterpieces are on sale since 2026-12-09).
+    artCatalog,
     collection: collectionOf('floating-world'),
     families: ['puzzle'],
     helpers: {
@@ -731,7 +737,7 @@ test('verify makes no cart for a puzzle that is not released', async (t) => {
   t.mock.method(console, 'table', () => {});
   const exitCode = process.exitCode;
   await steps.verify();
-  const staged = puzzles().filter(
+  const staged = puzzles(artCatalog).filter(
     (product) => product.collection === 'floating-world',
   );
   assert.deepEqual(
@@ -854,9 +860,16 @@ const feedProduct = (product, {currency = 'EUR'} = {}) => ({
 
 test('the feeds list a puzzle only once it is on sale, in the quoted-fee feed', () => {
   const live = feedProduct(wavePuzzle());
-  // Not released: no row in any feed, whatever Shopify says.
-  assert.deepEqual(merchantFeedRows([live], 'fixed'), []);
-  assert.deepEqual(merchantFeedRows([live], 'printful'), []);
+  // Not released (the catalogue with the Great Wave's release undone): no
+  // row in any feed, whatever Shopify says.
+  const unreleased = structuredClone(family.ART_PRODUCT_CATALOG);
+  wavePuzzle(unreleased).released = false;
+  for (const feed of ['fixed', 'printful'])
+    assert.deepEqual(
+      merchantFeedRows([live], feed, 'CY', {artProducts: unreleased}),
+      [],
+      feed,
+    );
 
   const artProducts = withWaveReleased();
   assert.deepEqual(merchantFeedRows([live], 'fixed', 'CY', {artProducts}), []);
