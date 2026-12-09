@@ -60,10 +60,11 @@ test('every museum product family on sale is listed with an example product', ()
       .filter((product) => isArtProductOnSale(product))
       .map((product) => product.family),
   );
-  // Framed prints, canvas, phone cases, mugs, cushions, blankets and socks.
+  // Framed prints, canvas, phone cases, mugs, cushions, blankets, socks
+  // and, since 2026-12-09, jigsaw puzzles.
   assert.deepEqual(
     [...released].sort(),
-    ['blanket', 'canvas', 'cushion', 'framed-print', 'phone-case', 'printful-mug', 'socks'],
+    ['blanket', 'canvas', 'cushion', 'framed-print', 'phone-case', 'printful-mug', 'puzzle', 'socks'],
   );
   const families = releasedMuseumFamilies();
   for (const family of released) {

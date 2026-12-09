@@ -168,7 +168,7 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
 
 const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/';
 
-test('six works are in the data: priced, prepared, staged as Drafts, five mapped, not on sale', () => {
+test('six works are in the data: priced and prepared; five mapped and on sale, the Great Wave a Draft', () => {
   assert.deepEqual(
     puzzles().map((product) => [
       product.handle,
@@ -200,10 +200,13 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
   assert.equal(Object.keys(PREPARED).length, puzzles().length);
   for (const product of puzzles()) {
     const prepared = product.handle in PREPARED;
-    assert.equal(product.released, false, product.handle);
+    // Released 2026-12-09 on the owner's "Yes, release five": the five
+    // Museum Masterpieces puzzles. The Great Wave stays a Draft.
+    const onSale = product.handle !== WAVE_HANDLE;
+    assert.equal(product.released, onSale, product.handle);
     assert.equal(product.orientation, 'landscape', product.handle);
-    // Staged 2026-12-08 on the owner's "Yes, create drafts": Shopify Drafts,
-    // published nowhere. The ids are Shopify's own.
+    // Staged 2026-12-08 on the owner's "Yes, create drafts". The ids are
+    // Shopify's own.
     assert.match(
       product.shopify.productId,
       /^gid:\/\/shopify\/Product\/\d+$/,
@@ -221,16 +224,24 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
       assert.equal(file.provenance.aiFill.block_identical, true);
       assert.match(file.provenance.manifestSku, /^Cloudprinter puzzle_680x480_mm_1000_pieces/);
     } else assert.equal(product.assets, undefined, product.handle);
-    assert.equal(family.isArtProductOnSale(product), false);
-    assert.equal(family.isUnreleasedArtProductHandle(product.handle), true);
-    assert.equal(family.artProductPage(product.handle), null);
-    assert.equal(museumProductFacts(product.handle), null);
+    assert.equal(family.isArtProductOnSale(product), onSale);
+    assert.equal(family.isUnreleasedArtProductHandle(product.handle), !onSale);
+    // Only a puzzle on sale has a page and its facts.
+    assert.equal(
+      family.artProductPage(product.handle)?.family ?? null,
+      onSale ? 'puzzle' : null,
+    );
+    assert.equal(
+      museumProductFacts(product.handle)?.family ?? null,
+      onSale ? 'puzzle' : null,
+    );
     const [variant] = product.variants;
     assert.equal(variant.priceEUR, '39.99', 'the owner’s price');
+    // Printed to order: release stops the stock count; a Draft keeps it.
     assert.deepEqual(variant.inventory, {
       policy: 'DENY',
       quantity: 0,
-      tracked: true,
+      tracked: !onSale,
     });
     // Mapped: the five approved works, each with its print PDF (hosted
     // 2026-12-08) and its box TEMPLATE (hosted and mapped 2026-12-09, after
@@ -273,7 +284,7 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
       {
         current: prepared,
         mapped: isMapped,
-        released: false,
+        released: onSale,
         retired: null,
         staged: true,
       },
@@ -281,8 +292,8 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
     );
     assert.match(
       next,
-      isMapped
-        ? /^owner reviews → release --family/
+      onSale
+        ? /^verify$/
         : /^handoff → .*mapped --family puzzle --cloudprinter/,
     );
   }
@@ -291,8 +302,9 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
     new Set(puzzles().map((product) => product.shopify.productId)).size,
     puzzles().length,
   );
-  assert.ok(!family.releasedArtProductTypes().includes('Jigsaw Puzzles'));
-  assert.ok(!shopProductTypes().includes('Jigsaw Puzzles'));
+  // On sale, so the shop's Product tabs and the feeds know the type.
+  assert.ok(family.releasedArtProductTypes().includes('Jigsaw Puzzles'));
+  assert.ok(shopProductTypes().includes('Jigsaw Puzzles'));
   assert.deepEqual(family.validateArtProductCatalog(), []);
 });
 
@@ -557,7 +569,20 @@ test('each puzzle file needs the owner’s own approval, bound to its sha256', (
   };
   artCollectionOf('museum-masterpieces', catalog).families.puzzle.detailApprovals =
     {[irises.artworkId]: record};
-  assert.deepEqual(family.validateArtProductCatalog(catalog), []);
+  // The other four are on sale: without their approvals the catalogue
+  // check names each of them, and only them.
+  const OTHERS = [
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle',
+    'strawberry-thief-jigsaw-puzzle',
+    'the-night-cafe-jigsaw-puzzle',
+    'roses-in-a-vase-jigsaw-puzzle',
+  ];
+  assert.deepEqual(
+    family.validateArtProductCatalog(catalog),
+    OTHERS.map(
+      (handle) => `art-product ${handle}: released without ${FILE_ISSUE}`,
+    ),
+  );
   const issuesOf = (handle, data) =>
     family.familyReleaseIssues(
       {
@@ -567,12 +592,7 @@ test('each puzzle file needs the owner’s own approval, bound to its sha256', (
       {catalog: data},
     );
   assert.ok(!issuesOf('irises-jigsaw-puzzle', catalog).includes(FILE_ISSUE));
-  for (const handle of [
-    'wheatstacks-snow-effect-morning-jigsaw-puzzle',
-    'strawberry-thief-jigsaw-puzzle',
-    'the-night-cafe-jigsaw-puzzle',
-    'roses-in-a-vase-jigsaw-puzzle',
-  ])
+  for (const handle of OTHERS)
     assert.ok(issuesOf(handle, catalog).includes(FILE_ISSUE), handle);
   // A rebuilt file (another sha256) needs a new approval.
   const rebuilt = structuredClone(catalog);
@@ -641,7 +661,7 @@ test('verify quotes one cart per distinct fee, cheapest first', () => {
   );
 });
 
-test('verify makes no cart for the puzzles while none is released', async (t) => {
+test('verify makes no cart for a puzzle that is not released', async (t) => {
   const calls = [];
   const record = (name, value) => (...args) => {
     calls.push(name);
@@ -649,7 +669,9 @@ test('verify makes no cart for the puzzles while none is released', async (t) =>
   };
   const steps = createFamilySteps({
     apply: false,
-    collection: collectionOf('museum-masterpieces'),
+    // The Great Wave: the one puzzle still a Draft (the five of Museum
+    // Masterpieces are on sale since 2026-12-09).
+    collection: collectionOf('floating-world'),
     families: ['puzzle'],
     helpers: {
       addToCart: record('addToCart', async () => ({errors: [], quantity: 1})),
@@ -668,7 +690,7 @@ test('verify makes no cart for the puzzles while none is released', async (t) =>
       storefront: record('storefront', async () => ({product: null})),
       writeJson: record('writeJson', () => {}),
     },
-    launchDir: 'X:/launches/museum-masterpieces',
+    launchDir: 'X:/launches/floating-world',
     launchRoot: 'X:/launches',
     only: undefined,
     option: () => undefined,
@@ -679,11 +701,17 @@ test('verify makes no cart for the puzzles while none is released', async (t) =>
   t.mock.method(console, 'table', () => {});
   const exitCode = process.exitCode;
   await steps.verify();
-  assert.ok(puzzles().every((product) => !product.released));
+  const staged = puzzles().filter(
+    (product) => product.collection === 'floating-world',
+  );
+  assert.deepEqual(
+    staged.map((product) => [product.handle, product.released]),
+    [[WAVE_HANDLE, false]],
+  );
   for (const name of ['quoteCart', 'delay', 'addToCart', 'storefront'])
     assert.ok(!calls.includes(name), name);
-  // The five staged puzzles are checked off the site, as before.
-  assert.equal(calls.filter((name) => name === 'page').length, 5);
+  // The staged puzzle is checked off the site, as before.
+  assert.equal(calls.filter((name) => name === 'page').length, 1);
   assert.equal(process.exitCode, exitCode);
 });
 

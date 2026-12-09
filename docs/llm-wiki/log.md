@@ -4212,3 +4212,55 @@ before launch.
   in mode Sandbox; the mapped file paths are full URLs, so they need no
   `CLOUDPRINTER_FILES_BASE`); the old Wheatstacks image to delete in
   the admin. Then the owner's word for `release`.
+
+## 2026-12-09 — Jigsaw puzzles: Live key in Oxygen; go-live steps on the owner's side done
+
+- Gallery: the old first-cut preview on the Wheatstacks Draft is
+  deleted ("Yes, delete it", the owner, 9 Dec 2026; `productDeleteMedia`
+  for that one image, a copy kept with the build files). Each of the
+  five Drafts has four images: preview, finished puzzle, close view,
+  size diagram. A dry run of `media` says 0 of 5 galleries would change.
+- Cloudprinter, read in the dashboard: invoice address complete; card on
+  file, state "Payment method active"; plan Starter. Open: the VAT ID.
+  Cloudprinter charges the card by itself for each order; a charge the
+  bank refuses holds the order until the owner pays.
+- The owner created a second API interface, "Clara Mendes Live", mode
+  Live. The first stays Sandbox; its key is the local test key.
+- The owner saved `CLOUDPRINTER_API_KEY` (secret) and
+  `CLOUDPRINTER_FALLBACK_PHONE` in Oxygen, Production only. Oxygen
+  redeployed Production after each save (two deployments of `c32d65e`).
+  Read by name only; no value was read.
+- After the redeploy: home, shop and the box route answer 200. A dry
+  run of `release museum-masterpieces --family puzzle` passes for the
+  five puzzles. Nothing is released: that needs the owner's word.
+- Not seen until the first Live order: that the saved key is accepted,
+  a charge on the card for an order, the print, the box.
+
+## 2026-12-09 — Jigsaw puzzles: the five Museum Masterpieces puzzles released
+
+- The owner: "Yes, release five" (9 Dec 2026), after "No sample" the
+  same day. `release museum-masterpieces --family puzzle --apply` set
+  the five to Active, stopped their stock count and took the staging
+  tags off. The Admin token cannot publish, so the step stopped there,
+  as the runbook says.
+- Published by hand in the admin (Products, the five puzzles, Include in
+  sales channels): Clara Mendes and Clara Mendes Headless, nothing else.
+  The second run of the step found them sellable through the Storefront
+  API and wrote `released: true` and `tracked: false` for the five.
+- The Great Wave (`CM-FW-01-PUZZLE1000`) is not released: a Draft, no
+  mapping, gate 8 open.
+- Tests that record the catalogue's state follow the release:
+  `artPuzzles` (five on sale with a page and facts, the Wave not; a
+  catalogue with one approval fails for the other four by name; `verify`
+  makes no cart for the Wave), `catalogFilters` (tab Jigsaw Puzzles
+  after Socks), `llmsTxt` and `museumMeta` (family `puzzle` on sale),
+  `retiredProducts` (231 released, 152 on sale). 975 pass; lint and
+  typecheck clean.
+- Until this change is deployed the storefront still hides the five:
+  the deployed catalogue says `released: false` (their pages answer 404
+  or lead to the shop).
+- Left: the owner merges; then `verify museum-masterpieces --families`
+  (pages, sitemap, add to cart, one cart quote per fee) and the
+  screenshots from the owner's Chrome. After the first paid order: look
+  for `shopify-<order id>` in Cloudprinter's dashboard, and mark the
+  line fulfilled by hand (no tracking endpoint yet).

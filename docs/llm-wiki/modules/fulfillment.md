@@ -860,7 +860,14 @@ in `--print-dir` (the step computes the new md5).
 **Environment** (Oxygen, production): `CLOUDPRINTER_API_KEY` (the Live
 key), `CLOUDPRINTER_FILES_BASE`, `CLOUDPRINTER_FALLBACK_PHONE`. There is no
 sandbox switch in the webhook. Types in `env.d.ts`; table in
-[`docs/your-sky-release.md`](../../your-sky-release.md).
+[`docs/your-sky-release.md`](../../your-sky-release.md). Set by the owner
+on 9 Dec 2026, Production only (Preview has neither, so a preview build
+cannot place an order): the key, marked secret, from a second API
+interface in mode Live, and the fallback phone; Oxygen redeployed
+Production after each save. `CLOUDPRINTER_FILES_BASE` is not set: every
+mapped path is a full URL. The account's first interface stays in mode
+Sandbox, and its key is the one in `.env.cloudprinter.local`, so the
+sandbox script cannot place a Live order with it.
 
 **Not built.** Tracking: Cloudprinter sends `ItemShipped` (tracking code
 and URL) to one CloudSignal webhook endpoint, but no endpoint exists yet;
