@@ -80,6 +80,7 @@ import {
   familyPhotos,
   familyPhotosDir,
   familySceneAlt,
+  familyDraftCopyUpdate,
   familyReadbackIssues,
   familyScenePath,
   familyReleaseBlockers,
@@ -756,7 +757,8 @@ export function createFamilySteps({
       const {data} = await admin(
         `query FamilyByHandle($handle: String!) {
           productByIdentifier(identifier: {handle: $handle}) {
-            id handle status vendor
+            id handle status vendor descriptionHtml
+            seo { title description }
             media(first: 5) { nodes { id status } }
             variants(first: 50) { nodes { id sku } }
           }
@@ -828,17 +830,20 @@ export function createFamilySteps({
         entry.input,
         entry.found,
       ).action;
+      // A Draft whose text no longer says what the catalogue says (its
+      // file now comes from another scan, say) gets its text rewritten.
+      entry.copy = familyDraftCopyUpdate(entry.input, entry.found);
     }
     const summary = familySummary(products);
     console.table(
-      work.map(({input, action, product}) => ({
+      work.map(({input, action, copy, product}) => ({
         handle: input.handle,
         action:
-          action === 'create'
+          (action === 'create'
             ? 'create Draft'
             : action === 'present'
               ? 'already a Draft'
-              : action,
+              : action) + (copy ? '; update text' : ''),
         type: input.productType,
         variants: input.variants.length,
         price: product.variants[0].priceEUR,
@@ -865,11 +870,13 @@ export function createFamilySteps({
           present: work.filter(({action}) => action === 'present').length,
           attachPreview: work.filter(({action}) => action === 'attach preview')
             .length,
+          updateText: work.filter(({copy}) => copy).length,
         },
         existingVendorProducts: before.length,
         unrelatedProductsToCompare: unrelated.length,
-        actions: work.map(({action, found, input, product}) => ({
+        actions: work.map(({action, copy, found, input, product}) => ({
           action,
+          updateText: Object.keys(copy ?? {}),
           existingId: found?.id ?? null,
           handle: input.handle,
           preview: product.assets.preview.path,
@@ -896,8 +903,26 @@ export function createFamilySteps({
     }
 
     const created = [];
+    const updatedText = [];
     for (const entry of work) {
       const {input, product} = entry;
+      if (entry.copy) {
+        assert.equal(entry.found.status, 'DRAFT');
+        const result = await admin(
+          `mutation UpdateFamilyDraftText($product: ProductUpdateInput!) {
+            productUpdate(product: $product) { product { id } userErrors { field message } }
+          }`,
+          {product: {id: entry.found.id, ...entry.copy}},
+        );
+        mutationErrors(
+          result.data.productUpdate,
+          `Update text ${input.handle}`,
+        );
+        updatedText.push(input.handle);
+        console.log(
+          `UPDATED TEXT ${input.handle} (${Object.keys(entry.copy).join(', ')})`,
+        );
+      }
       if (entry.action === 'create' || entry.action === 'attach preview') {
         const filename = `cm-${collection.slug}-${product.handle}.webp`;
         const resourceUrl = await helpers.uploadImage(
@@ -991,6 +1016,7 @@ export function createFamilySteps({
       collection: collection.slug,
       families,
       created,
+      updatedText,
       summary,
       unrelatedProductsChecked: unrelated.length,
       unrelatedProductsUnchanged: true,
@@ -1003,7 +1029,7 @@ export function createFamilySteps({
       `Readback differs from the catalog (evidence ${file}):\n- ${issues.join('\n- ')}`,
     );
     console.log(
-      `\nStaged ${created.length} new Draft(s); ${work.length} verified on a fresh readback, ${unrelated.length} unrelated products unchanged. Ids written to data/art-product-catalog.json; evidence ${file}. Next: handoff --families.`,
+      `\nStaged ${created.length} new Draft(s), ${updatedText.length} Draft text(s) rewritten; ${work.length} verified on a fresh readback, ${unrelated.length} unrelated products unchanged. Ids written to data/art-product-catalog.json; evidence ${file}. Next: handoff --families.`,
     );
   }
 

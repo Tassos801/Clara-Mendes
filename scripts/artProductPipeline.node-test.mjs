@@ -24,6 +24,7 @@ import {
   editionDifference,
   familyAssetPlan,
   familyHandoffRows,
+  familyDraftCopyUpdate,
   familyReadbackIssues,
   familyReleaseBlockers,
   familyStageAction,
@@ -539,6 +540,79 @@ test('stage creates missing Drafts, never duplicates, and refuses non-Drafts', (
     `${input.handle}: status is ACTIVE, expected DRAFT`,
     `${input.handle} CM-FW-01-POST: price is 6.00`,
   ]);
+});
+
+test('stage rewrites the text of a Draft that no longer says what the catalogue says, and nothing else', () => {
+  const product = productOf(family.ART_PRODUCT_CATALOG, WAVE, 'postcard');
+  const input = buildFamilyProductInput(product, {
+    artCollection: ART_COLLECTION,
+    collection: FLOATING_WORLD,
+  });
+  const live = (overrides = {}) => ({
+    descriptionHtml: input.descriptionHtml,
+    id: 'gid://shopify/Product/1',
+    seo: {...input.seo},
+    status: 'DRAFT',
+    ...overrides,
+  });
+  // Current text: nothing to write. Shopify's own re-indenting and
+  // re-encoding of what it stores is not a change.
+  assert.equal(familyDraftCopyUpdate(input, live()), null);
+  assert.equal(
+    familyDraftCopyUpdate(
+      input,
+      live({
+        descriptionHtml: input.descriptionHtml
+          .replaceAll('’', '&rsquo;')
+          .replaceAll('<li>', '\n  <li>'),
+      }),
+    ),
+    null,
+  );
+  // A Draft staged before its source changed: only the stale field is sent.
+  const stale = `${input.descriptionHtml}<p>An older credit line.</p>`;
+  assert.deepEqual(
+    familyDraftCopyUpdate(input, live({descriptionHtml: stale})),
+    {descriptionHtml: input.descriptionHtml},
+  );
+  assert.deepEqual(
+    familyDraftCopyUpdate(
+      input,
+      live({seo: {description: input.seo.description, title: 'Old title'}}),
+    ),
+    {seo: input.seo},
+  );
+  assert.deepEqual(
+    familyDraftCopyUpdate(
+      input,
+      live({descriptionHtml: stale, seo: {description: null, title: null}}),
+    ),
+    {descriptionHtml: input.descriptionHtml, seo: input.seo},
+  );
+  // Never a product that is not a Draft, never one that is not there, and
+  // never a field the lookup did not read.
+  assert.equal(familyDraftCopyUpdate(input, null), null);
+  assert.equal(
+    familyDraftCopyUpdate(
+      input,
+      live({descriptionHtml: stale, status: 'ACTIVE'}),
+    ),
+    null,
+  );
+  assert.equal(
+    familyDraftCopyUpdate(input, {id: 'gid://shopify/Product/1', status: 'DRAFT'}),
+    null,
+  );
+  // Only the text: no title, tag, price or status is in what is sent.
+  assert.deepEqual(
+    Object.keys(
+      familyDraftCopyUpdate(
+        input,
+        live({descriptionHtml: stale, seo: {description: 'x', title: 'y'}}),
+      ),
+    ).sort(),
+    ['descriptionHtml', 'seo'],
+  );
 });
 
 test('catalog sync is idempotent and never rewrites a staged product', () => {
