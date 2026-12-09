@@ -4107,3 +4107,108 @@ before launch.
   details; the Live key and the fallback phone in Oxygen; product photos
   on the Drafts (no promise of a back colour); the owner's decision on a
   paid sample; the Great Wave (file approval, ppi exception, mapping).
+
+## 2026-12-09 — Jigsaw puzzles: gallery photos prepared; `media` takes a product's own photos (nothing uploaded, nothing on sale)
+
+- **Why.** A puzzle Draft holds one image, its flat preview. The photo
+  set built on 8 Dec could not go up as it was: two loose pieces in each
+  close-up were turned over to show a plain grey back, and the size
+  diagram gave a piece size. Cloudprinter's written answer of 8 Dec says
+  the back's colour is not specified and may vary, and its product
+  template shows no cut pattern, so neither is known.
+- **The set, per puzzle.** `01-assembled.jpg` (the finished puzzle on an
+  oak table), `02-pieces.jpg` (a finished corner with loose pieces, all
+  face up) and `03-scale.jpg` (68 × 48 cm on a 160 × 90 cm table, "1000
+  pieces", "Board 1.9 mm thick"). Each is a 2000 × 2500 sRGB JPEG. The
+  printed surface is the print file's trimmed area, placed by code on a
+  generated table plate; the cut lines are drawn by the build. They are
+  illustrations, and each alt text says so. Rebuilt on 9 Dec from the
+  saved plates (no new generation): the six full views are pixel-equal
+  to the 8 Dec ones; the close-ups and the diagrams are new.
+- **Pipeline.** `media` now adds a family product's own photos after its
+  preview and scene: the JPEGs of
+  `<launch>/<collection>/<family>/photos/<handle>/` in file-name order,
+  alt text from that folder's `alt.json` (`familyPhotosDir`,
+  `familyPhotos`, `familyGalleryPlan({photos})` in
+  `scripts/lib/art-product-pipeline.mjs`; the step checks 4:5 and at
+  least 1600 × 2000, and downloads each live image once). A folder
+  without photos changes nothing for the other families.
+- **Dry run, 9 Dec** (`media museum-masterpieces --family puzzle`): each
+  of the five Drafts would get its three photos after the preview. The
+  Wheatstacks Draft still shows the preview of the first cut (the
+  signature at the lower edge is cut off): the step would upload the
+  current preview and keep the old image behind the photos for the owner
+  to delete in the admin.
+- **Files** (sha256, first 16 characters; in the launch folder, not in
+  the repo):
+  - `irises-jigsaw-puzzle`: 01 `e84d105b807e3d94`, 02 `606b67dfca5786ea`, 03 `73873a6493339deb`
+  - `wheatstacks-snow-effect-morning-jigsaw-puzzle`: 01 `4db06afc223b5b21`, 02 `b20eef304eed4827`, 03 `00208e1f936b4366`
+  - `strawberry-thief-jigsaw-puzzle`: 01 `332fa34d56b82868`, 02 `979d9b29dec799a1`, 03 `7638af6ecccf5f29`
+  - `the-night-cafe-jigsaw-puzzle`: 01 `d24ab435d2f959b9`, 02 `39094e7df721cfa7`, 03 `7f8ebdbd6f7f368e`
+  - `roses-in-a-vase-jigsaw-puzzle`: 01 `94843b767bc2747d`, 02 `b2fd3847e69a4d48`, 03 `a606620a8cf59197`
+- Tests: `scripts/blanketPreview.node-test.mjs` (the gallery plan with
+  photos; names, order and alt text of a photos folder).
+- Open: the owner's approval of the photo set, then `media --apply`; a
+  check of one Draft's page in the browser; photos of a real puzzle once
+  there is a sample. The Great Wave's photos are built but not placed
+  (its puzzle stays blocked).
+
+## 2026-12-09 — Jigsaw puzzles: the box route is live; sandbox order with an order's own box file passed
+
+- The change of the entry before the last (each order gets its own box
+  file) was merged and deployed to Oxygen on 9 Dec 2026.
+- **Live route, read only.** For each of the five Museum Masterpieces
+  SKUs, `/api/puzzle-box/<SKU>/<reference>.pdf` on the live storefront
+  answered 200 `application/pdf`, and the file's md5 equals the md5 the
+  order line carries for that reference (1 to 6 seconds each). An unknown
+  SKU answers 404.
+- **Sandbox order** (`scripts/cloudprinter-sandbox-order.mjs --run`,
+  Irises; the interface's mode read as Sandbox in the dashboard just
+  before): box file checked first, order accepted, states 1, 1, 32, 38,
+  501; exit 0. The dashboard lists the `product` file (19.1 MB) and the
+  `box` file (7.9 MB) as Verified with the md5 the order sent, so
+  Cloudprinter fetched the order's box file from the storefront. Record:
+  fulfilment page, "Third run".
+- Still not seen: a Live order, and a printed box.
+
+## 2026-12-09 — Jigsaw puzzles: photos approved and on the five Drafts (nothing on sale)
+
+- **Approval.** The owner saw the sheet of the five galleries (preview,
+  finished puzzle, close view, size) and wrote "Yes, upload photos"
+  (9 Dec 2026). It covers the files whose sha256 the entry "gallery
+  photos prepared" lists; a changed photo needs a new approval.
+- **Upload.** `media museum-masterpieces --family puzzle --apply`, run
+  from the branch of that entry: first `--only irises` (VERIFIED, 4
+  images, read back, a second run "in place"), then the other four
+  (VERIFIED each). Each Draft now shows its preview, then
+  `01-assembled.jpg`, `02-pieces.jpg`, `03-scale.jpg`, each with the alt
+  text of its `alt.json`. A dry run after it: 0 of 5 galleries would
+  change. All five are still Draft and published nowhere.
+- **Wheatstacks.** Its Draft showed the preview of the first cut. The
+  current preview is now first; the old image (MediaImage
+  76121376883022) is fifth, for the owner to delete in the admin (`media`
+  never deletes).
+- Shopify's re-encode of the uploaded JPEGs stayed inside
+  `MAX_GALLERY_REENCODE_DIFFERENCE`: every photo was found by pixels.
+- Open: the old Wheatstacks image; the product page's gallery is seen on
+  the storefront only after a release (`verify` and the screenshots).
+
+## 2026-12-09 — Jigsaw puzzles: the owner decided against a paid sample
+
+- Cloudprinter recommends one paid Live sample before launch. Asked
+  "Do you want a paid sample before the release?", the owner answered
+  "No sample" (9 Dec 2026). The runbook's rule stands: the first paid
+  order is the first print and the first printed box, so every
+  unconfirmed step fails closed.
+- What this leaves unseen until that order: the print on the board, the
+  cut, the back of the pieces, the printed box with its address and
+  barcode, the real production and delivery times. The gallery photos
+  stay illustrations until a real puzzle is at hand.
+- A dry run of `release museum-masterpieces --family puzzle` the same
+  day named no blocker in the catalogue for the five puzzles. Open
+  before a release, all with the owner: Cloudprinter's payment method
+  (the card check failed on 8 Dec) and invoice details; the Live key
+  and the fallback phone in Oxygen (the account's one API interface is
+  in mode Sandbox; the mapped file paths are full URLs, so they need no
+  `CLOUDPRINTER_FILES_BASE`); the old Wheatstacks image to delete in
+  the admin. Then the owner's word for `release`.

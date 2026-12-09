@@ -1021,6 +1021,17 @@ no Shopify ids, no approved price, `released: false`. Handles
   printer of its choice; a country is named only once Cloudprinter
   confirms it in writing) and "For adults; not a toy." (2009/48/EC,
   Annex I, point 8: puzzles over 500 pieces are not toys).
+- **Photos.** `media` shows a family product's own photos after its
+  preview and scene: the JPEGs of
+  `<launch>/<collection>/<family>/photos/<handle>/` in file-name order,
+  each with its alt text in that folder's `alt.json` (`familyPhotosDir`,
+  `familyPhotos`, `familyGalleryPlan` with `photos`; 4:5, at least
+  1600 x 2000, a photo without alt text stops the step). A puzzle has
+  three: the finished puzzle on a table, a corner with loose pieces, a
+  size diagram. They are illustrations (the print file's pixels on a
+  generated table, cut lines drawn by the build) and show nothing that
+  is not known: no back of a piece, no piece size, no box. Rules:
+  runbook, family `puzzle`, "Photos".
 - **Surfaces once released.** The Product type tab (after Socks), artist
   shops, `llms.txt`, museum meta descriptions. Not the homepage rail.
 - **Feeds.** Line `puzzle` in the quoted-fee EUR feed, released puzzles
@@ -1031,4 +1042,5 @@ files, fee table, price, crops, the Great Wave's ppi exception,
 provisional windows): `docs/add-products-runbook.md`.
 
 Tests: `scripts/artPuzzles.node-test.mjs`,
-`scripts/cloudprinterPuzzle.node-test.mjs`.
+`scripts/cloudprinterPuzzle.node-test.mjs`; the gallery plan and the
+photo rules in `scripts/blanketPreview.node-test.mjs`.

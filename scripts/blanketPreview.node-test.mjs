@@ -8,6 +8,8 @@ import {
 } from './lib/art-product-assets.mjs';
 import {
   familyGalleryPlan,
+  familyPhotos,
+  familyPhotosDir,
   familyScenePath,
 } from './lib/art-product-pipeline.mjs';
 
@@ -185,6 +187,121 @@ test('media puts the current preview first, the scene second, and keeps every ol
   assert.equal(
     familyGalleryPlan([{id: 'same', preview: true, scene: false}]).inPlace,
     true,
+  );
+});
+
+test('media puts the photos of a product after the preview and the scene, in name order', () => {
+  const photos = ['01-assembled.jpg', '02-pieces.jpg', '03-scale.jpg'];
+  const flat = {id: 'flat', preview: true, scene: false, photo: null};
+  // A puzzle Draft holds only its preview: three photos to upload.
+  assert.deepEqual(familyGalleryPlan([flat], {photos}), {
+    inPlace: false,
+    kept: [],
+    order: [
+      'flat',
+      'photo:01-assembled.jpg',
+      'photo:02-pieces.jpg',
+      'photo:03-scale.jpg',
+    ],
+    upload: [
+      'photo:01-assembled.jpg',
+      'photo:02-pieces.jpg',
+      'photo:03-scale.jpg',
+    ],
+  });
+  // After the upload they are found by pixels, wherever Shopify put them.
+  const live = [
+    flat,
+    {id: 'c', preview: false, scene: false, photo: '03-scale.jpg'},
+    {id: 'old', preview: false, scene: false, photo: null},
+    {id: 'a', preview: false, scene: false, photo: '01-assembled.jpg'},
+    {id: 'b', preview: false, scene: false, photo: '02-pieces.jpg'},
+  ];
+  const plan = familyGalleryPlan(live, {photos});
+  assert.deepEqual(plan.upload, []);
+  assert.deepEqual(plan.order, ['flat', 'a', 'b', 'c', 'old']);
+  assert.equal(plan.inPlace, false);
+  // The finished gallery is left alone, and a scene keeps its place.
+  const done = ['flat', 'a', 'b', 'c', 'old'].map((id) =>
+    live.find((media) => media.id === id),
+  );
+  assert.equal(familyGalleryPlan(done, {photos}).inPlace, true);
+  const room = {id: 'room', preview: false, scene: true, photo: null};
+  assert.deepEqual(
+    familyGalleryPlan([flat, live[3], room], {
+      photos: photos.slice(0, 1),
+      scene: true,
+    }).order,
+    ['flat', 'room', 'a'],
+  );
+  // A photo uploaded twice is used once; the copy stays for the owner.
+  const twice = {
+    id: 'a2',
+    preview: false,
+    scene: false,
+    photo: '01-assembled.jpg',
+  };
+  assert.deepEqual(
+    familyGalleryPlan([flat, live[3], twice], {photos: photos.slice(0, 1)}),
+    {inPlace: true, kept: ['a2'], order: ['flat', 'a', 'a2'], upload: []},
+  );
+  // A changed photo no longer matches its old upload: it is added, the old one kept.
+  assert.deepEqual(
+    familyGalleryPlan(
+      [flat, {id: 'stale', preview: false, scene: false, photo: null}],
+      {photos: photos.slice(1, 2)},
+    ).order,
+    ['flat', 'photo:02-pieces.jpg', 'stale'],
+  );
+});
+
+test('the photos of a product are named, ordered and each has alt text', () => {
+  const product = {
+    collection: 'museum-masterpieces',
+    family: 'puzzle',
+    handle: 'irises-jigsaw-puzzle',
+  };
+  assert.equal(
+    familyPhotosDir(product),
+    'museum-masterpieces/puzzle/photos/irises-jigsaw-puzzle',
+  );
+  assert.deepEqual(
+    familyPhotos(
+      ['alt.json', '02-pieces.jpg', '01-assembled.jpg', 'notes.md'],
+      {
+        '01-assembled.jpg': ' The finished puzzle on a table ',
+        '02-pieces.jpg': 'A corner with loose pieces',
+      },
+    ),
+    [
+      {alt: 'The finished puzzle on a table', name: '01-assembled.jpg'},
+      {alt: 'A corner with loose pieces', name: '02-pieces.jpg'},
+    ],
+  );
+  assert.deepEqual(familyPhotos(['alt.json'], {}), []);
+  assert.throws(
+    () => familyPhotos(['01-assembled.jpg'], {}),
+    /01-assembled\.jpg: no alt text/,
+  );
+  assert.throws(
+    () => familyPhotos(['01-assembled.jpg'], {'01-assembled.jpg': '  '}),
+    /no alt text/,
+  );
+  assert.throws(
+    () => familyPhotos(['assembled.jpg'], {'assembled.jpg': 'x'}),
+    /name it like 01-assembled\.jpg/,
+  );
+  assert.throws(
+    () => familyPhotos(['01-Assembled.JPG'], {'01-Assembled.JPG': 'x'}),
+    /name it like/,
+  );
+  assert.throws(
+    () =>
+      familyPhotos(['01-assembled.jpg'], {
+        '01-assembled.jpg': 'x',
+        '02-pieces.jpg': 'y',
+      }),
+    /02-pieces\.jpg: no such photo/,
   );
 });
 

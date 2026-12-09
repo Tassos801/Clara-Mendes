@@ -521,8 +521,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           The five sheets approved on 8 Dec 2026 carry neither the
           address nor the barcode and are superseded. The Great Wave's
           template is built, not approved. Cloudprinter recommends one
-          paid Live sample before launch; whether to order one is the
-          owner's decision.
+          paid Live sample before launch. The owner decided against it
+          on 9 Dec 2026 ("No sample"): the first paid order is the first
+          print and the first printed box.
        2. Cloudprinter invoice details (company, VAT ID) and payment method
           set; account name (the label's sender) set.
        3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
@@ -531,10 +532,12 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           (`docs/llm-wiki/modules/fulfillment.md`; passed on 8 Dec 2026,
           first with a stand-in box file, then through the script with
           the mapping of that day: Irises, its hosted print PDF and box
-          sheet). Run it again once the mapping of 9 Dec 2026 (box
-          templates) is deployed: `--run` now fetches the order's box file from the
-          storefront first and sends nothing unless its md5 is the order
-          line's. The Live key is not in Oxygen yet.
+          sheet). Run again on 9 Dec 2026, after the mapping of that
+          day (box templates) was deployed: `--run` fetches the order's
+          box file from the storefront first and sends nothing unless
+          its md5 is the order line's; it passed, and Cloudprinter's
+          dashboard lists both files as Verified. The Live key is not
+          in Oxygen yet.
        4. Print files uploaded, each local copy compared with its prepared
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.
@@ -585,14 +588,33 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        Puzzles", product type `Puzzles > <artist>`, material `Cardboard`,
        age group `adult`, `identifier_exists` `no`. Not in the USD feeds.
      - Not on the homepage rail until puzzles sell.
+     - **Photos.** A puzzle's gallery is its preview, then three photos
+       in its photos folder (see `media` below): `01-assembled.jpg` (the
+       finished puzzle on a table), `02-pieces.jpg` (a finished corner
+       with loose pieces) and `03-scale.jpg` (a size diagram). The printed
+       surface in each is the print file's own pixels; the table is a
+       generated plate; the cut lines are drawn by the build, because
+       Cloudprinter publishes no cut pattern. So each alt text ends with
+       "illustration", and a photo shows only what is known: no piece
+       turned over (the back's colour is "not specified and may vary",
+       Cloudprinter, 8 Dec 2026), no piece size, no box. The owner
+       approves the set before `media --apply`. Replace the photos with
+       photos of a real puzzle when one is at hand (no sample is
+       ordered: the owner, 9 Dec 2026).
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful
      photo template holding the print file, or a Codex photo made to
      [art-and-words-product-photos.md](art-and-words-product-photos.md),
-     words letter-perfect), then every image the product
+     words letter-perfect), then the product's own photos when the folder
+     `<launch>/<collection>/<family>/photos/<handle>/` exists (its JPEGs in
+     file-name order, `01-assembled.jpg`, `02-pieces.jpg`, ...; each is
+     4:5 and at least 1600 x 2000, and `alt.json` in the folder gives each
+     file's alt text, or the step stops), then every image the product
      already had, in order. Images are matched by pixels; it only adds and
-     reorders (the owner deletes outdated images in the admin).
+     reorders (the owner deletes outdated images in the admin). A photo
+     that changed is added as a new image; its old upload stays for the
+     owner to delete.
    - Prodigi maps these per variant: each size prints its own file (the
      metal print reuses the 8 × 12 acrylic file). In the dashboard: Choose
      product, search the SKU, set Frame colour or Finish, Select, Add image

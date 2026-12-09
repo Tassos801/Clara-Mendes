@@ -31,6 +31,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   writeFileSync,
 } from 'node:fs';
@@ -76,6 +77,8 @@ import {
   familyHandoffRows,
   familyGalleryPlan,
   familyImageAlt,
+  familyPhotos,
+  familyPhotosDir,
   familySceneAlt,
   familyReadbackIssues,
   familyScenePath,
@@ -1776,11 +1779,13 @@ export function createFamilySteps({
    * released products included: the current preview first (a renderer
    * change, such as blankets turned back upright), then its scene when one
    * was made (`<launch>/<collection>/<family>/scene/<handle>.jpg`, a
-   * supplier photo template holding the print file), then every image it
-   * already has, in their order. It only adds and reorders media: no image
-   * is deleted (the owner removes outdated ones), and no print file, copy,
-   * price or variant is touched. Live images are matched by pixels (Shopify
-   * re-encodes uploads). Dry run unless --apply.
+   * supplier photo template holding the print file), then its own photos
+   * when it has any (`<launch>/<collection>/<family>/photos/<handle>/`: the
+   * JPEGs in file-name order, each with its alt text in `alt.json`), then
+   * every image it already has, in their order. It only adds and reorders
+   * media: no image is deleted (the owner removes outdated ones), and no
+   * print file, copy, price or variant is touched. Live images are matched
+   * by pixels (Shopify re-encodes uploads). Dry run unless --apply.
    */
   async function media() {
     const products = selected().filter((product) => product.shopify?.productId);
@@ -1797,49 +1802,101 @@ export function createFamilySteps({
       assert.equal(data.product?.handle, product.handle);
       return data.product;
     }
+    // One download per live image, however many files it is compared with.
+    const served = new Map();
     const matches = async (url, file) => {
       if (!url || !existsSync(file)) return false;
-      const response = await fetch(url);
-      if (!response.ok) return false;
+      if (!served.has(url)) {
+        const response = await fetch(url);
+        if (!response.ok) return false;
+        served.set(url, Buffer.from(await response.arrayBuffer()));
+      }
       const result = await compareDeployedImage(
-        Buffer.from(await response.arrayBuffer()),
+        served.get(url),
         readFileSync(file),
         {maxMeanDifference: MAX_GALLERY_REENCODE_DIFFERENCE},
       );
       return result.ok;
     };
+    // The product's own photos: named, with alt text, and the gallery's shape.
+    async function photosOf(product) {
+      const dir = absolute(familyPhotosDir(product));
+      if (!existsSync(dir)) return [];
+      const altFile = path.join(dir, 'alt.json');
+      const photos = familyPhotos(
+        readdirSync(dir),
+        existsSync(altFile) ? JSON.parse(readFileSync(altFile, 'utf8')) : {},
+      ).map((photo) => ({...photo, file: path.join(dir, photo.name)}));
+      for (const photo of photos) {
+        const {format, height, width} = await sharp(photo.file).metadata();
+        assert.ok(
+          format === 'jpeg' &&
+            width >= 1600 &&
+            height >= 2000 &&
+            width * 5 === height * 4,
+          `${product.handle}: photo ${photo.name} is ${format} ${width}x${height}; a photo is a JPEG of 4:5, at least 1600x2000`,
+        );
+      }
+      return photos;
+    }
     async function planFor(product) {
       const live = await liveGallery(product);
       const previewFile = absolute(product.assets.preview.path);
       const sceneFile = absolute(familyScenePath(product));
       const scene = existsSync(sceneFile);
+      const photos = await photosOf(product);
       const nodes = [];
-      for (const node of live.media.nodes)
+      for (const node of live.media.nodes) {
+        const url = node.image?.url ?? null;
+        let photo = null;
+        for (const candidate of photos)
+          if (!photo && (await matches(url, candidate.file)))
+            photo = candidate.name;
         nodes.push({
           alt: node.alt,
           id: node.id,
-          preview: await matches(node.image?.url, previewFile),
-          scene: scene && (await matches(node.image?.url, sceneFile)),
+          photo,
+          preview: await matches(url, previewFile),
+          scene: scene && (await matches(url, sceneFile)),
           status: node.status,
-          url: node.image?.url ?? null,
+          url,
         });
+      }
       return {
         live,
         nodes,
-        plan: familyGalleryPlan(nodes, {scene}),
+        photos,
+        plan: familyGalleryPlan(nodes, {
+          photos: photos.map((photo) => photo.name),
+          scene,
+        }),
         previewFile,
         product,
         sceneFile: scene ? sceneFile : null,
       };
     }
+    const uploadFile = (entry, kind) =>
+      kind === 'preview'
+        ? entry.previewFile
+        : kind === 'scene'
+          ? entry.sceneFile
+          : entry.photos.find((photo) => `photo:${photo.name}` === kind).file;
 
     const work = [];
     for (const product of products) work.push(await planFor(product));
     const describe = (entry, id) => {
       if (id === 'preview') return 'NEW preview (upload)';
       if (id === 'scene') return 'NEW scene (upload)';
+      if (id.startsWith('photo:')) return `NEW photo ${id.slice(6)} (upload)`;
       const node = entry.nodes.find((media) => media.id === id);
-      return `${id.split('/').pop()}${node.preview ? ' (= current preview)' : node.scene ? ' (= scene)' : ' (kept)'}`;
+      const shows = node.preview
+        ? ' (= current preview)'
+        : node.scene
+          ? ' (= scene)'
+          : node.photo
+            ? ` (= photo ${node.photo})`
+            : ' (kept)';
+      return `${id.split('/').pop()}${shows}`;
     };
     console.table(
       work.map((entry) => ({
@@ -1855,19 +1912,18 @@ export function createFamilySteps({
       handle: entry.product.handle,
       productId: entry.product.shopify.productId,
       status: entry.live.status,
-      before: entry.nodes.map(({alt, id, preview, scene, url}) => ({
+      before: entry.nodes.map(({alt, id, photo, preview, scene, url}) => ({
         alt,
         id,
+        photo,
         preview,
         scene,
         url,
       })),
       upload: entry.plan.upload.map((kind) => ({
         kind,
-        file: kind === 'preview' ? entry.previewFile : entry.sceneFile,
-        sha256: fileSha(
-          kind === 'preview' ? entry.previewFile : entry.sceneFile,
-        ),
+        file: uploadFile(entry, kind),
+        sha256: fileSha(uploadFile(entry, kind)),
       })),
       after: entry.plan.order.map((id) => describe(entry, id)),
       inPlace: entry.plan.inPlace,
@@ -1905,6 +1961,17 @@ export function createFamilySteps({
           mime: 'image/jpeg',
           name: `cm-${collection.slug}-${product.handle}-scene.jpg`,
         },
+        ...Object.fromEntries(
+          entry.photos.map((photo) => [
+            `photo:${photo.name}`,
+            {
+              alt: photo.alt,
+              file: photo.file,
+              mime: 'image/jpeg',
+              name: `cm-${collection.slug}-${product.handle}-${photo.name}`,
+            },
+          ]),
+        ),
       };
       if (entry.plan.upload.length) {
         const staged = [];
@@ -1989,9 +2056,10 @@ export function createFamilySteps({
       assert.ok(after.plan.inPlace, `${product.handle}: gallery order differs`);
       results.push({
         handle: product.handle,
-        gallery: after.nodes.map(({alt, id, preview, scene, url}) => ({
+        gallery: after.nodes.map(({alt, id, photo, preview, scene, url}) => ({
           alt,
           id,
+          photo,
           preview,
           scene,
           url,
