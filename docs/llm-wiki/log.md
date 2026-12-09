@@ -4477,3 +4477,26 @@ before launch.
   tables are unchanged.
 - Test: the page and the component hold no such line, and the Shipping
   section states the fee once.
+
+## 2026-12-09 — Great Wave puzzle checked on the live site; all six puzzles live
+
+- After the release change and the fee-line change deployed: `verify
+  floating-world --family puzzle` 9 of 9 against shopclaramendes.com
+  (on sale, one variant at EUR 39.99, add to cart, product page, sitemap,
+  and checkout's fee for AT 7.49, ES 9.99, CY 12.49, BG 15.49). The first
+  run, a minute after the deploy, was 8 of 9: the sitemap did not list
+  the product yet. Two minutes later it did.
+- Seen in the owner's Chrome: the shop's Jigsaw Puzzles tab lists six
+  puzzles, the Great Wave first; the product page (new preview, three
+  photos, no fee line by the price); the cart with one puzzle at EUR
+  39.99, emptied again; the Puzzles circle on the homepage rail, after
+  Socks. The pictures are kept with the launch's build files, outside the
+  repo.
+- The fee line by the price is gone on the live site: eight product pages
+  fetched as a Cyprus visitor (two puzzles, mug, socks, blanket, cushion,
+  art print, hoodie) hold no such line, and each Shipping section states
+  the fee.
+- Left for the puzzles: the first paid order (look for `shopify-<order
+  id>` in Cloudprinter's dashboard; the owner marks it fulfilled by hand),
+  then the re-check of the delivery window against real dates (runbook,
+  gate 9), and Cloudprinter's written answer on VAT.
