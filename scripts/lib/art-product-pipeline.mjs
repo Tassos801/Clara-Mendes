@@ -1290,9 +1290,10 @@ export function localPrintPdfName(printFilePath) {
  * assetSha256 names".
  *
  * `boxChecks` holds, per product handle, what the step found in the local
- * copy of the box PDF (checkCloudprinterBoxPdf): its md5, or the problem. A
- * box file without a passed check is refused, and its md5 is the computed
- * one, as for the print file.
+ * copy of the box PDF (checkCloudprinterBoxPdf): its md5 and its order
+ * block (the box file is a template that takes each order's barcode), or
+ * the problem. A box file without a passed check is refused, and its md5
+ * and order block are the ones read from the file, as for the print file.
  */
 export function cloudprinterMappingPlan(
   products,
@@ -1326,22 +1327,31 @@ export function cloudprinterMappingPlan(
         ? {md5: file.md5, path: file.path}
         : file;
     let boxFile = ref(value?.boxFile ?? input.boxFile);
+    // The local box PDF did not pass: that line says it all for the box.
+    let boxRefused = false;
     if (boxFile && typeof boxFile === 'object') {
       const box = Object.hasOwn(boxChecks, product.handle)
         ? boxChecks[product.handle]
         : undefined;
       if (box?.problem) {
         problems.push(`${product.handle}: ${box.problem}`);
+        boxRefused = true;
       } else if (!box?.md5) {
         problems.push(
           `${product.handle}: the box PDF was not checked (pass --print-dir <dir> holding a local copy of it)`,
         );
+        boxRefused = true;
       } else {
         if (boxFile.md5 !== undefined && boxFile.md5 !== box.md5)
           problems.push(
             `${product.handle}: the mapping file's box md5 ${boxFile.md5} is not the local box PDF's md5 ${box.md5}`,
           );
-        boxFile = {md5: box.md5, path: boxFile.path};
+        // The order block is read from the local copy, never typed.
+        boxFile = {
+          md5: box.md5,
+          ...(box.orderBlock ? {orderBlock: box.orderBlock} : {}),
+          path: boxFile.path,
+        };
       }
     }
     let printFile = value?.printFile === undefined ? undefined : ref(value.printFile);
@@ -1381,9 +1391,12 @@ export function cloudprinterMappingPlan(
           `${product.handle} (${variant.sku}): the print PDF was compared with a file other than the prepared one (sha256 ${file.sha256})`,
         );
       problems.push(
-        ...cloudprinterMappingIssues({...variant, mapping}).map(
-          (issue) => `${product.handle} (${variant.sku}): ${issue}`,
-        ),
+        ...cloudprinterMappingIssues({...variant, mapping})
+          .filter(
+            (issue) =>
+              !(boxRefused && issue.startsWith('the box file has no order block')),
+          )
+          .map((issue) => `${product.handle} (${variant.sku}): ${issue}`),
       );
       mappings[variant.key] = mapping;
     }

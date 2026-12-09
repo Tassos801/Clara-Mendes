@@ -20,6 +20,7 @@ import {caseMasks, renderPreview} from '../generate-tough-case-assets.mjs';
 import {REPO_ROOT} from './product-pipeline.mjs';
 import {editionDifference} from './art-product-pipeline.mjs';
 import {PUZZLE_1000} from '../../app/lib/artProductCatalog.ts';
+import {readBoxOrderTemplate} from '../../app/lib/puzzle/boxOrderFile.ts';
 
 const WARM_WHITE = {b: 230, g: 239, r: 244};
 const WHITE = {b: 255, g: 255, r: 255};
@@ -114,10 +115,13 @@ export async function checkCloudprinterPrintPdf({pdfPath, preparedPath}) {
 /**
  * The local copy of a box PDF, checked before its mapping is recorded: a
  * readable PDF of one page whose page is the box sheet of the box option
- * (`sheetMm`, Cloudprinter's template; half a millimetre of tolerance).
- * Answers its md5, which Cloudprinter checks after the download, or the
- * problem. What is drawn on the sheet is the owner's to approve; this check
- * only stops a wrong file (the puzzle's own PDF, an old lid, a typo).
+ * (`sheetMm`, Cloudprinter's template; half a millimetre of tolerance), and
+ * a TEMPLATE: Cloudprinter prints no barcode on the box, so the sheet must
+ * hold the order block that takes each order's barcode
+ * (app/lib/puzzle/boxOrderFile.ts). Answers the template's md5 and the
+ * order block's record for the catalogue, or the problem. What is drawn on
+ * the sheet is the owner's to approve; this check only stops a wrong file
+ * (the puzzle's own PDF, an old lid, a sheet without the block, a typo).
  */
 export async function checkCloudprinterBoxPdf({pdfPath, sheetMm}) {
   if (!(existsSync(pdfPath) && statSync(pdfPath).isFile()))
@@ -143,7 +147,12 @@ export async function checkCloudprinterBoxPdf({pdfPath, sheetMm}) {
     return {
       problem: `${name}'s page is ${page.width.toFixed(1)} × ${page.height.toFixed(1)} mm, the box sheet is ${sheetMm.width} × ${sheetMm.height} mm`,
     };
-  return {md5: md5(pdfBytes)};
+  const template = readBoxOrderTemplate(new Uint8Array(pdfBytes));
+  if (template.problem) return {problem: `${name}: ${template.problem}`};
+  const [x, y, zoneWidth, zoneHeight] = template.orderBlock.zone;
+  if (x + zoneWidth > width || y + zoneHeight > height)
+    return {problem: `${name}: its order block's zone lies outside the page`};
+  return {md5: md5(pdfBytes), orderBlock: template.orderBlock};
 }
 
 /** The approved crop, cut from the original once (no intermediate). */

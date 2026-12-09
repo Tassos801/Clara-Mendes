@@ -545,13 +545,16 @@ order line needs: `providerSku` (`puzzle_680x480_mm_1000_pieces`),
 `providerAttributes.box` (`puzzle_box_printed_373x273x56_mm`) and
 `.material` (`puzzle_cardboard`), sent on every item as
 `options: [{type, count: "1"}]`, and the mapping: `cloudprinterProduct`,
-`printFile` `{path, md5}` and `boxFile` (`{path, md5}`; `"none-needed"`
-only for a box that is not printed). `cloudprinterMappingIssues`
+`printFile` `{path, md5}` and `boxFile` (`{path, md5, orderBlock}`;
+`"none-needed"` only for a box that is not printed).
+`cloudprinterMappingIssues`
 ([`app/lib/puzzle/cloudprinterMapping.ts`](../../../app/lib/puzzle/cloudprinterMapping.ts))
 checks exactly these fields: verified, product reference matches, both
 options present, file path present (https URL or a path under
 `CLOUDPRINTER_FILES_BASE`), md5 32 lower-case hex, box decision recorded,
-a box file for a printed box (`cloudprinterBoxNeedsFile`), and, for a box
+a box file for a printed box (`cloudprinterBoxNeedsFile`) that is a
+template with a sound order block (`boxOrderBlockIssues`; see "The order's
+box file" below), and, for a box
 file, `CLOUDPRINTER_BOX_FILE_TYPE` set. The release gate
 (`variantMappingCurrent`) and the order builder both use it, so "released"
 can never be true while a paid order would be refused.
@@ -568,8 +571,10 @@ the prepared file carries an ICC marker the PDF's JPEG does not). It
 computes the PDF's md5 itself and records that one (a different md5 in the
 mapping file is refused). A box file's local copy
 (`<dir>/<basename of boxFile.path>`) must be one page of the box option's
-sheet (`CLOUDPRINTER_BOX_SHEETS_MM`: 521 × 421 mm for the printed box); its
-md5 is computed and recorded the same way. That check stops a wrong file;
+sheet (`CLOUDPRINTER_BOX_SHEETS_MM`: 521 × 421 mm for the printed box) and
+hold the order block; its md5 is computed and recorded the same way, and
+the order block's record is read from it (`readBoxOrderTemplate`), never
+from the mapping file. That check stops a wrong file;
 it does not judge the artwork. A product that fails any check is refused with a
 one-line reason and nothing is recorded; without `--print-dir` a
 Cloudprinter mapping is refused. So `verified: true` means "this PDF was
@@ -644,13 +649,19 @@ table; the quotes show which countries lack ground.
    key that file always wins: a `CLOUDPRINTER_API_KEY` in the shell is
    never used, and one that differs from the file's stops `--run` before
    any request (the message names the two sources, never the values).
-3. `node scripts/cloudprinter-sandbox-order.mjs [--sku CM-MM-01-PUZZLE1000] [--mapping <file>]`
+3. `node scripts/cloudprinter-sandbox-order.mjs [--sku CM-MM-01-PUZZLE1000] [--mapping <file> --print-dir <dir>] [--box-origin <https origin>]`
    prints, loudly, that the interface must be Sandbox, and the order it
    would send (key and file-URL access keys redacted). It builds the order
    with the webhook's own `buildCloudprinterOrderFromShopify` from a
-   fixture order (made-up recipient, reference `sandbox-<time>`);
-   `--mapping` lays a mapping file over the catalogue in memory only.
-4. Add `--run`: it posts `orders/add` and reads the order back with
+   fixture order (made-up recipient, reference `sandbox-<time>`, which is
+   also the barcode of its box file);
+   `--mapping` lays a mapping file over the catalogue in memory only, and
+   `--print-dir` holds the local copy of its box template, from which the
+   order block is read.
+4. Add `--run`: it first fetches the order's box file from the storefront
+   (`/api/puzzle-box/…`, served from the mapping DEPLOYED there; another
+   deployment with `--box-origin`) and sends nothing unless its md5 is
+   the order line's. Then it posts `orders/add` and reads the order back with
    `orders/info` every 10 seconds, for up to 3 minutes, until its state is
    501 (the sandbox state; a new sandbox order starts in state 5). If it
    never gets there, or no state can be read, a loud warning says that
@@ -710,11 +721,83 @@ the sandbox does not prove the files are right.
 - A refused key: 401 was seen on `prices/lookup` without a key (8 Dec);
   403 is assumed to mean the same.
 - A Live order: every call above was on the Sandbox interface.
-- Whether Cloudprinter prints the order barcode and the postal addresses
-  the German product-safety rule wants on the box, or whether they must be
-  in our box file. Asked through the dashboard's support form on 8 Dec
-  2026, with the country of production and the colour of the board's
-  back. No answer yet.
+- A Live order with a box template: the box file of an order (below) has
+  been made and checked on the operator's PC only. No sandbox or Live
+  order has fetched one from the storefront yet.
+
+**Cloudprinter's written answers (support, 8 Dec 2026).** Asked through
+the dashboard's support form the same day.
+
+- The box has its own PDF, API file type `box`; use the box PDF of the
+  product's template package; export PDF/X-4.
+- Cloudprinter adds no markings to the box. Our box artwork must carry
+  the full postal address of the legal company that markets or
+  distributes the puzzle (not a PO box) and a barcode of the unique client
+  order reference sent with the API order, made before the order is
+  submitted.
+- Production is routed per order (dynamic routing). A fixed country needs
+  an Enterprise routing assessment. So the store states no fixed country
+  of printing (the copy says "Printed in: The EU").
+- The board is 1.9 mm with one printable side. The colour of its back is
+  not specified and may vary: show and promise no back colour.
+- It recommends one paid Live sample before launch (the owner's decision;
+  none is ordered).
+
+**The order's box file.** Because the barcode is of the order reference,
+every order has its own box file. The hosted box sheet is a template
+(`<slug>-puzzle-1000-box-template.pdf`): the artwork and the fixed lines
+(marketer's name and address, contact, "not a toy", article number) are in
+its image, and its LAST object is the order block: a content stream of a
+fixed length (4096 bytes) holding only the marker line
+`% CM-ORDER-BLOCK 1 zone=<x>,<y>,<w>,<h> length=<bytes>` and spaces. An
+order's file is the template with exactly those bytes replaced by the
+barcode of the reference (Code 128 set B, vector rectangles, 100% black
+in DeviceCMYK, module 0.25 to 0.33 mm, 10 modules of quiet zone each
+side, centred in the zone), padded with spaces to the same length. No
+other byte changes, so no offset in the PDF moves and the file is a plain
+one-revision PDF. At most 31 characters fit the 100 mm zone; a reference
+is letters, digits and hyphens only. No digits are printed under the bars
+(that would need an embedded font).
+[`app/lib/puzzle/boxOrderFile.ts`](../../../app/lib/puzzle/boxOrderFile.ts)
+holds all of it (no imports, runs on Oxygen and in Node):
+`readBoxOrderTemplate` (the `mapped` step) makes the record the catalogue
+keeps as `boxFile.orderBlock`: `offset`, `length`, `zone`, the md5 state
+of the bytes before the block (`md5State`, `md5Pending`) and the bytes
+after it (`tail`, base64). From that record alone `boxOrderFileMd5` gives
+the md5 of any order's file, so the webhook (4 seconds for Cloudprinter)
+downloads nothing: the order line is
+`{type: "box", url: https://shopclaramendes.com/api/puzzle-box/<SKU>/<reference>.pdf, md5sum}`.
+The route
+([`app/routes/api.puzzle-box.$sku.$file.tsx`](../../../app/routes/api.puzzle-box.$sku.$file.tsx),
+logic in
+[`app/lib/puzzle/boxOrderRoute.server.ts`](../../../app/lib/puzzle/boxOrderRoute.server.ts))
+answers Cloudprinter's fetch: 404 for an address it does not know (not a
+mapped puzzle SKU, a reference that cannot be a barcode, a mapping
+without an order block), nothing fetched; else it fetches the hosted
+template, makes the file and compares its md5 with the one the order
+line carries. 503 with `Retry-After` when the template cannot be
+fetched; 502 and a `puzzle-box NEEDS ATTENTION` line when the hosted
+file is not the mapped one (never a wrong sheet). The route is not
+signed: the answer holds nothing private, and one secret less can be
+wrong on the day of the first order. It reads the DEPLOYED catalogue, so
+a mapping must be merged and deployed before its orders can be sent.
+`node scripts/puzzle-box-order-file.mjs <template.pdf> <reference> [<out.pdf>]`
+makes one order's file from a local template (for checks and for an order
+placed by hand).
+
+**State, 9 Dec 2026.** Templates for the six works were built outside the
+repo (each checked: PDF syntax, the page renders as its sheet, a sample
+order differs from the template only inside the zone, and a barcode
+reader reads the reference back from the rendered sample). The owner
+approved the five Museum Masterpieces templates with the name and address
+on them; they are on Shopify Files as
+`<slug>-puzzle-1000-box-template.pdf` (each fetched back, md5 equal) and
+mapped (`boxFile` with its `orderBlock`). The Great Wave's template is
+not approved, hosted or mapped. Checked on the operator's PC, in workerd,
+with the recorded catalogue and the hosted templates: for each of the
+five SKUs the route's answer for the address in the order line has
+exactly the md5 the order line carries. Until this mapping is deployed,
+the live storefront answers 404 for an order's box file.
 
 **The box sheet.** Cloudprinter's template package for the product (8 Dec
 2026) holds a box template beside the product template: one sheet of
@@ -744,9 +827,13 @@ owner by hand, because the Admin API access has no file permission
 (`write_files`). Their addresses are
 `https://cdn.shopify.com/s/files/1/1027/6533/0766/files/<slug>-puzzle-1000.pdf`;
 each was fetched back and its md5 equals the local file's. The five
-works' box sheets (6.4 to 8.2 MB each) are beside them since the same
+works' box sheets of 8 Dec (6.4 to 8.2 MB each, no address and no
+barcode: not to be sent) are beside them since the same
 day, as `<slug>-puzzle-1000-box.pdf`, uploaded through the admin after
 the owner approved them, and fetched back the same way (md5 equal). The
+five box templates (6.4 to 8.3 MB each) are beside them since 9 Dec 2026,
+as `<slug>-puzzle-1000-box-template.pdf`, uploaded through the admin and
+fetched back the same way (md5 equal). The
 Great Wave's files are not hosted. Print files go to file
 storage the owner controls, reachable by HTTPS; Cloudprinter downloads them
 after accepting the order and checks the MD5. A mapping's path is either a
@@ -780,6 +867,10 @@ webhook, the 27-country fee gate, payloads, test orders, the status table,
 idempotency and dead states, unrecognised lookup bodies, the second lookup
 after a rejected add, non-EU destinations, mixed carts, the
 unexpected-error guard, the deadline, the dry quotes and sandbox scripts,
-the sandbox script's key and state decisions). `scripts/artPuzzles.node-test.mjs`
-covers the print PDF check of `mapped`. Not tested against
+the sandbox script's key and state decisions).
+`scripts/puzzleBoxOrderFile.node-test.mjs` covers the order's box file
+(Code 128 values and bars, md5 against Node's, reading a template, the
+order file byte for byte, refused references and sheets, the route's
+answers). `scripts/artPuzzles.node-test.mjs`
+covers the print PDF and box template checks of `mapped`. Not tested against
 Cloudprinter: no key exists on this PC.

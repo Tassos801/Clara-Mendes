@@ -4029,3 +4029,81 @@ was printed.
   key and the fallback phone in Oxygen; product photos on the Drafts; the
   Great Wave (file approval, ppi exception, box sheet, mapping). No PDF/X
   tool has validated the files.
+
+## 2026-12-09 — Jigsaw puzzles: each order gets its own box file (address and order barcode); five box templates approved, hosted and mapped (nothing on sale)
+
+Cloudprinter answered the four questions of 8 Dec in writing (support,
+8 Dec 2026): the box has its own PDF of type `box`; **Cloudprinter adds
+no markings to the box**, so our box artwork must carry the full postal
+address of the company that markets the puzzle and a barcode of the
+order's unique reference; production is routed per order, so no fixed
+country of printing can be stated; the board is 1.9 mm, one printable
+side, back colour not specified. It recommends one paid Live sample
+before launch.
+
+- **Per-order box file.** The hosted box sheet is a template whose last
+  object, the order block, takes the barcode of the order reference
+  (Code 128, black vector bars); no other byte changes
+  (`app/lib/puzzle/boxOrderFile.ts`). The catalogue keeps the block's
+  record (`boxFile.orderBlock`), from which the webhook works out the
+  order file's md5 without a download. The storefront serves the file to
+  Cloudprinter at `/api/puzzle-box/<SKU>/<reference>.pdf`
+  (`app/lib/puzzle/boxOrderRoute.server.ts`); it never answers a sheet
+  whose md5 is not the order line's.
+- **Gate.** `cloudprinterMappingIssues` refuses a printed box whose file
+  has no order block: no release and no order with a box sheet that
+  cannot take the barcode. The five mappings of 8 Dec 2026 (sheets
+  without address and barcode) stopped passing with this change and
+  were replaced the same day (below). Nothing was on sale.
+- **Pipeline.** `mapped --cloudprinter` requires a box template in
+  `--print-dir`, reads its order block and records it.
+  `scripts/cloudprinter-sandbox-order.mjs` builds the order with its own
+  reference (the barcode of its box file), reads the block with
+  `--mapping --print-dir`, and with `--run` fetches the order's box file
+  from the storefront and compares its md5 before it sends anything.
+  `scripts/puzzle-box-order-file.mjs` makes one order's file from a local
+  template.
+- **Sheets.** Templates for the six works were built outside the repo
+  (markings on the back side of the box: the marketer's name and
+  address, contact, "For adults; not a toy.", the article number, and
+  the barcode zone). Each was checked: PDF syntax, the page renders as
+  its sheet, a sample order differs from the template only inside the
+  zone, and a barcode reader read the reference back from the rendered
+  sample.
+- **Approved.** On the owner's word: asked "Do you approve the five box
+  sheets with this name and address?", after the contact sheet of the six
+  back sides and the note that "Clara Mendes" is a trade name and that
+  the address is printed on every box, the owner answered "Yes, approve
+  five". Approved box templates, by md5: Irises
+  `e8b9147e09dde06e6f67775a514eecb4`, Wheatstacks (Snow Effect, Morning)
+  `6073961fd3ca349a6574b7c717d34269`, Strawberry Thief
+  `260370b610c0b0cde147d3e2071f06b0`, The Night Café
+  `3daa7734f991ceb64bc497dcaaec6c46`, Roses in a Vase
+  `39d5ccba61778df728273db3eb70d5fc`. A changed sheet needs a new
+  approval. The Great Wave's template is not approved. The sheets
+  approved on 8 Dec are superseded.
+- **Hosted.** The five templates were uploaded to Shopify Files through
+  the admin, as `<slug>-puzzle-1000-box-template.pdf`. Each was fetched
+  back: its md5 equals the local file's.
+- **Mappings recorded.** `mapped museum-masterpieces --family puzzle
+  --cloudprinter <file> --print-dir <dir> --apply`: the five puzzles hold
+  the same `printFile` as before and the new `boxFile` (`{path, md5,
+  orderBlock}`), `verifiedAt` 2026-12-09.
+- **Checked with the hosted files.** The route's code ran in workerd on
+  the operator's PC (miniflare) with the recorded catalogue and the real
+  fetch from Shopify Files: for each of the five SKUs the answer for the
+  address in the webhook's order line is a PDF whose md5 equals the
+  order line's (about 1.5 to 2.3 s each with the download). For Irises
+  and Strawberry Thief that md5 is also the md5 of the sample order whose
+  barcode was read back.
+- Tests: `scripts/puzzleBoxOrderFile.node-test.mjs` (new),
+  `scripts/cloudprinterPuzzle.node-test.mjs`,
+  `scripts/artPuzzles.node-test.mjs`. Not tested: a fetch of an order's
+  box file by Cloudprinter, and the route on Oxygen itself (the live
+  storefront answers 404 for it until this change is deployed).
+- Open before any release: this change deployed, then the sandbox order
+  repeated (it now checks the order's box file first); the account's
+  payment method (Cloudprinter's card check failed on 8 Dec) and invoice
+  details; the Live key and the fallback phone in Oxygen; product photos
+  on the Drafts (no promise of a back colour); the owner's decision on a
+  paid sample; the Great Wave (file approval, ppi exception, mapping).

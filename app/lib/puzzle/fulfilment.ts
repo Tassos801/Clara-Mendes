@@ -9,6 +9,11 @@
  * cloudprinterMappingIssues (the release gate's own check) is refused.
  * Every other line of the order is left to its own path (Prodigi API,
  * Printful app, Prodigi app).
+ *
+ * The box file of a printed box is the ORDER'S OWN file: the hosted box
+ * template with the barcode of the order reference in it (boxOrderFile.ts).
+ * The order line names the storefront route that serves it and the md5
+ * worked out from the catalogue's record, so nothing is downloaded here.
  */
 import type {
   CloudprinterAddress,
@@ -18,6 +23,8 @@ import type {
 } from '../cloudprinter.server.ts';
 import {PUZZLE_SHIPPING_FEES} from '../puzzleShipping.ts';
 import type {ShopifyOrderWebhook} from '../sky/fulfilment.ts';
+import {STOREFRONT_ORIGIN} from '../storefrontBasics.ts';
+import {boxOrderFileMd5, boxOrderFileUrl} from './boxOrderFile.ts';
 import {
   CLOUDPRINTER_BOX_FILE_TYPE,
   cloudprinterMappingIssues,
@@ -35,6 +42,8 @@ export type PuzzleConfig = {
   catalog?: PuzzleCatalog;
   /** Stands in for CLOUDPRINTER_BOX_FILE_TYPE (tests only). */
   boxFileType?: CloudprinterItemFileType | null;
+  /** Where the order's box file is served; the storefront's own origin. */
+  boxOrigin?: string;
 };
 
 export type PuzzleBuild =
@@ -83,15 +92,18 @@ export function printFileUrl(file: string, filesBase?: string): string | null {
 
 /**
  * The order line of one paid puzzle line, or why it cannot be made. The
- * same checks as the release gate, then the URLs.
+ * same checks as the release gate, then the URLs. `reference` is the
+ * Cloudprinter order reference: the barcode on the box.
  */
 export function puzzleOrderItem(
   line: Line,
   {
     filesBase,
+    reference,
     catalog,
     boxFileType = CLOUDPRINTER_BOX_FILE_TYPE,
-  }: {filesBase?: string} & PuzzleConfig,
+    boxOrigin = STOREFRONT_ORIGIN,
+  }: {filesBase?: string; reference: string} & PuzzleConfig,
 ):
   | {kind: 'item'; item: CloudprinterOrderItem}
   | {kind: 'problem'; reason: string} {
@@ -116,8 +128,10 @@ export function puzzleOrderItem(
     path: string;
     md5: string;
   }> = [{type: 'product', label: 'print file', ...printFile!}];
-  if (boxFile && boxFile !== 'none-needed' && boxFileType)
-    refs.push({type: boxFileType, label: 'box file', ...boxFile});
+  const box = boxFile && boxFile !== 'none-needed' && boxFileType ? boxFile : null;
+  // A box file that is not a template (a box that is not printed) is sent as it is.
+  if (box && !box.orderBlock)
+    refs.push({type: boxFileType!, label: 'box file', ...box});
   const files: CloudprinterOrderItem['files'] = [];
   for (const ref of refs) {
     const url = printFileUrl(ref.path.trim(), filesBase);
@@ -127,6 +141,30 @@ export function puzzleOrderItem(
         reason: `Line ${line.id} (${variant.sku}): the ${ref.label} ${ref.path} has no https URL (set CLOUDPRINTER_FILES_BASE or record a full https URL).`,
       };
     files.push({type: ref.type, url, md5sum: ref.md5});
+  }
+  if (box?.orderBlock) {
+    // The template itself must be reachable: the route fetches it.
+    if (!printFileUrl(box.path.trim(), filesBase))
+      return {
+        kind: 'problem',
+        reason: `Line ${line.id} (${variant.sku}): the box file ${box.path} has no https URL (set CLOUDPRINTER_FILES_BASE or record a full https URL).`,
+      };
+    if (!/^https:\/\//i.test(boxOrigin))
+      return {
+        kind: 'problem',
+        reason: `Line ${line.id} (${variant.sku}): the order's box file needs an https origin to be served from, not ${boxOrigin}.`,
+      };
+    const hashed = boxOrderFileMd5(box.orderBlock, reference);
+    if ('problem' in hashed)
+      return {
+        kind: 'problem',
+        reason: `Line ${line.id} (${variant.sku}): no box file for order ${reference}: ${hashed.problem}.`,
+      };
+    files.push({
+      type: boxFileType!,
+      url: boxOrderFileUrl(boxOrigin, variant.sku, reference),
+      md5sum: hashed.md5,
+    });
   }
   return {
     kind: 'item',
@@ -169,11 +207,18 @@ export function buildCloudprinterOrderFromShopify(
     supportEmail,
     filesBase,
     fallbackPhone,
+    reference = cloudprinterReference(order),
     config = {},
   }: {
     supportEmail: string;
     filesBase?: string;
     fallbackPhone?: string;
+    /**
+     * Stands in for cloudprinterReference(order): the sandbox script's own
+     * reference. Given here, not changed afterwards, because the box file
+     * carries the reference the order is sent with.
+     */
+    reference?: string;
     config?: PuzzleConfig;
   },
 ): PuzzleBuild {
@@ -181,7 +226,7 @@ export function buildCloudprinterOrderFromShopify(
   for (const line of puzzleLines(order)) {
     // A line removed by an order edit has nothing left to print.
     if (lineCount(line) === 0) continue;
-    const built = puzzleOrderItem(line, {filesBase, ...config});
+    const built = puzzleOrderItem(line, {filesBase, reference, ...config});
     if (built.kind === 'problem') return built;
     items.push(built.item);
   }
@@ -245,7 +290,7 @@ export function buildCloudprinterOrderFromShopify(
   return {
     kind: 'order',
     order: {
-      reference: cloudprinterReference(order),
+      reference,
       email: supportEmail,
       addresses: [address],
       items,

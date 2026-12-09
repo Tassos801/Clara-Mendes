@@ -21,6 +21,7 @@ import {
   summarizeCloudprinterError,
 } from '../app/lib/cloudprinter.server.ts';
 import {PRODIGI_LIVE_BASE} from '../app/lib/prodigi.server.ts';
+import {boxOrderFileMd5} from '../app/lib/puzzle/boxOrderFile.ts';
 import {
   CLOUDPRINTER_BOX_FILE_TYPE,
   cloudprinterBoxNeedsFile,
@@ -35,6 +36,7 @@ import {
 } from '../app/lib/puzzle/fulfilment.ts';
 import {handlePuzzleLines} from '../app/lib/puzzle/paidOrder.server.ts';
 import {parsePuzzleSku, puzzleVariantForSku} from '../app/lib/puzzle/printFiles.ts';
+import {BOX_ORDER_BLOCK, BOX_TEMPLATE} from './lib/puzzle-box-fixture.mjs';
 import {PUZZLE_SHIPPING_FEES} from '../app/lib/puzzleShipping.ts';
 import {SHIPPING_COUNTRY_CODES} from '../app/lib/storefrontBasics.ts';
 import {handlePaidOrder} from '../app/lib/sky/paidOrder.server.ts';
@@ -75,6 +77,14 @@ const OPTIONS = [
   {type: BOX, count: '1'},
   {type: MATERIAL, count: '1'},
 ];
+/** A printed box's file: a template whose order block takes the order's barcode. */
+const boxTemplate = (path, md5 = MD5_B) => ({path, md5, orderBlock: BOX_ORDER_BLOCK});
+/** The box file of order #3001 (id 9001), as the order line names it. */
+const orderBoxFile = (sku, reference = 'shopify-9001') => ({
+  type: 'box',
+  url: `https://shopclaramendes.com/api/puzzle-box/${sku}/${reference}.pdf`,
+  md5sum: boxOrderFileMd5(BOX_ORDER_BLOCK, reference).md5,
+});
 
 /** A copy of the catalogue with every puzzle mapped (as `mapped --cloudprinter` writes it). */
 function mappedCatalog(opts = {}) {
@@ -93,7 +103,7 @@ function mappedCatalog(opts = {}) {
           ? opts.boxFile === undefined
             ? {}
             : {boxFile: opts.boxFile}
-          : {boxFile: {path: `puzzle/${product.handle}-box.pdf`, md5: MD5_B}}),
+          : {boxFile: boxTemplate(`puzzle/${product.handle}-box.pdf`)}),
       };
       edit?.(variant, product);
     }
@@ -215,9 +225,10 @@ test('puzzle SKUs are recognised by their -PUZZLE<pieces> ending only', () => {
   assert.equal(puzzleVariantForSku(caseLine.sku), null);
 });
 
-test('the shipped catalogue: the five mapped SKUs build an order with their hosted files, the Great Wave is refused with a clear reason', () => {
+test('the shipped catalogue: the five mapped SKUs build an order with their hosted print file and the order\'s own box file, the Great Wave is refused with a clear reason', () => {
   // What orders/add itself asked for and accepted on 8 Dec 2026 (sandbox).
   assert.equal(CLOUDPRINTER_BOX_FILE_TYPE, 'box');
+  const boxFiles = new Set();
   for (const sku of SKUS) {
     const {product, variant} = puzzleVariantForSku(sku);
     assert.deepEqual(variant.providerAttributes, {box: BOX, material: MATERIAL});
@@ -235,21 +246,30 @@ test('the shipped catalogue: the five mapped SKUs build an order with their host
       );
       continue;
     }
-    // Mapped 2026-12-08: print PDF and box sheet on Shopify Files, recorded
-    // as full https addresses. So the order needs no files base, and a files
-    // base (which may carry an access key) is never joined to them.
+    // Print PDF (hosted 2026-12-08) and box template (hosted and mapped
+    // 2026-12-09) are on Shopify Files, recorded as full https addresses.
+    // So the order needs no files base, and a files base (which may carry
+    // an access key) is never joined to them. The box file of the order
+    // line is the order's own: the storefront serves the template with the
+    // barcode of the reference, and the md5 is worked out from the record.
     const slug = product.handle.replace(/-jigsaw-puzzle$/, '');
+    assert.equal(variant.mapping.boxFile.path, `${SHOPIFY_FILES}${slug}-puzzle-1000-box-template.pdf`);
+    const box = {
+      type: 'box',
+      url: `https://shopclaramendes.com/api/puzzle-box/${sku}/shopify-9001.pdf`,
+      md5sum: boxOrderFileMd5(variant.mapping.boxFile.orderBlock, 'shopify-9001').md5,
+    };
+    assert.match(box.md5sum, /^[0-9a-f]{32}$/);
+    // Never the template's own md5: the template is not what is printed.
+    assert.notEqual(box.md5sum, variant.mapping.boxFile.md5);
+    boxFiles.add(box.md5sum);
     const files = [
       {
         type: 'product',
         url: `${SHOPIFY_FILES}${slug}-puzzle-1000.pdf`,
         md5sum: variant.mapping.printFile.md5,
       },
-      {
-        type: 'box',
-        url: `${SHOPIFY_FILES}${slug}-puzzle-1000-box.pdf`,
-        md5sum: variant.mapping.boxFile.md5,
-      },
+      box,
     ];
     for (const filesBase of [undefined, FILES_BASE]) {
       const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
@@ -257,12 +277,14 @@ test('the shipped catalogue: the five mapped SKUs build an order with their host
         filesBase,
       });
       assert.equal(build.kind, 'order', `${sku}: ${build.reason}`);
+      assert.equal(build.order.reference, 'shopify-9001');
       assert.equal(build.order.items.length, 1);
       assert.equal(build.order.items[0].product, 'puzzle_680x480_mm_1000_pieces');
       assert.deepEqual(build.order.items[0].options, OPTIONS);
       assert.deepEqual(build.order.items[0].files, files, sku);
     }
   }
+  assert.equal(boxFiles.size, 5);
 });
 
 test('each of the six SKUs builds a complete order once its mapping is filled', () => {
@@ -287,11 +309,9 @@ test('each of the six SKUs builds a complete order once its mapping is filled', 
             url: `https://files.example.net/print/puzzle/${product.handle}.pdf?key=abc`,
             md5sum: MD5_A,
           },
-          {
-            type: 'box',
-            url: `https://files.example.net/print/puzzle/${product.handle}-box.pdf?key=abc`,
-            md5sum: MD5_B,
-          },
+          // The order's own box file: served by the storefront, never the
+          // hosted template itself.
+          orderBoxFile(sku),
         ],
         options: OPTIONS,
       },
@@ -321,19 +341,39 @@ test('the box decision fails closed: absent refuses, a printed box needs its own
     /the printed box \(puzzle_box_printed_373x273x56_mm\) needs its own box file, Cloudprinter refuses the order without one: boxFile must be \{path, md5\}/,
   );
 
-  // The box goes as a second file, of type `box`.
-  const boxed = mappedCatalog({boxFile: {path: 'puzzle/irises-box.pdf', md5: MD5_B}});
+  // A printed box's file that is not a template is refused: Cloudprinter
+  // prints no barcode on the box (its answer of 8 Dec 2026).
+  const plainSheet = build(mappedCatalog({boxFile: {path: 'puzzle/irises-box.pdf', md5: MD5_B}}));
+  assert.equal(plainSheet.kind, 'problem');
+  assert.match(plainSheet.reason, /the box file has no order block: Cloudprinter prints no barcode on the box/);
+
+  // The box goes as a second file, of type `box`: the order's own file.
+  const boxed = mappedCatalog({boxFile: boxTemplate('puzzle/irises-box.pdf')});
   const sent = build(boxed);
   assert.equal(sent.kind, 'order');
   assert.deepEqual(
     sent.order.items[0].files.map((file) => file.type),
     ['product', 'box'],
   );
-  assert.deepEqual(sent.order.items[0].files.at(-1), {
-    type: 'box',
-    url: 'https://files.example.net/print/puzzle/irises-box.pdf?key=abc',
-    md5sum: MD5_B,
+  assert.deepEqual(sent.order.items[0].files.at(-1), orderBoxFile('CM-MM-01-PUZZLE1000'));
+
+  // The template must be reachable by the route that serves the order's file.
+  const noBase = buildCloudprinterOrderFromShopify(order([puzzleLine()]), {
+    supportEmail: 'hello@shop.test',
+    config: {
+      catalog: mappedCatalog({
+        edit: (variant) => {
+          variant.mapping.printFile = {path: 'https://files.example.net/a.pdf', md5: MD5_A};
+        },
+      }),
+    },
   });
+  assert.equal(noBase.kind, 'problem');
+  assert.match(noBase.reason, /the box file puzzle\/irises-jigsaw-puzzle-box\.pdf has no https URL/);
+  // It is served from an https origin only.
+  const badOrigin = build(boxed, {boxOrigin: 'http://localhost:3000'});
+  assert.equal(badOrigin.kind, 'problem');
+  assert.match(badOrigin.reason, /needs an https origin to be served from/);
 
   // Without a confirmed type a box file is refused (the guard stays).
   const unconfirmed = build(boxed, {boxFileType: null});
@@ -370,11 +410,39 @@ test('mapping check: product, options, file path and md5', () => {
       verified: true,
       cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
       printFile: {path: 'a.pdf', md5: MD5_A},
-      boxFile: {path: 'a-box.pdf', md5: MD5_B},
+      boxFile: boxTemplate('a-box.pdf'),
       ...mapping,
     },
   });
   assert.deepEqual(cloudprinterMappingIssues(variant({})), []);
+  // A printed box's file must be a template with a sound order block.
+  assert.deepEqual(cloudprinterMappingIssues(variant({boxFile: {path: 'a-box.pdf', md5: MD5_B}})), [
+    "the box file has no order block: Cloudprinter prints no barcode on the box, so the box sheet must be a template whose order block takes each order's barcode (rebuild the sheet, then run mapped again)",
+  ]);
+  assert.deepEqual(
+    cloudprinterMappingIssues(
+      variant({boxFile: {path: 'a-box.pdf', md5: MD5_B, orderBlock: {...BOX_ORDER_BLOCK, offset: BOX_ORDER_BLOCK.offset + 1}}}),
+    ),
+    ['order block md5Pending must be the bytes after the last 64-byte boundary before the offset, as hex'],
+  );
+  assert.deepEqual(
+    cloudprinterMappingIssues(
+      variant({boxFile: {path: 'a-box.pdf', md5: MD5_B, orderBlock: {...BOX_ORDER_BLOCK, length: 100, md5State: 'x', tail: '', zone: [1, 2, 3]}}}),
+    ),
+    [
+      'order block length must be 1024 to 16384 bytes',
+      'order block zone must be [x, y, width, height] in points',
+      'order block md5State must be 32 lower-case hex characters',
+      'order block tail must be base64 of 1 to 8192 bytes',
+    ],
+  );
+  // A box that is not printed may have a plain file.
+  assert.deepEqual(
+    cloudprinterMappingIssues(
+      variant({boxFile: {path: 'a-box.pdf', md5: MD5_B}}, {box: 'puzzle_box_plain', material: MATERIAL}),
+    ),
+    [],
+  );
   // "none-needed" passes only for a box that is not printed.
   assert.deepEqual(cloudprinterMappingIssues(variant({boxFile: 'none-needed'})), [
     'the printed box (puzzle_box_printed_373x273x56_mm) needs its own box file, Cloudprinter refuses the order without one: boxFile must be {path, md5}',
@@ -383,7 +451,7 @@ test('mapping check: product, options, file path and md5', () => {
     cloudprinterMappingIssues(variant({boxFile: 'none-needed'}, {box: 'puzzle_box_plain', material: MATERIAL})),
     [],
   );
-  assert.deepEqual(cloudprinterMappingIssues(variant({boxFile: {path: 'a-box.pdf', md5: 'short'}})), [
+  assert.deepEqual(cloudprinterMappingIssues(variant({boxFile: boxTemplate('a-box.pdf', 'short')})), [
     'box file md5 must be 32 lower-case hex characters',
   ]);
   assert.deepEqual(cloudprinterMappingIssues(variant({printFile: {path: 'https://x.example/a.pdf', md5: MD5_A}})), []);
@@ -419,12 +487,17 @@ test('the release gate checks exactly what the webhook needs', () => {
     verified: true,
     cloudprinterProduct: variant.providerSku,
     printFile: {path: 'puzzle/irises.pdf', md5: MD5_A},
-    boxFile: {path: 'puzzle/irises-box.pdf', md5: MD5_B},
+    boxFile: boxTemplate('puzzle/irises-box.pdf'),
   };
   assert.equal(set(full), true);
+  assert.equal(
+    set({...full, boxFile: {path: 'puzzle/irises-box.pdf', md5: MD5_B}}),
+    false,
+    'a printed box whose file is not a template',
+  );
   assert.equal(set({...full, boxFile: undefined}), false, 'no box decision');
   assert.equal(set({...full, boxFile: 'none-needed'}), false, 'a printed box without its file');
-  assert.equal(set({...full, boxFile: {path: 'b.pdf', md5: 'abc'}}), false, 'short box md5');
+  assert.equal(set({...full, boxFile: boxTemplate('b.pdf', 'abc')}), false, 'short box md5');
   assert.equal(set({...full, printFile: {path: 'puzzle/irises.pdf', md5: 'abc'}}), false, 'short md5');
   assert.equal(set({...full, printFile: {path: '', md5: MD5_A}}), false, 'no path');
   assert.equal(set({...full, cloudprinterProduct: 'other'}), false, 'wrong product');
@@ -758,7 +831,13 @@ test('a puzzle SKU with no complete catalogue mapping is refused with a clear li
     order([puzzleLine(11, 'CM-MM-01-PUZZLE1000'), puzzleLine(12, WAVE_SKU)]),
     ENV,
     undefined,
-    {},
+    {
+      catalog: mappedCatalog({
+        edit: (variant) => {
+          if (variant.sku === WAVE_SKU) variant.mapping = {verified: false};
+        },
+      }),
+    },
   );
   assert.equal(mixed.requests.length, 0);
   assert.match(mixed.lines[0], /Line 12 \(CM-FW-01-PUZZLE1000\): mapping incomplete/);
@@ -1031,39 +1110,66 @@ test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own b
   assert.match(refused.stdout, /MUST be set to\s+#\s+#\s+SANDBOX/);
   assert.match(refused.stderr, /The webhook would refuse this order: .*mapping incomplete/);
 
-  // The catalogue as shipped, the default SKU (Irises, mapped 2026-12-08):
-  // the dry run prints the order with its hosted files, no files base needed.
+  // The catalogue as shipped, the default SKU (Irises, mapped with its box
+  // template on 2026-12-09): the dry run prints the order with its hosted
+  // print file and the order's own box file, no files base needed.
   const shipped = run([]);
   assert.equal(shipped.status, 0, shipped.stderr);
   assert.match(shipped.stdout, /DRY RUN: POST https:\/\/api\.cloudprinter\.com\/cloudcore\/1\.0\/orders\/add/);
-  const shippedBody = JSON.parse(shipped.stdout.slice(shipped.stdout.indexOf('{')));
+  const shippedBody = JSON.parse(
+    shipped.stdout.slice(shipped.stdout.indexOf('{'), shipped.stdout.lastIndexOf('}') + 1),
+  );
+  assert.match(shippedBody.reference, /^sandbox-\d+$/);
   assert.deepEqual(
     shippedBody.items[0].files.map((file) => [file.type, file.url]),
     [
       ['product', `${SHOPIFY_FILES}irises-puzzle-1000.pdf`],
-      ['box', `${SHOPIFY_FILES}irises-puzzle-1000-box.pdf`],
+      ['box', `https://shopclaramendes.com/api/puzzle-box/CM-MM-01-PUZZLE1000/${shippedBody.reference}.pdf`],
     ],
   );
+  assert.equal(
+    shippedBody.items[0].files[1].md5sum,
+    boxOrderFileMd5(
+      puzzleVariantForSku('CM-MM-01-PUZZLE1000').variant.mapping.boxFile.orderBlock,
+      shippedBody.reference,
+    ).md5,
+  );
 
-  // With a mapping: the order is printed, the access key redacted, nothing sent.
-  const dry = run(['--mapping', mapping], {
+  // A mapping file without the local copy of its box template: refused the same way.
+  const noDir = run(['--mapping', mapping], {CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print'});
+  assert.equal(noDir.status, 2);
+  assert.match(noDir.stderr, /the box file has no order block/);
+  const emptyDir = run(['--mapping', mapping, '--print-dir', dir], {CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print'});
+  assert.equal(emptyDir.status, 2);
+  assert.match(emptyDir.stderr, /The mapping file cannot be used: no local copy of the box file at .*irises-box\.pdf/);
+
+  // With a mapping and the local box template: the order is printed, the
+  // access key redacted, nothing sent. The box file is the order's own,
+  // with the sandbox reference in its address and in its md5.
+  writeFileSync(path.join(dir, 'irises-box.pdf'), BOX_TEMPLATE);
+  const withDir = ['--mapping', mapping, '--print-dir', dir];
+  const dry = run(withDir, {
     CLOUDPRINTER_API_KEY: 'cp-secret-key',
     CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print?key=secret',
   });
   assert.equal(dry.status, 0, dry.stderr);
   assert.match(dry.stdout, /DRY RUN: POST https:\/\/api\.cloudprinter\.com\/cloudcore\/1\.0\/orders\/add/);
-  const body = JSON.parse(dry.stdout.slice(dry.stdout.indexOf('{')));
+  const json = dry.stdout.slice(dry.stdout.indexOf('{'), dry.stdout.lastIndexOf('}') + 1);
+  const body = JSON.parse(json);
   assert.match(body.reference, /^sandbox-\d+$/);
   assert.equal(body.apikey, '<CLOUDPRINTER_API_KEY>');
   assert.deepEqual(body.items[0].options, OPTIONS);
   assert.equal(body.items[0].product, 'puzzle_680x480_mm_1000_pieces');
   assert.equal(body.items[0].files[0].url, 'https://files.example.net/print/puzzle/irises.pdf?<redacted>');
-  assert.deepEqual(body.items[0].files[1], {
-    type: 'box',
-    url: 'https://files.example.net/print/puzzle/irises-box.pdf?<redacted>',
-    md5sum: MD5_B,
-  });
+  assert.deepEqual(body.items[0].files[1], orderBoxFile('CM-MM-01-PUZZLE1000', body.reference));
+  assert.match(dry.stdout, /--run fetches https:\/\/shopclaramendes\.com\/api\/puzzle-box\/CM-MM-01-PUZZLE1000\/sandbox-\d+\.pdf first and sends nothing unless its md5 is [0-9a-f]{32}\./);
   assert.doesNotMatch(dry.stdout, /cp-secret-key|key=secret/);
+  // Another deployment of the storefront can serve the box file.
+  const preview = run([...withDir, '--box-origin', 'https://preview.example.dev/'], {
+    CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print',
+  });
+  assert.equal(preview.status, 0, preview.stderr);
+  assert.match(preview.stdout, /"url": "https:\/\/preview\.example\.dev\/api\/puzzle-box\/CM-MM-01-PUZZLE1000\/sandbox-\d+\.pdf"/);
 
   // A mapping without the box file: refused before anything is printed or sent.
   const noBox = path.join(dir, 'no-box.json');
@@ -1079,7 +1185,7 @@ test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own b
   assert.match(refusedBox.stderr, /needs its own box file/);
 
   // --run without a key: refused before anything is sent.
-  const noKey = run(['--mapping', mapping, '--run'], {
+  const noKey = run([...withDir, '--run'], {
     CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print',
   });
   assert.equal(noKey.status, 2);
@@ -1088,7 +1194,7 @@ test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own b
   // --run with a shell key that differs from the key file: stopped before any
   // request, the two sources named, neither value printed.
   writeFileSync(path.join(dir, '.env.cloudprinter.local'), 'CLOUDPRINTER_API_KEY=file-sandbox-key\n');
-  const clash = run(['--mapping', mapping, '--run'], {
+  const clash = run([...withDir, '--run'], {
     CLOUDPRINTER_API_KEY: 'shell-live-key',
     CLOUDPRINTER_FILES_BASE: 'https://files.example.net/print',
   });
