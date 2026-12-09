@@ -4457,3 +4457,23 @@ before launch.
 - Left: the owner merges this change; after the deploy, `verify
   floating-world --family puzzle` (page, feeds, cart quotes) and
   screenshots of the shop filter, the product page and the cart.
+
+## 2026-12-09 — The fee line by the price removed from every product page
+
+- The owner's word, quoting the line "Shipping to Cyprus: €12.49 for this
+  piece. Checkout confirms the fee for your whole order.": "remove this
+  from all".
+- `ClothingShippingQuoteLine` is gone (`app/components/ApparelShipping.tsx`)
+  and the product page no longer shows it by the price. It showed for
+  every product with a known fee to the visitor's country: Printful
+  pieces, the fixed-rate lines for EU buyers, the puzzles.
+- Kept: the fee sentence in the page's Shipping section ("Shipping to
+  <country> is <fee> for this piece; more pieces can change the fee."),
+  so a buyer still reads the fee before checkout. Kept too: Quiet
+  Current's own line by the price (`ApparelShippingLine`), shown only when
+  there is no fee for the visitor's country; it is a different line and
+  the owner did not name it.
+- The loader still returns `clothingShipping`; the feeds and the fee
+  tables are unchanged.
+- Test: the page and the component hold no such line, and the Shipping
+  section states the fee once.
