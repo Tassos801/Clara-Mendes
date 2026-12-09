@@ -525,7 +525,15 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           on 9 Dec 2026 ("No sample"): the first paid order is the first
           print and the first printed box.
        2. Cloudprinter invoice details (company, VAT ID) and payment method
-          set; account name (the label's sender) set.
+          set; account name (the label's sender) set. Read in the
+          dashboard on 9 Dec 2026: the invoice address is complete, a
+          card is on file with the state "Payment method active", the
+          plan is Starter, the account name is Clara Mendes. Open: the
+          VAT ID (whether Cloudprinter needs one for Live orders is not
+          known). Cloudprinter charges the card by itself for each
+          order: if the bank refuses a charge, the order waits until
+          the owner pays (Finance > Payments & plans > Instant payment
+          adds to the balance that orders are paid from).
        3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
           `CLOUDPRINTER_FILES_BASE` and `CLOUDPRINTER_FALLBACK_PHONE`; the
           sandbox order check passed first
@@ -536,8 +544,17 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           day (box templates) was deployed: `--run` fetches the order's
           box file from the storefront first and sends nothing unless
           its md5 is the order line's; it passed, and Cloudprinter's
-          dashboard lists both files as Verified. The Live key is not
-          in Oxygen yet.
+          dashboard lists both files as Verified. On 9 Dec 2026 the
+          owner created a second API interface, "Clara Mendes Live"
+          (mode Live); the first one stays in mode Sandbox, and its
+          key is the local test key. He saved `CLOUDPRINTER_API_KEY`
+          (secret) and `CLOUDPRINTER_FALLBACK_PHONE` in Oxygen, for
+          Production only, and Oxygen redeployed Production after
+          each. `CLOUDPRINTER_FILES_BASE` is not set and not needed:
+          the mapped paths are full URLs. Checked by name only: that
+          the saved value is the Live key shows on the first Live
+          order (a refused key gives a NEEDS ATTENTION line, and the
+          order is placed by hand).
        4. Print files uploaded, each local copy compared with its prepared
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.

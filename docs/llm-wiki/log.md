@@ -4212,3 +4212,26 @@ before launch.
   in mode Sandbox; the mapped file paths are full URLs, so they need no
   `CLOUDPRINTER_FILES_BASE`); the old Wheatstacks image to delete in
   the admin. Then the owner's word for `release`.
+
+## 2026-12-09 — Jigsaw puzzles: Live key in Oxygen; go-live steps on the owner's side done
+
+- Gallery: the old first-cut preview on the Wheatstacks Draft is
+  deleted ("Yes, delete it", the owner, 9 Dec 2026; `productDeleteMedia`
+  for that one image, a copy kept with the build files). Each of the
+  five Drafts has four images: preview, finished puzzle, close view,
+  size diagram. A dry run of `media` says 0 of 5 galleries would change.
+- Cloudprinter, read in the dashboard: invoice address complete; card on
+  file, state "Payment method active"; plan Starter. Open: the VAT ID.
+  Cloudprinter charges the card by itself for each order; a charge the
+  bank refuses holds the order until the owner pays.
+- The owner created a second API interface, "Clara Mendes Live", mode
+  Live. The first stays Sandbox; its key is the local test key.
+- The owner saved `CLOUDPRINTER_API_KEY` (secret) and
+  `CLOUDPRINTER_FALLBACK_PHONE` in Oxygen, Production only. Oxygen
+  redeployed Production after each save (two deployments of `c32d65e`).
+  Read by name only; no value was read.
+- After the redeploy: home, shop and the box route answer 200. A dry
+  run of `release museum-masterpieces --family puzzle` passes for the
+  five puzzles. Nothing is released: that needs the owner's word.
+- Not seen until the first Live order: that the saved key is accepted,
+  a charge on the card for an order, the print, the box.
