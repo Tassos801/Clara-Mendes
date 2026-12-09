@@ -4330,17 +4330,30 @@ before launch.
   the-great-wave-off-kanagawa` records 324.3 ppi (floor 150). The box
   template was rebuilt from the new page (its date line now says
   "1830–33", the Minneapolis record's date).
-- State: still a Draft, nothing written to Shopify. `familyReleaseIssues`
-  for it: a cleared rights review, a cleared master review (both of
-  `mia-8747`), the owner's approval of the file, a verified mapping.
-  The Draft's text in Shopify still credits the Met until the next
-  `stage --apply`.
+- State after the rebuild: still a Draft, nothing written to Shopify.
+  `familyReleaseIssues` for it: a cleared rights review, a cleared
+  master review (both of `mia-8747`), the owner's approval of the file,
+  a verified mapping. The Draft's text in Shopify still credits the Met
+  until the next `stage --apply`.
+- **Approved the same day.** Asked "Do you approve the new puzzle file
+  and box sheet, and clear the rights and master reviews of the
+  Minneapolis scan?", after the review sheet (the whole page with its
+  cut and safe lines, four details at 100% beside the old file), the
+  box sheet, and the note on the museum's rights wording (marked
+  "Public Domain"; its image page allows commercial use; one general
+  passage sends makers of merchandise to Bridgeman), the owner
+  answered "Yes, approve all". Recorded: both reviews of `mia-8747`
+  cleared (`npm run museum -- review`, by Tassos; the master review
+  notes it was seen for the puzzle page only);
+  `floating-world` `families.puzzle.detailApprovals['met-39799']`
+  naming the file's sha256 (`87d83767…`); the box template by md5:
+  `04f419c1eb9acc4373252e2c07b6ba3f`. Judged on screen, no printed
+  sample. `familyReleaseIssues` now names only the mapping.
 - Tests: `museumSources` (the Minneapolis record, its field list, a
   record without the right or a sound file), `artPuzzles` (the scan
   record, the file under the scan's id, the reviews and the credit of
   the scan, the validator's refusals; the ppi-floor test no longer
   names the Great Wave). 981 pass; lint and typecheck clean.
-- Left, all on the owner's word: the two reviews of `mia-8747`, the
-  approval of the new file and of the box sheet; then upload and map
-  both files, `stage --apply` (text), `media --apply` (photos from the
-  new file), `release`.
+- Left, each on the owner's word: upload and map both files, `stage
+  --apply` (text), `media --apply` (photos from the new file),
+  `release`.

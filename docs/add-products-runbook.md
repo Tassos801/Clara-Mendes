@@ -625,14 +625,14 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           the Met scan, gave 132.1 ppi, below the family's 150 floor. On
           9 Dec 2026 the file was rebuilt from the Minneapolis Institute
           of Art's scan (`mia-8747`, `sourceScans`): 324.3 ppi, no
-          enlargement, no ppi exception needed. Open, all the owner's:
-          the rights review and the master review of `mia-8747`
-          (`npm run museum -- review mia-8747 --rights|--master cleared
-          --by "<name>"`), the approval of the new file
-          (`detailApprovals` in `floating-world`, naming its sha256) and
-          of its box sheet. Then, as for the other five: upload the print
-          PDF and the box template, `mapped`, the Draft's text and photos
-          (`stage`, `media`), `release`.
+          enlargement, no ppi exception needed. The same day the owner
+          cleared the rights review and the master review of `mia-8747`
+          and approved the new file (`detailApprovals` in
+          `floating-world`, keyed `met-39799`, naming its sha256) and
+          its box sheet: "Yes, approve all". Open, each on the owner's
+          word, as for the other five: upload the print PDF and the box
+          template, `mapped`, the Draft's text and photos (`stage`,
+          `media`), `release`.
        9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in
           the EU" are provisional until the first orders: re-check both
           against the first orders' real dates and Cloudprinter's written

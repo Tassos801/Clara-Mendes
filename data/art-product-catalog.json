@@ -273,6 +273,14 @@
             "by": "Claude (read in Shopify admin)",
             "note": "Shopify shipping profile \"Jigsaw puzzles — Cloudprinter\" (DeliveryProfile 151571202382) holds the six puzzle variants and one flat rate, \"Tracked delivery\", in four zones: EUR 7.49 AT BE DE LU NL; EUR 9.99 ES FR IT; EUR 15.49 BG; EUR 12.49 CY CZ DK EE FI GR HR HU IE LT LV MT PL PT RO SE SI SK. Read back on the saved profile page: it matches PUZZLE_SHIPPING_FEES for all 27 countries. A Draft cannot be quoted in a cart or a draft order; the cart quote per fee is verify's, after release."
           },
+          "detailApprovals": {
+            "met-39799": {
+              "at": "2026-12-09",
+              "by": "Tassos",
+              "note": "Owner approved this puzzle file in chat on 2026-12-09: \"Yes, approve all\", in answer to \"Do you approve the new puzzle file and box sheet, and clear the rights and master reviews of the Minneapolis scan?\", after seeing the review sheet: the whole page with its cut and safe lines, and four details at 100% beside the file from the Met scan. The file is cut from the Minneapolis Institute of Art scan (mia-8747, sourceScans). Judged on screen: there is no printed sample, the first paid order is the print check. Recorded for this file only.",
+              "sha256": "87d837671fc80b77075ab76aec0eac62c8da484b3827c27c83641a47246b7f1b"
+            }
+          },
           "sourceScans": {
             "met-39799": {
               "artworkId": "mia-8747",

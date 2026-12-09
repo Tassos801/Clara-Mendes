@@ -432,40 +432,24 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
     for (const fee of ['7.49', '9.99', '12.49', '15.49'])
       assert.ok(record.note.includes(`EUR ${fee}`), fee);
   }
-  // With it, the real six lose that line. The file approval and the
-  // mapping are open only for the Great Wave (the other five were approved
-  // on 2026-12-08 and mapped with their box templates on 2026-12-09). So
-  // no code gate is left for the five: what is still open for them (the
-  // Cloudprinter account's payment method, the Live key in Oxygen) is in
-  // the runbook's gates, not in code.
+  // With it, the real six lose that line. Only the mapping is open, and
+  // only for the Great Wave: its file was rebuilt from the Minneapolis
+  // scan on 2026-12-09 (324.3 ppi, above the floor), and the owner cleared
+  // that scan's two reviews and approved the file the same day. The other
+  // five were approved on 2026-12-08 and mapped with their box templates
+  // on 2026-12-09. So no code gate is left for the five: what is still
+  // open for them (the Cloudprinter account's payment method, the Live key
+  // in Oxygen) is in the runbook's gates, not in code.
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
     assert.ok(!issues.includes(PROFILE_ISSUE), product.handle);
-    assert.equal(
-      issues.includes(FILE_ISSUE),
-      product.handle === WAVE_HANDLE,
+    assert.deepEqual(
+      issues,
+      product.handle === WAVE_HANDLE
+        ? ['a verified fulfilment mapping of the current file']
+        : [],
       product.handle,
     );
-    assert.equal(
-      issues.includes('a verified fulfilment mapping of the current file'),
-      product.handle === WAVE_HANDLE,
-      product.handle,
-    );
-    // No file is below the ppi floor: the Great Wave file, rebuilt from the
-    // Minneapolis scan on 2026-12-09, has 324.3 ppi.
-    assert.ok(
-      !issues.includes('native ppi at its floor or an owner ppi exception'),
-      product.handle,
-    );
-    // That scan's own registry reviews are the owner's, and still open.
-    for (const review of ['a cleared rights review', 'a cleared master review'])
-      assert.equal(
-        issues.includes(review),
-        product.handle === WAVE_HANDLE,
-        product.handle,
-      );
-    if (product.handle !== WAVE_HANDLE)
-      assert.deepEqual(issues, [], product.handle);
   }
   // A catalogue without the record still gets the gate line.
   const unrecorded = structuredClone(family.ART_PRODUCT_CATALOG);
@@ -539,36 +523,56 @@ test('each puzzle file needs the owner’s own approval, bound to its sha256', (
   // A puzzle page is a new cut of the work, placed per work: the work's
   // crop approval and suppliedApprovals for other families' files do not
   // cover it. The owner approved the five Museum Masterpieces files on
-  // 8 Dec 2026 (after their re-encode); the Great Wave has no approval.
+  // 8 Dec 2026 (after their re-encode), and the Great Wave file, rebuilt
+  // from the Minneapolis scan, on 9 Dec 2026 ("Yes, approve all").
   assert.equal(family.FAMILY_SPECS.puzzle.fileApproval, true);
   assert.equal(family.FAMILY_SPECS.puzzle.detail, undefined);
-  assert.equal(
-    artCollectionOf('floating-world').families.puzzle.detailApprovals,
-    undefined,
+  // The Great Wave's approval is keyed by its print's artwork, as every
+  // record of the product is; the file it names is the Minneapolis one.
+  const waveApprovals =
+    artCollectionOf('floating-world').families.puzzle.detailApprovals;
+  assert.deepEqual(Object.keys(waveApprovals), ['met-39799']);
+  assert.deepEqual(
+    [waveApprovals['met-39799'].at, waveApprovals['met-39799'].by],
+    ['2026-12-09', 'Tassos'],
   );
-  const approvals =
-    artCollectionOf('museum-masterpieces').families.puzzle.detailApprovals;
+  assert.match(waveApprovals['met-39799'].note, /"Yes, approve all"/);
+  const approvals = {
+    ...waveApprovals,
+    ...artCollectionOf('museum-masterpieces').families.puzzle.detailApprovals,
+  };
   assert.deepEqual(Object.keys(approvals).sort(), [
     'cma-1937.696',
     'cma-1941.14',
     'getty-90.PA.20',
     'getty-95.PA.63',
+    'met-39799',
     'yale-12507',
   ]);
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
-    const approved = product.collection === 'museum-masterpieces';
-    assert.equal(issues.includes(FILE_ISSUE), !approved, product.handle);
+    assert.ok(!issues.includes(FILE_ISSUE), product.handle);
     assert.ok(!issues.includes('crop approval'), product.handle);
-    assert.equal(family.detailApproved(product), approved, product.handle);
+    assert.equal(family.detailApproved(product), true, product.handle);
     // Each approval names the file the catalogue holds today.
-    if (approved)
-      assert.equal(
-        approvals[product.artworkId].sha256,
-        family.variantFile(product, product.variants[0]).sha256,
-        product.handle,
-      );
+    assert.equal(
+      approvals[product.artworkId].sha256,
+      family.variantFile(product, product.variants[0]).sha256,
+      product.handle,
+    );
   }
+  // Without its approval the Great Wave has that line again.
+  const unapproved = structuredClone(family.ART_PRODUCT_CATALOG);
+  delete artCollectionOf('floating-world', unapproved).families.puzzle
+    .detailApprovals;
+  assert.ok(
+    family
+      .familyReleaseIssues(
+        {...wavePuzzle(unapproved), released: true},
+        {catalog: unapproved},
+      )
+      .includes(FILE_ISSUE),
+  );
   // An approval naming the current file clears that work only.
   const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
   const irises = catalog.products.find(
@@ -1187,22 +1191,33 @@ test('the Great Wave puzzle is printed from the Minneapolis scan: its file, revi
   assert.equal('scan' in JSON.parse(family.familySourceSignature(irises)), false);
   assert.equal(irises.assets.sourceSignature, family.familySourceSignature(irises));
 
-  // The reviews that gate it are the scan's (pending), not the print's
-  // (cleared in October for the Met scan).
+  // The reviews that gate it are the scan's own, not the print's (cleared
+  // in October for the Met scan). The owner cleared both for the scan on
+  // 9 Dec 2026 ("Yes, approve all"), so only the mapping is open.
   const REVIEWS = ['a cleared rights review', 'a cleared master review'];
-  assert.equal(registryModule.findArtwork('met-39799').reviews.rights.status, 'cleared');
-  assert.equal(scan.reviews.rights.status, 'pending');
-  assert.equal(scan.reviews.master.status, 'pending');
-  const issues = family.familyReleaseIssues({...product, released: true});
-  for (const review of REVIEWS) assert.ok(issues.includes(review), review);
-  // Cleared for the scan itself, both lines go; the file approval stays.
-  const cleared = structuredClone(registryModule.ART_REGISTRY);
-  cleared.artworks.find((artwork) => artwork.id === SCAN).reviews = structuredClone(
-    registryModule.findArtwork('met-39799').reviews,
+  for (const kind of ['rights', 'master']) {
+    assert.equal(scan.reviews[kind].status, 'cleared', kind);
+    assert.equal(scan.reviews[kind].by, 'Tassos', kind);
+    assert.match(scan.reviews[kind].at, /^2026-12-09T/, kind);
+    assert.match(scan.reviews[kind].note, /"Yes, approve all"/, kind);
+  }
+  assert.deepEqual(family.familyReleaseIssues({...product, released: true}), [
+    'a verified fulfilment mapping of the current file',
+  ]);
+  // While the scan's reviews are pending, the print's cleared ones do not
+  // count for this product.
+  const pending = structuredClone(registryModule.ART_REGISTRY);
+  pending.artworks.find((artwork) => artwork.id === SCAN).reviews = {
+    master: {status: 'pending'},
+    rights: {status: 'pending'},
+  };
+  assert.equal(
+    pending.artworks.find((artwork) => artwork.id === 'met-39799').reviews.rights.status,
+    'cleared',
   );
   assert.deepEqual(
-    family.familyReleaseIssues({...product, released: true}, {registry: cleared}),
-    [FILE_ISSUE, 'a verified fulfilment mapping of the current file'],
+    family.familyReleaseIssues({...product, released: true}, {registry: pending}),
+    [...REVIEWS, 'a verified fulfilment mapping of the current file'],
   );
 
   // The Shopify text and the page credit name the scan's museum and record.

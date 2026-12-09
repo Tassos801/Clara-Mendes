@@ -2763,10 +2763,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-09T11:08:23.400Z",
+          "note": "Owner cleared in chat on 2026-12-09: \"Yes, approve all\", in answer to \"Do you approve the new puzzle file and box sheet, and clear the rights and master reviews of the Minneapolis scan?\". Before it he was told: the museum marks the work \"Public Domain\"; its image page allows commercial use of public-domain images; one general passage on that page sends makers of merchandise to Bridgeman. The automated screen passed."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-09T11:08:23.846Z",
+          "note": "Owner cleared in chat on 2026-12-09: \"Yes, approve all\" (the same question), after seeing the review sheet of the jigsaw puzzle page cut from this scan: the whole page with its cut and safe lines, and four details at 100% beside the file from the Met scan. Seen for the puzzle page only: no other product is made from this scan."
         }
       }
     }
