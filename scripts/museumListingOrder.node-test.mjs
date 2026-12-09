@@ -36,10 +36,13 @@ const FAMILIES = [
 ];
 /** The one Floating World work that also comes as socks (2026-12-04). */
 const SOCKS = ['the-great-wave-off-kanagawa-socks'];
+/** And as a jigsaw puzzle (2026-12-09). */
+const PUZZLE = ['the-great-wave-off-kanagawa-jigsaw-puzzle'];
 /** Expected listing: every type in order, each in artwork sequence. */
 const MUSEUM_ORDER = [
   ...FAMILIES.flatMap((family) => SEQUENCE.map((slug) => `${slug}-${family}`)),
   ...SOCKS,
+  ...PUZZLE,
 ];
 
 /**
@@ -62,7 +65,7 @@ const FLOATING_WORLD_ONLY = {collections: [FLOATING_WORLD]};
 
 const product = (handle) => ({handle});
 
-test('the catalogs rank all 121 Floating World products, prints first', () => {
+test('the catalogs rank all 122 Floating World products, prints first', () => {
   const ranks = museumListingRanks();
   for (const handle of MUSEUM_ORDER) assert.ok(ranks.has(handle), handle);
   assert.ok(!ranks.has('quiet-form-i-art-print'));
@@ -79,10 +82,11 @@ test('the catalogs rank all 121 Floating World products, prints first', () => {
   );
   assert.equal(sorted[10], 'the-great-wave-off-kanagawa-framed-print');
   assert.equal(
-    sorted.at(-2),
+    sorted.at(-3),
     'sudden-shower-over-shin-ohashi-bridge-and-atake-blanket',
   );
-  assert.equal(sorted.at(-1), 'the-great-wave-off-kanagawa-socks');
+  assert.equal(sorted.at(-2), 'the-great-wave-off-kanagawa-socks');
+  assert.equal(sorted.at(-1), 'the-great-wave-off-kanagawa-jigsaw-puzzle');
   // Products the catalogs do not rank keep their order after the ranked.
   assert.deepEqual(
     sortMuseumProducts(
@@ -164,13 +168,14 @@ test('artist shops list museum works by type, then artwork sequence', () => {
       ...(later[family] ?? []),
     ]),
     ...SOCKS,
+    ...PUZZLE,
   ].filter((handle) => hokusai.some((entry) => entry.handle === handle));
   for (const handles of Object.values(later))
     for (const handle of handles) assert.ok(expected.includes(handle), handle);
-  // Six Floating World works as seven types, the four later products and
-  // the Great Wave socks: no card, postcard, hanger, acrylic or metal print
-  // since 2026-12-02.
-  assert.equal(expected.length, 6 * 7 + 4 + 1);
+  // Six Floating World works as seven types, the four later products, the
+  // Great Wave socks and the Great Wave puzzle: no card, postcard, hanger,
+  // acrylic or metal print since 2026-12-02.
+  assert.equal(expected.length, 6 * 7 + 4 + 1 + 1);
   assert.ok(
     !expected.some((handle) =>
       /-(greeting-card|postcard|hanger-print|acrylic-print|metal-print)$/.test(

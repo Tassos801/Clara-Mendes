@@ -124,6 +124,9 @@ const QUOTE_CART_GAP_MS = 20_000;
 
 export function createFamilySteps({
   apply,
+  // Tests only: a catalogue to work on in place of the file's. It is never
+  // written back.
+  artCatalog: suppliedCatalog,
   collection,
   families,
   helpers,
@@ -133,7 +136,8 @@ export function createFamilySteps({
   option,
   positional,
 }) {
-  const artCatalog = JSON.parse(readFileSync(ART_CATALOG_PATH, 'utf8'));
+  const artCatalog =
+    suppliedCatalog ?? JSON.parse(readFileSync(ART_CATALOG_PATH, 'utf8'));
   const assertValid = (problems = validateArtProductCatalog(artCatalog)) => {
     if (problems.length)
       throw new Error(
@@ -175,6 +179,10 @@ export function createFamilySteps({
   }
 
   function saveArtCatalog({allowStaleElsewhere = false} = {}) {
+    assert.ok(
+      !suppliedCatalog,
+      'a catalogue passed to createFamilySteps is never written to data/art-product-catalog.json',
+    );
     const all = validateArtProductCatalog(artCatalog);
     const problems = allowStaleElsewhere ? withoutStaleRenders(all) : all;
     if (problems.length < all.length)

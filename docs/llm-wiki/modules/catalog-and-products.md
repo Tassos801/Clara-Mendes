@@ -965,9 +965,10 @@ no Shopify ids, no approved price, `released: false`. Handles
 **State, 9 Dec 2026:** the five Museum Masterpieces puzzles are released
 (the owner: "Yes, release five"): Active, stock not counted, published to
 the channels Clara Mendes and Clara Mendes Headless, `released: true`. The
-Great Wave stays a Draft (runbook, gate 8): its file was rebuilt from the
-Minneapolis scan (`mia-8747`, `sourceScans`), approved, hosted and mapped
-the same day; its release waits for the owner's word. The paragraph above
+Great Wave followed the same day (runbook, gate 8): its file was rebuilt
+from the Minneapolis scan (`mia-8747`, `sourceScans`), approved, hosted and
+mapped, its text and photos brought up to date, and it was released on the
+owner's "Yes, release it". All six puzzles are on sale. The paragraph above
 is the state of 8 Dec.
 
 - **The product.** Family `puzzle` in `FAMILY_SPECS`, route `cloudprinter`

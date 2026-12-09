@@ -642,9 +642,13 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           compared with the local one by md5) and the mapping was
           recorded with `mapped floating-world --family puzzle
           --cloudprinter <file> --print-dir <folder> --apply` ("Yes,
-          upload and map"). No code gate is open for it. Open, each on
-          the owner's word, as for the other five: the Draft's text and
-          photos (`stage`, `media`), `release`.
+          upload and map"). Then, still on 9 Dec: the Draft's text
+          rewritten by `stage --apply`, the three photos made from the
+          new file and approved, `media --apply`, the old preview (made
+          from the Met scan) removed from the product in the admin, and
+          `release --apply` after publishing by hand to Clara Mendes and
+          Clara Mendes Headless ("Yes, release it"). Released; `verify`
+          follows the deploy.
        9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in
           the EU" are provisional until the first orders: re-check both
           against the first orders' real dates and Cloudprinter's written
