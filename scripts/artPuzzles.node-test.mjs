@@ -173,7 +173,7 @@ test('a puzzle is one 1000-piece variant on Cloudprinter, from one wide file', (
 
 const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/';
 
-test('six works are in the data: priced and prepared; five mapped and on sale, the Great Wave a Draft', () => {
+test('six works are in the data: priced, prepared and mapped; five on sale, the Great Wave a Draft', () => {
   assert.deepEqual(
     puzzles().map((product) => [
       product.handle,
@@ -249,13 +249,14 @@ test('six works are in the data: priced and prepared; five mapped and on sale, t
       quantity: 0,
       tracked: !onSale,
     });
-    // Mapped: the five approved works, each with its print PDF (hosted
+    // Mapped: all six approved works, each with its print PDF (hosted
     // 2026-12-08) and its box TEMPLATE (hosted and mapped 2026-12-09, after
     // the owner approved the sheets with the address) on Shopify Files:
     // full https addresses, so no files base is needed. The box file
     // carries its order block, which takes each order's barcode. The Great
-    // Wave has no mapping.
-    const isMapped = product.handle !== WAVE_HANDLE;
+    // Wave's two files, built from the Minneapolis scan, were hosted and
+    // mapped on 2026-12-09 ("Yes, upload and map").
+    const isMapped = true;
     if (isMapped) {
       const slug = product.handle.replace(/-jigsaw-puzzle$/, '');
       const {printFile, boxFile, ...rest} = variant.mapping;
@@ -296,12 +297,8 @@ test('six works are in the data: priced and prepared; five mapped and on sale, t
       },
       product.handle,
     );
-    assert.match(
-      next,
-      onSale
-        ? /^verify$/
-        : /^handoff → .*mapped --family puzzle --cloudprinter/,
-    );
+    // The Great Wave waits only for the owner's word to release.
+    assert.match(next, onSale ? /^verify$/ : /^owner reviews → release --family$/);
   }
   // One Shopify product each: no id is shared.
   assert.equal(
@@ -432,24 +429,17 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
     for (const fee of ['7.49', '9.99', '12.49', '15.49'])
       assert.ok(record.note.includes(`EUR ${fee}`), fee);
   }
-  // With it, the real six lose that line. Only the mapping is open, and
-  // only for the Great Wave: its file was rebuilt from the Minneapolis
-  // scan on 2026-12-09 (324.3 ppi, above the floor), and the owner cleared
-  // that scan's two reviews and approved the file the same day. The other
-  // five were approved on 2026-12-08 and mapped with their box templates
-  // on 2026-12-09. So no code gate is left for the five: what is still
-  // open for them (the Cloudprinter account's payment method, the Live key
-  // in Oxygen) is in the runbook's gates, not in code.
+  // With it, the real six lose that line, and no code gate is left for
+  // any of them. The Great Wave's file was rebuilt from the Minneapolis
+  // scan on 2026-12-09 (324.3 ppi, above the floor); the owner cleared
+  // that scan's two reviews and approved the file the same day, and its
+  // two files were hosted and mapped. The other five were approved on
+  // 2026-12-08 and mapped with their box templates on 2026-12-09. What a
+  // release still needs is the owner's word.
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
     assert.ok(!issues.includes(PROFILE_ISSUE), product.handle);
-    assert.deepEqual(
-      issues,
-      product.handle === WAVE_HANDLE
-        ? ['a verified fulfilment mapping of the current file']
-        : [],
-      product.handle,
-    );
+    assert.deepEqual(issues, [], product.handle);
   }
   // A catalogue without the record still gets the gate line.
   const unrecorded = structuredClone(family.ART_PRODUCT_CATALOG);
@@ -1193,7 +1183,8 @@ test('the Great Wave puzzle is printed from the Minneapolis scan: its file, revi
 
   // The reviews that gate it are the scan's own, not the print's (cleared
   // in October for the Met scan). The owner cleared both for the scan on
-  // 9 Dec 2026 ("Yes, approve all"), so only the mapping is open.
+  // 9 Dec 2026 ("Yes, approve all"); with the mapping of the same day no
+  // code gate is open.
   const REVIEWS = ['a cleared rights review', 'a cleared master review'];
   for (const kind of ['rights', 'master']) {
     assert.equal(scan.reviews[kind].status, 'cleared', kind);
@@ -1201,9 +1192,9 @@ test('the Great Wave puzzle is printed from the Minneapolis scan: its file, revi
     assert.match(scan.reviews[kind].at, /^2026-12-09T/, kind);
     assert.match(scan.reviews[kind].note, /"Yes, approve all"/, kind);
   }
-  assert.deepEqual(family.familyReleaseIssues({...product, released: true}), [
-    'a verified fulfilment mapping of the current file',
-  ]);
+  assert.deepEqual(family.familyReleaseIssues({...product, released: true}), []);
+  // The mapping names the file cut from the scan.
+  assert.equal(product.variants[0].mapping.assetSha256, file.sha256);
   // While the scan's reviews are pending, the print's cleared ones do not
   // count for this product.
   const pending = structuredClone(registryModule.ART_REGISTRY);
@@ -1217,7 +1208,7 @@ test('the Great Wave puzzle is printed from the Minneapolis scan: its file, revi
   );
   assert.deepEqual(
     family.familyReleaseIssues({...product, released: true}, {registry: pending}),
-    [...REVIEWS, 'a verified fulfilment mapping of the current file'],
+    REVIEWS,
   );
 
   // The Shopify text and the page credit name the scan's museum and record.

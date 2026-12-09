@@ -67,7 +67,7 @@ const SKUS = [
 ];
 /** The one puzzle without a recorded mapping (file and ppi exception not approved). */
 const WAVE_SKU = 'CM-FW-01-PUZZLE1000';
-/** Where the five mapped puzzles' print PDFs and box sheets are hosted. */
+/** Where the six mapped puzzles' print PDFs and box sheets are hosted. */
 const SHOPIFY_FILES = 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/';
 const MD5_A = '0123456789abcdef0123456789abcdef';
 const MD5_B = 'fedcba9876543210fedcba9876543210';
@@ -225,29 +225,16 @@ test('puzzle SKUs are recognised by their -PUZZLE<pieces> ending only', () => {
   assert.equal(puzzleVariantForSku(caseLine.sku), null);
 });
 
-test('the shipped catalogue: the five mapped SKUs build an order with their hosted print file and the order\'s own box file, the Great Wave is refused with a clear reason', () => {
+test('the shipped catalogue: the six mapped SKUs build an order with their hosted print file and the order\'s own box file; a puzzle without a mapping is refused with a clear reason', () => {
   // What orders/add itself asked for and accepted on 8 Dec 2026 (sandbox).
   assert.equal(CLOUDPRINTER_BOX_FILE_TYPE, 'box');
   const boxFiles = new Set();
   for (const sku of SKUS) {
     const {product, variant} = puzzleVariantForSku(sku);
     assert.deepEqual(variant.providerAttributes, {box: BOX, material: MATERIAL});
-    if (sku === WAVE_SKU) {
-      // Not mapped: its file and its ppi exception are not approved.
-      assert.deepEqual(variant.mapping, {verified: false});
-      const build = buildCloudprinterOrderFromShopify(order([puzzleLine(11, sku)]), {
-        supportEmail: 'hello@shop.test',
-        filesBase: FILES_BASE,
-      });
-      assert.equal(build.kind, 'problem', sku);
-      assert.equal(
-        build.reason,
-        `Line 11 (${sku}): mapping incomplete: mapping not verified; mapping product (none) is not puzzle_680x480_mm_1000_pieces; no print file; no box decision (boxFile) (npm run product -- mapped ${product.collection} --family puzzle --cloudprinter <file>).`,
-      );
-      continue;
-    }
     // Print PDF (hosted 2026-12-08) and box template (hosted and mapped
-    // 2026-12-09) are on Shopify Files, recorded as full https addresses.
+    // 2026-12-09; the Great Wave's two files, from the Minneapolis scan,
+    // hosted and mapped 2026-12-09) are on Shopify Files, recorded as full https addresses.
     // So the order needs no files base, and a files base (which may carry
     // an access key) is never joined to them. The box file of the order
     // line is the order's own: the storefront serves the template with the
@@ -284,7 +271,22 @@ test('the shipped catalogue: the five mapped SKUs build an order with their host
       assert.deepEqual(build.order.items[0].files, files, sku);
     }
   }
-  assert.equal(boxFiles.size, 5);
+  assert.equal(boxFiles.size, 6);
+  // A puzzle without a mapping (the Great Wave until 9 Dec 2026) is refused
+  // with a clear reason.
+  const unmapped = structuredClone(ART_PRODUCT_CATALOG);
+  const wave = puzzleVariantForSku(WAVE_SKU, unmapped);
+  wave.variant.mapping = {verified: false};
+  const refused = buildCloudprinterOrderFromShopify(order([puzzleLine(11, WAVE_SKU)]), {
+    supportEmail: 'hello@shop.test',
+    filesBase: FILES_BASE,
+    config: {catalog: unmapped},
+  });
+  assert.equal(refused.kind, 'problem');
+  assert.equal(
+    refused.reason,
+    `Line 11 (${WAVE_SKU}): mapping incomplete: mapping not verified; mapping product (none) is not puzzle_680x480_mm_1000_pieces; no print file; no box decision (boxFile) (npm run product -- mapped ${wave.product.collection} --family puzzle --cloudprinter <file>).`,
+  );
 });
 
 test('each of the six SKUs builds a complete order once its mapping is filled', () => {
@@ -820,8 +822,13 @@ test('a puzzle SKU with no complete catalogue mapping is refused with a clear li
   assert.equal(noBase.requests.length, 0);
   assert.match(noBase.lines[0], /CLOUDPRINTER_FILES_BASE/);
 
-  // The shipped catalogue refuses the one puzzle without a mapping.
-  const shipped = await deliverPuzzle(order([puzzleLine(11, WAVE_SKU)]), ENV, undefined, {});
+  // A catalogue with one puzzle not mapped (as the shipped one was for the
+  // Great Wave until 9 Dec 2026) refuses that puzzle.
+  const unmapped = structuredClone(ART_PRODUCT_CATALOG);
+  puzzleVariantForSku(WAVE_SKU, unmapped).variant.mapping = {verified: false};
+  const shipped = await deliverPuzzle(order([puzzleLine(11, WAVE_SKU)]), ENV, undefined, {
+    catalog: unmapped,
+  });
   assert.equal(shipped.requests.length, 0);
   assert.match(shipped.lines[0], /mapping incomplete: mapping not verified/);
 
@@ -1103,12 +1110,30 @@ test('cloudprinter-sandbox-order.mjs: loud, dry by default, the webhook\'s own b
       env: {...process.env, CLOUDPRINTER_API_KEY: '', CLOUDPRINTER_FILES_BASE: '', ...env},
     });
 
-  // The catalogue as shipped, a puzzle without a mapping (the Great Wave):
-  // refused with the webhook's reason.
-  const refused = run(['--sku', WAVE_SKU]);
+  // A SKU the shipped catalogue cannot serve (no such puzzle): refused
+  // with the webhook's reason. Every puzzle in it is mapped since the
+  // Great Wave's mapping of 2026-12-09.
+  const refused = run(['--sku', 'CM-MM-01-PUZZLE500']);
   assert.equal(refused.status, 2);
   assert.match(refused.stdout, /MUST be set to\s+#\s+#\s+SANDBOX/);
-  assert.match(refused.stderr, /The webhook would refuse this order: .*mapping incomplete/);
+  assert.match(
+    refused.stderr,
+    /The webhook would refuse this order: .*no puzzle variant with SKU CM-MM-01-PUZZLE500/,
+  );
+  // The Great Wave, mapped: its dry run prints the order with its hosted
+  // print file and the order's own box file.
+  const wave = run(['--sku', WAVE_SKU]);
+  assert.equal(wave.status, 0, wave.stderr);
+  const waveBody = JSON.parse(
+    wave.stdout.slice(wave.stdout.indexOf('{'), wave.stdout.lastIndexOf('}') + 1),
+  );
+  assert.deepEqual(
+    waveBody.items[0].files.map((file) => [file.type, file.url]),
+    [
+      ['product', `${SHOPIFY_FILES}the-great-wave-off-kanagawa-puzzle-1000.pdf`],
+      ['box', `https://shopclaramendes.com/api/puzzle-box/${WAVE_SKU}/${waveBody.reference}.pdf`],
+    ],
+  );
 
   // The catalogue as shipped, the default SKU (Irises, mapped with its box
   // template on 2026-12-09): the dry run prints the order with its hosted

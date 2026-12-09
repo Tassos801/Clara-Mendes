@@ -304,6 +304,11 @@ test('route: the order file is the template with the order barcode, and its md5 
 
 test('route: nothing is fetched or answered for an address it does not know', async () => {
   const unmapped = catalogWith({path: 'puzzle/irises-box.pdf', md5: nodeMd5(BOX_TEMPLATE)});
+  // A puzzle without a mapping (the Great Wave until 9 Dec 2026).
+  const noWaveMapping = structuredClone(ART_PRODUCT_CATALOG);
+  for (const product of noWaveMapping.products)
+    for (const variant of product.variants)
+      if (variant.sku === 'CM-FW-01-PUZZLE1000') variant.mapping = {verified: false};
   for (const [params, options] of [
     [{sku: 'CM-MM-01-PUZZLE500', file: 'shopify-9001.pdf'}],
     [{sku: 'CM-MG-02-TC-IPHONE-16-PRO', file: 'shopify-9001.pdf'}],
@@ -314,8 +319,7 @@ test('route: nothing is fetched or answered for an address it does not know', as
     [{sku: SKU, file: undefined}],
     // A box sheet that is not a template (the mapping of 8 Dec 2026).
     [{sku: SKU, file: 'shopify-9001.pdf'}, {catalog: unmapped}],
-    // The catalogue as shipped: the Great Wave has no mapping.
-    [{sku: 'CM-FW-01-PUZZLE1000', file: 'shopify-9001.pdf'}, {catalog: ART_PRODUCT_CATALOG}],
+    [{sku: 'CM-FW-01-PUZZLE1000', file: 'shopify-9001.pdf'}, {catalog: noWaveMapping}],
   ]) {
     const {response, fetched} = await serve(params, options);
     assert.equal(response.status, 404, JSON.stringify(params));
@@ -326,8 +330,8 @@ test('route: nothing is fetched or answered for an address it does not know', as
   assert.equal(response.status, 500);
 });
 
-test('route: the catalogue as shipped serves the five mapped puzzles from their hosted templates', async () => {
-  for (const sku of ['CM-MM-01', 'CM-MM-03', 'CM-MM-06', 'CM-MM-07', 'CM-MM-09'].map((id) => `${id}-PUZZLE1000`)) {
+test('route: the catalogue as shipped serves the six mapped puzzles from their hosted templates', async () => {
+  for (const sku of ['CM-FW-01', 'CM-MM-01', 'CM-MM-03', 'CM-MM-06', 'CM-MM-07', 'CM-MM-09'].map((id) => `${id}-PUZZLE1000`)) {
     // The hosted template is not here: any other bytes are refused, which
     // shows the route went for the mapped address and checked what came.
     const {response, fetched, lines} = await serve(
