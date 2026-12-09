@@ -754,8 +754,8 @@ the dashboard's support form the same day.
   of printing (the copy says "Printed in: The EU").
 - The board is 1.9 mm with one printable side. The colour of its back is
   not specified and may vary: show and promise no back colour.
-- It recommends one paid Live sample before launch (the owner's decision;
-  none is ordered).
+- It recommends one paid Live sample before launch. The owner decided
+  against it on 9 Dec 2026 ("No sample"); none is ordered.
 
 **The order's box file.** Because the barcode is of the order reference,
 every order has its own box file. The hosted box sheet is a template

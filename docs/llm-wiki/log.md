@@ -4192,3 +4192,23 @@ before launch.
   `MAX_GALLERY_REENCODE_DIFFERENCE`: every photo was found by pixels.
 - Open: the old Wheatstacks image; the product page's gallery is seen on
   the storefront only after a release (`verify` and the screenshots).
+
+## 2026-12-09 — Jigsaw puzzles: the owner decided against a paid sample
+
+- Cloudprinter recommends one paid Live sample before launch. Asked
+  "Do you want a paid sample before the release?", the owner answered
+  "No sample" (9 Dec 2026). The runbook's rule stands: the first paid
+  order is the first print and the first printed box, so every
+  unconfirmed step fails closed.
+- What this leaves unseen until that order: the print on the board, the
+  cut, the back of the pieces, the printed box with its address and
+  barcode, the real production and delivery times. The gallery photos
+  stay illustrations until a real puzzle is at hand.
+- A dry run of `release museum-masterpieces --family puzzle` the same
+  day named no blocker in the catalogue for the five puzzles. Open
+  before a release, all with the owner: Cloudprinter's payment method
+  (the card check failed on 8 Dec) and invoice details; the Live key
+  and the fallback phone in Oxygen (the account's one API interface is
+  in mode Sandbox; the mapped file paths are full URLs, so they need no
+  `CLOUDPRINTER_FILES_BASE`); the old Wheatstacks image to delete in
+  the admin. Then the owner's word for `release`.

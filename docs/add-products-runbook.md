@@ -521,8 +521,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           The five sheets approved on 8 Dec 2026 carry neither the
           address nor the barcode and are superseded. The Great Wave's
           template is built, not approved. Cloudprinter recommends one
-          paid Live sample before launch; whether to order one is the
-          owner's decision.
+          paid Live sample before launch. The owner decided against it
+          on 9 Dec 2026 ("No sample"): the first paid order is the first
+          print and the first printed box.
        2. Cloudprinter invoice details (company, VAT ID) and payment method
           set; account name (the label's sender) set.
        3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
@@ -531,10 +532,12 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           (`docs/llm-wiki/modules/fulfillment.md`; passed on 8 Dec 2026,
           first with a stand-in box file, then through the script with
           the mapping of that day: Irises, its hosted print PDF and box
-          sheet). Run it again once the mapping of 9 Dec 2026 (box
-          templates) is deployed: `--run` now fetches the order's box file from the
-          storefront first and sends nothing unless its md5 is the order
-          line's. The Live key is not in Oxygen yet.
+          sheet). Run again on 9 Dec 2026, after the mapping of that
+          day (box templates) was deployed: `--run` fetches the order's
+          box file from the storefront first and sends nothing unless
+          its md5 is the order line's; it passed, and Cloudprinter's
+          dashboard lists both files as Verified. The Live key is not
+          in Oxygen yet.
        4. Print files uploaded, each local copy compared with its prepared
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.
@@ -596,7 +599,8 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        turned over (the back's colour is "not specified and may vary",
        Cloudprinter, 8 Dec 2026), no piece size, no box. The owner
        approves the set before `media --apply`. Replace the photos with
-       photos of a real puzzle once there is a sample.
+       photos of a real puzzle when one is at hand (no sample is
+       ordered: the owner, 9 Dec 2026).
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful
