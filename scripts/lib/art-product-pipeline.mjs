@@ -1724,6 +1724,26 @@ export function familyArtwork(product, registry = ART_REGISTRY) {
 }
 
 /**
+ * Shopify quotes a cart for most countries from the country alone. For a
+ * country whose addresses carry a province it gives no delivery option
+ * without one (seen 2026-12-09 for Spain, Italy, Portugal, Ireland and
+ * Romania: none with the country alone, the profile's rate with a city,
+ * province and post code). One address in the capital for each.
+ */
+const QUOTE_ADDRESSES = {
+  ES: {city: 'Madrid', provinceCode: 'M', zip: '28013'},
+  IE: {city: 'Dublin', provinceCode: 'D', zip: 'D02 X285'},
+  IT: {city: 'Roma', provinceCode: 'RM', zip: '00186'},
+  PT: {city: 'Lisboa', provinceCode: 'PT-11', zip: '1100-148'},
+  RO: {city: 'București', provinceCode: 'B', zip: '010011'},
+};
+
+/** The delivery address `verify` quotes a cart with in one country. */
+export function quoteAddress(country) {
+  return {countryCode: country, ...QUOTE_ADDRESSES[country]};
+}
+
+/**
  * The cart quotes `verify` takes for released Cloudprinter products (the
  * puzzles), whose fee differs per country: every one in the first probe
  * country of the fee table, and the first one also in each other probe

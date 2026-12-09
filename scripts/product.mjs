@@ -83,6 +83,7 @@ import {
   ART_CATALOG_PATH,
   familiesForStep,
   findArtCollection,
+  quoteAddress,
   selectFamilies,
 } from './lib/art-product-pipeline.mjs';
 
@@ -1757,7 +1758,8 @@ async function quoteCart(merchandiseId, country) {
         delivery: {
           addresses: [
             {
-              address: {deliveryAddress: {countryCode: country}},
+              // With a province where Shopify needs one to quote.
+              address: {deliveryAddress: quoteAddress(country)},
               selected: true,
               validationStrategy: 'COUNTRY_CODE_ONLY',
             },
