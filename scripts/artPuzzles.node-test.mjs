@@ -6,6 +6,8 @@ import test from 'node:test';
 import {PDFDocument} from 'pdf-lib';
 import sharp from 'sharp';
 import * as family from '../app/lib/artProductCatalog.ts';
+import * as registryModule from '../app/lib/artRegistry.ts';
+import {artistProducts, productArtworkCredit} from '../app/lib/artistShops.ts';
 import {shopProductTypes} from '../app/lib/catalogFilters.ts';
 import {
   hasFeedShipping,
@@ -45,11 +47,13 @@ import {
   buildFamilyProductInput,
   cloudprinterMappingPlan,
   cloudprinterQuotePlan,
+  familyDescription,
   familyHandoffRows,
   familyImageAlt,
   familyStatus,
   parseFamilyMappings,
   quoteAddress,
+  suppliedAssetPlan,
 } from './lib/art-product-pipeline.mjs';
 
 /**
@@ -189,9 +193,10 @@ test('six works are in the data: priced and prepared; five mapped and on sale, t
   );
   // Prepared 2026-12-08 from the puzzle print files (supplied, checked
   // against their manifest rows); the Night Café file was enlarged to the
-  // puzzle size and prepared the same day.
+  // puzzle size and prepared the same day. The Great Wave file was rebuilt
+  // on 2026-12-09 from the Minneapolis scan (the Met scan gave 132.1).
   const PREPARED = {
-    [WAVE_HANDLE]: 132.1,
+    [WAVE_HANDLE]: 324.3,
     'irises-jigsaw-puzzle': 332.1,
     'wheatstacks-snow-effect-morning-jigsaw-puzzle': 362.6, // file rebuilt 2026-12-08 (edge on the cut line)
     'strawberry-thief-jigsaw-puzzle': 434.1,
@@ -446,11 +451,19 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
       product.handle === WAVE_HANDLE,
       product.handle,
     );
-    assert.equal(
-      issues.includes('native ppi at its floor or an owner ppi exception'),
-      product.handle === WAVE_HANDLE,
+    // No file is below the ppi floor: the Great Wave file, rebuilt from the
+    // Minneapolis scan on 2026-12-09, has 324.3 ppi.
+    assert.ok(
+      !issues.includes('native ppi at its floor or an owner ppi exception'),
       product.handle,
     );
+    // That scan's own registry reviews are the owner's, and still open.
+    for (const review of ['a cleared rights review', 'a cleared master review'])
+      assert.equal(
+        issues.includes(review),
+        product.handle === WAVE_HANDLE,
+        product.handle,
+      );
     if (product.handle !== WAVE_HANDLE)
       assert.deepEqual(issues, [], product.handle);
   }
@@ -1102,9 +1115,11 @@ test('the preview shows the finished puzzle flat, without its bleed', async () =
   assert.equal(green, 0, 'the bleed is not shown');
 });
 
-test('the Great Wave is below the puzzle ppi floor: no release without the owner’s exception', () => {
+test('a puzzle file below the ppi floor: no release without the owner’s exception', () => {
   const PPI_ISSUE = 'native ppi at its floor or an owner ppi exception';
-  // Its museum master gives about 143 ppi on the 690 × 490 mm page.
+  // The Great Wave's first file was such a file: the Met scan gives under
+  // 150 ppi on the 690 × 490 mm page. (Its file today is from the
+  // Minneapolis scan, at 324.3 ppi: see the source-scan test below.)
   const product = {
     ...structuredClone(wavePuzzle()),
     assets: {ppi: 143},
@@ -1134,6 +1149,191 @@ test('the Great Wave is below the puzzle ppi floor: no release without the owner
     [],
   );
   assert.ok(!family.familyReleaseIssues(product, {catalog}).includes(PPI_ISSUE));
+});
+
+test('the Great Wave puzzle is printed from the Minneapolis scan: its file, reviews and credit are that scan’s', () => {
+  // The print's Met scan is 3,867 px wide (132 ppi on the page); the
+  // Minneapolis Institute of Art's impression is 9,568 px wide. The
+  // collection records that scan for the puzzle family only.
+  const product = wavePuzzle();
+  const SCAN = 'mia-8747';
+  assert.deepEqual(artCollectionOf('floating-world').families.puzzle.sourceScans, {
+    'met-39799': {
+      artworkId: SCAN,
+      note: artCollectionOf('floating-world').families.puzzle.sourceScans['met-39799'].note,
+    },
+  });
+  // The product stays its print's: where the shop lists it does not move.
+  assert.equal(product.artworkId, WAVE.artworkId);
+  assert.equal(product.artworkId, 'met-39799');
+  assert.equal(family.productScanId(product), SCAN);
+  // Every other product is printed from its print's own scan.
+  for (const other of family.ART_PRODUCT_CATALOG.products)
+    if (other.handle !== WAVE_HANDLE)
+      assert.equal(family.productScanId(other), other.artworkId, other.handle);
+
+  // The file: filed under the scan, cut from the scan's original.
+  const scan = registryModule.findArtwork(SCAN);
+  const file = product.assets.files['puzzle-1000'];
+  assert.equal(file.path, `museum/seven-products/products/${SCAN}/${SCAN}-puzzle-1000.jpg`);
+  assert.equal(file.provenance.master, `museum/seven-products/masters/${SCAN}/puzzle.png`);
+  assert.doesNotMatch(file.provenance.aiFill.note, /ENLARGED/);
+  const signature = JSON.parse(family.familySourceSignature(product));
+  assert.equal(signature.scan, SCAN);
+  assert.equal(signature.source, scan.original.sha256);
+  assert.equal(product.assets.sourceSignature, family.familySourceSignature(product));
+  // A file of the print's own scan carries no scan name, as before.
+  const irises = puzzles().find((entry) => entry.handle === 'irises-jigsaw-puzzle');
+  assert.equal('scan' in JSON.parse(family.familySourceSignature(irises)), false);
+  assert.equal(irises.assets.sourceSignature, family.familySourceSignature(irises));
+
+  // The reviews that gate it are the scan's (pending), not the print's
+  // (cleared in October for the Met scan).
+  const REVIEWS = ['a cleared rights review', 'a cleared master review'];
+  assert.equal(registryModule.findArtwork('met-39799').reviews.rights.status, 'cleared');
+  assert.equal(scan.reviews.rights.status, 'pending');
+  assert.equal(scan.reviews.master.status, 'pending');
+  const issues = family.familyReleaseIssues({...product, released: true});
+  for (const review of REVIEWS) assert.ok(issues.includes(review), review);
+  // Cleared for the scan itself, both lines go; the file approval stays.
+  const cleared = structuredClone(registryModule.ART_REGISTRY);
+  cleared.artworks.find((artwork) => artwork.id === SCAN).reviews = structuredClone(
+    registryModule.findArtwork('met-39799').reviews,
+  );
+  assert.deepEqual(
+    family.familyReleaseIssues({...product, released: true}, {registry: cleared}),
+    [FILE_ISSUE, 'a verified fulfilment mapping of the current file'],
+  );
+
+  // The Shopify text and the page credit name the scan's museum and record.
+  const html = familyDescription(product, {
+    artCollection: artCollectionOf('floating-world'),
+    collection: FW,
+  });
+  assert.match(
+    html,
+    /Source: Minneapolis Institute of Art, Bequest of Richard P\. Gale, object 8747 \(<a href="https:\/\/collections\.artsmia\.org\/art\/8747">museum record<\/a>\)\. Public domain: Minneapolis Institute of Art \(Public Domain Mark\)\./,
+  );
+  assert.match(html, /<em>Under the Wave off Kanagawa<\/em>, 1830–33\./);
+  assert.doesNotMatch(html, /Metropolitan/);
+  const onSale = structuredClone(family.ART_PRODUCT_CATALOG);
+  wavePuzzle(onSale).released = true;
+  const credit = productArtworkCredit(WAVE_HANDLE, {artProducts: onSale});
+  assert.equal(
+    credit.artwork.credit,
+    'Source: Minneapolis Institute of Art, Bequest of Richard P. Gale. Public domain: Minneapolis Institute of Art (Public Domain Mark). Object 8747.',
+  );
+  assert.equal(credit.artwork.objectUrl, 'https://collections.artsmia.org/art/8747');
+  assert.equal(credit.artist.name, 'Katsushika Hokusai');
+  assert.equal(museumProductFacts(WAVE_HANDLE, {artProducts: onSale}).date, '1830–33');
+  // The print and its other products keep the Met's record.
+  assert.match(
+    productArtworkCredit('the-great-wave-off-kanagawa-canvas').artwork.credit,
+    /^Source: The Metropolitan Museum of Art/,
+  );
+  // The shop still lists the puzzle with the print's other products.
+  const listed = artistProducts({artProducts: onSale}).find(
+    (entry) => entry.handle === WAVE_HANDLE,
+  );
+  assert.equal(listed.artworkId, 'met-39799');
+  assert.equal(listed.scanArtworkId, SCAN);
+});
+
+test('prepare finds a source-scan file under the scan’s id, not the print’s', () => {
+  const product = wavePuzzle();
+  const row = (work) => ({
+    aspect_trim_percent: 0.02,
+    dpi: 300,
+    file: `products/${work}/${work}-puzzle-1000.jpg`,
+    hanger_strip_mm: 0,
+    pixels: [8150, 5787],
+    product: 'puzzle-1000',
+    rotated_90: false,
+    sha256: 'b'.repeat(64),
+    sku: 'Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)',
+    source_master: `masters/${work}/puzzle.png`,
+    source_sha256: 'c'.repeat(64),
+    work,
+  });
+  const log = {block_identical: true, canvas: [8809, 6256], fill_sides: {}, status: 'ok'};
+  const options = {
+    artCollection: artCollectionOf('floating-world'),
+    assembly: {'mia-8747/puzzle': log, 'met-39799/puzzle': log},
+    collection: FW,
+    launchRoot: path.join('X:', 'launches'),
+    masterPixels: () => null,
+  };
+  const plan = suppliedAssetPlan(product, {...options, manifest: [row('mia-8747')]});
+  assert.deepEqual(plan.problems, []);
+  assert.equal(
+    plan.files[0].path,
+    'museum/seven-products/products/mia-8747/mia-8747-puzzle-1000.jpg',
+  );
+  // 8809 master pixels across the 690 mm page.
+  assert.equal(plan.ppi, 324.3);
+  assert.equal(plan.artworkId, 'met-39799');
+  // A file of the print's own scan is not this product's file any more.
+  assert.match(
+    suppliedAssetPlan(product, {...options, manifest: [row('met-39799')]}).problems[0],
+    /0 manifest rows for mia-8747 puzzle-1000/,
+  );
+});
+
+test('a source scan is another fetched scan of the same artist’s work, for an approved-file family only', () => {
+  const problemsOf = (change) => {
+    const catalog = structuredClone(family.ART_PRODUCT_CATALOG);
+    change(artCollectionOf('floating-world', catalog).families);
+    return family
+      .validateArtProductCatalog(catalog)
+      .filter((problem) => /source ?scan/i.test(problem));
+  };
+  assert.deepEqual(problemsOf(() => {}), []);
+  const AT = 'art-product-catalog collection floating-world: puzzle source scan for';
+  assert.deepEqual(
+    problemsOf((families) => {
+      families.puzzle.sourceScans['met-39799'].artworkId = 'mia-1';
+    }),
+    [`${AT} met-39799: mia-1 is not a fetched artwork in data/art-registry.json`],
+  );
+  assert.deepEqual(
+    problemsOf((families) => {
+      families.puzzle.sourceScans['met-39799'].artworkId = 'met-39799';
+    }),
+    [`${AT} met-39799: names the print's own scan`],
+  );
+  // Van Gogh's Irises is not a scan of a Hokusai print.
+  assert.deepEqual(
+    problemsOf((families) => {
+      families.puzzle.sourceScans['met-39799'].artworkId = 'getty-90.PA.20';
+    }),
+    [`${AT} met-39799: getty-90.PA.20 is by another artist`],
+  );
+  assert.deepEqual(
+    problemsOf((families) => {
+      families.puzzle.sourceScans['met-39799'].note = ' ';
+    }),
+    [`${AT} met-39799: records why this scan`],
+  );
+  assert.deepEqual(
+    problemsOf((families) => {
+      families.puzzle.sourceScans['getty-90.PA.20'] = {
+        artworkId: 'mia-8747',
+        note: 'test',
+      };
+    }),
+    [
+      `${AT} getty-90.PA.20: not an artwork of this collection`,
+      `${AT} getty-90.PA.20: mia-8747 is by another artist`,
+    ],
+  );
+  // A family printed from the work's approved crop has no other scan.
+  const [rendered] = problemsOf((families) => {
+    families.postcard.sourceScans = structuredClone(families.puzzle.sourceScans);
+  });
+  assert.equal(
+    rendered,
+    'art-product-catalog collection floating-world: postcard sourceScans are for supplied files the owner approves one by one',
+  );
 });
 
 /* ---------- the mapping step checks each print PDF itself ---------- */

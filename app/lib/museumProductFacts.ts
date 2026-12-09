@@ -5,6 +5,7 @@ import {
   FAMILY_SPECS,
   artProductByHandle,
   isArtProductOnSale,
+  productScanId,
   type ArtProductCatalog,
   type ArtProductFamily,
   type ShippingReach,
@@ -136,7 +137,8 @@ export function museumProductFacts(
     const print = collection?.prints.find(
       (entry) => entry.slug === product.print,
     );
-    const who = credit(product.artworkId);
+    // The date is the record's of the scan the product is printed from.
+    const who = credit(productScanId(product, artProducts));
     if (!print || !who) return null;
     const spec = FAMILY_SPECS[product.family];
     const options = product.variants.map((variant) =>

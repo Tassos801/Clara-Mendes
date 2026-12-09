@@ -20,6 +20,7 @@ import {
   ART_PRODUCT_CATALOG,
   FAMILY_SPECS,
   isArtProductOnSale,
+  productScanId,
   reproductionSentence,
   type ArtProductCatalog,
 } from './artProductCatalog.ts';
@@ -85,6 +86,12 @@ export type ArtistProduct = {
   orientation: Orientation;
   /** On sale: released and, for a family product, its family not retired. */
   released: boolean;
+  /**
+   * The registry artwork this product is printed from, when that is another
+   * scan of the work than `artworkId` (a family's `sourceScans`): the page
+   * credits this scan. Listing and grouping stay with `artworkId`.
+   */
+  scanArtworkId?: string;
   /** The work as printed, for the artists index (see `printSheetImage`). */
   sheet: {height: number; src: string; width: number};
   title: string;
@@ -154,6 +161,7 @@ export function artistProducts({
           )[0]
       : {collection, print};
     if (!shown) return [];
+    const scanId = productScanId(product, artProducts);
     return [
       {
         artistId,
@@ -165,6 +173,7 @@ export function artistProducts({
         orientation: product.orientation,
         // On sale: a product of a retired family is not listed anywhere.
         released: isArtProductOnSale(product, artProducts),
+        ...(scanId !== product.artworkId ? {scanArtworkId: scanId} : {}),
         sheet: printSheetImage(shown.collection, shown.print),
         title: product.title,
       },
@@ -896,9 +905,9 @@ export function productArtworkCredit(
   );
   if (!product) return null;
   const artist = findArtist(product.artistId, registry);
-  const artwork = product.artworkId
-    ? findArtwork(product.artworkId, registry)
-    : undefined;
+  // The museum record of the scan the product is printed from.
+  const artworkId = product.scanArtworkId ?? product.artworkId;
+  const artwork = artworkId ? findArtwork(artworkId, registry) : undefined;
   const isPublic = publicArtists(sources).some(
     (entry) => entry.artist.id === product.artistId,
   );

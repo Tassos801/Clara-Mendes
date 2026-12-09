@@ -56,9 +56,17 @@ export type Review = {
 /**
  * Museums with an adapter in scripts/lib/museum-<key>.mjs: The Met, the Art
  * Institute of Chicago, the Cleveland Museum of Art, the J. Paul Getty
- * Museum, the Rijksmuseum and Yale University Art Gallery.
+ * Museum, the Rijksmuseum, Yale University Art Gallery and the Minneapolis
+ * Institute of Art.
  */
-export type MuseumKey = 'met' | 'aic' | 'cma' | 'getty' | 'rijks' | 'yale';
+export type MuseumKey =
+  | 'met'
+  | 'aic'
+  | 'cma'
+  | 'getty'
+  | 'rijks'
+  | 'yale'
+  | 'mia';
 
 export type ArtworkSource = {
   apiUrl: string;
@@ -187,6 +195,14 @@ export const MUSEUMS: Record<
     institution: 'Yale University Art Gallery',
     shortName: 'Yale University Art Gallery',
     rightsDesignation: 'Public domain: Yale University Art Gallery open access',
+  },
+  mia: {
+    institution: 'Minneapolis Institute of Art',
+    shortName: 'Minneapolis Institute of Art',
+    // Its image page: images of works marked Public Domain may be used,
+    // also commercially, without asking. A mark, not a CC0 waiver.
+    rightsDesignation:
+      'Public domain: Minneapolis Institute of Art (Public Domain Mark)',
   },
 };
 

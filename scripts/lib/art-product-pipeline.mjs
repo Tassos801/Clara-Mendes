@@ -30,6 +30,7 @@ import {
   familyTitle,
   familyVariantDefs,
   familyVariantPrice,
+  productScanId,
   variantFile,
   variantMappingCurrent,
   wholePanelLayout,
@@ -536,15 +537,18 @@ export function suppliedAssetPlan(
   const keys = [
     ...new Set(product.variants.map((variant) => variant.file)),
   ].filter(Boolean);
+  // The folder files a work under the scan its file is made from: the
+  // print's own, or the family's other scan of the work (sourceScans).
+  const scanId = productScanId(product, {collections: [artCollection]});
   const files = keys.map((key) => {
     const want = spec.suppliedFiles[key];
     if (!want) throw new Error(`${product.handle}: no file spec for ${key}`);
     const rows = manifest.filter(
-      (row) => row.work === product.artworkId && row.product === key,
+      (row) => row.work === scanId && row.product === key,
     );
     if (rows.length !== 1) {
       problems.push(
-        `${product.handle}: ${rows.length} manifest rows for ${product.artworkId} ${key}, expected 1`,
+        `${product.handle}: ${rows.length} manifest rows for ${scanId} ${key}, expected 1`,
       );
       return null;
     }
@@ -793,7 +797,15 @@ export function familyDescription(
   {artCollection, collection, registry = ART_REGISTRY},
 ) {
   const print = collection.prints.find((entry) => entry.slug === product.print);
-  const {artist, artwork} = museumSource(print, registry);
+  // The record and credit of the scan this product is printed from: its
+  // print's, or the family's other scan of the work (sourceScans).
+  const {artist, artwork} = museumSource(
+    {
+      ...print,
+      artworkId: productScanId(product, {collections: [artCollection]}),
+    },
+    registry,
+  );
   const {source} = artwork;
   const dates = lifeDatesLabel(artist);
   // An edition's file carries words, and a cover file is a pattern cut edge

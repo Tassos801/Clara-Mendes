@@ -272,6 +272,12 @@
             "confirmedAt": "2026-12-08",
             "by": "Claude (read in Shopify admin)",
             "note": "Shopify shipping profile \"Jigsaw puzzles — Cloudprinter\" (DeliveryProfile 151571202382) holds the six puzzle variants and one flat rate, \"Tracked delivery\", in four zones: EUR 7.49 AT BE DE LU NL; EUR 9.99 ES FR IT; EUR 15.49 BG; EUR 12.49 CY CZ DK EE FI GR HR HU IE LT LV MT PL PT RO SE SI SK. Read back on the saved profile page: it matches PUZZLE_SHIPPING_FEES for all 27 countries. A Draft cannot be quoted in a cart or a draft order; the cart quote per fee is verify's, after release."
+          },
+          "sourceScans": {
+            "met-39799": {
+              "artworkId": "mia-8747",
+              "note": "The print's scan (met-39799) is 3,867 px wide: 132 ppi on the 690 × 490 mm puzzle page, below the family's 150 ppi floor. The Minneapolis Institute of Art's impression of the same print (mia-8747) is 9,568 px wide: 324 ppi on the page. Owner, 9 Dec 2026, on rebuilding the puzzle file from it: \"Yes, rebuild it\"."
+            }
           }
         }
       }
@@ -7461,33 +7467,33 @@
       ],
       "assets": {
         "box": null,
-        "ppi": 132.1,
-        "preparedAt": "2026-12-08T11:00:36.652Z",
+        "ppi": 324.3,
+        "preparedAt": "2026-12-09T10:55:13.972Z",
         "preview": {
           "height": 2000,
           "path": "floating-world/puzzle/web/the-great-wave-off-kanagawa-jigsaw-puzzle.webp",
-          "sha256": "2474c44d38c5d6737b09874ca6f1bb4176a004be4b9e17dfd4f127b9c57e640c",
+          "sha256": "750fc11812f12765e35cdb8028f30d45d437b743e2cf39afe0b07312560b12ee",
           "width": 1600
         },
         "print": {
           "dpi": 300,
           "height": 5787,
-          "path": "museum/seven-products/products/met-39799/met-39799-puzzle-1000.jpg",
-          "sha256": "7191c5317f18c62565e7694e74d3192db1151732d35af2d1c568e1722309e3da",
+          "path": "museum/seven-products/products/mia-8747/mia-8747-puzzle-1000.jpg",
+          "sha256": "87d837671fc80b77075ab76aec0eac62c8da484b3827c27c83641a47246b7f1b",
           "width": 8150
         },
         "files": {
           "puzzle-1000": {
             "dpi": 300,
             "height": 5787,
-            "path": "museum/seven-products/products/met-39799/met-39799-puzzle-1000.jpg",
-            "ppi": 132.1,
-            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (ENLARGED x2.271: Lanczos-3, then unsharp mask radius 2 px, 40%, threshold 2 (no AI, no generated detail)). Crop: printed sheet only: the approved area (museum-crops.json) tightened to the measured sheet edges + a few px (original x 47-3814, y 50-2598) so no cream mount reaches the bleed; full height; the whole width cut is taken from the right so Hokusai's signature column (source x ~108-165, left of the cartouche) stays inside the safe line.","map_mode":"none (no AI)","fit":"cover","canvas":[3588,2548],"block_positions":[[-47,-50]],"crop_box":[47,50,3635,2598],"crop_box_original":[47,50,3635,2598],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-great-wave-off-kanagawa","built":"2026-12-08T10:18:15+00:00","file_vs_crop_mean":0.85}},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products/masters/met-39799/puzzle.png","masterSha256":"91abb73bf3651eeeeecad0173cd87c43b32160ed3d68b0b091da1aaffeaa8a5e","rotated90":false},
-            "sha256": "7191c5317f18c62565e7694e74d3192db1151732d35af2d1c568e1722309e3da",
+            "path": "museum/seven-products/products/mia-8747/mia-8747-puzzle-1000.jpg",
+            "ppi": 324.3,
+            "provenance": {"aiFill":{"status":"ok","note":"jigsaw puzzle page (680 x 480 mm + 5 mm bleed), no mount, no AI: a crop of the original in the page's ratio, resampled (Lanczos-3 downsample to 300 ppi). Crop: printed sheet only: the crop lies inside the hand-trimmed sheet on every side (bounds in the original: x 212-9388, y 136-6392, a few px inside the innermost point of each edge) so no museum mount reaches the bleed; full height; the whole width cut (3.9% of the sheet) is taken from the right, as in the earlier build, so Hokusai's signature column (source x ~397-557, left of the cartouche) stays inside the safe line.","map_mode":"none (no AI)","fit":"cover","canvas":[8809,6256],"block_positions":[[-212,-136]],"crop_box":[212,136,9021,6392],"crop_box_original":[212,136,9021,6392],"block_identical":true,"fill_sides":{},"paper_rgb":null,"puzzle":{"build_log":"puzzles-2026-12/print/build-log.json","slug":"the-great-wave-off-kanagawa","built":"2026-12-09T10:47:06+00:00","file_vs_crop_mean":0.3,"jpeg_quality":92}},"aspectTrimPercent":0.02,"hangerStripMm":0,"manifestSku":"Cloudprinter puzzle_680x480_mm_1000_pieces (box puzzle_box_printed_373x273x56_mm, material puzzle_cardboard)","master":"museum/seven-products/masters/mia-8747/puzzle.png","masterSha256":"ff0f6a36a12a8d385c17d714bf355f2364918c26e93491f0456fc49636509b7f","rotated90":false},
+            "sha256": "87d837671fc80b77075ab76aec0eac62c8da484b3827c27c83641a47246b7f1b",
             "width": 8150
           }
         },
-        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"b410eeec0473c4e63eef12434a5a7c4613401c6e18670718d7727f36a441495c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.011,\"top\":0.013,\"right\":0.989,\"bottom\":0.984}}"
+        "sourceSignature": "{\"renderer\":1,\"family\":\"puzzle\",\"supplied\":[\"puzzle-1000\"],\"source\":\"ceb487d3edf0f9be96e81452ce61784d9086a08ea6cb99480c144bf4a3dea730\",\"trim\":[0,0,0,0],\"area\":null,\"scan\":\"mia-8747\"}"
       },
       "shopify": {
         "productId": "gid://shopify/Product/16332573049166",

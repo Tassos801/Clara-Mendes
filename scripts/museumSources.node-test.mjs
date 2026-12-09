@@ -5,6 +5,7 @@ import test from 'node:test';
 import * as registry from '../app/lib/artRegistry.ts';
 import * as aic from './lib/museum-aic.mjs';
 import * as cma from './lib/museum-cma.mjs';
+import * as mia from './lib/museum-mia.mjs';
 import {
   artworkRecord,
   attributionIssues,
@@ -575,6 +576,76 @@ test('new museum ids parse with their own prefixes', () => {
   assert.equal(parseArtworkRef('rijks-SK-A-2344').objectId, 'SK-A-2344');
   assert.equal(parseArtworkRef('yale-12507').museum, 'yale');
   assert.throws(() => parseArtworkRef('yale-abc'));
+});
+
+test('a Minneapolis record normalises with its rights, makers, full-size file and credit', () => {
+  const wave = museumSourceFor('mia').normalize(evidence('mia-8747'));
+  assert.equal(wave.museum, 'mia');
+  assert.equal(wave.objectId, '8747');
+  assert.equal(wave.accessionNumber, '74.1.230');
+  assert.equal(wave.title, 'Under the Wave off Kanagawa');
+  assert.equal(wave.date, '1830–33');
+  // The record names the publisher beside the artist: only the artist is
+  // the maker the registry screens.
+  assert.equal(wave.artistDisplayName, 'Katsushika Hokusai');
+  assert.equal(wave.artistPrefix, '');
+  assert.deepEqual(attributionIssues(wave), []);
+  assert.deepEqual(mia.miaMakers('Katsushika Hokusai; Publisher: Nishimuraya Yohachi', 'Artist'), [
+    {name: 'Katsushika Hokusai', role: 'Artist'},
+    {name: 'Nishimuraya Yohachi', role: 'Publisher'},
+  ]);
+  // The first of the two size lines (the sheet, not the frame).
+  assert.match(wave.dimensions, /^10 1\/4 × 14 13\/16 in\. \(26 × 37\.7 cm\)/);
+  assert.doesNotMatch(wave.dimensions, /19 × 23/);
+  assert.equal(wave.publicDomain, true);
+  assert.deepEqual(wave.pixels, {height: 6583, width: 9568});
+  // The file behind the object page's own download button.
+  assert.equal(
+    wave.imageUrl,
+    'https://img.artsmia.org/web_objects_cache/008000/700/40/8747/mia_7001682_full.jpg',
+  );
+  assert.equal(wave.objectUrl, 'https://collections.artsmia.org/art/8747');
+  assert.equal(MUSEUM_SOURCES.mia.objectUrl('8747'), 'https://search.artsmia.org/id/8747');
+  assert.equal(
+    registry.sourceCredit({creditLine: wave.creditLine, institution: registry.MUSEUMS.mia.institution, museum: 'mia'}),
+    'Minneapolis Institute of Art, Bequest of Richard P. Gale',
+  );
+  // The museum marks the work Public Domain; it does not apply a CC0 waiver.
+  assert.match(registry.MUSEUMS.mia.rightsDesignation, /Public Domain Mark/);
+  assert.doesNotMatch(registry.MUSEUMS.mia.rightsDesignation, /CC0/);
+  // The registered artwork is that record, by the shop's Hokusai.
+  const artwork = registry.findArtwork('mia-8747');
+  assert.equal(artwork.artistId, 'katsushika-hokusai');
+  assert.equal(artwork.source.creditLine, 'Bequest of Richard P. Gale');
+  assert.deepEqual([artwork.original.width, artwork.original.height], [9568, 6583]);
+});
+
+test('a Minneapolis record without the Public Domain right or a sound file is refused', () => {
+  const record = evidence('mia-8747');
+  assert.equal(mia.normalizeMiaArtwork({...record, rights_type: 'Copyright Protected'}).publicDomain, false);
+  assert.equal(mia.normalizeMiaArtwork({...record, rights_type: ''}).publicDomain, false);
+  // No full-size file: the record's image is not valid, or its location
+  // or file name is not the plain folder and name the museum writes.
+  assert.equal(mia.miaImageUrl({...record, image: 'invalid'}), '');
+  assert.equal(mia.miaImageUrl({...record, Cache_Location: ''}), '');
+  assert.equal(mia.miaImageUrl({...record, Cache_Location: '..\\..\\other'}), '');
+  assert.equal(mia.miaImageUrl({...record, Primary_RenditionNumber: 'a/b?x=1.jpg'}), '');
+  // The committed record holds the fixed field list only: the museum's
+  // descriptive text, lists and update stamps are not copied into the repo.
+  assert.deepEqual(Object.keys(record), mia.MIA_FIELDS);
+  assert.deepEqual(
+    mia.miaEvidence({...record, mtime: '2026-10-16', room: 'G237', text: 'A description.'}),
+    record,
+  );
+  assert.equal(MUSEUM_SOURCES.mia.evidence, mia.miaEvidence);
+  // An id is the number in collections.artsmia.org/art/<id>.
+  assert.deepEqual(
+    [parseArtworkRef('mia-8747').museum, parseArtworkRef('mia-8747').objectId],
+    ['mia', '8747'],
+  );
+  assert.throws(() => parseArtworkRef('mia-74.1.230'));
+  // The museum offers no search here: an artwork is fetched by its id.
+  assert.throws(() => MUSEUM_SOURCES.mia.searchUrl('wave'), /fetch mia-<object id>/);
 });
 
 test('a Cleveland textile with no artist falls back to its designer', () => {
