@@ -17,6 +17,7 @@ import {
   museumProductFacts,
 } from '../app/lib/museumProductFacts.ts';
 import {PRINT_CATALOG} from '../app/lib/printCatalog.ts';
+import {boxOrderBlockIssues} from '../app/lib/puzzle/boxOrderFile.ts';
 import {
   hasPuzzleShippingFees,
   missingPuzzleFeeCountries,
@@ -57,6 +58,12 @@ import {
  * only: no Shopify ids, not released. The owner approved EUR 39.99 and the
  * fee table on 2026-12-08 ("Yes, approve both").
  */
+import {
+  BOX_ORDER_BLOCK,
+  BOX_ZONE,
+  boxTemplatePdf,
+} from './lib/puzzle-box-fixture.mjs';
+
 const collectionOf = (slug) =>
   PRINT_CATALOG.collections.find((entry) => entry.slug === slug);
 const artCollectionOf = (slug, catalog = family.ART_PRODUCT_CATALOG) =>
@@ -225,9 +232,12 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
       quantity: 0,
       tracked: true,
     });
-    // Mapped 2026-12-08: the five approved works, each with its print PDF
-    // and its box sheet on Shopify Files (full https addresses, so no
-    // files base is needed). The Great Wave has no mapping.
+    // Mapped: the five approved works, each with its print PDF (hosted
+    // 2026-12-08) and its box TEMPLATE (hosted and mapped 2026-12-09, after
+    // the owner approved the sheets with the address) on Shopify Files:
+    // full https addresses, so no files base is needed. The box file
+    // carries its order block, which takes each order's barcode. The Great
+    // Wave has no mapping.
     const isMapped = product.handle !== WAVE_HANDLE;
     if (isMapped) {
       const slug = product.handle.replace(/-jigsaw-puzzle$/, '');
@@ -238,15 +248,24 @@ test('six works are in the data: priced, prepared, staged as Drafts, five mapped
           assetSha256: product.assets.print.sha256,
           cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
           verified: true,
-          verifiedAt: '2026-12-08',
+          verifiedAt: '2026-12-09',
         },
         product.handle,
       );
       assert.equal(printFile.path, `${SHOPIFY_FILES}${slug}-puzzle-1000.pdf`);
-      assert.equal(boxFile.path, `${SHOPIFY_FILES}${slug}-puzzle-1000-box.pdf`);
+      assert.equal(
+        boxFile.path,
+        `${SHOPIFY_FILES}${slug}-puzzle-1000-box-template.pdf`,
+      );
       for (const file of [printFile, boxFile])
         assert.match(file.md5, /^[0-9a-f]{32}$/, product.handle);
       assert.notEqual(printFile.md5, boxFile.md5, product.handle);
+      // The order block: 4096 bytes, the last object of the file, with the
+      // barcode zone of 100 × 12 mm on the back side of the box.
+      assert.deepEqual(boxOrderBlockIssues(boxFile.orderBlock), [], product.handle);
+      assert.equal(boxFile.orderBlock.length, 4096, product.handle);
+      assert.deepEqual(boxFile.orderBlock.zone, BOX_ZONE, product.handle);
+      assert.ok(boxFile.orderBlock.offset > 5_000_000, product.handle);
     } else assert.deepEqual(variant.mapping, {verified: false});
     const {next, ...status} = familyStatus(product);
     assert.deepEqual(
@@ -397,9 +416,10 @@ test('no puzzle is released without a recorded read of the Shopify shipping prof
   }
   // With it, the real six lose that line. The file approval and the
   // mapping are open only for the Great Wave (the other five were approved
-  // and mapped on 2026-12-08). So no code gate is left for the five: what
-  // is still open for them (Cloudprinter's answer on the box markings, the
-  // Live key in Oxygen) is in the runbook's gates, not in code.
+  // on 2026-12-08 and mapped with their box templates on 2026-12-09). So
+  // no code gate is left for the five: what is still open for them (the
+  // Cloudprinter account's payment method, the Live key in Oxygen) is in
+  // the runbook's gates, not in code.
   for (const product of puzzles()) {
     const issues = family.familyReleaseIssues({...product, released: true});
     assert.ok(!issues.includes(PROFILE_ISSUE), product.handle);
@@ -861,8 +881,8 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
   const today = '2026-12-08';
   // The step's comparison of the local PDF with the prepared file passed.
   const printChecks = {[WAVE_HANDLE]: {md5: MD5, preparedSha256: 'a'.repeat(64)}};
-  // And its check of the local box PDF.
-  const boxChecks = {[WAVE_HANDLE]: {md5: BOX_MD5}};
+  // And its check of the local box PDF: a template, with its order block.
+  const boxChecks = {[WAVE_HANDLE]: {md5: BOX_MD5, orderBlock: BOX_ORDER_BLOCK}};
   const plan = (input, checks = {}) =>
     cloudprinterMappingPlan([product], input, {boxChecks, printChecks, today, ...checks});
 
@@ -878,12 +898,25 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
   assert.deepEqual(good.problems, []);
   assert.deepEqual(good.entries[0].mappings['1000'], {
     assetSha256: 'a'.repeat(64),
-    boxFile: {md5: BOX_MD5, path: 'puzzle/wave-box.pdf'},
+    // The order block is the one read from the local file, never typed.
+    boxFile: {md5: BOX_MD5, orderBlock: BOX_ORDER_BLOCK, path: 'puzzle/wave-box.pdf'},
     cloudprinterProduct: 'puzzle_680x480_mm_1000_pieces',
     printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'},
     verified: true,
     verifiedAt: today,
   });
+  // An order block typed into the mapping file is dropped, like any extra.
+  assert.deepEqual(
+    plan({
+      products: {
+        [WAVE_HANDLE]: {
+          boxFile: {orderBlock: {offset: 1}, path: 'puzzle/wave-box.pdf'},
+          printFile: {md5: MD5, path: 'puzzle/wave-1000.pdf'},
+        },
+      },
+    }).entries[0].mappings['1000'].boxFile.orderBlock,
+    BOX_ORDER_BLOCK,
+  );
   // By SKU too.
   assert.deepEqual(
     plan({
@@ -931,6 +964,10 @@ test('the pipeline records puzzle mappings from a file, dry and checked', () => 
     plan(boxed, {boxChecks: {[WAVE_HANDLE]: {problem: "wave-box.pdf's page is 690.0 × 490.0 mm, the box sheet is 521 × 421 mm"}}}).problems,
     [`${WAVE_HANDLE}: wave-box.pdf's page is 690.0 × 490.0 mm, the box sheet is 521 × 421 mm`],
   );
+  // A checked sheet without an order block is never recorded as complete.
+  assert.deepEqual(plan(boxed, {boxChecks: {[WAVE_HANDLE]: {md5: BOX_MD5}}}).problems, [
+    `${WAVE_HANDLE} (CM-FW-01-PUZZLE1000): the box file has no order block: Cloudprinter prints no barcode on the box, so the box sheet must be a template whose order block takes each order's barcode (rebuild the sheet, then run mapped again)`,
+  ]);
   // A wrong md5 in the mapping file: refused; the computed one is recorded.
   assert.deepEqual(
     plan({products: {[WAVE_HANDLE]: {boxFile: {md5: 'f'.repeat(32), path: 'puzzle/wave-box.pdf'}, printFile: {path: 'a.pdf'}}}}).problems,
@@ -1160,7 +1197,7 @@ test('a print PDF passes only when its one JPEG holds the prepared file’s pixe
   );
 });
 
-test('a box PDF is one page of the box sheet; anything else is refused', async () => {
+test('a box PDF is one page of the box sheet with the order block; anything else is refused', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'cp-box-'));
   const sheetMm = {bleed: 3, height: 421, width: 521};
   const pt = (mm) => (mm / 25.4) * 72;
@@ -1174,21 +1211,36 @@ test('a box PDF is one page of the box sheet; anything else is refused', async (
     writeFileSync(file, bytes);
     return file;
   };
-  const good = await checkCloudprinterBoxPdf({pdfPath: write('box.pdf', await pdf([[521, 421]])), sheetMm});
-  assert.match(good.md5, /^[0-9a-f]{32}$/);
+  // A box template: the sheet, with the block that takes each order's barcode.
+  const good = await checkCloudprinterBoxPdf({pdfPath: write('box.pdf', boxTemplatePdf()), sheetMm});
   assert.equal(good.problem, undefined);
+  assert.match(good.md5, /^[0-9a-f]{32}$/);
+  // The record the catalogue keeps: read from the file.
+  assert.deepEqual(good.orderBlock, BOX_ORDER_BLOCK);
+  // A sheet of the right size without the block (the sheets of 8 Dec 2026):
+  // Cloudprinter prints no barcode on the box, so it is refused.
+  assert.match(
+    (await checkCloudprinterBoxPdf({pdfPath: write('plain.pdf', await pdf([[521, 421]])), sheetMm})).problem,
+    /^plain\.pdf: no order block in it \(Cloudprinter prints no barcode on the box/,
+  );
+  // A barcode zone that is not on the sheet.
+  const [x, y, width, height] = BOX_ZONE;
+  assert.equal(
+    (await checkCloudprinterBoxPdf({pdfPath: write('off.pdf', boxTemplatePdf({zone: [x + 1200, y, width, height]})), sheetMm})).problem,
+    "off.pdf: its order block's zone lies outside the page",
+  );
   // The puzzle's own PDF (690 × 490 mm) is not a box sheet.
   assert.equal(
     (await checkCloudprinterBoxPdf({pdfPath: write('puzzle.pdf', await pdf([[690, 490]])), sheetMm})).problem,
     "puzzle.pdf's page is 690.0 × 490.0 mm, the box sheet is 521 × 421 mm",
   );
-  // Nor is the lid alone, or the sheet turned.
+  // Nor is the lid alone, or the sheet turned (with the block or without).
   assert.match(
     (await checkCloudprinterBoxPdf({pdfPath: write('lid.pdf', await pdf([[379, 279]])), sheetMm})).problem,
     /lid\.pdf's page is 379\.0 × 279\.0 mm/,
   );
   assert.match(
-    (await checkCloudprinterBoxPdf({pdfPath: write('turned.pdf', await pdf([[421, 521]])), sheetMm})).problem,
+    (await checkCloudprinterBoxPdf({pdfPath: write('turned.pdf', boxTemplatePdf({heightMm: 521, widthMm: 421})), sheetMm})).problem,
     /the box sheet is 521 × 421 mm/,
   );
   assert.equal(
@@ -1216,7 +1268,7 @@ test('the mapping plan records only a compared PDF, with its computed md5', () =
   });
   const plan = (printFile, printChecks) =>
     cloudprinterMappingPlan([product], input(printFile), {
-      boxChecks: {[WAVE_HANDLE]: {md5: BOX_MD5}},
+      boxChecks: {[WAVE_HANDLE]: {md5: BOX_MD5, orderBlock: BOX_ORDER_BLOCK}},
       printChecks,
       today: '2026-12-08',
     });

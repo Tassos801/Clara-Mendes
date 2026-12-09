@@ -1294,8 +1294,9 @@ export function createFamilySteps({
    * opened and its one image compared, pixel for pixel, with the product's
    * prepared file (helpers.checkPrintPdf), and its md5 is computed here.
    * A box file's local copy, `<dir>/<basename of boxFile.path>`, must be a
-   * one-page PDF of the box option's sheet (helpers.checkBoxPdf); its md5
-   * is computed here too.
+   * one-page PDF of the box option's sheet that holds the order block
+   * (helpers.checkBoxPdf): a template that takes each order's barcode. Its
+   * md5 and the order block's record are read here too.
    * Dry by default: prints what it would record; `--apply` writes
    * data/art-product-catalog.json (nothing else, no network). Every mapping
    * must pass these checks and the webhook's own, or nothing is recorded.
@@ -1399,6 +1400,10 @@ export function createFamilySteps({
                 : mapping.boxFile,
             boxMd5:
               typeof mapping.boxFile === 'object' ? mapping.boxFile.md5 : '',
+            orderBlock:
+              typeof mapping.boxFile === 'object' && mapping.boxFile.orderBlock
+                ? `${mapping.boxFile.orderBlock.length} bytes at ${mapping.boxFile.orderBlock.offset}`
+                : '',
           };
         }),
       ),

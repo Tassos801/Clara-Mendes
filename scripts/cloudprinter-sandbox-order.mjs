@@ -30,16 +30,29 @@
 // order is a fixture, so it holds no buyer's data.
 //
 //   node scripts/cloudprinter-sandbox-order.mjs [--sku CM-MM-01-PUZZLE1000]
-//     [--mapping <mapping.json>] [--country DE] [--env-dir <dir>] [--run]
+//     [--mapping <mapping.json> --print-dir <dir>] [--box-origin <https origin>]
+//     [--country DE] [--env-dir <dir>] [--run]
 //
 // --mapping overlays a mapping file (the format of `npm run product --
 // mapped … --cloudprinter <file>`) on the catalogue in memory only, so a
 // mapping can be proved before it is recorded. Without it the catalogue's
 // own mapping is used; the builder refuses, with its reason, while that is
-// incomplete.
+// incomplete. A printed box's file is a template (it takes the order's
+// barcode): with --mapping, --print-dir names the folder that holds its
+// local copy, `<dir>/<basename of boxFile.path>`, and the order block is
+// read from it, as `mapped` does.
+//
+// THE BOX FILE of the order is served by the storefront
+// (/api/puzzle-box/<SKU>/<reference>.pdf) from the mapping DEPLOYED there,
+// not from this checkout. So --run first fetches that URL and compares its
+// md5 with the order line's; if they differ (the mapping is not deployed
+// yet, or the hosted template is another file) nothing is sent.
+// --box-origin names another deployment of the storefront to serve it.
 
+import {createHash} from 'node:crypto';
+import {existsSync, readFileSync} from 'node:fs';
+import path from 'node:path';
 import {parseArgs} from 'node:util';
-import {readFileSync} from 'node:fs';
 
 import {
   ART_PRODUCT_CATALOG,
@@ -50,6 +63,10 @@ import {
   CLOUDPRINTER_API_BASE,
   addOrderBody,
 } from '../app/lib/cloudprinter.server.ts';
+import {
+  BOX_ORDER_FILE_ROUTE,
+  readBoxOrderTemplate,
+} from '../app/lib/puzzle/boxOrderFile.ts';
 import {buildCloudprinterOrderFromShopify} from '../app/lib/puzzle/fulfilment.ts';
 import {SUPPORT_EMAIL} from '../app/lib/storefrontBasics.ts';
 import {
@@ -66,6 +83,8 @@ const {values: args} = parseArgs({
   options: {
     sku: {type: 'string', default: 'CM-MM-01-PUZZLE1000'},
     mapping: {type: 'string'},
+    'print-dir': {type: 'string'},
+    'box-origin': {type: 'string'},
     country: {type: 'string', default: 'DE'},
     'env-dir': {type: 'string'},
     run: {type: 'boolean', default: false},
@@ -90,8 +109,24 @@ const fileEnv = loadLocalEnv(
 );
 const env = {...fileEnv, ...process.env};
 
+/**
+ * A mapping file's box decision, with the order block read from the local
+ * copy of the box template (the mapping file itself never carries it).
+ */
+function boxDecision(box, printDir) {
+  if (!box || typeof box !== 'object' || box.orderBlock || !printDir)
+    return box;
+  const name = path.basename(String(box.path ?? '').split(/[?#]/)[0]);
+  const local = path.join(printDir, name);
+  if (!(name && existsSync(local)))
+    throw new Error(`no local copy of the box file at ${local}`);
+  const template = readBoxOrderTemplate(new Uint8Array(readFileSync(local)));
+  if (template.problem) throw new Error(`${name}: ${template.problem}`);
+  return {...box, orderBlock: template.orderBlock};
+}
+
 /** The catalogue, with the mapping file laid over it in memory. */
-function catalogWithMapping(file) {
+function catalogWithMapping(file, printDir) {
   const catalog = structuredClone(ART_PRODUCT_CATALOG);
   if (!file) return catalog;
   const input = JSON.parse(readFileSync(file, 'utf8'));
@@ -109,7 +144,7 @@ function catalogWithMapping(file) {
       throw new Error(`${key}: no Cloudprinter product in the catalogue`);
     for (const variant of product.variants)
       variant.mapping = {
-        boxFile: value?.boxFile ?? input.boxFile,
+        boxFile: boxDecision(value?.boxFile ?? input.boxFile, printDir),
         cloudprinterProduct: variant.providerSku,
         printFile: value?.printFile,
         verified: true,
@@ -138,18 +173,36 @@ const fixture = {
   line_items: [{id: 1, sku: args.sku, quantity: 1, properties: []}],
 };
 
+let catalog;
+try {
+  catalog = catalogWithMapping(args.mapping, args['print-dir']);
+} catch (error) {
+  console.error(`The mapping file cannot be used: ${error.message}`);
+  process.exit(2);
+}
 const build = buildCloudprinterOrderFromShopify(fixture, {
   supportEmail: SUPPORT_EMAIL,
   filesBase: env.CLOUDPRINTER_FILES_BASE,
   fallbackPhone: env.CLOUDPRINTER_FALLBACK_PHONE,
-  config: {catalog: catalogWithMapping(args.mapping)},
+  // Its own reference, so it can never meet a real order's `shopify-<id>`.
+  // The builder gets it, because the box file carries it as a barcode.
+  reference: `sandbox-${stamp}`,
+  config: {
+    catalog,
+    ...(args['box-origin']
+      ? {boxOrigin: args['box-origin'].trim().replace(/\/+$/, '')}
+      : {}),
+  },
 });
 if (build.kind === 'problem') {
   console.error(`The webhook would refuse this order: ${build.reason}`);
   process.exit(2);
 }
-// Its own reference, so it can never meet a real order's `shopify-<id>`.
-const order = {...build.order, reference: `sandbox-${stamp}`};
+const {order} = build;
+/** The order's own box files: served by the storefront, per order. */
+const orderBoxFiles = order.items.flatMap((item) =>
+  item.files.filter((file) => file.url.includes(`${BOX_ORDER_FILE_ROUTE}/`)),
+);
 
 const redacted = JSON.stringify(
   addOrderBody('<CLOUDPRINTER_API_KEY>', order),
@@ -162,6 +215,10 @@ if (!args.run) {
     `DRY RUN: POST ${CLOUDPRINTER_API_BASE}/orders/add (nothing sent; add --run):`,
   );
   console.log(redacted);
+  for (const file of orderBoxFiles)
+    console.log(
+      `The box file is served by the storefront from the mapping deployed there: --run fetches ${file.url} first and sends nothing unless its md5 is ${file.md5sum}.`,
+    );
   process.exit(0);
 }
 
@@ -170,6 +227,33 @@ const apiKey = sandboxApiKey({fileEnv, shellEnv: process.env});
 if (apiKey.error) {
   console.error(apiKey.error);
   process.exit(2);
+}
+
+// The order's box file must be what Cloudprinter will fetch: the deployed
+// storefront makes it from the deployed mapping and the hosted template.
+for (const file of orderBoxFiles) {
+  let found;
+  try {
+    const response = await fetch(file.url, {
+      signal: AbortSignal.timeout(60_000),
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    found = createHash('md5')
+      .update(new Uint8Array(await response.arrayBuffer()))
+      .digest('hex');
+  } catch (error) {
+    console.error(
+      `Nothing was sent: the order's box file ${file.url} cannot be fetched (${error.message}). The storefront serves it from the mapping deployed there: deploy the recorded mapping first, or name another deployment with --box-origin.`,
+    );
+    process.exit(2);
+  }
+  if (found !== file.md5sum) {
+    console.error(
+      `Nothing was sent: the order's box file ${file.url} has md5 ${found}, the order line says ${file.md5sum}. The deployed mapping or the hosted template is not the one used here.`,
+    );
+    process.exit(2);
+  }
+  console.log(`Box file checked: ${file.url} (md5 ${found}).`);
 }
 
 const client = createCloudprinterClient(

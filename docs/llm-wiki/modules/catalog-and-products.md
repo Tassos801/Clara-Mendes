@@ -992,7 +992,13 @@ no Shopify ids, no approved price, `released: false`. Handles
   `CLOUDPRINTER_BOX_FILE_TYPE` is unset (it is `box` since 8 Dec 2026).
   Recorded on 8 Dec 2026 for the five Museum Masterpieces puzzles (print
   PDF and box sheet on Shopify Files, each with its md5,
-  `verified: true`); the Great Wave has no mapping.
+  `verified: true`); the Great Wave has no mapping. Since 9 Dec 2026 a
+  printed box's file must be a template with an order block
+  (`boxFile.orderBlock`, read by `mapped` from the local file): Cloudprinter
+  prints no barcode on the box, so each order gets its own box file
+  (fulfilment page, "The order's box file"). The five were mapped again
+  on 9 Dec 2026 with their box templates
+  (`<slug>-puzzle-1000-box-template.pdf` on Shopify Files).
 - **Price.** `prices` `{"1000": "39.99"}`, the owner's approval of
   2026-12-08. A family with only `proposedPrices` stages nothing.
 - **Shipping gate.** `app/lib/puzzleShipping.ts` holds the per-country fee

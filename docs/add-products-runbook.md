@@ -389,11 +389,35 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        (lid 373 × 273, four sides of 56, folded edges of 15 and 3 mm of
        bleed on every side, corners die-cut), sent as API file type
        `box` (`CLOUDPRINTER_BOX_FILE_TYPE`; the API refuses the order
-       without it, seen 8 Dec 2026). The five approved works' box sheets
-       are on Shopify Files beside their print PDFs
-       (`<slug>-puzzle-1000-box.pdf`). What Cloudprinter prints on the box
-       (order barcode, postal addresses) is not confirmed (asked in
-       writing on 8 Dec 2026). The preview shows the file less its bleed,
+       without it, seen 8 Dec 2026). **Cloudprinter prints nothing of its
+       own on the box** (its written answer, 8 Dec 2026): our box file
+       must carry the full postal address of the company that markets the
+       puzzle (not a PO box) and a barcode of the order's unique
+       reference, the one sent with the API order. So every order has its
+       own box file, and the hosted box sheet is a **template**
+       (`<slug>-puzzle-1000-box-template.pdf`): the artwork, the address
+       and the other fixed lines are drawn on it, and its last object is
+       the **order block**, a content stream of a fixed length that holds
+       only the marker line
+       `% CM-ORDER-BLOCK 1 zone=<x>,<y>,<w>,<h> length=<bytes>` and
+       spaces. The zone (points, from the page's lower left) is where
+       the barcode goes; leave it white, at least 100 mm wide. An order's
+       file is the template with those bytes replaced by the bars of the
+       reference (Code 128, 100% black vector rectangles, module 0.25 to
+       0.33 mm, quiet zones kept); nothing else in the file changes
+       (`app/lib/puzzle/boxOrderFile.ts`). The storefront serves it to
+       Cloudprinter at `/api/puzzle-box/<SKU>/<reference>.pdf`
+       (`app/lib/puzzle/boxOrderRoute.server.ts`); the order line names
+       that address and the file's md5, worked out from the catalogue's
+       record without a download. To see or hand-place one order's box
+       file: `node scripts/puzzle-box-order-file.mjs <template.pdf>
+       <reference> [<out.pdf>]`. The sheets of 8 Dec 2026
+       (`<slug>-puzzle-1000-box.pdf`, no address, no barcode) are still
+       on Shopify Files and must not be sent. Cloudprinter also said:
+       production is routed per order, so state no fixed country of
+       printing; the board is 1.9 mm, printed on one side, and the colour
+       of its back is not specified and may vary, so show and promise no
+       back colour. The preview shows the file less its bleed,
        flat on linen. The row, its log and the file are written by
        `museum/puzzles/install_puzzles.py <repo> <launch dir> <slugs|all>
        [--apply]` in the launch folder (dry by default; it touches only the
@@ -447,24 +471,34 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        SKU) `printFile` = `{path, md5}` (path under
        `CLOUDPRINTER_FILES_BASE` or a full https URL; the md5 may be left
        out) and the box file `boxFile` = `{path, md5}` (each work has its
-       own box sheet; the md5 may be left out). A printed box needs its
+       own box template; the md5 may be left out). A printed box needs its
        file: `"none-needed"` is refused for it, as Cloudprinter refuses
-       the order. Put a local copy of every uploaded print PDF and box PDF
-       in one folder, each named as the basename of its path. Then
+       the order. Put a local copy of every uploaded print PDF and box
+       template in one folder, each named as the basename of its path. Then
        `npm run product -- mapped <collection> --family puzzle --cloudprinter <file> --print-dir <folder>`
        opens each local print PDF, requires one page holding exactly one
        JPEG image, and compares its decoded pixels with the product's
        prepared file (identical size and pixels). Each local box PDF must
        be one page of the box option's sheet (521 × 421 mm,
-       `CLOUDPRINTER_BOX_SHEETS_MM`); what is drawn on it is the owner's
-       to approve, not this step's. The step computes both md5s itself (a
+       `CLOUDPRINTER_BOX_SHEETS_MM`) and a template: the step reads its
+       order block (offset, length, zone, the md5 state up to it and the
+       bytes after it) and records it as `boxFile.orderBlock`, never from
+       the mapping file. A sheet without the block is refused. What is
+       drawn on the sheet is the owner's to approve, not this step's. The
+       step computes both md5s itself (a
        different md5 in the mapping file is refused) and prints what it
        would record; add `--apply` to write
        `data/art-product-catalog.json`. It refuses everything if any PDF
        fails a check (one line per product), if `--print-dir` is missing,
        or if any mapping fails the `orders/paid` webhook's own check
        (`cloudprinterMappingIssues`). The webhook finds a paid line
-       by its SKU in the catalogue and sends exactly that mapping. In
+       by its SKU in the catalogue and sends exactly that mapping, with
+       the order's own box file. The mapping must be deployed before an
+       order can be sent: the route that serves the box file reads the
+       deployed catalogue. A changed box template needs a new upload under
+       a new name and a new `mapped` run; the route refuses a hosted file
+       that is not the mapped one (`puzzle-box NEEDS ATTENTION` in the
+       Oxygen log). In
        Shopify, the Prodigi fulfil switch stays off on every puzzle.
        Before placing any puzzle order by hand (after a NEEDS ATTENTION
        line), search the Cloudprinter dashboard for its reference
@@ -473,17 +507,22 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        print).** Do not release a puzzle until every one is done and
        recorded:
        1. The box. Known from the API itself (8 Dec 2026): the printed
-          box needs its own file, sent as type `box`. The owner approves
-          each work's box sheet (no code checks this approval: record it
-          in the log, with the sheet's md5). Done on 8 Dec 2026 for the
-          five Museum Masterpieces sheets ("Yes, approve five"); a
-          changed sheet needs a new approval. Still to do: Cloudprinter
-          says in writing whether it prints the order barcode and the
-          maker's and marketer's postal addresses the German
-          product-safety rule wants on the box, or whether they must be
-          in our file. The approved sheets carry neither: if they must
-          be in our file, the sheets are rebuilt, approved again,
-          uploaded and mapped again.
+          box needs its own file, sent as type `box`. Known from
+          Cloudprinter in writing (8 Dec 2026): the marketer's postal
+          address and the order barcode must be in our file. So the box
+          file is a template with an order block (above), and the code
+          gate holds a puzzle whose box file has none
+          (`cloudprinterMappingIssues`). The owner approves each work's
+          box template and the address on it (no code checks this
+          approval: record it in the log, with the template's md5); a
+          changed sheet needs a new approval. Done on 9 Dec 2026 for the
+          five Museum Masterpieces templates, with the name and address
+          on them ("Yes, approve five"); hosted and mapped the same day.
+          The five sheets approved on 8 Dec 2026 carry neither the
+          address nor the barcode and are superseded. The Great Wave's
+          template is built, not approved. Cloudprinter recommends one
+          paid Live sample before launch; whether to order one is the
+          owner's decision.
        2. Cloudprinter invoice details (company, VAT ID) and payment method
           set; account name (the label's sender) set.
        3. Live API key created and in Oxygen (`CLOUDPRINTER_API_KEY`), with
@@ -491,13 +530,18 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           sandbox order check passed first
           (`docs/llm-wiki/modules/fulfillment.md`; passed on 8 Dec 2026,
           first with a stand-in box file, then through the script with
-          the real mapping: Irises, its hosted print PDF and box sheet).
-          The Live key is not in Oxygen yet.
+          the mapping of that day: Irises, its hosted print PDF and box
+          sheet). Run it again once the mapping of 9 Dec 2026 (box
+          templates) is deployed: `--run` now fetches the order's box file from the
+          storefront first and sends nothing unless its md5 is the order
+          line's. The Live key is not in Oxygen yet.
        4. Print files uploaded, each local copy compared with its prepared
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.
           Done on 8 Dec 2026 for the five Museum Masterpieces puzzles,
           print PDF and box sheet each; the Great Wave has no mapping.
+          Done again on 9 Dec 2026 for the five with their box
+          templates (gate 1); the print PDFs did not change.
        5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
           2026-12-08) held by the puzzles' Shopify shipping profile, the
           read recorded as `families.puzzle.shippingProfile` (checked by

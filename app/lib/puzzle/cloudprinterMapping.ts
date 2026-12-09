@@ -5,14 +5,15 @@
  * (app/lib/puzzle/fulfilment.ts) both ask cloudprinterMappingIssues, so a
  * puzzle can never be released while a paid order for it would be refused.
  *
- * Leaf module (type imports only), so the catalogue can import it without a
- * cycle.
+ * Imports types and boxOrderFile.ts (itself without imports) only, so the
+ * catalogue can import it without a cycle.
  */
 import type {
   CloudprinterItemFileType,
   CloudprinterOption,
   CloudprinterShippingLevel,
 } from '../cloudprinter.server.ts';
+import {boxOrderBlockIssues, type BoxOrderBlock} from './boxOrderFile.ts';
 
 /**
  * The API file type (`items[].files[].type`) of a printed box file: `box`.
@@ -51,11 +52,23 @@ export const CLOUDPRINTER_OPTION_KEYS = ['box', 'material'] as const;
 export type CloudprinterFileRef = {path: string; md5: string};
 
 /**
+ * A printed box's file. Cloudprinter prints nothing of its own on the box
+ * (its written answer of 8 Dec 2026): the marketer's postal address and a
+ * barcode of the order reference must be in our file. So the hosted file is
+ * a TEMPLATE (`path`, `md5`), and `orderBlock` records the block of it that
+ * takes each order's barcode (boxOrderFile.ts); the order line then names
+ * the order's own file, served by the storefront. `mapped` writes it.
+ */
+export type CloudprinterBoxFileRef = CloudprinterFileRef & {
+  orderBlock?: BoxOrderBlock;
+};
+
+/**
  * The box decision: its own file, or none needed. A printed box always
  * takes its own file (cloudprinterBoxNeedsFile), so "none-needed" is only
  * for a box option that is not printed.
  */
-export type CloudprinterBoxDecision = CloudprinterFileRef | 'none-needed';
+export type CloudprinterBoxDecision = CloudprinterBoxFileRef | 'none-needed';
 
 export type CloudprinterMappingFields = {
   verified: boolean;
@@ -155,6 +168,9 @@ export function cloudprinterMappingIssues(
       issues.push('boxFile must be {path, md5} or "none-needed"');
     else {
       issues.push(...fileRefIssues('box file', box));
+      // A printed box carries the order's barcode: its file is a template.
+      if (cloudprinterBoxNeedsFile(variant))
+        issues.push(...boxOrderBlockIssues(box.orderBlock));
       if (!boxFileType)
         issues.push(
           "the box file's API file type is unconfirmed (CLOUDPRINTER_BOX_FILE_TYPE is not set)",
