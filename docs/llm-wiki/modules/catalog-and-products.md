@@ -965,8 +965,10 @@ no Shopify ids, no approved price, `released: false`. Handles
 **State, 9 Dec 2026:** the five Museum Masterpieces puzzles are released
 (the owner: "Yes, release five"): Active, stock not counted, published to
 the channels Clara Mendes and Clara Mendes Headless, `released: true`. The
-Great Wave stays a Draft (runbook, gate 8). The paragraph above is the
-state of 8 Dec.
+Great Wave stays a Draft (runbook, gate 8): its file was rebuilt from the
+Minneapolis scan (`mia-8747`, `sourceScans`), approved, hosted and mapped
+the same day; its release waits for the owner's word. The paragraph above
+is the state of 8 Dec.
 
 - **The product.** Family `puzzle` in `FAMILY_SPECS`, route `cloudprinter`
   (the fourth route, beside Prodigi's `channel` and `api` and `printful`).
@@ -998,7 +1000,8 @@ state of 8 Dec.
   `CLOUDPRINTER_BOX_FILE_TYPE` is unset (it is `box` since 8 Dec 2026).
   Recorded on 8 Dec 2026 for the five Museum Masterpieces puzzles (print
   PDF and box sheet on Shopify Files, each with its md5,
-  `verified: true`); the Great Wave has no mapping. Since 9 Dec 2026 a
+  `verified: true`); the Great Wave was mapped on 9 Dec 2026, with the
+  file from the Minneapolis scan and its box template. Since 9 Dec 2026 a
   printed box's file must be a template with an order block
   (`boxFile.orderBlock`, read by `mapped` from the local file): Cloudprinter
   prints no barcode on the box, so each order gets its own box file
@@ -1044,7 +1047,7 @@ state of 8 Dec.
   only; Google category 2618, product type `Puzzles > <artist>`.
 
 Release gates (box file and markings, invoice and payment, key, print
-files, fee table, price, crops, the Great Wave's ppi exception,
+files, fee table, price, crops, the Great Wave's file from another scan,
 provisional windows): `docs/add-products-runbook.md`.
 
 Tests: `scripts/artPuzzles.node-test.mjs`,

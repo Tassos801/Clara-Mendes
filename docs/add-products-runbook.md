@@ -551,7 +551,8 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           on them ("Yes, approve five"); hosted and mapped the same day.
           The five sheets approved on 8 Dec 2026 carry neither the
           address nor the barcode and are superseded. The Great Wave's
-          template is built, not approved. Cloudprinter recommends one
+          template was approved, hosted and mapped on 9 Dec 2026 (item
+          8). Cloudprinter recommends one
           paid Live sample before launch. The owner decided against it
           on 9 Dec 2026 ("No sample"): the first paid order is the first
           print and the first printed box.
@@ -590,9 +591,11 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           file and its md5 recorded with
           `mapped --cloudprinter <file> --print-dir <folder> --apply`.
           Done on 8 Dec 2026 for the five Museum Masterpieces puzzles,
-          print PDF and box sheet each; the Great Wave has no mapping.
-          Done again on 9 Dec 2026 for the five with their box
-          templates (gate 1); the print PDFs did not change.
+          print PDF and box sheet each. Done again on 9 Dec 2026 for
+          the five with their box templates (gate 1); the print PDFs
+          did not change. Done on 9 Dec 2026 for the Great Wave (item
+          8). A print PDF is about 20 MB: the owner drags it into
+          Shopify Files himself.
        5. Fee table (`PUZZLE_SHIPPING_FEES`, all 27 EU countries; filled
           2026-12-08) held by the puzzles' Shopify shipping profile, the
           read recorded as `families.puzzle.shippingProfile` (checked by
@@ -620,7 +623,7 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           sha256); they were judged on screen, with no printed sample.
           Rebuilding the print PDF with a pinned quality keeps the
           JPEG and the approval; any other change to a file needs a
-          new approval. Open: the Great Wave's file (item 8).
+          new approval. The Great Wave's file: item 8.
        8. The Great Wave (`CM-FW-01-PUZZLE1000`): its first file, from
           the Met scan, gave 132.1 ppi, below the family's 150 floor. On
           9 Dec 2026 the file was rebuilt from the Minneapolis Institute
@@ -629,10 +632,14 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           cleared the rights review and the master review of `mia-8747`
           and approved the new file (`detailApprovals` in
           `floating-world`, keyed `met-39799`, naming its sha256) and
-          its box sheet: "Yes, approve all". Open, each on the owner's
-          word, as for the other five: upload the print PDF and the box
-          template, `mapped`, the Draft's text and photos (`stage`,
-          `media`), `release`.
+          its box sheet: "Yes, approve all". The same day both files
+          went to Shopify Files (each hosted file fetched back and
+          compared with the local one by md5) and the mapping was
+          recorded with `mapped floating-world --family puzzle
+          --cloudprinter <file> --print-dir <folder> --apply` ("Yes,
+          upload and map"). No code gate is open for it. Open, each on
+          the owner's word, as for the other five: the Draft's text and
+          photos (`stage`, `media`), `release`.
        9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in
           the EU" are provisional until the first orders: re-check both
           against the first orders' real dates and Cloudprinter's written

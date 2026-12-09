@@ -4357,3 +4357,32 @@ before launch.
 - Left, each on the owner's word: upload and map both files, `stage
   --apply` (text), `media --apply` (photos from the new file),
   `release`.
+
+## 2026-12-09 — Great Wave puzzle: both files hosted and mapped (still a Draft)
+
+- The owner's word: "Yes, upload and map".
+- Shopify Files now holds
+  `the-great-wave-off-kanagawa-puzzle-1000.pdf` (19,683,020 bytes, md5
+  `6b4733a83d48e7957a1e0a3b5e1db0ab`) and
+  `the-great-wave-off-kanagawa-puzzle-1000-box-template.pdf` (6,170,819
+  bytes, md5 `04f419c1eb9acc4373252e2c07b6ba3f`, the sheet approved the
+  same day). No file of either name was there before. Each hosted file
+  was fetched back and its md5 compared with the local file: the same.
+- The box template went up from the Files page. The print PDF is over
+  the 10 MB the browser tool takes in one upload, so the owner dragged
+  it into the Files page himself; that is the way for any print PDF.
+- `mapped floating-world --family puzzle --cloudprinter <file>
+  --print-dir <folder> --apply` recorded the mapping (`verifiedAt`
+  2026-12-09, `assetSha256` `87d83767…`, the box file's order block).
+  The catalogue has no problems, and `familyReleaseIssues` for the
+  Great Wave is empty: all six puzzles are mapped.
+- Tests follow: the cases that used the shipped Great Wave as "a puzzle
+  without a mapping" (the order builder, the webhook path, the box
+  route) now take a copy of the catalogue with that mapping removed; the
+  sandbox script's refusal case uses a SKU that is not in the catalogue,
+  and its dry run for the Great Wave prints the order with the two
+  hosted files. 981 pass; lint and typecheck clean.
+- Nothing else was written to Shopify: the product is still a Draft,
+  and its text still credits the Met until the next `stage --apply`.
+- Left, each on the owner's word: `stage --apply` (text), `media
+  --apply` (photos from the new file), `release`.
