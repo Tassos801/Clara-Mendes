@@ -1351,6 +1351,17 @@ export type SuppliedApproval = {
   sha256?: string;
 };
 
+/**
+ * Another museum scan of a print's work, from which one family's file is
+ * made (ArtFamilyConfig.sourceScans).
+ */
+export type SourceScan = {
+  /** The registry artwork of the scan the file is made from. */
+  artworkId: string;
+  /** Why this scan and not the print's, e.g. the ppi each gives. */
+  note: string;
+};
+
 /** [left, top, right, bottom] in print-file pixels; right and bottom exclusive. */
 export type TextBox = [number, number, number, number];
 
@@ -1442,6 +1453,23 @@ export function editionFileOf(
 }
 
 /**
+ * The registry artwork a family product's file is made from: its print's
+ * own, or the other scan of the same work that its collection records for
+ * this family (`sourceScans`).
+ */
+export function productScanId(
+  product: Pick<ArtFamilyProduct, 'artworkId' | 'family'> &
+    Partial<Pick<ArtFamilyProduct, 'collection'>>,
+  catalog: Pick<ArtProductCatalog, 'collections'> = ART_PRODUCT_CATALOG,
+): string {
+  return (
+    catalog.collections.find((entry) => entry.slug === product.collection)
+      ?.families[product.family]?.sourceScans?.[product.artworkId]
+      ?.artworkId ?? product.artworkId
+  );
+}
+
+/**
  * A family the owner took off sale in one collection: who decided, when
  * (YYYY-MM-DD) and in what words. While the record stands the family's
  * products are not on sale: they are in no listing, feed or sitemap, their
@@ -1493,6 +1521,15 @@ export type ArtFamilyConfig = {
    * A file cut again from another part of the work needs a new approval.
    */
   detailApprovals?: Record<string, SuppliedApproval>;
+  /**
+   * fileApproval families printed from supplied files (the puzzle): a work
+   * whose file is made from another museum scan of the same work than its
+   * print's, by the print's artwork id. The product stays its print's
+   * (`artworkId`: where the shop lists it and what its records here are
+   * keyed by); its file, the registry reviews that gate its release and the
+   * museum credit the shop shows are the scan's (productScanId).
+   */
+  sourceScans?: Record<string, SourceScan>;
   /**
    * The colours a shopping feed states for each work's product, by artwork
    * id: "Black/Blue/Beige", the main colour first and at most three, the
@@ -1707,10 +1744,14 @@ export function familySourceSignature(
     registry?: ArtRegistry;
   } = {},
 ) {
-  const artwork = findArtwork(product.artworkId, registry);
+  const spec = FAMILY_SPECS[product.family];
+  // Supplied files may be cut from another scan of the work (sourceScans).
+  const scanId = spec.suppliedFiles
+    ? productScanId(product, catalog)
+    : product.artworkId;
+  const artwork = findArtwork(scanId, registry);
   if (!artwork?.original) return '';
   const trim = artwork.trim;
-  const spec = FAMILY_SPECS[product.family];
   const edition = product.collection
     ? editionFileOf(
         {artworkId: product.artworkId, collection: product.collection},
@@ -1729,10 +1770,12 @@ export function familySourceSignature(
       trim: trim
         ? [trim.left, trim.top, trim.right, trim.bottom]
         : [0, 0, 0, 0],
-      area: crops.crops[product.artworkId]?.area ?? null,
+      area: crops.crops[scanId]?.area ?? null,
       // Only families whose preview changed carry it, so the others'
       // recorded signatures stay as they are.
       ...(spec.previewRenderer ? {preview: spec.previewRenderer} : {}),
+      // Only a file from another scan than the print's names its scan.
+      ...(scanId !== product.artworkId ? {scan: scanId} : {}),
       // An edition's words, font and their boxes decide its pixels too.
       ...(edition ? {edition: editionRecordKey(edition)} : {}),
     });
@@ -1808,7 +1851,10 @@ export function familyReleaseIssues(
     registry?: ArtRegistry;
   } = {},
 ): string[] {
-  const artwork = findArtwork(product.artworkId, registry);
+  // The reviews that count are those of the scan the file is made from:
+  // a file from another scan than the print's (sourceScans) is not covered
+  // by the print's cleared reviews.
+  const artwork = findArtwork(productScanId(product, catalog), registry);
   const artist = artwork && findArtist(artwork.artistId, registry);
   const spec = FAMILY_SPECS[product.family];
   const issues: string[] = [];
@@ -2411,6 +2457,34 @@ export function validateArtProductCatalog(
           problems.push(`${where}: records who approved, when and why`);
         if (!SHA256.test(approval?.sha256 ?? ''))
           problems.push(`${where}: names the sha256 of the file approved`);
+      }
+      if (
+        config?.sourceScans &&
+        !(
+          FAMILY_SPECS[family as ArtProductFamily]?.fileApproval &&
+          FAMILY_SPECS[family as ArtProductFamily]?.suppliedFiles
+        )
+      )
+        problems.push(
+          `${at}: ${family} sourceScans are for supplied files the owner approves one by one`,
+        );
+      for (const [artworkId, scan] of Object.entries(
+        config?.sourceScans ?? {},
+      )) {
+        const where = `${at}: ${family} source scan for ${artworkId}`;
+        const own = findArtwork(artworkId, registry);
+        const other = findArtwork(scan?.artworkId ?? '', registry);
+        if (!source?.prints.some((print) => print.artworkId === artworkId))
+          problems.push(`${where}: not an artwork of this collection`);
+        if (!other?.original)
+          problems.push(
+            `${where}: ${scan?.artworkId} is not a fetched artwork in data/art-registry.json`,
+          );
+        else if (other.id === artworkId)
+          problems.push(`${where}: names the print's own scan`);
+        else if (own && other.artistId !== own.artistId)
+          problems.push(`${where}: ${other.id} is by another artist`);
+        if (!scan?.note?.trim()) problems.push(`${where}: records why this scan`);
       }
       for (const [artworkId, colours] of Object.entries(
         config?.feedColours ?? {},

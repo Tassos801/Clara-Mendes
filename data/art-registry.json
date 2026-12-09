@@ -2723,6 +2723,58 @@
           "note": "Owner approved in chat on 2026-12-02 (\"Approve, release\") after reviewing the board of flat previews and room photos."
         }
       }
+    },
+    {
+      "id": "mia-8747",
+      "artistId": "katsushika-hokusai",
+      "title": "Under the Wave off Kanagawa",
+      "shortTitle": "The Great Wave off Kanagawa",
+      "date": "1830–33",
+      "medium": "Woodblock print (nishiki-e), ink and color on paper",
+      "dimensions": "10 1/4 × 14 13/16 in. (26 × 37.7 cm) (image, sheet, horizontal ōban)",
+      "series": "Thirty-six Views of Mount Fuji (Fuji sanjūrokkei 富嶽三十六景)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "8747",
+        "accessionNumber": "74.1.230",
+        "objectUrl": "https://collections.artsmia.org/art/8747",
+        "apiUrl": "https://search.artsmia.org/id/8747",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/008000/700/40/8747/mia_7001682_full.jpg",
+        "artistDisplayName": "Katsushika Hokusai",
+        "artistPrefix": "",
+        "creditLine": "Bequest of Richard P. Gale",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-8747.json",
+        "fetchedAt": "2026-12-09T11:02:44.764Z",
+        "metadataSha256": "a512aa3e05b9d70a7fcf0032fe648e51d8c431d6348bca7111ea0cf1600b8fe9"
+      },
+      "original": {
+        "fileName": "mia-8747.jpg",
+        "sha256": "ceb487d3edf0f9be96e81452ce61784d9086a08ea6cb99480c144bf4a3dea730",
+        "bytes": 14706691,
+        "contentType": "image/jpeg",
+        "width": 9568,
+        "height": 6583
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-09T11:08:23.400Z",
+          "note": "Owner cleared in chat on 2026-12-09: \"Yes, approve all\", in answer to \"Do you approve the new puzzle file and box sheet, and clear the rights and master reviews of the Minneapolis scan?\". Before it he was told: the museum marks the work \"Public Domain\"; its image page allows commercial use of public-domain images; one general passage on that page sends makers of merchandise to Bridgeman. The automated screen passed."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-09T11:08:23.846Z",
+          "note": "Owner cleared in chat on 2026-12-09: \"Yes, approve all\" (the same question), after seeing the review sheet of the jigsaw puzzle page cut from this scan: the whole page with its cut and safe lines, and four details at 100% beside the file from the Met scan. Seen for the puzzle page only: no other product is made from this scan."
+        }
+      }
     }
   ]
 }

@@ -122,7 +122,10 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
    record under `data/museum-evidence/` (AIC and Cleveland: a fixed field
    list, so the checksum does not drift) and caches the original under
    `<launch folder>/museum/originals/` (re-fetchable on any PC, checked by
-   sha256). The artist must be registered first. `qualify` prints each size's
+   sha256). The Minneapolis Institute of Art has no search here: fetch
+   `mia-<object id>` (the number in `collections.artsmia.org/art/<id>`); its
+   committed record is a fixed field list too, and its works are marked
+   Public Domain (a mark, not a CC0 waiver). The artist must be registered first. `qualify` prints each size's
    bordered layout and the mug: ≥300 ppi qualifies; 150–299 needs an owner
    exception; <150 is omitted.
    - **AIC** caps images at 3000 px on the long side (`full`/`max` are
@@ -426,6 +429,26 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        `prepare <collection> --family puzzle --only <slugs>`: without
        `--only`, `prepare` adds a puzzle for every print of the collection
        and fails on their missing files.
+     - **A puzzle file from another scan of the work** (`sourceScans`). When
+       the print's scan is too small for the page and another museum holds
+       a larger scan of the same work, fetch that scan (`npm run museum --
+       fetch`) and record it in the collection:
+       `families.puzzle.sourceScans[<the print's artwork id>]`
+       `{artworkId: <the scan's id>, note}`. The product stays its print's
+       (`artworkId`: where the shop lists it, and the key of its
+       `detailApprovals` and `ppiExceptions`). What follows the scan
+       (`productScanId`): the folder its file, manifest row and log are
+       filed under (`install_puzzles.py` and `prepare` both read the
+       record), the file's source signature, the registry reviews that gate
+       the release (the scan's own rights review and master review: the
+       print's cleared reviews do not cover it), and the museum record and
+       credit in the Shopify text and on the page. The scan must be a
+       fetched work of the same artist. Only for a family printed from
+       supplied files that the owner approves one by one (`fileApproval`):
+       today the puzzle. The shop's listing picture stays the print's web
+       image. First use, 9 Dec 2026: the Great Wave puzzle, from
+       `mia-8747` (9,568 px wide, 324 ppi on the page) in place of
+       `met-39799` (3,867 px, 132 ppi).
      - **The copy** says "Printed in: The EU, to order, and sent tracked to
        addresses in the EU" (never "made in"; the country may be named,
        in `PUZZLE_1000.printedIn`, once Cloudprinter confirms it in
@@ -598,10 +621,18 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
           Rebuilding the print PDF with a pinned quality keeps the
           JPEG and the approval; any other change to a file needs a
           new approval. Open: the Great Wave's file (item 8).
-       8. The Great Wave (`CM-FW-01-PUZZLE1000`): its file gives 132.1
-          ppi, below the family's 150 floor, and there is no sample to
-          judge it. It is not releasable without the owner's recorded
-          `ppiExceptions` entry (who, when, why).
+       8. The Great Wave (`CM-FW-01-PUZZLE1000`): its first file, from
+          the Met scan, gave 132.1 ppi, below the family's 150 floor. On
+          9 Dec 2026 the file was rebuilt from the Minneapolis Institute
+          of Art's scan (`mia-8747`, `sourceScans`): 324.3 ppi, no
+          enlargement, no ppi exception needed. The same day the owner
+          cleared the rights review and the master review of `mia-8747`
+          and approved the new file (`detailApprovals` in
+          `floating-world`, keyed `met-39799`, naming its sha256) and
+          its box sheet: "Yes, approve all". Open, each on the owner's
+          word, as for the other five: upload the print PDF and the box
+          template, `mapped`, the Draft's text and photos (`stage`,
+          `media`), `release`.
        9. The delivery window (`CLOUDPRINTER_*` windows) and "Printed in
           the EU" are provisional until the first orders: re-check both
           against the first orders' real dates and Cloudprinter's written

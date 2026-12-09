@@ -4294,3 +4294,66 @@ before launch.
   was emptied; no order was placed.
 - Not seen yet, all on the first paid order: the Live key accepted, a
   card charge for an order, the print, the box, the delivery time.
+
+## 2026-12-09 — Great Wave puzzle: file rebuilt from the Minneapolis scan; `sourceScans`
+
+- Why it was a Draft: the print's scan (`met-39799`) is 3,867 px wide,
+  132.1 ppi on the 690 × 490 mm puzzle page, below the family's 150 ppi
+  floor. The owner asked for a larger scan, then: "Yes, rebuild it".
+- The scan: the Minneapolis Institute of Art's impression, object 8747
+  (accession 74.1.230, Bequest of Richard P. Gale), 9,568 × 6,583 px,
+  marked "Public Domain" on its record. Looked at and ruled out: the
+  Art Institute of Chicago (serves 3,000 px at most), the Met's other
+  impression `met-45434` (smaller), the Library of Congress copies
+  (smaller, and its site asked for a human check).
+- New museum source `mia` (`scripts/lib/museum-mia.mjs`, `MUSEUMS.mia`):
+  fetch by object id, no search. Its rights designation says Public
+  Domain Mark, not CC0: the museum's image page allows use of
+  public-domain images "even for commercial purposes", and it is a
+  mark, not a waiver. The committed record is a fixed field list
+  (`MIA_FIELDS`, the new `source.evidence` hook in `fetch`): the
+  museum's descriptive text, lists and update stamps stay out of the
+  repo. `mia-8747` is registered with both reviews pending.
+- New catalogue record `families.<family>.sourceScans` and
+  `productScanId` (runbook, "A puzzle file from another scan of the
+  work"). The puzzle keeps `artworkId` `met-39799`, so the shop lists it
+  with the print's other products; its file, source signature, review
+  gates, Shopify text and page credit follow `mia-8747`. The validator
+  takes only a fetched scan of the same artist, for a family of
+  supplied files approved one by one.
+- The file: a crop inside the hand-trimmed sheet (x 212-9021, y
+  136-6392 of the original), full height, the width cut taken from the
+  right as before; 324.3 ppi reduced to the page's 300, no enlargement,
+  nothing drawn or filled; JPEG quality 92 (pinned), print PDF 19.7 MB
+  with the FOGRA39 output intent. Installed under `mia-8747` in the
+  supplied-files folder; `prepare floating-world --family puzzle --only
+  the-great-wave-off-kanagawa` records 324.3 ppi (floor 150). The box
+  template was rebuilt from the new page (its date line now says
+  "1830–33", the Minneapolis record's date).
+- State after the rebuild: still a Draft, nothing written to Shopify.
+  `familyReleaseIssues` for it: a cleared rights review, a cleared
+  master review (both of `mia-8747`), the owner's approval of the file,
+  a verified mapping. The Draft's text in Shopify still credits the Met
+  until the next `stage --apply`.
+- **Approved the same day.** Asked "Do you approve the new puzzle file
+  and box sheet, and clear the rights and master reviews of the
+  Minneapolis scan?", after the review sheet (the whole page with its
+  cut and safe lines, four details at 100% beside the old file), the
+  box sheet, and the note on the museum's rights wording (marked
+  "Public Domain"; its image page allows commercial use; one general
+  passage sends makers of merchandise to Bridgeman), the owner
+  answered "Yes, approve all". Recorded: both reviews of `mia-8747`
+  cleared (`npm run museum -- review`, by Tassos; the master review
+  notes it was seen for the puzzle page only);
+  `floating-world` `families.puzzle.detailApprovals['met-39799']`
+  naming the file's sha256 (`87d83767…`); the box template by md5:
+  `04f419c1eb9acc4373252e2c07b6ba3f`. Judged on screen, no printed
+  sample. `familyReleaseIssues` now names only the mapping.
+- Tests: `museumSources` (the Minneapolis record, its field list, a
+  record without the right or a sound file), `artPuzzles` (the scan
+  record, the file under the scan's id, the reviews and the credit of
+  the scan, the validator's refusals; the ppi-floor test no longer
+  names the Great Wave). 981 pass; lint and typecheck clean.
+- Left, each on the owner's word: upload and map both files, `stage
+  --apply` (text), `media --apply` (photos from the new file),
+  `release`.
