@@ -37,8 +37,10 @@ Before/after map and prepared Shopify changes:
 - PDP: `printfulShippingFee` (`app/lib/printfulShipping.ts`) reads one
   piece's fee to the buyer's country from `printfulShippingFees.ts`, keyed
   by shipping group (hoodie, tee, cap, light, mug, blanket, cushion-insert)
-  and region (EU, US, CH, NO, CA, AU, JP); `ClothingShippingQuoteLine`
-  shows it ("about" for EUR, which follows Printful's USD rates). The table
+  and region (EU, US, CH, NO, CA, AU, JP); the page's Shipping section
+  states it ("about" for EUR, which follows Printful's USD rates). The line
+  that stated it by the price, `ClothingShippingQuoteLine`, was removed
+  from every product page on 9 Dec 2026 (the owner's word). The table
   is rebuilt by `npm run shipping-fees` (9 quote carts, one per probe
   country; `-- --check` compares only). A scheduled workflow rebuilds it
   monthly and proposes a changed table as a pull request (see

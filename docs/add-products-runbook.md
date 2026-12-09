@@ -465,14 +465,16 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        approve both"): `families.puzzle.prices` `{"1000": "39.99"}` in
        both collections, and each variant's `priceEUR`. A family with only
        `proposedPrices` stages nothing.
-     - **Shipping.** Cloudprinter charges per country. The page's fee line
-       and the feeds read one table, `PUZZLE_SHIPPING_FEES` in
+     - **Shipping.** Cloudprinter charges per country. The page's fee
+       sentence (in its Shipping section; the line by the price went from
+       every product page on 9 Dec 2026) and the feeds read one table,
+       `PUZZLE_SHIPPING_FEES` in
        `app/lib/puzzleShipping.ts`: EU-27 country code → what checkout
        charges for one puzzle, EUR with VAT. The owner approved it on
        2026-12-08: 7.49 (DE, AT, BE, NL, LU), 9.99 (FR, ES, IT), 15.49
        (BG), 12.49 (the other 18). Until it holds all 27 EU countries no
        puzzle is released (`familyReleaseIssues`). A country without a row
-       gets no fee line and no feed `shipping` value (Slovenia never has
+       gets no fee sentence and no feed `shipping` value (Slovenia never has
        one: Google does not list it). A full table is not proof checkout
        charges it. Once the Drafts exist, put the six puzzle variants in
        their own Shopify shipping profile with these rates, read the saved

@@ -165,7 +165,6 @@ import {
   APPAREL_SHIPPING_DETAIL_ID,
   ApparelShippingLine,
   ApparelShippingRates,
-  ClothingShippingQuoteLine,
 } from '~/components/ApparelShipping';
 import {
   curatedDisplayTitle,
@@ -766,6 +765,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   // Printful pieces (clothing, museum mugs, blankets, cushions), for EU
   // buyers Prodigi's flat rates, and Cloudprinter's puzzles per country.
   // Never a cart: Shopify counts each cart as a visit that added to cart.
+  // The page states it in its Shipping section only: the owner took the
+  // line by the price off every product page on 2026-12-09.
   const feeVariant = product.selectedOrFirstAvailableVariant;
   const clothingShipping =
     printfulShippingFee(product, feeVariant, visitorCountry, {
@@ -1380,14 +1381,7 @@ function ProductPage() {
                 </span>
               </p>
             ) : null}
-            {showApparelTable ? (
-              <ApparelShippingLine />
-            ) : clothingShipping ? (
-              <ClothingShippingQuoteLine
-                quote={clothingShipping}
-                countryPhrase={feeCountryPhrase}
-              />
-            ) : null}
+            {showApparelTable ? <ApparelShippingLine /> : null}
 
             <div
               className="product-availability-row"

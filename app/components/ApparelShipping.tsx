@@ -1,29 +1,4 @@
-import {shippingFeeText, type ShippingFee} from '~/lib/printfulShipping';
 import {APPAREL_SHIPPING_RATES} from '~/lib/storefrontBasics';
-
-/**
- * Printful pieces (clothing, museum mugs, blankets, cushions): checkout's
- * fee for one piece to the buyer's country, in the buyer's currency, from
- * the checked-in table (app/lib/printfulShipping.ts). Two of the same piece
- * share one fee; different pieces can each add one, so checkout has the
- * last word.
- */
-export function ClothingShippingQuoteLine({
-  quote,
-  countryPhrase,
-}: {
-  quote: ShippingFee;
-  countryPhrase: string;
-}) {
-  return (
-    <p className="apparel-shipping-line">
-      <span>
-        Shipping to {countryPhrase}: {shippingFeeText(quote)} for this piece.
-      </span>{' '}
-      <span>Checkout confirms the fee for your whole order.</span>
-    </p>
-  );
-}
 
 const RATES_ID = 'apparel-shipping-rates';
 

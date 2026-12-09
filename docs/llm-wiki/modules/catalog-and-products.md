@@ -1013,7 +1013,7 @@ is the state of 8 Dec.
   2026-12-08. A family with only `proposedPrices` stages nothing.
 - **Shipping gate.** `app/lib/puzzleShipping.ts` holds the per-country fee
   (EUR with VAT, what checkout charges; owner-approved 2026-12-08, all 27
-  countries). The product page's fee line and the feeds read it;
+  countries). The product page's Shipping section and the feeds read it;
   `familyReleaseIssues` blocks a puzzle until it holds all 27 EU countries
   and until `families.puzzle.shippingProfile` records a read of the
   puzzles' Shopify shipping profile (profile, zones, rates, variants)

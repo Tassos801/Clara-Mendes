@@ -227,6 +227,23 @@ test('the product page loader shows the fee without any cart mutation', async ()
   assert.deepEqual(mutations, []);
 });
 
+test('the product page states the fee in its Shipping section, not by the price', () => {
+  // The owner, 2026-12-09, of "Shipping to Cyprus: €12.49 for this piece.
+  // Checkout confirms the fee for your whole order.": "remove this from all".
+  const page = readFileSync(resolve('app/routes/products.$handle.tsx'), 'utf8');
+  const component = readFileSync(resolve('app/components/ApparelShipping.tsx'), 'utf8');
+  for (const source of [page, component]) {
+    assert.doesNotMatch(source, /ClothingShippingQuoteLine/);
+    assert.doesNotMatch(source, /Checkout confirms the fee for your whole order/);
+  }
+  // The fee is still told before checkout, once, under Shipping.
+  assert.equal(page.match(/shippingFeeText\(clothingShipping\)/g)?.length, 1);
+  assert.match(
+    page,
+    /Shipping to \{feeCountryPhrase\} is\{' '\}\s+\{shippingFeeText\(clothingShipping\)\} for this piece; more pieces\s+can change the fee\./,
+  );
+});
+
 test('no page loader or component quotes a cart any more', () => {
   for (const file of ['app/routes/products.$handle.tsx', 'app/routes/collections.$handle.tsx', 'app/components/ApparelShipping.tsx']) {
     const source = readFileSync(resolve(file), 'utf8');
