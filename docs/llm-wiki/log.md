@@ -4107,3 +4107,48 @@ before launch.
   details; the Live key and the fallback phone in Oxygen; product photos
   on the Drafts (no promise of a back colour); the owner's decision on a
   paid sample; the Great Wave (file approval, ppi exception, mapping).
+
+## 2026-12-09 — Jigsaw puzzles: gallery photos prepared; `media` takes a product's own photos (nothing uploaded, nothing on sale)
+
+- **Why.** A puzzle Draft holds one image, its flat preview. The photo
+  set built on 8 Dec could not go up as it was: two loose pieces in each
+  close-up were turned over to show a plain grey back, and the size
+  diagram gave a piece size. Cloudprinter's written answer of 8 Dec says
+  the back's colour is not specified and may vary, and its product
+  template shows no cut pattern, so neither is known.
+- **The set, per puzzle.** `01-assembled.jpg` (the finished puzzle on an
+  oak table), `02-pieces.jpg` (a finished corner with loose pieces, all
+  face up) and `03-scale.jpg` (68 × 48 cm on a 160 × 90 cm table, "1000
+  pieces", "Board 1.9 mm thick"). Each is a 2000 × 2500 sRGB JPEG. The
+  printed surface is the print file's trimmed area, placed by code on a
+  generated table plate; the cut lines are drawn by the build. They are
+  illustrations, and each alt text says so. Rebuilt on 9 Dec from the
+  saved plates (no new generation): the six full views are pixel-equal
+  to the 8 Dec ones; the close-ups and the diagrams are new.
+- **Pipeline.** `media` now adds a family product's own photos after its
+  preview and scene: the JPEGs of
+  `<launch>/<collection>/<family>/photos/<handle>/` in file-name order,
+  alt text from that folder's `alt.json` (`familyPhotosDir`,
+  `familyPhotos`, `familyGalleryPlan({photos})` in
+  `scripts/lib/art-product-pipeline.mjs`; the step checks 4:5 and at
+  least 1600 × 2000, and downloads each live image once). A folder
+  without photos changes nothing for the other families.
+- **Dry run, 9 Dec** (`media museum-masterpieces --family puzzle`): each
+  of the five Drafts would get its three photos after the preview. The
+  Wheatstacks Draft still shows the preview of the first cut (the
+  signature at the lower edge is cut off): the step would upload the
+  current preview and keep the old image behind the photos for the owner
+  to delete in the admin.
+- **Files** (sha256, first 16 characters; in the launch folder, not in
+  the repo):
+  - `irises-jigsaw-puzzle`: 01 `e84d105b807e3d94`, 02 `606b67dfca5786ea`, 03 `73873a6493339deb`
+  - `wheatstacks-snow-effect-morning-jigsaw-puzzle`: 01 `4db06afc223b5b21`, 02 `b20eef304eed4827`, 03 `00208e1f936b4366`
+  - `strawberry-thief-jigsaw-puzzle`: 01 `332fa34d56b82868`, 02 `979d9b29dec799a1`, 03 `7638af6ecccf5f29`
+  - `the-night-cafe-jigsaw-puzzle`: 01 `d24ab435d2f959b9`, 02 `39094e7df721cfa7`, 03 `7f8ebdbd6f7f368e`
+  - `roses-in-a-vase-jigsaw-puzzle`: 01 `94843b767bc2747d`, 02 `b2fd3847e69a4d48`, 03 `a606620a8cf59197`
+- Tests: `scripts/blanketPreview.node-test.mjs` (the gallery plan with
+  photos; names, order and alt text of a photos folder).
+- Open: the owner's approval of the photo set, then `media --apply`; a
+  check of one Draft's page in the browser; photos of a real puzzle once
+  there is a sample. The Great Wave's photos are built but not placed
+  (its puzzle stays blocked).

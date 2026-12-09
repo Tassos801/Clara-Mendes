@@ -585,14 +585,32 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        Puzzles", product type `Puzzles > <artist>`, material `Cardboard`,
        age group `adult`, `identifier_exists` `no`. Not in the USD feeds.
      - Not on the homepage rail until puzzles sell.
+     - **Photos.** A puzzle's gallery is its preview, then three photos
+       in its photos folder (see `media` below): `01-assembled.jpg` (the
+       finished puzzle on a table), `02-pieces.jpg` (a finished corner
+       with loose pieces) and `03-scale.jpg` (a size diagram). The printed
+       surface in each is the print file's own pixels; the table is a
+       generated plate; the cut lines are drawn by the build, because
+       Cloudprinter publishes no cut pattern. So each alt text ends with
+       "illustration", and a photo shows only what is known: no piece
+       turned over (the back's colour is "not specified and may vary",
+       Cloudprinter, 8 Dec 2026), no piece size, no box. The owner
+       approves the set before `media --apply`. Replace the photos with
+       photos of a real puzzle once there is a sample.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful
      photo template holding the print file, or a Codex photo made to
      [art-and-words-product-photos.md](art-and-words-product-photos.md),
-     words letter-perfect), then every image the product
+     words letter-perfect), then the product's own photos when the folder
+     `<launch>/<collection>/<family>/photos/<handle>/` exists (its JPEGs in
+     file-name order, `01-assembled.jpg`, `02-pieces.jpg`, ...; each is
+     4:5 and at least 1600 x 2000, and `alt.json` in the folder gives each
+     file's alt text, or the step stops), then every image the product
      already had, in order. Images are matched by pixels; it only adds and
-     reorders (the owner deletes outdated images in the admin).
+     reorders (the owner deletes outdated images in the admin). A photo
+     that changed is added as a new image; its old upload stays for the
+     owner to delete.
    - Prodigi maps these per variant: each size prints its own file (the
      metal print reuses the 8 × 12 acrylic file). In the dashboard: Choose
      product, search the SKU, set Frame colour or Finish, Select, Add image

@@ -1102,30 +1102,79 @@ export function familyScenePath(product) {
 }
 
 /**
- * The gallery a family product should show after `media`: its current
- * preview first, its scene second (when it has one), then every image
- * already on the product in its present order. Nothing is removed: an
- * outdated preview moves behind the new images for the owner to delete.
- * `live` is the product's media in gallery order, each {id, preview, scene}
- * (whether that image shows the current preview / the scene's pixels).
- * Returns the uploads needed and the final order (`'preview'`/`'scene'`
- * stand for images still to upload).
+ * Where a product's own photos live: a folder of JPEGs beside the scenes
+ * (`01-assembled.jpg`, `02-pieces.jpg`, ...), shown in file-name order,
+ * with `alt.json` giving each file's alt text.
  */
-export function familyGalleryPlan(live, {scene = false} = {}) {
+export function familyPhotosDir(product) {
+  return `${product.collection}/${product.family}/photos/${product.handle}`;
+}
+
+/** A photo's file name: two digits (its place), a dash, a short name. */
+const FAMILY_PHOTO_NAME = /^\d{2}-[a-z0-9]+(?:-[a-z0-9]+)*\.jpg$/;
+
+/**
+ * The photos of one folder in gallery order, each {name, alt}. `files` is
+ * the folder's listing and `alts` its `alt.json` (file name → alt text).
+ * A photo goes on a product page, so nothing is guessed: a JPEG with a
+ * name outside the pattern, a photo without alt text and alt text for a
+ * file that is not there each stop the step.
+ */
+export function familyPhotos(files, alts = {}) {
+  const names = files.filter((name) => /\.jpe?g$/i.test(name)).sort();
+  for (const name of names)
+    if (!FAMILY_PHOTO_NAME.test(name))
+      throw new Error(`photo ${name}: name it like 01-assembled.jpg`);
+  for (const name of Object.keys(alts))
+    if (!names.includes(name))
+      throw new Error(`alt.json names ${name}: no such photo`);
+  return names.map((name) => {
+    const alt = typeof alts[name] === 'string' ? alts[name].trim() : '';
+    if (!alt) throw new Error(`photo ${name}: no alt text in alt.json`);
+    return {alt, name};
+  });
+}
+
+/**
+ * The gallery a family product should show after `media`: its current
+ * preview first, its scene second (when it has one), its own photos next
+ * in file-name order (when it has any), then every image already on the
+ * product in its present order. Nothing is removed: an outdated preview
+ * moves behind the new images for the owner to delete.
+ * `live` is the product's media in gallery order, each {id, preview, scene,
+ * photo} (whether that image shows the current preview / the scene's
+ * pixels, and the name of the photo it shows, if any). `photos` are the
+ * photo names in order.
+ * Returns the uploads needed and the final order (`'preview'`, `'scene'`
+ * and `'photo:<name>'` stand for images still to upload).
+ */
+export function familyGalleryPlan(live, {scene = false, photos = []} = {}) {
   const preview = live.find((media) => media.preview);
   const shown = scene
     ? live.find((media) => media.scene && !media.preview)
     : null;
+  const placed = new Set([preview, shown].filter(Boolean));
+  const taken = photos.map((name) => {
+    const found = live.find(
+      (media) => media.photo === name && !placed.has(media),
+    );
+    if (found) placed.add(found);
+    return found ?? null;
+  });
   const upload = [
     ...(preview ? [] : ['preview']),
     ...(scene && !shown ? ['scene'] : []),
+    ...photos
+      .filter((_, index) => !taken[index])
+      .map((name) => `photo:${name}`),
   ];
   const kept = live
-    .filter((media) => media !== preview && media !== shown)
+    .filter((media) => !placed.has(media))
     .map((media) => media.id);
   const order = [
     preview?.id ?? 'preview',
     ...(scene ? [shown?.id ?? 'scene'] : []),
+    ...photos.map((name, index) => taken[index]?.id ?? `photo:${name}`),
     ...kept,
   ];
   return {
