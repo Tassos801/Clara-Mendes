@@ -4170,3 +4170,25 @@ before launch.
   Cloudprinter fetched the order's box file from the storefront. Record:
   fulfilment page, "Third run".
 - Still not seen: a Live order, and a printed box.
+
+## 2026-12-09 — Jigsaw puzzles: photos approved and on the five Drafts (nothing on sale)
+
+- **Approval.** The owner saw the sheet of the five galleries (preview,
+  finished puzzle, close view, size) and wrote "Yes, upload photos"
+  (9 Dec 2026). It covers the files whose sha256 the entry "gallery
+  photos prepared" lists; a changed photo needs a new approval.
+- **Upload.** `media museum-masterpieces --family puzzle --apply`, run
+  from the branch of that entry: first `--only irises` (VERIFIED, 4
+  images, read back, a second run "in place"), then the other four
+  (VERIFIED each). Each Draft now shows its preview, then
+  `01-assembled.jpg`, `02-pieces.jpg`, `03-scale.jpg`, each with the alt
+  text of its `alt.json`. A dry run after it: 0 of 5 galleries would
+  change. All five are still Draft and published nowhere.
+- **Wheatstacks.** Its Draft showed the preview of the first cut. The
+  current preview is now first; the old image (MediaImage
+  76121376883022) is fifth, for the owner to delete in the admin (`media`
+  never deletes).
+- Shopify's re-encode of the uploaded JPEGs stayed inside
+  `MAX_GALLERY_REENCODE_DIFFERENCE`: every photo was found by pixels.
+- Open: the old Wheatstacks image; the product page's gallery is seen on
+  the storefront only after a release (`verify` and the screenshots).
