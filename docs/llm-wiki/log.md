@@ -4152,3 +4152,21 @@ before launch.
   check of one Draft's page in the browser; photos of a real puzzle once
   there is a sample. The Great Wave's photos are built but not placed
   (its puzzle stays blocked).
+
+## 2026-12-09 — Jigsaw puzzles: the box route is live; sandbox order with an order's own box file passed
+
+- The change of the entry before the last (each order gets its own box
+  file) was merged and deployed to Oxygen on 9 Dec 2026.
+- **Live route, read only.** For each of the five Museum Masterpieces
+  SKUs, `/api/puzzle-box/<SKU>/<reference>.pdf` on the live storefront
+  answered 200 `application/pdf`, and the file's md5 equals the md5 the
+  order line carries for that reference (1 to 6 seconds each). An unknown
+  SKU answers 404.
+- **Sandbox order** (`scripts/cloudprinter-sandbox-order.mjs --run`,
+  Irises; the interface's mode read as Sandbox in the dashboard just
+  before): box file checked first, order accepted, states 1, 1, 32, 38,
+  501; exit 0. The dashboard lists the `product` file (19.1 MB) and the
+  `box` file (7.9 MB) as Verified with the md5 the order sent, so
+  Cloudprinter fetched the order's box file from the storefront. Record:
+  fulfilment page, "Third run".
+- Still not seen: a Live order, and a printed box.

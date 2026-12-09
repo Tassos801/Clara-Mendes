@@ -712,6 +712,20 @@ answered 201. The script's reads, 10 seconds apart: state 1
 new order can also be read in state 1, before 5. As the first run showed,
 the sandbox does not prove the files are right.
 
+**Third run, 9 Dec 2026** (after the box route was deployed; the
+dashboard's API interfaces list showed the one interface in mode Sandbox
+just before): the script itself, Irises, with the catalogue's own
+mapping. It first fetched the order's box file from the live storefront
+(`/api/puzzle-box/CM-MM-01-PUZZLE1000/sandbox-<time>.pdf`): md5 equal to
+the order line's. `orders/add` answered with the reference. Reads: state
+1 (`order_state_new`) twice, 32 (`order_state_rendered`), 38
+(`order_state_orderfile_created`), 501 (`order_state_sandbox_done`);
+exit 0. The dashboard's order page lists both files as Verified with the
+md5 the order sent: `product` 19.1 MB, `box` 7.9 MB. So Cloudprinter
+fetched the order's own box file from the storefront and its md5 check
+passed. Before the run, the same read-only check passed for all five
+SKUs: the live route's PDF has the md5 the order line carries.
+
 **Not yet seen from the API:**
 
 - The state and `state_code` of a cancelled or failed order (cancelled is
@@ -721,9 +735,9 @@ the sandbox does not prove the files are right.
 - A refused key: 401 was seen on `prices/lookup` without a key (8 Dec);
   403 is assumed to mean the same.
 - A Live order: every call above was on the Sandbox interface.
-- A Live order with a box template: the box file of an order (below) has
-  been made and checked on the operator's PC only. No sandbox or Live
-  order has fetched one from the storefront yet.
+- A Live order with a box template. A sandbox order has fetched an
+  order's box file from the storefront (third run, 9 Dec 2026); no Live
+  order has, and no printed box has been seen.
 
 **Cloudprinter's written answers (support, 8 Dec 2026).** Asked through
 the dashboard's support form the same day.
