@@ -123,6 +123,40 @@ export function homeSlot(
   return Math.floor(turns / 2) * count + index;
 }
 
+/**
+ * The ring fetches its own pictures.
+ *
+ * The markup marks every picture after the second `loading="lazy"`, which
+ * suits the flat row: the browser fetches a picture when the row scrolls
+ * it into view. In the ring a print comes into view by turning, and
+ * iPhones did not fetch its picture then: the four prints that fit the
+ * screen in the flat row had their picture, every print after them was an
+ * empty circle (the owner's iPhone, 10 Dec 2026). Changing `loading` from
+ * lazy to eager starts the fetch at once in every browser, so the ring
+ * does that itself: for a print as soon as it is drawn (`drawn`), and for
+ * all the others once the page has loaded or the visitor touches the
+ * ring, whichever comes first (`all`).
+ */
+export function ringPictureFetcher(
+  pictures: readonly ({loading: string} | null | undefined)[],
+) {
+  const waiting = pictures.map((picture) => picture ?? null);
+  let left = waiting.filter(Boolean).length;
+  const drawn = (index: number) => {
+    const picture = waiting[index];
+    if (!picture) return;
+    waiting[index] = null;
+    left -= 1;
+    if (picture.loading === 'lazy') picture.loading = 'eager';
+  };
+  const all = () => {
+    for (let index = 0; left > 0 && index < waiting.length; index++) {
+      drawn(index);
+    }
+  };
+  return {all, drawn};
+}
+
 function recall(key: string): string | null {
   try {
     return window.sessionStorage.getItem(key);
@@ -215,6 +249,10 @@ export function startLineRailRing(turn: HTMLElement): () => void {
   // they come round again: each change costs the browser a style pass.
   const unseen = items.map(() => false);
   const tickOn = items.map(() => '');
+  // The browser's lazy loading does not see a print come round.
+  const pictures = ringPictureFetcher(
+    items.map((item) => item.querySelector('img')),
+  );
 
   const wake = () => {
     if (!frame) frame = window.requestAnimationFrame(draw);
@@ -267,6 +305,7 @@ export function startLineRailRing(turn: HTMLElement): () => void {
       const opacity = facingOpacity(facing);
       if (opacity === 0 && unseen[index]) continue;
       unseen[index] = opacity === 0;
+      if (opacity > 0) pictures.drawn(index);
       const pop = frontPop(facing);
       const item = items[index];
       item.style.transform = `rotateY(${index * stepDeg}deg) translateZ(${radius}px) scale(${(1 + POP * pop).toFixed(4)})`;
@@ -315,8 +354,10 @@ export function startLineRailRing(turn: HTMLElement): () => void {
     restSoon();
   };
 
+  // A finger on the ring: it may turn any print to the front.
   const onTouchStart = () => {
     touching = true;
+    pictures.all();
   };
 
   const onTouchEnd = (event: TouchEvent) => {
@@ -331,6 +372,7 @@ export function startLineRailRing(turn: HTMLElement): () => void {
     );
     const index = item ? items.indexOf(item) : -1;
     if (index < 0) return;
+    pictures.all();
     const slot = Math.round(turn.scrollLeft / stepPx);
     const target = nearestSlot(slot, index, count);
     if (target !== slot) {
@@ -345,6 +387,7 @@ export function startLineRailRing(turn: HTMLElement): () => void {
     window.cancelAnimationFrame(frame);
     window.clearTimeout(restTimer);
     watcher?.disconnect();
+    window.removeEventListener('load', pictures.all);
     turn.removeEventListener('scroll', onScroll);
     turn.removeEventListener('scrollend', rest);
     turn.removeEventListener('touchstart', onTouchStart);
@@ -402,6 +445,11 @@ export function startLineRailRing(turn: HTMLElement): () => void {
   turn.addEventListener('touchend', onTouchEnd, {passive: true});
   turn.addEventListener('touchcancel', onTouchEnd, {passive: true});
   turn.addEventListener('focusin', onFocusIn);
+
+  // The pictures of the prints at the back wait for the page to finish
+  // loading, so they do not compete with the hero.
+  if (document.readyState === 'complete') pictures.all();
+  else window.addEventListener('load', pictures.all, {once: true});
 
   // The entrance, once a visit: the ring waits a quarter turn away and
   // sweeps into place when most of it is in view. A ring that starts out
