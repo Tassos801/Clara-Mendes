@@ -1055,3 +1055,26 @@ provisional windows): `docs/add-products-runbook.md`.
 Tests: `scripts/artPuzzles.node-test.mjs`,
 `scripts/cloudprinterPuzzle.node-test.mjs`; the gallery plan and the
 photo rules in `scripts/blanketPreview.node-test.mjs`.
+
+## 2026-12-10 - Plant pots: museum art on the Pastel Forms pot (not staged)
+
+- **The product.** Family `plant-pot` in `FAMILY_SPECS`: Prodigi's
+  `PLANT-POT` (`PLANT_POT` in `app/lib/artProductCatalog.ts`), glossy white
+  ceramic, 9 cm across the top, 10.2 cm tall, the pot the four Pastel Forms
+  pots use. Route `channel`, product type `Plant Pots`, tags `Plant Pots`
+  and `Home Decor`, one variant `9 × 10.2 cm` (SKU suffix `POT`), handle
+  `<print>-plant-pot`. Museum Masterpieces offers it at EUR 29.99.
+- **The file.** One 2291 × 1287 px JPEG at 300 dpi, Prodigi's template with
+  33 px bleed a side. The trim wraps the pot once, the middle at the front
+  and the join at the back. A cut of the work (`cover`) or a pattern repeat
+  set side by side (`tile`), built outside the repo by
+  `museum/pots/build_pots.py`; the geometry is in
+  `pots-2026-12/builder/POT-SPEC.md`.
+- **Gate.** `fileApproval` and `ownReproduction`, as the puzzle: a pot is
+  released only when `families.plant-pot.detailApprovals` names its file's
+  sha256.
+- **Page and feeds.** The page uses the Pastel pots' UK post and import
+  wording (`isPlantPot` also holds for family `plant-pot`) but not their
+  "Pot / Included" block. Feed line `pot`, main feed, rows only while a pot
+  is on sale, titled "Ceramic Plant Pot, <work> by <artist> — 9 × 10.2 cm".
+- Test: `scripts/artPlantPots.node-test.mjs`.

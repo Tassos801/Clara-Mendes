@@ -814,6 +814,13 @@
               "sha256": "0b7ded640a76fd5fe7e1425ebfcfd19fe239080c5af7fdf78a4bf80089b69b5c"
             }
           }
+        },
+        "plant-pot": {
+          "prices": {
+            "pot": "29.99"
+          },
+          "providerSku": "PLANT-POT",
+          "providerSettings": "One 2291 × 1287 px JPEG at 300 dpi per work, the whole 194 × 109 mm artboard of Prodigi's template (33 px bleed a side; the 188 × 103 mm trim wraps the pot once, the middle of the file at the front); made by museum/pots/build_pots.py. Prodigi Shopify channel: SKU PLANT-POT, scale 100%, position 0/0, rotation 0, Standard shipping, fulfilled automatically, as the four Pastel Forms pots (2026-10-02). Sent from the UK by untracked Royal Mail post; Shopify shipping profile \"Pastel Forms plant pots\" (147873595726)."
         }
       }
     },

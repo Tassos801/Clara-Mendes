@@ -679,6 +679,7 @@ export async function renderSuppliedPreview(plan, leadFile) {
           : PRINTFUL_MUG_MM.front,
     });
   if (plan.family === 'socks') return sockPreview(size, leadFile);
+  if (plan.family === 'plant-pot') return potPreview(size, leadFile);
   // A wide work's blanket file holds it a quarter-turn anticlockwise (PIL
   // rotate(90) in the supplied files' export) so it fills the 50 × 60 in
   // print. A blanket has no top: show it turned back, landscape, with the
@@ -1085,6 +1086,98 @@ async function mugPreview(size, printFile, mug = MUG_MM) {
     shadow(size.width, size.height, {...body, height, width}, {alpha: 0.24}),
     {input: handleLayer, left: 0, top: 0},
     {input: cylinder, left: body.left, top: body.top},
+  ]);
+}
+
+/**
+ * Prodigi's PLANT-POT seen from the front: 90 mm across the rim, about
+ * 60 mm at the base, 102 mm tall. The file's trim (its 33 px bleed cut off)
+ * wraps the body once, the middle of the file facing the viewer and the
+ * join at the back; each row samples the file at the angle its column
+ * reaches on that row's circle, so the band widens towards the rim as on the
+ * pot (pots-2026-12/builder/POT-SPEC.md). Shading and the rim are drawn;
+ * nothing is added to the art.
+ */
+const POT_MM = {base: 60, bleedPx: 33, height: 102, rim: 90};
+
+async function potPreview(size, printFile, pot = POT_MM) {
+  const perMm = 1000 / pot.rim;
+  const body = {
+    height: Math.round(pot.height * perMm),
+    width: Math.round(pot.rim * perMm),
+  };
+  const rimHeight = Math.round(body.width * 0.16);
+  body.left = Math.round((size.width - body.width) / 2);
+  body.top = Math.round((size.height - body.height + rimHeight / 2) / 2);
+  const meta = await sharp(printFile).metadata();
+  const trim = {
+    height: meta.height - 2 * pot.bleedPx,
+    left: pot.bleedPx,
+    top: pot.bleedPx,
+    width: meta.width - 2 * pot.bleedPx,
+  };
+  // The trim at the rim's circumference, so no row is upsampled.
+  const wrapWidth = Math.round(Math.PI * pot.rim * perMm);
+  const wrapHeight = body.height;
+  const wrap = await sharp(printFile)
+    .extract(trim)
+    .resize(wrapWidth, wrapHeight, {fit: 'fill', kernel: 'lanczos3'})
+    .removeAlpha()
+    .raw()
+    .toBuffer();
+  const {height, width} = body;
+  const out = Buffer.alloc(width * height * 4, 0);
+  for (let y = 0; y < height; y += 1) {
+    const v = y / (height - 1);
+    const radius = ((pot.rim - (pot.rim - pot.base) * v) / 2) * perMm;
+    const from = Math.ceil(width / 2 - radius);
+    const to = Math.floor(width / 2 + radius);
+    for (let x = from; x <= to; x += 1) {
+      const u = (x + 0.5 - width / 2) / radius;
+      if (u <= -1 || u >= 1) continue;
+      const angle = Math.asin(u);
+      const column = (0.5 + angle / (2 * Math.PI)) * (wrapWidth - 1);
+      const left = Math.floor(column);
+      const right = Math.min(left + 1, wrapWidth - 1);
+      const t = column - left;
+      const a = (y * wrapWidth + left) * 3;
+      const b = (y * wrapWidth + right) * 3;
+      // Glossy ceramic: darker towards the sides, one soft highlight.
+      const shade = 0.66 + 0.34 * Math.cos(angle);
+      const gloss = Math.max(0, 1 - Math.abs(angle + 0.62) / 0.08) * 0.14;
+      const o = (y * width + x) * 4;
+      for (let c = 0; c < 3; c += 1) {
+        const value = wrap[a + c] * (1 - t) + wrap[b + c] * t;
+        out[o + c] = Math.min(255, Math.round(value * shade + 255 * gloss));
+      }
+      out[o + 3] = 255;
+    }
+  }
+  const potBody = await sharp(out, {raw: {channels: 4, height, width}})
+    .png()
+    .toBuffer();
+  const rimWidth = width + 12;
+  const rim = svg(
+    rimWidth,
+    rimHeight,
+    `<ellipse cx="${rimWidth / 2}" cy="${rimHeight / 2}" rx="${rimWidth / 2 - 2}" ry="${rimHeight / 2 - 2}" fill="#f6f5f2" stroke="rgb(190,184,176)" stroke-width="3"/>` +
+      `<ellipse cx="${rimWidth / 2}" cy="${rimHeight / 2 + 4}" rx="${rimWidth / 2 - 22}" ry="${rimHeight / 2 - 16}" fill="#e4e2dd"/>`,
+  );
+  const baseWidth = Math.round(pot.base * perMm);
+  const floorShadow = svg(
+    size.width,
+    size.height,
+    `<defs><filter id="s" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="22"/></filter></defs>` +
+      `<ellipse cx="${size.width / 2 + 14}" cy="${body.top + height + 6}" rx="${baseWidth * 0.62}" ry="34" fill="rgb(60,48,36)" fill-opacity="0.3" filter="url(#s)"/>`,
+  );
+  return onLinen(size, [
+    {input: floorShadow, left: 0, top: 0},
+    {input: potBody, left: body.left, top: body.top},
+    {
+      input: rim,
+      left: body.left - 6,
+      top: body.top - Math.round(rimHeight / 2),
+    },
   ]);
 }
 

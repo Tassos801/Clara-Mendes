@@ -2192,7 +2192,7 @@ export function createFamilySteps({
       })),
     );
     console.log(
-      'Before --apply: the products must be in the right Shopify shipping profile (cards and postcards: Letter post, EU only; canvas: the canvas profile; framed: a framed profile; cases: the phone-case profile; Prodigi mugs: a mug profile, not set up yet; hanger, acrylic and metal prints, Printful mugs, cushions and blankets: "Free EU shipping – artist products", which the owner sets up) — new products land in General. See docs/add-products-runbook.md.',
+      'Before --apply: the products must be in the right Shopify shipping profile (cards and postcards: Letter post, EU only; canvas: the canvas profile; framed: a framed profile; cases: the phone-case profile; Prodigi mugs: a mug profile, not set up yet; hanger, acrylic and metal prints, Printful mugs, cushions and blankets: "Free EU shipping – artist products", which the owner sets up; plant pots: "Pastel Forms plant pots", profile 147873595726) — new products land in General. See docs/add-products-runbook.md.',
     );
     if (!apply) {
       console.log('Dry run — nothing written. Re-run with --apply to release.');

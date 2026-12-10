@@ -82,6 +82,7 @@ export const ART_PRODUCT_FAMILIES = [
   'blanket',
   'socks',
   'puzzle',
+  'plant-pot',
 ] as const;
 export type ArtProductFamily = (typeof ART_PRODUCT_FAMILIES)[number];
 
@@ -99,7 +100,8 @@ export type ArtFamilyLabel =
   | 'Cushions'
   | 'Blankets'
   | 'Socks'
-  | 'Puzzles';
+  | 'Puzzles'
+  | 'Plant pots';
 
 export type ShippingReach = 'eu' | 'selected' | 'worldwide';
 
@@ -496,6 +498,45 @@ const PUZZLE_PIECES = PUZZLE_1000.pieces.toLocaleString('en-GB');
  */
 const PUZZLE_REPRODUCTION =
   'Printed from a public-domain museum image, fitted to the puzzle’s shape: where the work’s proportions differ, a little of its edges is left out. Nothing is redrawn or filled in.';
+
+/**
+ * Prodigi's PLANT-POT, the pot Pastel Forms is printed on (live since
+ * 2026-10-02): glossy white ceramic, tapered, a rolled rim, white inside, a
+ * drainage hole, 90 mm across the top and 102 mm tall. Sent from the UK by
+ * untracked Royal Mail post. Prodigi's template (194 × 109 mm at 300 dpi,
+ * assets/plant-pots/reference/) asks for 2291 × 1287 px covering the whole
+ * artboard: 33 px of bleed on each edge, a 188 × 103 mm trim that wraps all
+ * the way round the body below the rim, the two short edges meeting in one
+ * join. The front is the middle of the file (pots-2026-12/builder/POT-SPEC.md).
+ */
+export const PLANT_POT = {
+  supplierSku: 'PLANT-POT',
+  diameterMm: 90,
+  heightMm: 102,
+  /** The one size, as the variant's option value. */
+  size: '9 × 10.2 cm',
+  file: {bleedPx: 33, dpi: 300, height: 1287, width: 2291},
+} as const;
+
+/** The one variant of a museum plant pot. */
+const PLANT_POT_DEFS: ArtVariantDef[] = [
+  {
+    file: 'plant-pot',
+    key: 'pot',
+    priceKey: 'pot',
+    providerSku: PLANT_POT.supplierSku,
+    skuSuffix: 'POT',
+    values: [PLANT_POT.size],
+  },
+];
+
+/**
+ * How a pot's file is made: a wide band cut from the work (or, for a
+ * repeating pattern, its repeat set side by side) and wrapped round the pot.
+ * Said of every pot, whatever its file's log calls its fit.
+ */
+const PLANT_POT_REPRODUCTION =
+  'Printed from a public-domain museum image and wrapped all the way round the pot: the print shows a part of the work cut to the pot’s wide band (a repeating pattern may be set side by side), and nothing is redrawn or filled in.';
 
 const both = (defs: ArtVariantDef[]) => ({landscape: defs, portrait: defs});
 const turns = (width: number, height: number, dpi: number) => ({
@@ -1050,6 +1091,59 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
     ],
     seoSuffix: `A ${PUZZLE_PIECES}-piece jigsaw puzzle, ${PUZZLE_SIZE}, from a public-domain museum image.`,
     shippingReach: 'eu',
+  },
+  // Museum works on Prodigi's plant pot (2026-12, pots-2026-12/PLAN.md): the
+  // pot of Pastel Forms, mapped in the Prodigi Shopify channel like the
+  // retired Prodigi families, and in Pastel Forms' shipping profile (EU
+  // EUR 6.99, most other countries EUR 11.99, not the US).
+  'plant-pot': {
+    artistFamily: 'Plant pots',
+    productType: 'Plant Pots',
+    titleSuffix: 'Plant Pot',
+    route: 'channel',
+    providerSku: PLANT_POT.supplierSku,
+    shape: null,
+    optionName: 'Size',
+    single: null,
+    variantDefs: both(PLANT_POT_DEFS),
+    // One wide file for every work: the wrap has no portrait form.
+    suppliedFiles: {
+      'plant-pot': fixed(
+        PLANT_POT.file.width,
+        PLANT_POT.file.height,
+        PLANT_POT.file.dpi,
+      ),
+    },
+    file: {
+      height: PLANT_POT.file.height,
+      width: PLANT_POT.file.width,
+      dpi: PLANT_POT.file.dpi,
+      followsOrientation: false,
+    },
+    // 1500 museum pixels across the 194 mm file (pots-2026-12/PLAN.md).
+    minPpi: 195,
+    tags: ['Plant Pots', 'Home Decor'],
+    noun: 'ceramic plant pot',
+    reproduction: PLANT_POT_REPRODUCTION,
+    ownReproduction: true,
+    // Each work's band is its own cut, chosen per work: release needs the
+    // owner's approval of that very file (detailApprovals, by sha256).
+    fileApproval: true,
+    bullets: [
+      'Glossy white ceramic plant pot, 9 cm across the top and 10.2 cm tall, with a drainage hole',
+      'The work printed all the way round, below the rim',
+      'Sent from the UK by untracked post; plant and saucer not included',
+    ],
+    details: [
+      {
+        label: 'Pot',
+        text: `Glossy white ceramic, 9 cm across the top and 10.2 cm tall, slightly tapered, with a rolled rim, a white inside and a drainage hole. The work is printed all the way round the outside, below the rim; where its two ends meet, turn the join to the back. One pot: plant and saucer not included. ${COLOURS}`,
+      },
+    ],
+    seoSuffix:
+      'Printed round a glossy 9 cm ceramic plant pot, from a public-domain museum image.',
+    // EU, and most countries outside it (not the US): Pastel Forms' profile.
+    shippingReach: 'selected',
   },
 };
 

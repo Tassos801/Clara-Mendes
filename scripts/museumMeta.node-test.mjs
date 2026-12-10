@@ -33,6 +33,7 @@ const LEADS = {
   blanket: /^Throw blanket, 50 × 60 in: /,
   socks: /^Crew socks, M, L or XL: /,
   puzzle: /^Jigsaw puzzle, 1000 pieces: /,
+  'plant-pot': /^Ceramic plant pot, 9 × 10\.2 cm: /,
   print: /^Art print, 8 × 10, 16 × 20 or 20 × 24 in: /,
 };
 
