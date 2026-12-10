@@ -64,6 +64,11 @@ import {
   type ListingPaginationVariables,
 } from '~/lib/museumListingOrder';
 import {rotateByLine} from '~/lib/listingLines';
+import {
+  productCountLine,
+  singleTypeFilter,
+  singleTypeListingCopy,
+} from '~/lib/singleTypeListing';
 import {pageByIndex} from '~/lib/listingPage';
 import {BRAND} from '~/content/brand';
 import {releasedCuratedProductTypes} from '~/lib/curatedProducts';
@@ -147,24 +152,37 @@ export type CollectionViewData = {
   shareImage?: string | null;
   /** Size of the whole listing when it is known (the in-memory Featured order). */
   totalCount?: number;
+  /** The one product type the shop listing is filtered to (singleTypeListing.ts). */
+  singleType?: string | null;
 };
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   const heading = data?.heading;
   const isCapsule = Boolean(data?.activeCapsule) && heading;
 
+  const singleType = data?.singleType ?? null;
+
   const seo = buildSeoMeta({
     description:
       data?.description ?? BRAND.shopAll.description,
     image: `${STOREFRONT_ORIGIN}${data?.shareImage || '/images/product-art/quiet-form/quiet-form-01.webp'}`,
-    title: isCapsule ? `${heading} Capsule` : BRAND.shopAll.heading,
+    title: isCapsule
+      ? `${heading} Capsule`
+      : singleType
+        ? singleTypeListingCopy(singleType).title
+        : BRAND.shopAll.heading,
     // Other facets canonicalize to the unfiltered page. Launch capsules use
     // their landing pages; print-catalog collections keep their shop filter
     // URL because they have no separate landing page.
     url: data?.seoUrl ?? `${STOREFRONT_ORIGIN}/collections/all`,
   });
   // The shop hero paints the shared interior; preload the file it uses.
-  return data ? [...seo, ...heroBackdropMeta(matches)] : seo;
+  // A one-type listing has no hero on a phone, so its phone file is not
+  // preloaded (the media queries keep the other two off phones).
+  const preloads = heroBackdropMeta(matches).filter(
+    (link) => !singleType || link.media !== HERO_BACKDROP_MEDIA.mobile,
+  );
+  return data ? [...seo, ...preloads] : seo;
 };
 
 export async function loader({context, request}: Route.LoaderArgs) {
@@ -175,6 +193,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const sort = getCollectionSortValue(searchParams);
   const facetSelection = parseFacetSelection(searchParams);
   const capsule = getShopCapsuleBySlug(searchParams.get('capsule'));
+  const singleType = singleTypeFilter(facetSelection, {
+    capsule: capsule?.slug ?? null,
+  });
   // Clothing only adds tabs: a failed read leaves the shop listing up.
   const clothingLoad = loadClothingProducts(context.storefront).catch(
     () => [],
@@ -253,7 +274,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
       ? shopCapsuleDescription(capsule)
       : isBookNooks
         ? `Miniature worlds for your bookshelf. Explore DIY book nook kits curated by Clara Mendes, with delivery included ${bookNookDeliveryPhrase()}.`
-        : releasedCuratedProductTypes().length > 0
+        : singleType
+          ? singleTypeListingCopy(singleType).description
+          : releasedCuratedProductTypes().length > 0
           ? BRAND.shopAll.description
           : BRAND.shopAll.printsOnlyDescription,
     facets: {
@@ -264,7 +287,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
       ? capsule.title
       : isBookNooks
         ? 'Book Nooks'
-        : BRAND.shopAll.heading,
+        : singleType
+          ? singleTypeListingCopy(singleType).heading
+          : BRAND.shopAll.heading,
     shareImage: capsule?.image ?? null,
     products: await filterProductConnection(
       context.storefront,
@@ -275,6 +300,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
       capsule ? shopCapsulePath(capsule.slug) : '/collections/all',
     ),
     totalCount: 'totalCount' in data ? data.totalCount : undefined,
+    singleType,
   } satisfies CollectionViewData;
 }
 
@@ -487,8 +513,20 @@ export function CollectionView({data}: {data: CollectionViewData}) {
     );
   };
 
+  // One product type and nothing else: on a phone the photo hero gives way
+  // to the type's name and count, so the products start on the first screen.
+  const singleType = data.singleType ?? null;
+  const singleTypeCount =
+    singleType && typeof data.totalCount === 'number'
+      ? productCountLine(data.totalCount)
+      : null;
+
   return (
-    <div className="collection-page cv-root">
+    <div
+      className={`collection-page cv-root${
+        singleType ? ' cv-root--single-type' : ''
+      }${singleTypeCount ? ' cv-root--counted' : ''}`}
+    >
       <Analytics.CollectionView
         data={{
           collection: {
@@ -557,6 +595,9 @@ export function CollectionView({data}: {data: CollectionViewData}) {
           </h1>
           {data.hero?.subtitle ? (
             <p className="cv-hero-subtitle">{data.hero.subtitle}</p>
+          ) : null}
+          {singleTypeCount ? (
+            <p className="cv-type-count">{singleTypeCount}</p>
           ) : null}
         </div>
         <div className="cv-hero-rule" aria-hidden />
@@ -884,9 +925,12 @@ function AutoLoadGrid({
           className="cv-card-wrap"
           style={{animationDelay: `${Math.min(index % 24, 11) * 70}ms`}}
         >
+          {/* The first two cards are a phone's first row: their pictures
+              come first. Cards 3-4 finish a desktop's first row. */}
           <ClaraProductCard
             product={product}
             loading={index < 4 ? 'eager' : 'lazy'}
+            priority={index < 2}
             showStory
           />
         </div>
@@ -2047,6 +2091,108 @@ const collectionCss = `
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
     background: rgba(251,250,246,0.97);
+  }
+}
+/* ── One product type (singleTypeListing.ts) ──
+   Wider screens keep the photo hero; only the heading names the type. On a
+   phone the hero becomes a plain heading with the count, its picture is
+   never fetched, and the collection, filter and sort controls share one
+   row, so the first products show on the first screen. */
+.cv-type-count {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .cv-root--single-type .cv-hero {
+    background: none;
+    color: var(--cv-ink);
+    min-height: 0;
+    padding: calc(var(--header-height) + 12px) 16px 2px;
+  }
+
+  .cv-root--single-type .cv-hero::before,
+  .cv-root--single-type .cv-hero-noise,
+  .cv-root--single-type .cv-hero-vignette,
+  .cv-root--single-type .cv-hero-rule,
+  .cv-root--single-type .cv-eyebrow {
+    display: none;
+  }
+
+  .cv-root--single-type .cv-title {
+    animation: none;
+    color: var(--cv-ink);
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    opacity: 1;
+  }
+
+  .cv-root--single-type .cv-type-count {
+    color: var(--cv-muted);
+    display: block;
+    font-family: var(--sans);
+    font-size: var(--text-xs);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    margin: 4px 0 0;
+    text-transform: uppercase;
+  }
+
+  .cv-root--single-type.cv-root--counted .cv-count {
+    display: none;
+  }
+
+  /* Chips on the first row; collection, Filters and sort on the second. */
+  .cv-root--single-type .cv-toolbar {
+    column-gap: 8px;
+    grid-template-columns: minmax(0, 1fr) auto fit-content(100px);
+    padding: 8px 16px 10px;
+    row-gap: 8px;
+  }
+
+  .cv-root--single-type .cv-browse-group--category {
+    grid-column: 1 / -1;
+    margin: 0 -16px;
+  }
+
+  .cv-root--single-type .cv-browse-group--collection {
+    padding: 0;
+  }
+
+  .cv-root--single-type .cv-toolbar-actions {
+    display: contents;
+  }
+
+  .cv-root--single-type .cv-filter-toggle {
+    letter-spacing: 0.06em;
+    padding: 0 8px;
+  }
+
+  .cv-root--single-type .cv-sort {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cv-root--single-type .cv-sort-label {
+    clip: rect(0, 0, 0, 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+  }
+
+  /* The sort select's own arrow on both, so the words get the room. */
+  .cv-root--single-type .cv-collection-select,
+  .cv-root--single-type .cv-sort-select {
+    -webkit-appearance: none;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2326231f' stroke-width='1.2'/%3E%3C/svg%3E");
+    background-position: right 8px center;
+    background-repeat: no-repeat;
+    padding: 0 22px 0 8px;
+    text-overflow: ellipsis;
+  }
+
+  .cv-root--single-type .cv-grid {
+    padding-top: 10px;
   }
 }
 `;
