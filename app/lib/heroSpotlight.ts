@@ -8,13 +8,23 @@
  */
 
 /**
- * Blur of the hero photo outside the sharp spotlight. Owner, 10 Dec 2026:
- * softer, so the room still reads as a room (it was 30 px).
+ * Blur of the hero photo outside the sharp spotlight, on the homepage and
+ * on Our Story (app/routes/our-story.tsx). Owner, 10 Dec 2026: softer, so
+ * the room still reads as a room (it was 30 px here, 40 px on Our Story).
  */
 export const HERO_BLUR_PX = 12;
 
 /** Spotlight radius where a mouse moves it (it was 350 px). */
 export const DESKTOP_SPOTLIGHT_RADIUS_PX = 480;
+
+/**
+ * Our Story's spotlight radius (it was 320 px). Smaller than the homepage
+ * circle because Our Story's white intro text sits in the blurred, darkened
+ * part on the left: a wider clear circle lightens the wall behind it. With
+ * this circle and brightness 0.65 the text keeps the contrast it had with
+ * the old 40 px blur. The circle stays in the middle on touch screens.
+ */
+export const OUR_STORY_SPOTLIGHT_RADIUS_PX = 400;
 
 /** Spotlight radius on touch screens (it was 170 px). */
 export const TOUCH_SPOTLIGHT_RADIUS_PX = 220;

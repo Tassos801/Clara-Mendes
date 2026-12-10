@@ -4562,7 +4562,7 @@ before launch.
   are cached for a year.
 - Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
 
-## [2026-12-10] update | Homepage hero: a softer blur
+## [2026-12-10] update | Homepage and Our Story heroes: a softer blur
 
 - The owner asked for a softer blur on the homepage hero. Outside the sharp
   spotlight the room photo was blurred at 30 px, so the armchair and the
@@ -4572,6 +4572,12 @@ before launch.
   a mouse moves it (was 350), 220 px on touch screens (was 170).
 - The values live in `app/lib/heroSpotlight.ts` (`HERO_BLUR_PX`,
   `DESKTOP_SPOTLIGHT_RADIUS_PX`, `TOUCH_SPOTLIGHT_RADIUS_PX`); the styles in
-  `app/routes/_index.tsx` read them. The Our Story hero has the same effect
-  at 40 px and is unchanged.
+  `app/routes/_index.tsx` read them.
+- Our Story (`app/routes/our-story.tsx`) has the same effect: blur 40 px →
+  12 px (`HERO_BLUR_PX`), circle 320 px → 400 px
+  (`OUR_STORY_SPOTLIGHT_RADIUS_PX`), zoom 1.1 → 1.04, blurred layer
+  brightness 0.7 → 0.65 (sepia 0.4 kept). Its white intro text sits in the
+  blurred part on the left: the homepage values (480 px, brightness 0.8)
+  lowered its contrast from 3.06:1 to 2.59:1; these keep 3.12:1. The
+  circle follows the mouse; on touch screens it stays in the middle.
 - Test: `scripts/heroSpotlight.node-test.mjs`.

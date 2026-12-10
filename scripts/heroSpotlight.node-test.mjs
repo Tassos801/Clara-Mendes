@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {
   DESKTOP_SPOTLIGHT_RADIUS_PX,
   HERO_BLUR_PX,
+  OUR_STORY_SPOTLIGHT_RADIUS_PX,
   TOUCH_SPOTLIGHT_RADIUS_PX,
   spotlightDriftPoint,
   touchPointInHero,
@@ -13,6 +14,7 @@ import {
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const homepageSource = readFileSync(path.join(ROOT, 'app/routes/_index.tsx'), 'utf8');
+const ourStorySource = readFileSync(path.join(ROOT, 'app/routes/our-story.tsx'), 'utf8');
 
 test('the drift stays over the middle of the room and keeps moving', () => {
   const points = [];
@@ -52,6 +54,16 @@ test('the hero blur stays soft (owner, 10 Dec 2026)', () => {
   assert.ok(homepageSource.includes('circle ${DESKTOP_SPOTLIGHT_RADIUS_PX}px'));
   assert.ok(homepageSource.includes('circle ${TOUCH_SPOTLIGHT_RADIUS_PX}px'));
   assert.ok(!/blur\(30px\)/.test(homepageSource));
+});
+
+test('the Our Story hero uses the same soft blur', () => {
+  assert.ok(ourStorySource.includes('filter: blur(${HERO_BLUR_PX}px) brightness(0.65)'));
+  assert.ok(ourStorySource.includes('circle ${OUR_STORY_SPOTLIGHT_RADIUS_PX}px'));
+  assert.ok(!/blur\(40px\)/.test(ourStorySource));
+  // Wider than the old 320 px, but kept off the white intro text on the
+  // left, which needs the darker blurred wall behind it.
+  assert.ok(OUR_STORY_SPOTLIGHT_RADIUS_PX > 320);
+  assert.ok(OUR_STORY_SPOTLIGHT_RADIUS_PX < DESKTOP_SPOTLIGHT_RADIUS_PX);
 });
 
 test('touch screens get the moving spotlight; reduced motion stays still', () => {
