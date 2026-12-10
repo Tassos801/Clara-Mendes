@@ -4549,3 +4549,17 @@ before launch.
   `socks.jpg` and `socks-christmas.jpg` are removed. New names, as
   `public/` files are cached for a year.
 - Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
+
+## [2026-12-10] update | Homepage hero: a softer blur
+
+- The owner asked for a softer blur on the homepage hero. Outside the sharp
+  spotlight the room photo was blurred at 30 px, so the armchair and the
+  tree read as smears.
+- Now 12 px, with less darkening (brightness 0.9, sepia 0.25) and a smaller
+  zoom of the blurred layer (1.04). The sharp circle is wider: 480 px where
+  a mouse moves it (was 350), 220 px on touch screens (was 170).
+- The values live in `app/lib/heroSpotlight.ts` (`HERO_BLUR_PX`,
+  `DESKTOP_SPOTLIGHT_RADIUS_PX`, `TOUCH_SPOTLIGHT_RADIUS_PX`); the styles in
+  `app/routes/_index.tsx` read them. The Our Story hero has the same effect
+  at 40 px and is unchanged.
+- Test: `scripts/heroSpotlight.node-test.mjs`.

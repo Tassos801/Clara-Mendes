@@ -7,8 +7,17 @@
  * Positions are percentages of the hero box, as the CSS mask reads them.
  */
 
-/** Spotlight radius on touch screens (desktops use 350 px). */
-export const TOUCH_SPOTLIGHT_RADIUS_PX = 170;
+/**
+ * Blur of the hero photo outside the sharp spotlight. Owner, 10 Dec 2026:
+ * softer, so the room still reads as a room (it was 30 px).
+ */
+export const HERO_BLUR_PX = 12;
+
+/** Spotlight radius where a mouse moves it (it was 350 px). */
+export const DESKTOP_SPOTLIGHT_RADIUS_PX = 480;
+
+/** Spotlight radius on touch screens (it was 170 px). */
+export const TOUCH_SPOTLIGHT_RADIUS_PX = 220;
 
 /** How long a lifted finger keeps the spotlight in place. */
 export const TOUCH_RESUME_DELAY_MS = 2000;

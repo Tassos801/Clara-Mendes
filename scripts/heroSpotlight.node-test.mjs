@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {
+  DESKTOP_SPOTLIGHT_RADIUS_PX,
+  HERO_BLUR_PX,
   TOUCH_SPOTLIGHT_RADIUS_PX,
   spotlightDriftPoint,
   touchPointInHero,
@@ -39,8 +41,24 @@ test('a touch maps to hero percentages, clamped to the hero', () => {
   assert.deepEqual(touchPointInHero(900, 2000, hero), {x: 100, y: 100});
 });
 
+test('the hero blur stays soft (owner, 10 Dec 2026)', () => {
+  // The room must still read as a room outside the spotlight: the 30 px
+  // blur turned the armchair and the tree into smears.
+  assert.ok(HERO_BLUR_PX <= 14, `blur ${HERO_BLUR_PX}px`);
+  assert.ok(DESKTOP_SPOTLIGHT_RADIUS_PX > 350, 'wider than the old 350 px circle');
+  assert.ok(TOUCH_SPOTLIGHT_RADIUS_PX > 170, 'wider than the old 170 px circle');
+  // The page takes the values from heroSpotlight.ts, not its own numbers.
+  assert.ok(homepageSource.includes('filter: blur(${HERO_BLUR_PX}px)'));
+  assert.ok(homepageSource.includes('circle ${DESKTOP_SPOTLIGHT_RADIUS_PX}px'));
+  assert.ok(homepageSource.includes('circle ${TOUCH_SPOTLIGHT_RADIUS_PX}px'));
+  assert.ok(!/blur\(30px\)/.test(homepageSource));
+});
+
 test('touch screens get the moving spotlight; reduced motion stays still', () => {
-  assert.ok(TOUCH_SPOTLIGHT_RADIUS_PX < 350, 'smaller than the desktop circle');
+  assert.ok(
+    TOUCH_SPOTLIGHT_RADIUS_PX < DESKTOP_SPOTLIGHT_RADIUS_PX,
+    'smaller than the desktop circle',
+  );
   assert.match(homepageSource, /spotlightDriftPoint\(now - start\)/);
   assert.match(homepageSource, /addEventListener\('touchmove', onTouch, \{passive: true\}\)/);
   assert.match(homepageSource, /\.home-root\[data-touch-spot\] \.hm-layer-sharp/);
