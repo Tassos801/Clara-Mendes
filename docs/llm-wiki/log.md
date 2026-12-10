@@ -4523,3 +4523,19 @@ before launch.
   image named like a scene); feeds, JSON-LD, share image, sticky bar and
   cart keep the flat design.
 - Test: `scripts/firstPhoneScreen.node-test.mjs`.
+
+## [2026-12-10] fix | Line rail: the phone ring fetches its own pictures
+
+- Seen on the owner's iPhone: in the phone ring the four prints that fit the
+  screen in the flat row had their picture, every print after them was an
+  empty circle. The pictures after the second are `loading="lazy"`, and the
+  browser did not fetch one when the ring turned its print into view.
+- `ringPictureFetcher` in `app/lib/lineRailRing.ts` switches a picture to
+  `loading="eager"` as soon as its print is drawn, and all the others once
+  the page has loaded or the visitor touches the ring. The flat row keeps
+  lazy loading.
+- Not reproduced in Playwright WebKit as it is (it fetches every picture
+  once the rail is on screen). Checked with the rail pushed below the first
+  screen, where no browser fetches a lazy picture: before, drawn circles
+  empty; after, 13 of 13 fetched. A real iPhone is the proof still owed.
+- Test: `scripts/lineRail.node-test.mjs`.

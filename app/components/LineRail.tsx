@@ -68,7 +68,9 @@ export function LineRail({entries}: {entries: readonly LineRailEntry[]}) {
                 <li className="line-rail__item" key={entry.key}>
                   <Link className="line-rail__link" prefetch="intent" to={entry.href}>
                     <span className="line-rail__mount">
-                      {/* The window clips the hover zoom inside the paper inset. */}
+                      {/* The window clips the hover zoom inside the paper inset.
+                          Lazy loading is for the flat row; the phone ring
+                          fetches its own pictures (ringPictureFetcher). */}
                       <span className="line-rail__window">
                         <img
                           alt=""

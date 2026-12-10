@@ -14,6 +14,7 @@ import {
   homeSlot,
   nearestSlot,
   ringGeometry,
+  ringPictureFetcher,
 } from '../app/lib/lineRailRing.ts';
 
 const LINE_RAIL_ENTRIES = lineRailEntries();
@@ -258,6 +259,77 @@ test('the phone ring cannot leave an empty band', () => {
   assert.ok(proof < ring.indexOf("classList.add('is-waiting')"));
   // The entrance watches the swipe box, a plain block, not the pinned stage.
   assert.ok(ring.includes('watcher.observe(turn)'));
+});
+
+test('the phone ring fetches its own pictures, so no circle stays empty', () => {
+  // The owner's iPhone, 10 Dec 2026: the four prints that fit the screen
+  // in the flat row had a picture, every print after them was an empty
+  // circle. The browser's lazy loading did not see a print come round.
+  const component = readFileSync(
+    path.join(ROOT, 'app/components/LineRail.tsx'),
+    'utf8',
+  );
+  const ring = readFileSync(
+    path.join(ROOT, 'app/lib/lineRailRing.ts'),
+    'utf8',
+  );
+  // The flat row keeps lazy loading after its first two pictures.
+  assert.ok(component.includes("loading={index < 2 ? 'eager' : 'lazy'}"));
+
+  const rail = () =>
+    Array.from({length: 13}, (_, index) => ({
+      loading: index < 2 ? 'eager' : 'lazy',
+    }));
+  const eager = (list) =>
+    list.flatMap((picture, index) =>
+      picture.loading === 'eager' ? [index] : [],
+    );
+
+  // A print that is drawn has its picture fetched; the others still wait.
+  let list = rail();
+  let pictures = ringPictureFetcher(list);
+  assert.deepEqual(eager(list), [0, 1]);
+  for (const index of [11, 12, 0, 1, 2]) pictures.drawn(index);
+  assert.deepEqual(eager(list), [0, 1, 2, 11, 12]);
+  // Turned on to Socks (index 5): its picture and its neighbours' follow.
+  for (const index of [3, 4, 5, 6, 7]) pictures.drawn(index);
+  assert.deepEqual(eager(list), [0, 1, 2, 3, 4, 5, 6, 7, 11, 12]);
+  // A print is asked for once: a second call changes nothing.
+  list[5].loading = 'lazy';
+  pictures.drawn(5);
+  assert.equal(list[5].loading, 'lazy');
+
+  // A touch, or the end of the page load, fetches every picture left.
+  list = rail();
+  pictures = ringPictureFetcher(list);
+  pictures.all();
+  assert.equal(eager(list).length, 13);
+  pictures.all();
+  assert.equal(eager(list).length, 13);
+  // A print without a picture is passed over.
+  const gappy = [null, {loading: 'lazy'}, undefined];
+  pictures = ringPictureFetcher(gappy);
+  pictures.drawn(0);
+  pictures.all();
+  assert.equal(gappy[1].loading, 'eager');
+
+  // The ring uses it: for each print it draws, on a touch, on keyboard
+  // focus, and for the rest when the page has loaded.
+  assert.ok(ring.includes('if (opacity > 0) pictures.drawn(index);'));
+  assert.match(
+    ring,
+    /const onTouchStart = \(\) => \{\s*touching = true;\s*pictures\.all\(\);/,
+  );
+  assert.match(ring, /if \(index < 0\) return;\s*pictures\.all\(\);/);
+  assert.ok(
+    ring.includes("if (document.readyState === 'complete') pictures.all();"),
+  );
+  assert.ok(
+    ring.includes(
+      "else window.addEventListener('load', pictures.all, {once: true});",
+    ),
+  );
+  assert.ok(ring.includes("window.removeEventListener('load', pictures.all);"));
 });
 
 test('the phone ring leaves the prints at the back alone while it turns', () => {
