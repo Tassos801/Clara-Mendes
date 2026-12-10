@@ -14,6 +14,10 @@ import {
 import {BOOK_NOOKS_PATH, releasedBookNooks} from '~/lib/bookNooks';
 import {listShopCapsules, shopCapsulePath} from '~/lib/capsules';
 import {YOUR_SKY_PAGE} from '~/lib/featurePages';
+import {
+  HERO_BLUR_PX,
+  OUR_STORY_SPOTLIGHT_RADIUS_PX,
+} from '~/lib/heroSpotlight';
 import {buildSeoMeta} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 import {TOUGH_CASE_HANDLE} from '~/lib/toughCase';
@@ -474,11 +478,11 @@ html:has(.our-story-root) main {
   background-image: url(/images/backdrops/our-story-light.w2560.jpg);
   background-size: cover;
   background-position: center;
-  filter: blur(40px) brightness(0.7) sepia(0.4);
-  transform: scale(1.1);
+  filter: blur(${HERO_BLUR_PX}px) brightness(0.65) sepia(0.4);
+  transform: scale(1.04);
   z-index: 2;
-  mask-image: radial-gradient(circle 320px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
-  -webkit-mask-image: radial-gradient(circle 320px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
+  mask-image: radial-gradient(circle ${OUR_STORY_SPOTLIGHT_RADIUS_PX}px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
+  -webkit-mask-image: radial-gradient(circle ${OUR_STORY_SPOTLIGHT_RADIUS_PX}px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
 }
 
 .os-noise-overlay {

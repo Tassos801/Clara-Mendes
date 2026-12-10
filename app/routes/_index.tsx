@@ -30,6 +30,8 @@ import {
   heroBackdropMeta,
 } from '~/lib/heroBackdrop';
 import {
+  DESKTOP_SPOTLIGHT_RADIUS_PX,
+  HERO_BLUR_PX,
   SPOTLIGHT_EASE,
   TOUCH_RESUME_DELAY_MS,
   TOUCH_SPOTLIGHT_RADIUS_PX,
@@ -499,11 +501,11 @@ html:has(.home-root) main {
   background-image: ${HERO_BACKDROP.desktop};
   background-size: cover;
   background-position: center;
-  filter: blur(30px) brightness(0.8) sepia(0.3);
-  transform: scale(1.1);
+  filter: blur(${HERO_BLUR_PX}px) brightness(0.9) sepia(0.25);
+  transform: scale(1.04);
   z-index: 2;
-  mask-image: radial-gradient(circle 350px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
-  -webkit-mask-image: radial-gradient(circle 350px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
+  mask-image: radial-gradient(circle ${DESKTOP_SPOTLIGHT_RADIUS_PX}px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
+  -webkit-mask-image: radial-gradient(circle ${DESKTOP_SPOTLIGHT_RADIUS_PX}px at var(--x, 50%) var(--y, 50%), transparent 0%, black 100%);
 }
 
 @media ${HERO_BACKDROP_MEDIA.large} {
