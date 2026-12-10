@@ -6783,3 +6783,90 @@ body:has(.cart-drawer-backdrop.is-open) #shopify-pc__banner {
     outline-offset: 2px;
   }
 }
+
+/* ── Product page, first phone screen ──
+   The type, name, artist and price come before the picture on a phone, so
+   the first screen says what the piece is and what it costs. Markup: the
+   heading block sits first in the purchase panel, the rest of the panel in
+   `.product-purchase-body`. Wider screens see one panel, exactly as before
+   (the body box does not exist there). Your Sky and First Light keep their
+   own layout. */
+.product-purchase-heading {
+  display: grid;
+  gap: 20px;
+}
+
+.product-purchase-body {
+  display: contents;
+}
+
+.product-heading-price {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .product-page > .breadcrumb {
+    padding-top: calc(var(--header-height) + 2px);
+  }
+
+  .product-detail-layout:not(.product-detail-layout--sky) {
+    gap: 12px;
+    margin-top: 0;
+  }
+
+  .product-detail-layout:not(.product-detail-layout--sky)
+    > .product-purchase-panel {
+    display: contents;
+  }
+
+  .product-detail-layout:not(.product-detail-layout--sky)
+    .product-purchase-heading {
+    gap: 4px;
+    order: 0;
+  }
+
+  .product-purchase-heading .eyebrow,
+  .product-purchase-heading h1,
+  .product-purchase-heading .product-artist-line,
+  .product-purchase-heading .product-price {
+    margin: 0;
+  }
+
+  .product-detail-layout:not(.product-detail-layout--sky)
+    .product-heading-price {
+    display: block;
+    margin-top: 4px;
+  }
+
+  .product-detail-layout:not(.product-detail-layout--sky)
+    .product-intro-price {
+    display: none;
+  }
+
+  /* The rest of the panel keeps the panel's glass card. */
+  .product-detail-layout:not(.product-detail-layout--sky)
+    .product-purchase-body {
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.18);
+    background:
+      linear-gradient(145deg, rgba(255, 255, 255, 0.54), transparent 48%),
+      var(--glass-surface-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    box-shadow: var(--glass-shadow);
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+    order: 2;
+    padding: 22px 18px;
+  }
+}
+
+@media (max-width: 720px) and (prefers-reduced-transparency: reduce) {
+  .product-detail-layout:not(.product-detail-layout--sky)
+    .product-purchase-body {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(251, 250, 246, 0.98);
+  }
+}
