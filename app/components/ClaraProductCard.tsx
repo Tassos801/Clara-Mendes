@@ -20,6 +20,7 @@ import {
 } from '~/lib/classicFrame';
 import {curatedDisplayTitle, withCuratedImages} from '~/lib/curatedProducts';
 import {storefrontImageLoader} from '~/lib/imageLoader';
+import {sceneFirstImage} from '~/lib/sceneFirst';
 import type {ClothingProductLike} from '~/lib/clothing';
 
 const CARD_IMAGE_SIZES =
@@ -93,6 +94,7 @@ export function ClaraProductCard({
   product: storefrontProduct,
   byline,
   loading = 'lazy',
+  priority = false,
   showStory = false,
   pricing,
 }: {
@@ -100,6 +102,8 @@ export function ClaraProductCard({
   /** The artist's name, shown as "By …" above the title (artist shops). */
   byline?: string;
   loading?: 'eager' | 'lazy';
+  /** A first-row card: its picture is fetched ahead of the rest. */
+  priority?: boolean;
   showStory?: boolean;
   /** Precomputed pricing for cards fed from snapshots (recently viewed). */
   pricing?: CardPricing;
@@ -119,7 +123,11 @@ export function ClaraProductCard({
         ...images,
         product.featuredImage,
       ])
-    : (product.featuredImage ?? images[0]);
+    : // Blankets, cushions and mugs show their room photo when they have
+      // one (lib/sceneFirst.ts); the flat design becomes the hover image.
+      (sceneFirstImage(product.productType, images) ??
+      product.featuredImage ??
+      images[0]);
   const hoverImage = isClassicFrame
     ? images.find(
         (image) =>
@@ -173,7 +181,9 @@ export function ClaraProductCard({
                   aspectRatio="4/5"
                   loader={storefrontImageLoader}
                   sizes={CARD_IMAGE_SIZES}
-                  loading={loading}
+                  loading={priority ? 'eager' : loading}
+                  // Lowercase: React 18 drops fetchPriority.
+                  {...(priority ? {fetchpriority: 'high'} : {})}
                 />
                 {hoverCapable ? (
                   <Image

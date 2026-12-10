@@ -166,6 +166,16 @@ const SEARCH_PRODUCT_FRAGMENT = `#graphql
       width
       height
     }
+    # A blanket, cushion or mug card shows its room photo (lib/sceneFirst.ts),
+    # the product's second image.
+    images(first: 4) {
+      nodes {
+        url
+        altText
+        width
+        height
+      }
+    }
     priceRange {
       minVariantPrice {
         amount

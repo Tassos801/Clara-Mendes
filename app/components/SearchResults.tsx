@@ -6,6 +6,7 @@ import {
 } from '~/lib/productCardPricing';
 import {urlWithTrackingParams, type RegularSearchReturn} from '~/lib/search';
 import {curatedDisplayTitle, curatedImages} from '~/lib/curatedProducts';
+import {sceneFirstImage} from '~/lib/sceneFirst';
 import {storefrontImageLoader} from '~/lib/imageLoader';
 
 type SearchItems = RegularSearchReturn['result']['items'];
@@ -154,8 +155,14 @@ function SearchResultsProducts({
                 );
                 // The featured image is the artwork itself; a print
                 // variant's image is a room scene where it is a speck.
+                // Blankets, cushions and mugs lead with their room photo
+                // (lib/sceneFirst.ts).
                 const image =
                   curatedImages(product.handle)[0] ??
+                  sceneFirstImage(
+                    product.productType,
+                    product.images?.nodes ?? [],
+                  ) ??
                   product?.featuredImage ??
                   product?.selectedOrFirstAvailableVariant?.image;
                 const title = curatedDisplayTitle(product);
