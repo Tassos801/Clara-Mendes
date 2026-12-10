@@ -4515,3 +4515,11 @@ before launch.
   title, no photo hero on phones, compact toolbar.
 - Tests: `scripts/firstPhoneScreen.node-test.mjs`. Details in
   `modules/routes-and-pages.md`.
+
+## [2026-12-10] update | Socks lead with their worn photo
+
+- `SCENE_FIRST_TYPES` in `app/lib/sceneFirst.ts` gains `Socks`: a sock's product
+  gallery and every product card of it lead with its worn photo (the first
+  image named like a scene); feeds, JSON-LD, share image, sticky bar and
+  cart keep the flat design.
+- Test: `scripts/firstPhoneScreen.node-test.mjs`.

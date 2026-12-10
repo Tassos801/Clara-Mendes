@@ -1,8 +1,8 @@
 /**
- * Room photo first: for the home products below, the product page gallery
+ * Room photo first: for the product types below, the product page gallery
  * and every product card lead with the product's scene (the photo of it in
- * a room, on a sofa, in hands) instead of the flat design, which on a phone
- * reads as an art print rather than a blanket, cushion or mug.
+ * a room, on a sofa, in hands, worn) instead of the flat design, which on a
+ * phone reads as an art print rather than a blanket, cushion, mug or sock.
  *
  * One switch per product type: set a type to `false` to put its flat design
  * back in front everywhere. A product with no scene keeps its flat design.
@@ -15,6 +15,7 @@ export const SCENE_FIRST_TYPES: Readonly<Record<string, boolean>> = {
   Blankets: true,
   Cushions: true,
   Mugs: true,
+  Socks: true,
 };
 
 type ImageLike = {url?: string | null};
