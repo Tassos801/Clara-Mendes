@@ -55,10 +55,10 @@ test('a scene is told by its file name, in every name the uploads use', () => {
   assert.equal(isSceneImage(null), false);
 });
 
-test('blankets, cushions and mugs lead with their scene; nothing else moves', () => {
-  for (const type of ['Blankets', 'Cushions', 'Mugs', 'mugs'])
+test('blankets, cushions, mugs and socks lead with their scene; nothing else moves', () => {
+  for (const type of ['Blankets', 'Cushions', 'Mugs', 'mugs', 'Socks'])
     assert.equal(sceneFirstEnabled(type), true, type);
-  for (const type of ['Socks', 'Art Prints', 'Jigsaw Puzzles', 'Phone Cases', 'Hoodies', '', null])
+  for (const type of ['Art Prints', 'Jigsaw Puzzles', 'Phone Cases', 'Hoodies', '', null])
     assert.equal(sceneFirstEnabled(type), false, String(type));
 
   assert.deepEqual(sceneFirstOrder('Blankets', [flat, scene, other]), [scene, flat, other]);
@@ -66,8 +66,10 @@ test('blankets, cushions and mugs lead with their scene; nothing else moves', ()
   // No scene: the flat design stays first.
   assert.deepEqual(sceneFirstOrder('Mugs', [flat, other]), [flat, other]);
   assert.equal(sceneFirstImage('Mugs', [flat, other]), null);
-  // Socks have a worn photo named like a scene; their type is not switched on.
-  assert.deepEqual(sceneFirstOrder('Socks', [flat, scene]), [flat, scene]);
+  // Socks lead with their worn photo, the first image named like a scene.
+  assert.deepEqual(sceneFirstOrder('Socks', [flat, scene, other]), [scene, flat, other]);
+  // A type that is not switched on keeps its order.
+  assert.deepEqual(sceneFirstOrder('Hoodies', [flat, scene]), [flat, scene]);
   // The input list is never reordered in place.
   const images = [flat, scene];
   sceneFirstOrder('Cushions', images);
@@ -75,7 +77,7 @@ test('blankets, cushions and mugs lead with their scene; nothing else moves', ()
 });
 
 test('each type has its own switch', () => {
-  assert.deepEqual(Object.keys(SCENE_FIRST_TYPES).sort(), ['Blankets', 'Cushions', 'Mugs']);
+  assert.deepEqual(Object.keys(SCENE_FIRST_TYPES).sort(), ['Blankets', 'Cushions', 'Mugs', 'Socks']);
   const saved = SCENE_FIRST_TYPES.Mugs;
   try {
     SCENE_FIRST_TYPES.Mugs = false;

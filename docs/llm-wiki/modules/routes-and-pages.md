@@ -160,7 +160,7 @@ shows no reviews block; `/products/<handle>#write-review` opens the review
 form there (`REVIEW_FORM_HASH`).
 
 Room photo first (`app/lib/sceneFirst.ts`): for the types switched on in
-`SCENE_FIRST_TYPES` (Blankets, Cushions, Mugs) the gallery and every
+`SCENE_FIRST_TYPES` (Blankets, Cushions, Mugs, Socks; a sock's scene is its worn photo) the gallery and every
 product card lead with the room scene when the product has one (file name
 ending `-scene.jpg` or `-scene-<n>.jpg`). Display only: feeds, JSON-LD,
 the share image, the sticky bar and the cart keep the flat design. Turn a
