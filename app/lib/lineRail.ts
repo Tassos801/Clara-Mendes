@@ -100,12 +100,13 @@ const PICTURES: Record<
     year: square('/images/line-rail/mugs.jpg'),
     christmas: square('/images/line-rail/mugs-christmas.jpg'),
   },
-  // Hokusai's Great Wave socks, the product photo of the pair laid flat.
-  // Socks launched on 4 Dec 2026, after the Christmas scenes were made, so
-  // the Christmas file is the same photo until a scene exists.
+  // Hokusai's Great Wave socks, worn: feet up on a footstool by an
+  // armchair, cut square from the product's worn photo (10 Dec 2026; the
+  // flat pair before). The room is cosy all year, so the Christmas file is
+  // the same photo under its own name.
   socks: {
-    year: square('/images/line-rail/socks.jpg'),
-    christmas: square('/images/line-rail/socks-christmas.jpg'),
+    year: square('/images/line-rail/socks-worn.jpg'),
+    christmas: square('/images/line-rail/socks-worn-christmas.jpg'),
   },
   // Van Gogh's Irises as a jigsaw: loose pieces beside a finished corner,
   // cut from the puzzle's own close-up photo. Puzzles joined the rail on

@@ -64,8 +64,9 @@ Mugs (added 20 Nov 2026) open `/collections/all?type=<type>`, like Prints;
 their Christmas pictures are square crops of the museum products' cosy
 scenes, their year pictures crops of the plain product photos. Socks
 (added 4 Dec 2026) open `/collections/all?type=Socks` and show while a sock
-is on sale (`releasedArtProductTypes()`); both their pictures are the flat
-product photo of the Great Wave pair, as no Christmas scene exists yet.
+is on sale (`releasedArtProductTypes()`); since 10 Dec 2026 both their
+pictures are a square crop of the Great Wave pair's worn photo (the flat
+product photo before).
 Puzzles (added 9 Dec 2026, the owner: "i want them sellable with
 chategorisation on the landing page") open
 `/collections/all?type=Jigsaw+Puzzles` and show while a puzzle is on sale;

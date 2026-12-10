@@ -97,6 +97,14 @@ test('socks open the shop filtered to Socks, right after mugs, while on sale', (
   assert.equal(socks?.label, 'Socks');
   assert.equal(entryKeys.indexOf('socks'), entryKeys.indexOf('mugs') + 1);
   assert.ok(!keys(lineRailEntries({artProductTypes: []})).includes('socks'));
+  // The worn photo, all year and at Christmas, under two names (10 Dec 2026).
+  const picture = (today) =>
+    lineRailEntries({today}).find((entry) => entry.key === 'socks').image.src;
+  assert.equal(picture('2026-06-01'), '/images/line-rail/socks-worn.jpg');
+  assert.equal(
+    picture('2026-12-10'),
+    '/images/line-rail/socks-worn-christmas.jpg',
+  );
 });
 
 test('puzzles open the shop filtered to Jigsaw Puzzles, right after socks, while on sale', () => {
