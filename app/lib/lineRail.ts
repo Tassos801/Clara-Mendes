@@ -122,15 +122,14 @@ const PICTURES: Record<
     },
     christmas: square('/images/line-rail/artists-christmas.jpg'),
   },
+  // The Counter-Diagonal heavyweight hoodie, worn, seen from behind with its
+  // back print, in a warm room (10 Dec 2026; a garment laid flat before):
+  // made in ChatGPT from the product's own back-view photo, cut square. The
+  // room is cosy all year, so the Christmas file is the same photo under its
+  // own name.
   clothing: {
-    year: {
-      image: {
-        src: 'https://cdn.shopify.com/s/files/1/1027/6533/0766/files/01-moss-flat-front_e847210a-10f9-4c6c-b296-0eedb07b5afd.jpg?width=320',
-        width: 320,
-        height: 400,
-      },
-    },
-    christmas: square('/images/line-rail/clothing-christmas.jpg'),
+    year: square('/images/line-rail/clothing-worn.jpg'),
+    christmas: square('/images/line-rail/clothing-worn-christmas.jpg'),
   },
   'book-nooks': {
     year: {
