@@ -144,6 +144,28 @@ flat artwork, and is `inert` while hidden. The phone case page shows its 24
 artworks five across on phones and its "Choose your phone" actions focus
 (and where supported open) the model select instead of acting as a label.
 
+Phone first screen (2026-12-10): on phones (up to 720 px) the type label,
+the h1, the artist line and the price sit above the gallery
+(`.product-purchase-heading`; the rest of the panel is
+`.product-purchase-body`, the glass card on phones). The price renders in
+two places and CSS shows one per width; desktop is unchanged. Your Sky and
+First Light keep the old layout. The sticky purchase bar shows from page
+load and hides while the main Add to cart button is on screen (Your Sky
+keeps its own rule). The first gallery picture is eager with
+`fetchpriority="high"` and phone-sized `sizes`. Beside "Dispatched in ..."
+a line states "Delivered <window> business days later", picked by
+`arrivalWindowForBuyer` (`app/lib/arrivalWindow.ts`) from the windows the
+Shipping text already states; no new numbers. A product with no reviews
+shows no reviews block; `/products/<handle>#write-review` opens the review
+form there (`REVIEW_FORM_HASH`).
+
+Room photo first (`app/lib/sceneFirst.ts`): for the types switched on in
+`SCENE_FIRST_TYPES` (Blankets, Cushions, Mugs) the gallery and every
+product card lead with the room scene when the product has one (file name
+ending `-scene.jpg` or `-scene-<n>.jpg`). Display only: feeds, JSON-LD,
+the share image, the sticky bar and the cart keep the flat design. Turn a
+type off by setting its switch to false.
+
 Source: `app/routes/products.$handle.tsx`,
 `app/routes/products.art-tough-phone-case.tsx`,
 `app/components/VariantOptions.tsx`, `app/components/ProductDetail.tsx`.
@@ -174,6 +196,15 @@ variants are sizes of the artwork shown); for phone cases, canvases, cards
 and a sold-out first variant the card shows no button (since 2026-11-24;
 it used to show an arrow that repeated the card's own link), so a phone
 model or artwork is never chosen for the shopper.
+
+A listing filtered to exactly one product type and nothing else
+(`/collections/all?type=Blankets`, `singleTypeFilter` in
+`app/lib/singleTypeListing.ts`) is headed by the type, shows the product
+count under it and is titled "<Type> | Clara Mendes". The canonical stays
+`/collections/all`. On phones it drops the photo hero (not painted, not
+preloaded) and uses a compact toolbar so the first card row starts near the
+top. The first two cards load eager with high priority. Unfiltered and
+multi-filter views are unchanged.
 
 Sources: `app/routes/collections.all.tsx`,
 `app/routes/collections.$handle.tsx`, `app/lib/collectionSort.ts`,

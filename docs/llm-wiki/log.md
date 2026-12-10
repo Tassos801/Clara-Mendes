@@ -4500,3 +4500,18 @@ before launch.
   id>` in Cloudprinter's dashboard; the owner marks it fulfilled by hand),
   then the re-check of the delivery window against real dates (runbook,
   gate 9), and Cloudprinter's written answer on VAT.
+
+## [2026-12-10] storefront | Phone first-screen improvement
+
+- Room photo first for Blankets, Cushions and Mugs that have a scene
+  (`app/lib/sceneFirst.ts`, one switch per type) on the product gallery and
+  every product card; feeds, JSON-LD, share image, sticky bar and cart
+  unchanged (the five feed files compared byte for byte).
+- Product page on phones: heading and price above the gallery, sticky bar
+  from load, first picture high priority, an arrival line from the existing
+  shipping windows, no reviews block when there are no reviews
+  (`#write-review` link opens the form).
+- One-type listings: type heading, count line, "<Type> | Clara Mendes"
+  title, no photo hero on phones, compact toolbar.
+- Tests: `scripts/firstPhoneScreen.node-test.mjs`. Details in
+  `modules/routes-and-pages.md`.
