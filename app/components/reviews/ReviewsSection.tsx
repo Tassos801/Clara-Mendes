@@ -16,6 +16,13 @@ type SortMode = 'newest' | 'highest' | 'lowest' | 'helpful';
 
 const PAGE_SIZE = 6;
 
+/**
+ * A product with no reviews shows no reviews block at all. The form stays
+ * reachable at /products/<handle>#write-review, a link the shop can send to
+ * a buyer: that hash opens the form where the block would be.
+ */
+export const REVIEW_FORM_HASH = 'write-review';
+
 const SORT_OPTIONS: Array<{label: string; value: SortMode}> = [
   {label: 'Newest', value: 'newest'},
   {label: 'Highest rated', value: 'highest'},
@@ -53,6 +60,27 @@ export function ReviewsSection({
   const [sort, setSort] = useState<SortMode>('newest');
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const isEmpty = summary.total === 0;
+  // Read after hydration: the hash never reaches the server.
+  const [formLinked, setFormLinked] = useState(false);
+
+  useEffect(() => {
+    if (!isEmpty) return;
+    const sync = () =>
+      setFormLinked(window.location.hash === `#${REVIEW_FORM_HASH}`);
+    sync();
+    window.addEventListener('hashchange', sync);
+    return () => window.removeEventListener('hashchange', sync);
+  }, [isEmpty]);
+
+  // The block did not exist when the browser looked for the hash target.
+  useEffect(() => {
+    if (formLinked) {
+      document
+        .getElementById(REVIEW_FORM_HASH)
+        ?.scrollIntoView({block: 'start'});
+    }
+  }, [formLinked]);
 
   // Flat, newest-first list of every photo across every review — powers both
   // the customer-photo strip and the lightbox navigation.
@@ -107,172 +135,165 @@ export function ReviewsSection({
     if (idx >= 0) setLightboxIndex(idx);
   };
 
+  if (isEmpty) {
+    if (!formLinked) return null;
+    const closeLinkedForm = () => {
+      setFormLinked(false);
+      window.history.replaceState(
+        window.history.state,
+        '',
+        `${window.location.pathname}${window.location.search}`,
+      );
+    };
+    return (
+      <section
+        className="rv-root rv-root--empty"
+        id={REVIEW_FORM_HASH}
+        aria-labelledby="rv-heading"
+      >
+        <style suppressHydrationWarning>{reviewsCss}</style>
+        <div className="rv-heading-row">
+          <div>
+            <p className="rv-eyebrow">Write a review</p>
+            <h2 id="rv-heading" className="rv-title">
+              {productTitle}
+            </h2>
+          </div>
+        </div>
+        <div className="rv-form-panel rv-form-panel--empty">
+          <ReviewForm productGid={productGid} onDone={closeLinkedForm} />
+        </div>
+      </section>
+    );
+  }
+
   return (
-    <section
-      className={`rv-root${summary.total === 0 ? ' rv-root--empty' : ''}`}
-      aria-labelledby="rv-heading"
-    >
+    <section className="rv-root" aria-labelledby="rv-heading">
       <style suppressHydrationWarning>{reviewsCss}</style>
 
       <div className="rv-heading-row">
         <div>
-          {/* The eyebrow speaks of reviews in homes: only once there are some. */}
-          {summary.total > 0 ? (
-            <p className="rv-eyebrow">From real homes</p>
-          ) : null}
+          <p className="rv-eyebrow">From real homes</p>
           <h2 id="rv-heading" className="rv-title">
             Reviews
           </h2>
         </div>
-        {summary.total > 0 ? (
-          <button
-            type="button"
-            className="rv-btn rv-btn--outline"
-            onClick={() => setFormOpen((open) => !open)}
-            aria-expanded={formOpen}
-          >
-            {formOpen ? 'Close' : 'Write a review'}
-          </button>
-        ) : null}
+        <button
+          type="button"
+          className="rv-btn rv-btn--outline"
+          onClick={() => setFormOpen((open) => !open)}
+          aria-expanded={formOpen}
+        >
+          {formOpen ? 'Close' : 'Write a review'}
+        </button>
       </div>
 
-      {summary.total === 0 ? (
-        <div className="rv-empty">
-          {/* One small line until the first review exists: a large empty
-              block on every product page reads as "nobody buys here". */}
-          <p className="rv-empty-text">
-            No reviews yet.{' '}
-            <button
-              type="button"
-              className="rv-empty-link"
-              onClick={() => setFormOpen((open) => !open)}
-              aria-expanded={formOpen}
-              aria-label={
-                formOpen ? undefined : `Write the first review of ${productTitle}`
-              }
-            >
-              {formOpen ? 'Close' : 'Write the first review'}
-            </button>
-          </p>
-          {formOpen ? (
-            <div className="rv-form-panel rv-form-panel--empty">
-              <ReviewForm
-                productGid={productGid}
-                onDone={() => setFormOpen(false)}
-              />
-            </div>
-          ) : null}
+      {formOpen ? (
+        <div className="rv-form-panel">
+          <ReviewForm
+            productGid={productGid}
+            onDone={() => setFormOpen(false)}
+          />
         </div>
+      ) : null}
+
+      <SummaryBlock summary={summary} />
+
+      {allPhotos.length > 0 ? (
+        <div className="rv-photostrip">
+          <p className="rv-substrip-label">
+            Customer photos <span>({allPhotos.length})</span>
+          </p>
+          <ul className="rv-photostrip-track">
+            {allPhotos.map((photo, idx) => (
+              <li key={`${photo.review.id}-${photo.url}`}>
+                <button
+                  type="button"
+                  className="rv-thumb"
+                  onClick={() => setLightboxIndex(idx)}
+                  aria-label={`View customer photo from ${photo.review.authorName}`}
+                >
+                  <img
+                    src={photo.url}
+                    alt={
+                      photo.altText ||
+                      `Customer photo from ${photo.review.authorName}`
+                    }
+                    loading="lazy"
+                  />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className="rv-controls">
+        <div className="rv-chips" role="group" aria-label="Filter reviews">
+          <button
+            type="button"
+            className={`rv-chip${filter === 'all' ? ' is-active' : ''}`}
+            aria-pressed={filter === 'all'}
+            onClick={() => setFilter('all')}
+          >
+            All ({reviews.length})
+          </button>
+          <button
+            type="button"
+            className={`rv-chip${filter === 'photos' ? ' is-active' : ''}`}
+            aria-pressed={filter === 'photos'}
+            onClick={() => setFilter('photos')}
+          >
+            With photos (
+            {allPhotos.length > 0 ? countWithPhotos(reviews) : 0})
+          </button>
+        </div>
+        <div className="rv-sort">
+          <label className="rv-sort-label" htmlFor="rv-sort-select">
+            Sort
+          </label>
+          <select
+            id="rv-sort-select"
+            className="rv-sort-select"
+            value={sort}
+            onChange={(event) => setSort(event.target.value as SortMode)}
+          >
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {shown.length > 0 ? (
+        <ul className="rv-list">
+          {shown.map((review) => (
+            <ReviewCard
+              key={review.id}
+              review={review}
+              onOpenPhoto={openPhotoByUrl}
+            />
+          ))}
+        </ul>
       ) : (
-        <>
-          {formOpen ? (
-            <div className="rv-form-panel">
-              <ReviewForm
-                productGid={productGid}
-                onDone={() => setFormOpen(false)}
-              />
-            </div>
-          ) : null}
-
-          <SummaryBlock summary={summary} />
-
-          {allPhotos.length > 0 ? (
-            <div className="rv-photostrip">
-              <p className="rv-substrip-label">
-                Customer photos <span>({allPhotos.length})</span>
-              </p>
-              <ul className="rv-photostrip-track">
-                {allPhotos.map((photo, idx) => (
-                  <li key={`${photo.review.id}-${photo.url}`}>
-                    <button
-                      type="button"
-                      className="rv-thumb"
-                      onClick={() => setLightboxIndex(idx)}
-                      aria-label={`View customer photo from ${photo.review.authorName}`}
-                    >
-                      <img
-                        src={photo.url}
-                        alt={
-                          photo.altText ||
-                          `Customer photo from ${photo.review.authorName}`
-                        }
-                        loading="lazy"
-                      />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          <div className="rv-controls">
-            <div className="rv-chips" role="group" aria-label="Filter reviews">
-              <button
-                type="button"
-                className={`rv-chip${filter === 'all' ? ' is-active' : ''}`}
-                aria-pressed={filter === 'all'}
-                onClick={() => setFilter('all')}
-              >
-                All ({reviews.length})
-              </button>
-              <button
-                type="button"
-                className={`rv-chip${filter === 'photos' ? ' is-active' : ''}`}
-                aria-pressed={filter === 'photos'}
-                onClick={() => setFilter('photos')}
-              >
-                With photos (
-                {allPhotos.length > 0 ? countWithPhotos(reviews) : 0})
-              </button>
-            </div>
-            <div className="rv-sort">
-              <label className="rv-sort-label" htmlFor="rv-sort-select">
-                Sort
-              </label>
-              <select
-                id="rv-sort-select"
-                className="rv-sort-select"
-                value={sort}
-                onChange={(event) => setSort(event.target.value as SortMode)}
-              >
-                {SORT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          {shown.length > 0 ? (
-            <ul className="rv-list">
-              {shown.map((review) => (
-                <ReviewCard
-                  key={review.id}
-                  review={review}
-                  onOpenPhoto={openPhotoByUrl}
-                />
-              ))}
-            </ul>
-          ) : (
-            <p className="rv-nomatch">No reviews match this filter yet.</p>
-          )}
-
-          {hasMore ? (
-            <button
-              type="button"
-              className="rv-loadmore"
-              onClick={() =>
-                setVisible((count) =>
-                  Math.min(count + PAGE_SIZE, filtered.length),
-                )
-              }
-            >
-              Load more reviews
-            </button>
-          ) : null}
-        </>
+        <p className="rv-nomatch">No reviews match this filter yet.</p>
       )}
+
+      {hasMore ? (
+        <button
+          type="button"
+          className="rv-loadmore"
+          onClick={() =>
+            setVisible((count) =>
+              Math.min(count + PAGE_SIZE, filtered.length),
+            )
+          }
+        >
+          Load more reviews
+        </button>
+      ) : null}
 
       <PhotoLightbox
         photos={allPhotos}
@@ -550,42 +571,11 @@ const reviewsCss = `
   letter-spacing: 0.08em;
 }
 
-/* ── Empty state ── */
-.rv-empty {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-  max-width: 52ch;
-}
-
-.rv-empty-text {
-  font-family: var(--sans);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-  color: var(--rv-muted);
-  margin: 0;
-}
-
-.rv-empty-link {
-  background: none;
-  border: 0;
-  color: var(--rv-ink);
-  cursor: pointer;
-  font: inherit;
-  padding: 0;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 3px;
-}
-
-.rv-empty-link:hover {
-  text-decoration-thickness: 2px;
-}
-
-/* Until the first review: a small heading and one line, not a section. */
+/* No reviews yet: only the form, opened from its link (REVIEW_FORM_HASH). */
 .rv-root--empty {
   padding: 28px 0 8px;
+  /* Lands below the fixed header when opened from its link. */
+  scroll-margin-top: calc(var(--header-height, 68px) + 12px);
 }
 
 .rv-root--empty .rv-heading-row {
@@ -595,10 +585,6 @@ const reviewsCss = `
 .rv-root--empty .rv-title {
   font-size: var(--text-xl);
   letter-spacing: 0;
-}
-
-.rv-root--empty .rv-empty {
-  gap: 12px;
 }
 
 /* ── Summary ── */
