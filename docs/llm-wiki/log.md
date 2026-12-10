@@ -4581,3 +4581,22 @@ before launch.
   lowered its contrast from 3.06:1 to 2.59:1; these keep 3.12:1. The
   circle follows the mouse; on touch screens it stays in the middle.
 - Test: `scripts/heroSpotlight.node-test.mjs`.
+
+## [2026-12-10] catalog | Plant pots: a museum family on Prodigi's PLANT-POT
+
+- New art-product family `plant-pot` (`FAMILY_SPECS`,
+  `app/lib/artProductCatalog.ts`): Prodigi's PLANT-POT, the glossy
+  9 × 10.2 cm pot of Pastel Forms, through the Prodigi channel. One
+  2291 × 1287 px wraparound file per work, made outside the repo by
+  `museum/pots/build_pots.py`; every file needs the owner's own approval
+  (`fileApproval`, `detailApprovals` by sha256).
+- Museum Masterpieces offers it at EUR 29.99. No pot is staged or on sale;
+  the works and their photos come from the museum pots fleet
+  (`pots-2026-12/`).
+- Wired like the other families: product type "Plant Pots", artist pages
+  ("Plant pots"), llms.txt ("ceramic plant pots"), search descriptions
+  ("Ceramic plant pot, 9 × 10.2 cm: ..."), feeds (line `pot`, rows only for
+  pots on sale), the page's UK post wording (`isPlantPot`), a front-view
+  preview (`potPreview`).
+- Runbook: [add-products-runbook.md](../add-products-runbook.md).
+  Test: `scripts/artPlantPots.node-test.mjs`.

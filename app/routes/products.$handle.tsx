@@ -1062,7 +1062,9 @@ function ProductPage() {
   const potDesign = pastelPots.designs.find(
     (design) => design.handle === product.handle,
   );
-  const isPlantPot = Boolean(potDesign);
+  // Pastel Forms and the museum plant pots: the same Prodigi pot, sent from
+  // the UK by untracked post in the same shipping profile.
+  const isPlantPot = Boolean(potDesign) || artProduct?.family === 'plant-pot';
   // Mirrors the Shopify shipping profiles: letter-post cards stay in the EU;
   // canvas and framed pieces leave the EU only where shipping stays within
   // the rate (docs/llm-wiki/modules/fulfillment.md).
@@ -1855,7 +1857,7 @@ function ProductPage() {
                   ) : null}
                 </>
               ) : null}
-              {isPlantPot ? (
+              {potDesign ? (
                 <>
                   <ProductDetail label="Pot" defaultOpen>
                     Glossy ceramic, 9 cm diameter × 10.2 cm high, with a drainage

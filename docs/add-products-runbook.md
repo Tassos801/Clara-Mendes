@@ -678,6 +678,53 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        approves the set before `media --apply`. Replace the photos with
        photos of a real puzzle when one is at hand (no sample is
        ordered: the owner, 9 Dec 2026).
+   - **Plant pots are Prodigi's PLANT-POT, the Pastel Forms pot** (family
+     `plant-pot`, route `channel`, product type "Plant Pots", handle
+     `<print>-plant-pot`, SKU `CM-<code>-<nn>-POT`, one variant
+     "9 × 10.2 cm", price key `pot`). Museum Masterpieces offers it at
+     EUR 29.99, the Pastel pots' price. Added 10 Dec 2026; no pot is staged
+     or on sale yet.
+     - The file is Prodigi's template: 2291 × 1287 px at 300 dpi
+       (194 × 109 mm), 33 px bleed a side. The 2225 × 1221 px trim wraps the
+       pot once below the rim: the middle of the file faces the front, the
+       left and right edges meet at the back, and the band widens towards
+       the rim. Geometry, safe zone and box format:
+       `pots-2026-12/builder/POT-SPEC.md` (outside the repo).
+     - Build with `<launchDir>/museum/pots/build_pots.py <repo> <launch dir>
+       <work ids | all> [--apply] [--merge=<theme boxes.json>]
+       [--handoff=<HANDOFF.json>]`. Each work has its box in
+       `pot-boxes.json` beside it, in fractions of the original:
+       `"fit": "cover"` (a 1.78:1 cut of the work; pixels are only cut) or
+       `"fit": "tile"` (a pattern repeat set side by side `across` times;
+       the repeats fill the trim, so the join at the back is seamless).
+       Without `--apply` it writes to `pots/out/` with a contact sheet; with
+       it, the file goes to `products/<id>/<id>-plant-pot.jpg` in the
+       collection's supplied folder, its row (`sku` `PLANT-POT`) to
+       `products/manifest.json` and its log (`<id>/pot`) to
+       `masters/assembly.json`. `--handoff` compares each file with the
+       wrap preview the owner saw and stops on a difference.
+     - **The owner approves each file** (`fileApproval`): the collection's
+       `families.plant-pot.detailApprovals` holds
+       `"<artwork id>": {"by", "at", "note", "sha256"}` naming the file the
+       product prints. The work's crop approval does not cover the band; a
+       rebuilt file needs a new approval.
+     - The preview is the pot seen from the front: the trim wrapped round
+       the tapered body, shaded, with the rim drawn (`potPreview` in
+       `scripts/lib/art-product-assets.mjs`).
+     - Prodigi: map each variant as the Pastel pots
+       ([pastel-plant-pots.md](pastel-plant-pots.md)): SKU `PLANT-POT`, the
+       processed file, scale 100%, position 0/0, rotation 0, Standard
+       shipping, fulfilled automatically.
+     - Shipping: sent from the UK by untracked post. Each pot goes into the
+       Shopify profile "Pastel Forms plant pots" (147873595726), not "Free
+       EU shipping – artist products"; read the profile in Admin before the
+       first release. The page gives the UK post and import wording
+       (`isPlantPot`).
+     - Feeds: line `pot` (the Pastel pots' fixed rates) in the main feed,
+       rows only for pots on sale: "Ceramic Plant Pot, <work> by <artist> —
+       9 × 10.2 cm", Google category "Home & Garden > Lawn & Garden >
+       Gardening > Pots & Planters", material `Glossy ceramic`.
+     - No sample: the first paid order is the physical check of the wrap.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when
      `<launch>/<collection>/<family>/scene/<handle>.jpg` exists (a Printful

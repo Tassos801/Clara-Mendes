@@ -562,4 +562,5 @@ const ARTIST_LABELS: Record<string, string> = {
   Blankets: 'throw blankets',
   Socks: 'socks',
   Puzzles: 'jigsaw puzzles',
+  'Plant pots': 'ceramic plant pots',
 };

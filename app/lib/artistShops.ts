@@ -71,6 +71,7 @@ export const ARTIST_PRODUCT_FAMILIES = [
   'Blankets',
   'Socks',
   'Puzzles',
+  'Plant pots',
 ] as const;
 export type ArtistProductFamily = (typeof ARTIST_PRODUCT_FAMILIES)[number];
 

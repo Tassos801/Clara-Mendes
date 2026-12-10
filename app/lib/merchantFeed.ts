@@ -181,6 +181,9 @@ const PAPER = 'Archival matte paper';
 // Jigsaw puzzles are Cloudprinter's, with a fee per country: a row only for
 // a puzzle on sale (released in the art catalogue), and only for the
 // countries its fee table prices.
+// Museum plant pots (2026-12) are Prodigi's PLANT-POT, the Pastel Forms pot:
+// the same fixed `pot` rates, a row only for a pot on sale in the art
+// catalogue, titled product first like the home lines.
 const MUSEUM: Record<
   string,
   [FixedRateLine | 'printful' | 'cloudprinter', string, string]
@@ -214,6 +217,11 @@ const MUSEUM: Record<
     'cloudprinter',
     'Toys & Games > Puzzles > Jigsaw Puzzles',
     'Cardboard',
+  ],
+  'Plant Pots': [
+    'pot',
+    'Home & Garden > Lawn & Garden > Gardening > Pots & Planters',
+    'Glossy ceramic',
   ],
 };
 
@@ -316,6 +324,12 @@ const HOME_TITLES: Record<
   Socks: {suffix: 'Socks', lead: () => 'Art Socks', shows: 'a detail of '},
   // "Jigsaw Puzzle, Irises by Vincent van Gogh, 1000 pieces"
   'Jigsaw Puzzles': {suffix: 'Jigsaw Puzzle', lead: () => 'Jigsaw Puzzle'},
+  // "Ceramic Plant Pot, Wisteria by Kamisaka Sekka — 9 × 10.2 cm"
+  'Plant Pots': {
+    suffix: 'Plant Pot',
+    lead: () => 'Ceramic Plant Pot',
+    shows: 'a band of ',
+  },
 };
 const METRIC_SIZES: Record<string, string> = {
   '50 × 60 in': '127 × 152 cm',
@@ -450,9 +464,10 @@ function museumItem(
   if (!spec) return null;
   const [table, category, material] = spec;
   if (table === 'printful' && !isPrintfulArtProduct(p.handle)) return null;
-  // A puzzle is listed only while the art catalogue has it on sale.
+  // A puzzle or a pot is listed only while the art catalogue has it on sale.
   const puzzle = table === 'cloudprinter';
-  if (puzzle) {
+  const pot = table === 'pot';
+  if (puzzle || pot) {
     const product = artProductByHandle(p.handle, artProducts);
     if (!product || !isArtProductOnSale(product, artProducts)) return null;
   }
@@ -485,7 +500,7 @@ function museumItem(
   return {
     line,
     title:
-      (table === 'printful' || puzzle ? homeFeedTitle(p, o) : null) ??
+      (table === 'printful' || puzzle || pot ? homeFeedTitle(p, o) : null) ??
       (o.Size ? `${name} — ${o.Size}${extra}` : name),
     size: o.Size ?? '',
     material: hanger ? `${PAPER} with ${hanger} wooden hanger` : material,
@@ -677,10 +692,11 @@ export function merchantFeedRows(
         productTitle: p.title.replace(/\s+/g, ' ').trim().slice(0, 150),
         item_group_id: p.handle,
         title: item.title.slice(0, 150),
-        // The Printful home lines say what the item is first (see
-        // homeFeedDescription); every other line states the page's copy.
+        // The Printful home lines and museum pots say what the item is first
+        // (see homeFeedDescription); every other line states the page's copy.
         description: (
-          (!isFixedLine(item.line) && item.line !== 'apparel'
+          ((!isFixedLine(item.line) && item.line !== 'apparel') ||
+          (item.line === 'pot' && p.tags.includes('Museum Reproduction'))
             ? homeFeedDescription(p, options, page)
             : null) ?? page
         ).slice(0, 4900),
