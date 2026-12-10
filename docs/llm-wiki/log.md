@@ -4549,13 +4549,3 @@ before launch.
   `socks.jpg` and `socks-christmas.jpg` are removed. New names, as
   `public/` files are cached for a year.
 - Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
-
-## [2026-12-10] update | Line rail: the Socks circle shows the worn photo
-
-- The owner asked for the Socks picture on the homepage rail to change, as
-  the sock product pages now lead with a worn photo. Both Socks rail
-  pictures (`socks-worn.jpg`, `socks-worn-christmas.jpg`, 360 px) are a
-  square crop of the Great Wave pair's worn photo; the flat-pair files
-  `socks.jpg` and `socks-christmas.jpg` are removed. New names, as
-  `public/` files are cached for a year.
-- Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
