@@ -107,6 +107,21 @@ test('socks open the shop filtered to Socks, right after mugs, while on sale', (
   );
 });
 
+test('clothing shows the worn hoodie photo, all year and at Christmas', () => {
+  // The Counter-Diagonal hoodie, worn (10 Dec 2026), under two names.
+  const picture = (today) =>
+    lineRailEntries({today}).find((entry) => entry.key === 'clothing').image;
+  assert.deepEqual(picture('2026-06-01'), {
+    src: '/images/line-rail/clothing-worn.jpg',
+    width: 360,
+    height: 360,
+  });
+  assert.equal(
+    picture('2026-12-10').src,
+    '/images/line-rail/clothing-worn-christmas.jpg',
+  );
+});
+
 test('puzzles open the shop filtered to Jigsaw Puzzles, right after socks, while on sale', () => {
   const entryKeys = keys(LINE_RAIL_ENTRIES);
   const puzzles = LINE_RAIL_ENTRIES.find((entry) => entry.key === 'puzzles');
