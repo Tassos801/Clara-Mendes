@@ -4549,3 +4549,15 @@ before launch.
   `socks.jpg` and `socks-christmas.jpg` are removed. New names, as
   `public/` files are cached for a year.
 - Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
+
+## [2026-12-10] update | Line rail: the Clothing circle shows the worn hoodie
+
+- The owner asked for the Clothing picture on the homepage rail to change
+  (a garment laid flat). Both Clothing rail pictures (`clothing-worn.jpg`,
+  `clothing-worn-christmas.jpg`, 360 px) are a square crop of the
+  Counter-Diagonal heavyweight hoodie worn, seen from behind with its back
+  print, in a warm room, made in ChatGPT from the product's own back-view
+  photo. The year picture was a CDN photo of a flat garment; the Christmas
+  file `clothing-christmas.jpg` is removed. New names, as `public/` files
+  are cached for a year.
+- Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.

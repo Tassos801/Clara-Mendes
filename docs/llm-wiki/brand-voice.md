@@ -66,7 +66,10 @@ scenes, their year pictures crops of the plain product photos. Socks
 (added 4 Dec 2026) open `/collections/all?type=Socks` and show while a sock
 is on sale (`releasedArtProductTypes()`); since 10 Dec 2026 both their
 pictures are a square crop of the Great Wave pair's worn photo (the flat
-product photo before).
+product photo before). Since 10 Dec 2026 both Clothing pictures are a
+square crop of the Counter-Diagonal heavyweight hoodie worn, seen from
+behind with its back print, in a warm room (made in ChatGPT from the
+product's own back-view photo; a garment laid flat before).
 Puzzles (added 9 Dec 2026, the owner: "i want them sellable with
 chategorisation on the landing page") open
 `/collections/all?type=Jigsaw+Puzzles` and show while a puzzle is on sale;
