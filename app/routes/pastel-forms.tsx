@@ -7,6 +7,13 @@ import {buildSeoMeta} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 import {isReleasedProductHandle} from '~/lib/catalogFilters';
 import {withDeliveryReach} from '~/lib/deliveryReach.server';
+import {
+  ClaraProductCard,
+  type ClaraCardProduct,
+} from '~/components/ClaraProductCard';
+import {productArtistFullName} from '~/lib/artistShops';
+import {PLANT_POTS_QUERY, museumPotsInOrder} from '~/lib/plantPots';
+import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import styles from '~/styles/pastel-forms.css?url';
 
 export const links: Route.LinksFunction = () => [
@@ -16,23 +23,40 @@ export const meta: Route.MetaFunction = () =>
   buildSeoMeta({
     title: 'Pastel Forms Ceramic Plant Pots | Clara Mendes',
     description:
-      'Four minimal ceramic plant pot designs in blush, sage, powder blue and butter yellow. Discover the Pastel Forms series, printed to order.',
+      'Ceramic plant pots printed to order: the four Pastel Forms designs in blush, sage, powder blue and butter yellow, and pots wrapped in museum masterpieces.',
     url: `${STOREFRONT_ORIGIN}/pastel-forms`,
   });
 
 export async function loader({context}: Route.LoaderArgs) {
   // Shopify returns null for Drafts and products unpublished from this channel.
-  const data = await context.storefront.query(PASTEL_PRODUCTS_QUERY);
+  const [data, pots] = await Promise.all([
+    context.storefront.query(PASTEL_PRODUCTS_QUERY),
+    context.storefront.query(MUSEUM_POTS_QUERY, {
+      variables: {query: PLANT_POTS_QUERY},
+    }),
+  ]);
   const released = [data.blush, data.sage, data.blue, data.butter].filter(
     (product): product is NonNullable<typeof product> =>
       Boolean(product && isReleasedProductHandle(product.handle)),
   );
+  // Only the museum pots on sale, in catalogue order (lib/plantPots.ts).
+  const museum = museumPotsInOrder(pots.products.nodes as ClaraCardProduct[]);
   // The pots don't ship to every country (not the US): say so, not "Sold out".
-  return {products: await withDeliveryReach(context.storefront, released)};
+  const [products, museumPots] = await Promise.all([
+    withDeliveryReach(context.storefront, released),
+    withDeliveryReach(context.storefront, museum),
+  ]);
+  return {
+    museumPots: museumPots.map((product) => ({
+      byline: productArtistFullName(product.handle, product.tags),
+      product,
+    })),
+    products,
+  };
 }
 
 export default function PastelForms() {
-  const {products} = useLoaderData<typeof loader>();
+  const {museumPots, products} = useLoaderData<typeof loader>();
   const [selected, setSelected] = useState(catalog.designs[0]);
   const product = products.find((item) => item?.handle === selected.handle);
   return (
@@ -40,7 +64,17 @@ export default function PastelForms() {
       <header className="pastel-forms__heading">
         <p className="eyebrow">Clara Mendes / Ceramic plant pots</p>
         <h1>Pastel Forms</h1>
-        <p>Small pots. Soft colour. A little room to grow.</p>
+        <p>
+          Small pots. Soft colour. A little room to grow.
+          {museumPots.length ? (
+            <>
+              <br />
+              <a className="text-link" href="#museum-pots">
+                See the {museumPots.length} museum pots
+              </a>
+            </>
+          ) : null}
+        </p>
       </header>
       <section
         className="pastel-forms__product"
@@ -123,10 +157,10 @@ export default function PastelForms() {
                 View {selected.title}
               </Link>
               <p className="pastel-forms__delivery">
-                Pot-only orders: €6.99 shipping across the EU and €11.99
-                to most other countries (not the US). Sent from the UK by
-                untracked post. Import taxes, duties and carrier fees may be
-                payable on delivery and are not included. Checkout may use the
+                Pot-only orders: €6.99 shipping across the EU and €11.99 to most
+                other countries (not the US). Sent from the UK by untracked
+                post. Import taxes, duties and carrier fees may be payable on
+                delivery and are not included. Checkout may use the
                 local-currency equivalent.
               </p>
             </>
@@ -137,6 +171,30 @@ export default function PastelForms() {
           )}
         </div>
       </section>
+      {museumPots.length ? (
+        <section
+          className="pastel-forms__museum"
+          id="museum-pots"
+          aria-labelledby="museum-pots-title"
+        >
+          <div className="section-heading-row">
+            <h2 id="museum-pots-title">Museum pots</h2>
+            <p>
+              The same glossy pot, wrapped in a museum masterpiece. Same
+              shipping as above.
+            </p>
+          </div>
+          <div className="product-grid compact-grid">
+            {museumPots.map(({byline, product}) => (
+              <ClaraProductCard
+                byline={byline}
+                key={product.id}
+                product={product}
+              />
+            ))}
+          </div>
+        </section>
+      ) : null}
       <section
         className="pastel-forms__series"
         aria-labelledby="pastel-series-title"
@@ -174,4 +232,20 @@ const PASTEL_PRODUCTS_QUERY = `#graphql
     blue: product(handle: "blue-drift-pastel-plant-pot") { ...PastelProduct }
     butter: product(handle: "butter-sun-pastel-plant-pot") { ...PastelProduct }
   }
+` as const;
+
+// Every plant pot (one Shopify type); the loader keeps the museum ones.
+const MUSEUM_POTS_QUERY = `#graphql
+  query MuseumPlantPots(
+    $country: CountryCode
+    $language: LanguageCode
+    $query: String!
+  ) @inContext(country: $country, language: $language) {
+    products(first: 100, query: $query) {
+      nodes {
+        ...ClaraProductCard
+      }
+    }
+  }
+  ${PRODUCT_CARD_FRAGMENT}
 ` as const;
