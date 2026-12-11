@@ -470,7 +470,9 @@
       ],
       "curatorNote": "New Zealand, a fern Anna Atkins printed as a cyanotype around 1853–54, is white on deep Prussian blue: the shape of the plant itself, left on the paper where the light could not reach. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:52.778Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "United Kingdom",
@@ -505,7 +507,9 @@
       ],
       "curatorNote": "Vase of Flowers, a pastel of 1916, is one of the bouquets Redon drew in the last year of his life: red, pink, purple and black blooms on a saffron ground. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:53.624Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "France",
@@ -542,7 +546,9 @@
       ],
       "curatorNote": "Amaryllis lutea, painted in watercolour on ivory vellum around 1800–1806, is an original painting for Les Liliacées; Pasture Rose, of 1817–24, painted on pale grey paper, belongs to the years of Les Roses. Plant pots show a band of each work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:54.498Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "France",
@@ -577,7 +583,9 @@
       ],
       "curatorNote": "Morning Glories, a pair of six-panel screens painted in ink, colour and gold leaf in the early 19th century, is now at The Metropolitan Museum of Art: deep blue flowers and green leaves on gold. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:55.308Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "Japan",
@@ -612,7 +620,9 @@
       ],
       "curatorNote": "Wisteria and Hydrangea are double pages from Momoyogusa (Flowers of a Hundred Worlds), printed in 1909–10 in flat colour with gold and silver. Plant pots show a band of each work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:56.163Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "Japan",
@@ -649,7 +659,9 @@
       ],
       "curatorNote": "Paulownias and Chrysanthemums, a two-panel screen in ink and colour on gilded paper from the early 1800s, is at the Cleveland Museum of Art: white and yellow chrysanthemums by a deep blue stream. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:57.041Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "Japan",
@@ -684,7 +696,9 @@
       ],
       "curatorNote": "Peony is a Kate Faulkner pattern for Morris & Co., here printed on cotton in 1920: peach peonies with slate-blue and green leaves on cream. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:57.898Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "United Kingdom",
@@ -719,7 +733,9 @@
       ],
       "curatorNote": "Cloth with Floral Sea Design, a roller-printed silk of 1894, carries cream and yellow chrysanthemums on waves of deep blue. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:58.772Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "United Kingdom",
@@ -755,7 +771,9 @@
       ],
       "curatorNote": "Oriental Poppies is a plate from Documents décoratifs (1901–02), Mucha’s pattern book for designers: pink poppies on tall stems over sea-green leaves. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:50:59.588Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "Czech Republic",
@@ -790,7 +808,9 @@
       ],
       "curatorNote": "Schatten (Shadows), a printed silk of 1916 for the Wiener Werkstätte, frames black silhouettes of plants and small figures in ivory squares. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
-        "approved": false
+        "approved": true,
+        "at": "2026-12-11T07:51:00.467Z",
+        "by": "Tassos"
       },
       "tags": {
         "country": "Austria",
@@ -3169,10 +3189,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:05.464Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:06.347Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3214,10 +3240,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:07.208Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:08.053Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3258,10 +3290,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:09.008Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:09.931Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3304,10 +3342,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:11.150Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:12.765Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3349,10 +3393,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:13.970Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:15.041Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3394,10 +3444,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:16.118Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:17.189Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3439,10 +3495,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:18.306Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:19.459Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3484,10 +3546,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:20.675Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:22.275Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3529,10 +3597,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:23.521Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:24.692Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3574,10 +3648,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:26.582Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:28.497Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3618,10 +3698,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:30.180Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:31.411Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     },
@@ -3663,10 +3749,16 @@
       },
       "reviews": {
         "rights": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:32.651Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (rights screen passed; museum marks the image public domain)."
         },
         "master": {
-          "status": "pending"
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-11T07:51:33.802Z",
+          "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
         }
       }
     }

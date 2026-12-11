@@ -153,7 +153,7 @@ const POTS = [
   ['schatten-plant-pot', 'rijks-BK-1983-93-A', 'CM-MM-32-POT', 'tile'],
 ];
 
-test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots, none on sale', () => {
+test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots approved, none on sale', () => {
   const config = artCollectionOf('museum-masterpieces').families['plant-pot'];
   assert.deepEqual(config.prices, {pot: '29.99'});
   assert.equal(config.providerSku, 'PLANT-POT');
@@ -182,8 +182,11 @@ test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots, none on 
     // Schatten is the one under 300 ppi: 2052 museum px across (accepted).
     assert.ok(file.ppi >= 268, `${product.handle}: ${file.ppi} ppi`);
     assert.ok(product.shopify?.productId, product.handle);
-    // Not approved yet: the owner approves each file by its sha256.
-    assert.equal(family.detailApproved(product), false, product.handle);
+    // The owner approved each file by its sha256 (11 Dec 2026); a rebuilt
+    // file would need a new approval.
+    assert.equal(family.detailApproved(product), true, product.handle);
+    assert.equal(config.detailApprovals[product.artworkId].sha256, file.sha256);
+    assert.equal(config.detailApprovals[product.artworkId].by, 'Tassos');
   }
   assert.deepEqual(
     family.validateArtProductCatalog(family.ART_PRODUCT_CATALOG),

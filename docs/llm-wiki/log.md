@@ -4620,3 +4620,13 @@ before launch.
 - The Rijksmuseum adapter reads a maker named once and falls back to the
   materials for the medium.
 - Module: [catalog-and-products.md](modules/catalog-and-products.md).
+
+## [2026-12-11] catalog | Museum plant pots: owner gates recorded
+
+- The owner answered the one approval page for all twelve pots with
+  "approve" in the builder session. Recorded: ten artists approved, rights
+  and master reviews cleared for twelve works, twelve crops, and twelve pot
+  files by sha256 (`families.plant-pot.detailApprovals`).
+- Not covered: Prodigi mapping, `release --apply`, publishing. The pots stay
+  Drafts, not on sale.
+- Module: [catalog-and-products.md](modules/catalog-and-products.md).
