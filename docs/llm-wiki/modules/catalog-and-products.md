@@ -1098,3 +1098,22 @@ photo rules in `scripts/blanketPreview.node-test.mjs`.
 - Owner gates before sale: the three artists, rights and master reviews,
   crop approvals, each pot file's approval by sha256, Prodigi mapping,
   release, publish.
+
+## 2026-12-11 - Rimpa and pattern plant pots staged as Drafts (not on sale)
+
+- Eight more Museum Masterpieces pots (sequences 25–32, prints
+  `released: false`): rimpa (Suzuki Kiitsu's Morning Glories, Kamisaka
+  Sekka's Wisteria and Hydrangea, Sakai Hōitsu's Paulownias and
+  Chrysanthemums) and pattern (Kate Faulkner's Peony, Arthur Silver's Floral
+  Sea, Alphonse Mucha's Oriental Poppies, Dagobert Peche's Schatten). Seven
+  new artists, not approved.
+- The rimpa works went to Museum Masterpieces, not Floating World: that
+  collection's copy says "Edo-period Japanese woodblock prints", which the
+  painted screens and Sekka's 1909–10 album are not.
+- Pot files: Peony, Oriental Poppies and Schatten are `tile` files (one
+  repeat set side by side 2, 4 and 3 times); the rest `cover`. Schatten is
+  269 ppi (2052 museum px across), the rest 370–1070 ppi.
+- Rijksmuseum adapter (`scripts/lib/museum-rijks.mjs`): a maker's
+  `notation` may be one object rather than a list (the Wiener Werkstätte,
+  a Group), and a record with no medium statement takes its `made_of`
+  materials in English ("Silk").

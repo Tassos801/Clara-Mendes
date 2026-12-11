@@ -549,6 +549,25 @@ test('Getty, Rijksmuseum and Yale records normalise with their rights, image and
   assert.equal(milkmaid.artistDisplayName, 'Johannes Vermeer');
   assert.equal(milkmaid.publicDomain, true);
   assert.match(milkmaid.imageUrl, /^https:\/\/iiif\.micr\.io\/[A-Za-z0-9]+\/full\/max\/0\/default\.jpg$/);
+  // A second maker named once, not as a list (rijks-BK-1983-93-A: Dagobert
+  // Peche, then the Wiener Werkstätte as a Group).
+  const shared = structuredClone(evidence('rijks-SK-A-2344'));
+  const vermeer = shared.produced_by;
+  shared.produced_by = {
+    part: [
+      ...(vermeer.part ?? [vermeer]),
+      {carried_out_by: [{type: 'Group', notation: {'@language': 'nl', '@value': 'Wiener Werkstätte'}}]},
+    ],
+  };
+  const both = museumSourceFor('rijks').normalize(shared);
+  assert.equal(both.artistDisplayName, 'Johannes Vermeer');
+  assert.deepEqual(both.artists, ['Johannes Vermeer', 'Wiener Werkstätte']);
+  // No medium statement: the materials it is made of, in English.
+  shared.referred_to_by = shared.referred_to_by.filter(
+    (entry) => !(entry.classified_as ?? []).some((type) => type.id === 'http://vocab.getty.edu/aat/300435429'),
+  );
+  shared.made_of = [{type: 'Material', notation: [{'@language': 'en', '@value': 'silk'}, {'@language': 'nl', '@value': 'zijde'}]}];
+  assert.equal(museumSourceFor('rijks').normalize(shared).medium, 'Silk');
 
   const cafe = museumSourceFor('yale').normalize(evidence('yale-12507'));
   assert.equal(cafe.objectId, '12507');

@@ -682,9 +682,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      `plant-pot`, route `channel`, product type "Plant Pots", handle
      `<print>-plant-pot`, SKU `CM-<code>-<nn>-POT`, one variant
      "9 × 10.2 cm", price key `pot`). Museum Masterpieces offers it at
-     EUR 29.99, the Pastel pots' price. Added 10 Dec 2026. On 11 Dec four
-     botanical pots were staged as Drafts (Atkins, Redon, two Redouté;
-     sequences 21–24); none is on sale.
+     EUR 29.99, the Pastel pots' price. Added 10 Dec 2026. On 11 Dec twelve
+     pots from the museum pots fleet were staged as Drafts (sequences 21–32:
+     botanical, rimpa and pattern themes); none is on sale.
      - The file is Prodigi's template: 2291 × 1287 px at 300 dpi
        (194 × 109 mm), 33 px bleed a side. The 2225 × 1221 px trim wraps the
        pot once below the rim: the middle of the file faces the front, the

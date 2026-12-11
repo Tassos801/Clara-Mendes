@@ -841,6 +841,166 @@
       "approval": {
         "approved": false
       }
+    },
+    "met-48982": {
+      "area": {
+        "left": 0.02,
+        "top": 0.041,
+        "right": 0.979,
+        "bottom": 0.969
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is the gold screen itself: it leaves out the black lacquer frame round it. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-rimpa theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1988.23.2.16": {
+      "area": {
+        "left": 0.018,
+        "top": 0.013,
+        "right": 0.983,
+        "bottom": 0.984
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is the album’s double page: it leaves out the white ground the page was photographed on. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-rimpa theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1988.23.2.13": {
+      "area": {
+        "left": 0.017,
+        "top": 0.013,
+        "right": 0.983,
+        "bottom": 0.986
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is the album’s double page: it leaves out the white ground the page was photographed on. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-rimpa theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1964.386": {
+      "area": {
+        "left": 0.048,
+        "top": 0.046,
+        "right": 0.947,
+        "bottom": 0.967
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is the gilded screen inside its black lacquer frame: it leaves out the frame and the cream ground round it. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-rimpa theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1937.700": {
+      "area": {
+        "left": 0.04,
+        "top": 0.029,
+        "right": 0.958,
+        "bottom": 0.964
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is the patterned cloth: it leaves out the grey ground, the folded hems and both plain selvages, the one with the printed “Morris & Company” mark included. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-pattern theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1950.348": {
+      "area": {
+        "left": 0.05,
+        "top": 0.04,
+        "right": 0.979,
+        "bottom": 0.941
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is cut inside the silk’s frayed, uneven edges: it leaves out the grey ground it was photographed on. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-pattern theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1969.236": {
+      "area": {
+        "left": 0,
+        "top": 0,
+        "right": 1,
+        "bottom": 1
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The photograph is cut inside the plate, with no backdrop: the printed area is the whole page, its margins and plate number included. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-pattern theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "rijks-BK-1983-93-A": {
+      "area": {
+        "left": 0.047,
+        "top": 0.086,
+        "right": 0.918,
+        "bottom": 0.928
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is cut inside the silk’s edges: it leaves out the grey ground it was photographed on. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-pattern theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
     }
   }
 }

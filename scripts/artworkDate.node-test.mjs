@@ -12,6 +12,9 @@ test('museum dates show one circa form and British day-month order', () => {
   assert.equal(displayArtworkDate('January 18, 1911'), '18 January 1911');
   assert.equal(displayArtworkDate('1858'), '1858');
   assert.equal(displayArtworkDate('1940–41'), '1940–41');
+  // Cleveland's Mucha plate: an end year of one digit gets two.
+  assert.equal(displayArtworkDate('1901–2'), '1901–02');
+  assert.equal(displayArtworkDate('c. 1908-9'), 'c. 1908–09');
   // A cloth the museum dates by century (Cleveland's Honeysuckle).
   assert.equal(displayArtworkDate('Early 20th century'), 'early 20th century');
   assert.equal(displayArtworkDate('20th century'), '20th century');

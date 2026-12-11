@@ -549,6 +549,254 @@
         "era": "Early 19th century",
         "movement": "Botanical illustration"
       }
+    },
+    {
+      "id": "suzuki-kiitsu",
+      "slug": "suzuki-kiitsu",
+      "name": "Suzuki Kiitsu",
+      "sortName": "Suzuki Kiitsu",
+      "aliases": [
+        "Kiitsu",
+        "Suzuki Kiitsu"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1796",
+        "year": 1796
+      },
+      "died": {
+        "display": "1858",
+        "year": 1858
+      },
+      "nationality": "Japanese",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q3196514",
+      "bio": "Suzuki Kiitsu (1796–1858) was a Japanese painter of the Rinpa school, born in Edo, today’s Tokyo. He was a pupil of Sakai Hōitsu, who had revived the bold, decorative style of Ogata Kōrin. His most famous work is a pair of folding screens of morning glories climbing over a gold ground.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500326662",
+        "https://www.wikidata.org/wiki/Q3196514"
+      ],
+      "curatorNote": "Morning Glories, a pair of six-panel screens painted in ink, colour and gold leaf in the early 19th century, is now at The Metropolitan Museum of Art: deep blue flowers and green leaves on gold. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "Japan",
+        "era": "Edo period",
+        "movement": "Rinpa"
+      }
+    },
+    {
+      "id": "kamisaka-sekka",
+      "slug": "kamisaka-sekka",
+      "name": "Kamisaka Sekka",
+      "sortName": "Kamisaka Sekka",
+      "aliases": [
+        "Sekka",
+        "Kamisaka Sekka"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1866",
+        "year": 1866
+      },
+      "died": {
+        "display": "1942",
+        "year": 1942
+      },
+      "nationality": "Japanese",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q6358490",
+      "bio": "Kamisaka Sekka (1866–1942) was a Japanese painter and designer, born in Kyoto to a samurai family. In 1901 the Japanese government sent him to Glasgow, where he met Art Nouveau; back in Kyoto he taught at the Municipal School of Arts and Crafts. He is often called the last great artist of the Rinpa tradition. His masterpiece is Momoyogusa, a three-volume album of sixty colour woodblock prints published by Unsōdō of Kyoto in 1909–10.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500478711",
+        "https://www.wikidata.org/wiki/Q6358490"
+      ],
+      "curatorNote": "Wisteria and Hydrangea are double pages from Momoyogusa (Flowers of a Hundred Worlds), printed in 1909–10 in flat colour with gold and silver. Plant pots show a band of each work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "Japan",
+        "era": "Meiji period",
+        "movement": "Rinpa"
+      }
+    },
+    {
+      "id": "sakai-hoitsu",
+      "slug": "sakai-hoitsu",
+      "name": "Sakai Hōitsu",
+      "sortName": "Sakai Hōitsu",
+      "aliases": [
+        "Hōitsu",
+        "Hoitsu",
+        "Sakai Hōitsu",
+        "Sakai Hoitsu"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1761",
+        "year": 1761
+      },
+      "died": {
+        "display": "1828",
+        "year": 1828
+      },
+      "nationality": "Japanese",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q3469342",
+      "bio": "Sakai Hōitsu (1761–1828) was a Japanese painter, born in Edo, the son of the daimyō of Himeji. He revived the style of Ogata Kōrin, copying his works and publishing them in books such as Kōrin hyakuzu (1815), and so brought Rinpa painting to Edo. In 1797 he became a Buddhist priest. His screens of summer and autumn flowers are at the Tokyo National Museum.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500121066",
+        "https://www.wikidata.org/wiki/Q3469342"
+      ],
+      "curatorNote": "Paulownias and Chrysanthemums, a two-panel screen in ink and colour on gilded paper from the early 1800s, is at the Cleveland Museum of Art: white and yellow chrysanthemums by a deep blue stream. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "Japan",
+        "era": "Edo period",
+        "movement": "Rinpa"
+      }
+    },
+    {
+      "id": "kate-faulkner",
+      "slug": "kate-faulkner",
+      "name": "Kate Faulkner",
+      "sortName": "Faulkner, Kate",
+      "aliases": [
+        "Faulkner",
+        "Kate Faulkner"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1841",
+        "year": 1841
+      },
+      "died": {
+        "display": "1898",
+        "year": 1898
+      },
+      "nationality": "British",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q28921809",
+      "bio": "Kate Faulkner (1841–1898) was an English designer and decorative artist, the sister of Charles Faulkner, one of the founders of Morris, Marshall, Faulkner & Co. She designed wallpapers and fabrics for Morris & Co., among them Carnation and Mallow, and also painted tiles and china, made wood engravings and embroidery, and decorated a grand piano in gesso after a design by Edward Burne-Jones.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500333428",
+        "https://www.wikidata.org/wiki/Q28921809"
+      ],
+      "curatorNote": "Peony is a Kate Faulkner pattern for Morris & Co., here printed on cotton in 1920: peach peonies with slate-blue and green leaves on cream. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "United Kingdom",
+        "era": "Victorian era",
+        "movement": "Arts and Crafts"
+      }
+    },
+    {
+      "id": "arthur-silver",
+      "slug": "arthur-silver",
+      "name": "Arthur Silver",
+      "sortName": "Silver, Arthur",
+      "aliases": [
+        "Silver",
+        "Arthur Silver"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1853",
+        "year": 1853
+      },
+      "died": {
+        "display": "1896",
+        "year": 1896
+      },
+      "nationality": "British",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q52305886",
+      "bio": "Arthur Silver (1853–1896) was an English designer who founded the Silver Studio at Brook Green, Hammersmith, in 1880. The studio made designs for wallpapers and textiles and sold them to manufacturers and shops such as Liberty and Warner & Sons; after his death his son Rex ran it. Its archive is now at the Museum of Domestic Design and Architecture (MoDA).",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500075853",
+        "https://www.wikidata.org/wiki/Q52305886"
+      ],
+      "curatorNote": "Cloth with Floral Sea Design, a roller-printed silk of 1894, carries cream and yellow chrysanthemums on waves of deep blue. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "United Kingdom",
+        "era": "Victorian era",
+        "movement": "Textile design"
+      }
+    },
+    {
+      "id": "alphonse-mucha",
+      "slug": "alphonse-mucha",
+      "name": "Alphonse Mucha",
+      "sortName": "Mucha, Alphonse",
+      "aliases": [
+        "Mucha",
+        "Alfons Mucha",
+        "Alphonse Mucha"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1860",
+        "year": 1860
+      },
+      "died": {
+        "display": "1939",
+        "year": 1939
+      },
+      "nationality": "Czech",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q146691",
+      "bio": "Alphonse Mucha (1860–1939) was a Czech painter, illustrator and graphic artist, born in Ivančice in Moravia. In Paris, where he moved in the late 1880s, his poster for Sarah Bernhardt in Gismonda appeared on the streets on 1 January 1895 and made his name; his posters, panels and designs became some of the best-known images of Art Nouveau. Later he painted the Slav Epic, twenty large canvases (1912–1926) that he gave to the Czech nation.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500030136",
+        "https://www.wikidata.org/wiki/Q146691"
+      ],
+      "curatorNote": "Oriental Poppies is a plate from Documents décoratifs (1901–02), Mucha’s pattern book for designers: pink poppies on tall stems over sea-green leaves. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "Czech Republic",
+        "era": "Belle Époque",
+        "movement": "Art Nouveau"
+      }
+    },
+    {
+      "id": "dagobert-peche",
+      "slug": "dagobert-peche",
+      "name": "Dagobert Peche",
+      "sortName": "Peche, Dagobert",
+      "aliases": [
+        "Peche",
+        "Dagobert Peche"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1887",
+        "year": 1887
+      },
+      "died": {
+        "display": "1923",
+        "year": 1923
+      },
+      "nationality": "Austrian",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q87024",
+      "bio": "Dagobert Peche (1887–1923) was an Austrian designer, born in Sankt Michael im Lungau. He joined the Wiener Werkstätte in Vienna in 1915 and became one of its directors the next year, designing fabrics, glass, metalwork and jewellery in a lively, spiky style. He died in Mödling in 1923, aged 36.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500080302",
+        "https://www.wikidata.org/wiki/Q87024"
+      ],
+      "curatorNote": "Schatten (Shadows), a printed silk of 1916 for the Wiener Werkstätte, frames black silhouettes of plants and small figures in ivory squares. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "Austria",
+        "era": "Early 20th century",
+        "movement": "Wiener Werkstätte"
+      }
     }
   ],
   "artworks": [
@@ -3053,6 +3301,365 @@
         "contentType": "image/jpeg",
         "width": 5816,
         "height": 8041
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "met-48982",
+      "artistId": "suzuki-kiitsu",
+      "title": "Morning Glories",
+      "shortTitle": "Morning Glories",
+      "date": "early 19th century",
+      "medium": "Pair of six-panel folding screens; ink, color, and gold leaf on paper",
+      "dimensions": "Image (each screen): 70 3/16 x 12 ft. 5 1/2 in. (178.3 x 379.7 cm)",
+      "source": {
+        "museum": "met",
+        "institution": "The Metropolitan Museum of Art",
+        "objectId": "48982",
+        "accessionNumber": "54.69.1, .2",
+        "objectUrl": "https://www.metmuseum.org/art/collection/search/48982",
+        "apiUrl": "https://collectionapi.metmuseum.org/public/collection/v1/objects/48982",
+        "imageUrl": "https://images.metmuseum.org/CRDImages/as/original/DT1588.jpg",
+        "artistDisplayName": "Suzuki Kiitsu",
+        "artistPrefix": "",
+        "creditLine": "Seymour Fund, 1954",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Met Open Access (CC0)",
+          "evidenceUrl": "https://github.com/metmuseum/openaccess"
+        },
+        "evidenceFile": "data/museum-evidence/met-48982.json",
+        "fetchedAt": "2026-12-11T07:18:45.501Z",
+        "metadataSha256": "087e55ee39b1a0c030864a3ae5d4be8908af5a46c982a65c03a916ed622eee80"
+      },
+      "original": {
+        "fileName": "met-48982.jpg",
+        "sha256": "b239147a4fc55b2ffc35ed8cf1a2dfe5f7cf00056e919deda9337d547870cfd7",
+        "bytes": 1741216,
+        "contentType": "image/jpeg",
+        "width": 3811,
+        "height": 1837
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1988.23.2.16",
+      "artistId": "kamisaka-sekka",
+      "title": "Flowers of a Hundred Worlds (Momoyogusa): Wisteria (Fuji)",
+      "shortTitle": "Wisteria",
+      "date": "1909–10",
+      "medium": "Color woodcuts with gold and silver",
+      "dimensions": "Sheet: 29.9 x 22.1 cm (11 3/4 x 8 11/16 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1988.23.2.16",
+        "accessionNumber": "1988.23.2.16",
+        "objectUrl": "https://clevelandart.org/art/1988.23.2.16",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1988.23.2.16",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1988.23.2.16/1988.23.2.16_full.tif",
+        "artistDisplayName": "Kamisaka Sekka",
+        "artistPrefix": "",
+        "creditLine": "Norman O. Stone and Ella A. Stone Memorial Fund",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1988.23.2.16.json",
+        "fetchedAt": "2026-12-11T07:18:48.405Z",
+        "metadataSha256": "5778cb7f3ccd623d91ac4f82a08022b949e4f60945bbdfcbd8beb483e67938f5"
+      },
+      "original": {
+        "fileName": "cma-1988.23.2.16.tif",
+        "sha256": "fdbf3c3fb1396d37b44900a2dce7be7a03c5f9a26bd683a517c1e5aa17f3193c",
+        "bytes": 112974234,
+        "contentType": "image/tiff",
+        "width": 7460,
+        "height": 5047
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1988.23.2.13",
+      "artistId": "kamisaka-sekka",
+      "title": "Flowers of a Hundred Worlds (Momoyogusa): Hydrangea (Ajisai)",
+      "shortTitle": "Hydrangea",
+      "date": "1909–10",
+      "medium": "Color woodcuts with gold and silver",
+      "dimensions": "Sheet: 29.9 x 22.1 cm (11 3/4 x 8 11/16 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1988.23.2.13",
+        "accessionNumber": "1988.23.2.13",
+        "objectUrl": "https://clevelandart.org/art/1988.23.2.13",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1988.23.2.13",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1988.23.2.13/1988.23.2.13_full.tif",
+        "artistDisplayName": "Kamisaka Sekka",
+        "artistPrefix": "",
+        "creditLine": "Norman O. Stone and Ella A. Stone Memorial Fund",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1988.23.2.13.json",
+        "fetchedAt": "2026-12-11T07:19:00.123Z",
+        "metadataSha256": "1a42f93d69cd3d7165f05539d5bcea0bd3615f92a46f487c878d27a0ef32708b"
+      },
+      "original": {
+        "fileName": "cma-1988.23.2.13.tif",
+        "sha256": "c1104fd3a58cbccc7f65a85008224bf44311b0a896fbf9a9b2dae10ee5bd351b",
+        "bytes": 112155042,
+        "contentType": "image/tiff",
+        "width": 7437,
+        "height": 5026
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1964.386",
+      "artistId": "sakai-hoitsu",
+      "title": "Paulownias and Chrysanthemums",
+      "shortTitle": "Paulownias and Chrysanthemums",
+      "date": "early 1800s",
+      "medium": "Two-panel folding screen; ink and color on gilded paper",
+      "dimensions": "Image: 152.7 x 154.9 cm (60 1/8 x 61 in.); Overall: 157.5 x 158.5 cm (62 x 62 3/8 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1964.386",
+        "accessionNumber": "1964.386",
+        "objectUrl": "https://clevelandart.org/art/1964.386",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1964.386",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1964.386/1964.386_full.tif",
+        "artistDisplayName": "Sakai Hōitsu",
+        "artistPrefix": "",
+        "creditLine": "Gift of the American Foundation for the Maud E. and Warren H. Corning Botanical Collection",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1964.386.json",
+        "fetchedAt": "2026-12-11T07:19:12.525Z",
+        "metadataSha256": "60c62f8b707c5c4026f098d9275980a65ac8d09840519f5eef685afd7af25ea8"
+      },
+      "original": {
+        "fileName": "cma-1964.386.tif",
+        "sha256": "e5b0c1edd550398265ef18fa5fb970db8374b85964a54beba48b8cdc89e4aeee",
+        "bytes": 200663136,
+        "contentType": "image/tiff",
+        "width": 8347,
+        "height": 8012
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1937.700",
+      "artistId": "kate-faulkner",
+      "title": "Peony",
+      "shortTitle": "Peony",
+      "date": "1920",
+      "medium": "Plain weave cotton, printed",
+      "dimensions": "Overall: 86 x 99.4 cm (33 7/8 x 39 1/8 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1937.700",
+        "accessionNumber": "1937.700",
+        "objectUrl": "https://clevelandart.org/art/1937.700",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1937.700",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1937.700/1937.700_full.tif",
+        "artistDisplayName": "Kate Faulkner",
+        "artistPrefix": "",
+        "creditLine": "Gift of Mrs. Henry Chisholm",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1937.700.json",
+        "fetchedAt": "2026-12-11T07:19:31.515Z",
+        "metadataSha256": "22561291e9cc474a0a55de69975b57cd9632aeeb12325851deec02824b76e6bf"
+      },
+      "original": {
+        "fileName": "cma-1937.700.tif",
+        "sha256": "33d43141ccfeb801c09589e0e03228aa6f29784988fba73f27f089621c33a622",
+        "bytes": 463941574,
+        "contentType": "image/tiff",
+        "width": 13235,
+        "height": 11684
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1950.348",
+      "artistId": "arthur-silver",
+      "title": "Cloth with Floral Sea Design",
+      "shortTitle": "Floral Sea",
+      "date": "1894",
+      "medium": "Roller printed silk",
+      "dimensions": "Overall: 120.4 x 91.4 cm (47 3/8 x 36 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1950.348",
+        "accessionNumber": "1950.348",
+        "objectUrl": "https://clevelandart.org/art/1950.348",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1950.348",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1950.348/1950.348_full.tif",
+        "artistDisplayName": "Arthur Silver",
+        "artistPrefix": "",
+        "creditLine": "Gift of Henry Hunt Clark",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1950.348.json",
+        "fetchedAt": "2026-12-11T07:20:14.108Z",
+        "metadataSha256": "5b8a00713d99dad17b280ddc9c0bb6c6eaa8974291fb3181e9d449e28a1dd7df"
+      },
+      "original": {
+        "fileName": "cma-1950.348.tif",
+        "sha256": "591aec1617ecd164722f042da9b1585a6bb45a32a4878fcf3fbe583542fe19cc",
+        "bytes": 127671674,
+        "contentType": "image/tiff",
+        "width": 5646,
+        "height": 7536
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1969.236",
+      "artistId": "alphonse-mucha",
+      "title": "Documents Decoratifs:  Oriental Poppies",
+      "shortTitle": "Oriental Poppies",
+      "date": "1901–2",
+      "medium": "Lithograph",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1969.236",
+        "accessionNumber": "1969.236",
+        "objectUrl": "https://clevelandart.org/art/1969.236",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1969.236",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1969.236/1969.236_full.tif",
+        "artistDisplayName": "Alphonse Mucha",
+        "artistPrefix": "",
+        "creditLine": "Mr. and Mrs. Charles G. Prasse Collection, gift in honor of the fiftieth anniversary of The Print Club of Cleveland",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1969.236.json",
+        "fetchedAt": "2026-12-11T07:20:26.797Z",
+        "metadataSha256": "90797b38271140ba860dd3ea335cfa296e7fe00b8320a490983c3cc94e1ac46b"
+      },
+      "original": {
+        "fileName": "cma-1969.236.tif",
+        "sha256": "799efea3d644f27acb9f2e34762dd2377d8c0779ccc6aeb3c422cfa193bd06c4",
+        "bytes": 75156998,
+        "contentType": "image/tiff",
+        "width": 4205,
+        "height": 5956
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "rijks-BK-1983-93-A",
+      "artistId": "dagobert-peche",
+      "title": "Coupon zwart bedrukte zijde met silhouetten van mensen en planten",
+      "shortTitle": "Schatten",
+      "date": "1916",
+      "medium": "Silk",
+      "dimensions": "height 53 cm x width 90 cm",
+      "source": {
+        "museum": "rijks",
+        "institution": "Rijksmuseum",
+        "objectId": "BK-1983-93-A",
+        "accessionNumber": "BK-1983-93-A",
+        "objectUrl": "https://www.rijksmuseum.nl/en/collection/BK-1983-93-A",
+        "apiUrl": "https://id.rijksmuseum.nl/20033978",
+        "imageUrl": "https://iiif.micr.io/JIDun/full/max/0/default.jpg",
+        "artistDisplayName": "Dagobert Peche",
+        "artistPrefix": "",
+        "creditLine": "Gift of A.H. Hondius-Crone, Amsterdam",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Rijksmuseum open data (Public Domain Mark / CC0)",
+          "evidenceUrl": "https://data.rijksmuseum.nl/policy/information-and-data-policy"
+        },
+        "evidenceFile": "data/museum-evidence/rijks-BK-1983-93-A.json",
+        "fetchedAt": "2026-12-11T07:21:14.745Z",
+        "metadataSha256": "bc7b8d863ce858aa150e7168da2cfa10e704d2db01806e7e887afc067adfc456"
+      },
+      "original": {
+        "fileName": "rijks-BK-1983-93-A.jpg",
+        "sha256": "19446de1264012270b994501d2fa49d2528466a79d6bbae3aed3339f53f6fe73",
+        "bytes": 1753013,
+        "contentType": "image/jpeg",
+        "width": 4467,
+        "height": 2791
       },
       "reviews": {
         "rights": {
