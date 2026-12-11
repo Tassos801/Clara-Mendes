@@ -21,9 +21,9 @@ export const links: Route.LinksFunction = () => [
 ];
 export const meta: Route.MetaFunction = () =>
   buildSeoMeta({
-    title: 'Pastel Forms Ceramic Plant Pots | Clara Mendes',
+    title: 'Ceramic Plant Pots with Museum Art | Clara Mendes',
     description:
-      'Ceramic plant pots printed to order: the four Pastel Forms designs in blush, sage, powder blue and butter yellow, and pots wrapped in museum masterpieces.',
+      'Small glossy ceramic plant pots printed to order, wrapped in museum masterpieces, and the four Pastel Forms designs in blush, sage, blue and butter.',
     url: `${STOREFRONT_ORIGIN}/pastel-forms`,
   });
 
@@ -55,123 +55,27 @@ export async function loader({context}: Route.LoaderArgs) {
   };
 }
 
+const POT_DELIVERY =
+  'Pot-only orders: €6.99 shipping across the EU and €11.99 to most other countries (not the US). Sent from the UK by untracked post. Import taxes, duties and carrier fees may be payable on delivery and are not included. Checkout may use the local-currency equivalent.';
+
 export default function PastelForms() {
   const {museumPots, products} = useLoaderData<typeof loader>();
   const [selected, setSelected] = useState(catalog.designs[0]);
   const product = products.find((item) => item?.handle === selected.handle);
+  // The museum pots lead; the Pastel Forms mockups follow below them.
+  const museumFirst = museumPots.length > 0;
   return (
     <div className="pastel-forms">
       <header className="pastel-forms__heading">
         <p className="eyebrow">Clara Mendes / Ceramic plant pots</p>
-        <h1>Pastel Forms</h1>
+        <h1>Plant pots</h1>
         <p>
-          Small pots. Soft colour. A little room to grow.
-          {museumPots.length ? (
-            <>
-              <br />
-              <a className="text-link" href="#museum-pots">
-                See the {museumPots.length} museum pots
-              </a>
-            </>
-          ) : null}
+          {museumFirst
+            ? 'Museum masterpieces wrapped around a small glossy pot, printed to order.'
+            : 'Small pots. Soft colour. A little room to grow.'}
         </p>
       </header>
-      <section
-        className="pastel-forms__product"
-        aria-labelledby="pastel-design-title"
-      >
-        <figure className="pastel-forms__image">
-          <img
-            src={`/images/pastel-plant-pots/${selected.id}.w1200.jpg`}
-            alt={`${selected.title} pastel ceramic plant pot design mockup`}
-            width={1200}
-            height={1200}
-            fetchPriority="high"
-          />
-          <figcaption>
-            Design mockup. Final printed colours may vary.
-          </figcaption>
-        </figure>
-        <div className="pastel-forms__details">
-          <p className="pastel-forms__availability">
-            {product
-              ? product.availableForSale
-                ? 'Made to order'
-                : product.notShippedTo
-                  ? `Doesn't ship to ${product.notShippedTo}`
-                  : 'Sold out'
-              : 'Coming soon'}
-          </p>
-          <div aria-live="polite" aria-atomic="true">
-            <h2 id="pastel-design-title">{selected.title}</h2>
-            <p className="pastel-forms__story">{selected.story}</p>
-          </div>
-          <div
-            className="pastel-forms__swatches"
-            role="group"
-            aria-label="Artwork"
-          >
-            {catalog.designs.map((design) => (
-              <button
-                key={design.id}
-                type="button"
-                title={design.title}
-                aria-label={design.title}
-                aria-pressed={selected.id === design.id}
-                onClick={() => setSelected(design)}
-                style={{
-                  backgroundColor: design.background,
-                  color: design.accent,
-                }}
-              >
-                <span aria-hidden="true" />
-              </button>
-            ))}
-          </div>
-          <dl className="pastel-forms__specs">
-            <div>
-              <dt>Material</dt>
-              <dd>Glossy ceramic</dd>
-            </div>
-            <div>
-              <dt>Size</dt>
-              <dd>9 cm diameter × 10.2 cm high</dd>
-            </div>
-            <div>
-              <dt>Details</dt>
-              <dd>Drainage hole, white rim and interior</dd>
-            </div>
-          </dl>
-          <p className="pastel-forms__note">
-            One pot. Plant and saucer not included.
-          </p>
-          {product ? (
-            <>
-              <p className="pastel-forms__price">
-                <Money as="span" data={product.priceRange.minVariantPrice} />
-              </p>
-              <Link
-                className="primary-button"
-                to={`/products/${product.handle}`}
-              >
-                View {selected.title}
-              </Link>
-              <p className="pastel-forms__delivery">
-                Pot-only orders: €6.99 shipping across the EU and €11.99 to most
-                other countries (not the US). Sent from the UK by untracked
-                post. Import taxes, duties and carrier fees may be payable on
-                delivery and are not included. Checkout may use the
-                local-currency equivalent.
-              </p>
-            </>
-          ) : (
-            <Link className="text-link" to="/contact">
-              Ask about availability
-            </Link>
-          )}
-        </div>
-      </section>
-      {museumPots.length ? (
+      {museumFirst ? (
         <section
           className="pastel-forms__museum"
           id="museum-pots"
@@ -180,39 +84,138 @@ export default function PastelForms() {
           <div className="section-heading-row">
             <h2 id="museum-pots-title">Museum pots</h2>
             <p>
-              The same glossy pot, wrapped in a museum masterpiece. Same
-              shipping as above.
+              Glossy ceramic, 9 cm × 10.2 cm, with a drainage hole. Plant and
+              saucer not included.
             </p>
           </div>
           <div className="product-grid compact-grid">
-            {museumPots.map(({byline, product}) => (
+            {museumPots.map(({byline, product: pot}, index) => (
               <ClaraProductCard
                 byline={byline}
-                key={product.id}
-                product={product}
+                key={pot.id}
+                loading={index < 3 ? 'eager' : 'lazy'}
+                priority={index < 3}
+                product={pot}
               />
             ))}
           </div>
+          <p className="pastel-forms__delivery">{POT_DELIVERY}</p>
         </section>
       ) : null}
       <section
-        className="pastel-forms__series"
-        aria-labelledby="pastel-series-title"
+        className="pastel-forms__pastel"
+        id="pastel-forms"
+        aria-labelledby="pastel-forms-title"
       >
         <div className="section-heading-row">
-          <h2 id="pastel-series-title">Four quiet characters</h2>
-          <p>Blush, sage, blue and butter.</p>
+          <h2 id="pastel-forms-title">Pastel Forms</h2>
+          <p>Four of our own designs in soft colour.</p>
         </div>
-        <img
-          src="/images/pastel-plant-pots/series.w1536.jpg"
-          srcSet="/images/pastel-plant-pots/series.w960.jpg 960w, /images/pastel-plant-pots/series.w1536.jpg 1536w"
-          sizes="(max-width: 700px) calc(100vw - 72px), 1160px"
-          alt="Design mockups of the four Pastel Forms ceramic plant pots"
-          width={1536}
-          height={1024}
-          loading="lazy"
-        />
-        <p className="pastel-forms__caption">Pastel Forms / The series</p>
+        <div className="pastel-forms__product">
+          <figure className="pastel-forms__image">
+            <img
+              src={`/images/pastel-plant-pots/${selected.id}.w1200.jpg`}
+              alt={`${selected.title} pastel ceramic plant pot design mockup`}
+              width={1200}
+              height={1200}
+              loading={museumFirst ? 'lazy' : 'eager'}
+              fetchPriority={museumFirst ? undefined : 'high'}
+            />
+            <figcaption>
+              Design mockup. Final printed colours may vary.
+            </figcaption>
+          </figure>
+          <div className="pastel-forms__details">
+            <p className="pastel-forms__availability">
+              {product
+                ? product.availableForSale
+                  ? 'Made to order'
+                  : product.notShippedTo
+                    ? `Doesn't ship to ${product.notShippedTo}`
+                    : 'Sold out'
+                : 'Coming soon'}
+            </p>
+            <div aria-live="polite" aria-atomic="true">
+              <h3 id="pastel-design-title">{selected.title}</h3>
+              <p className="pastel-forms__story">{selected.story}</p>
+            </div>
+            <div
+              className="pastel-forms__swatches"
+              role="group"
+              aria-label="Artwork"
+            >
+              {catalog.designs.map((design) => (
+                <button
+                  key={design.id}
+                  type="button"
+                  title={design.title}
+                  aria-label={design.title}
+                  aria-pressed={selected.id === design.id}
+                  onClick={() => setSelected(design)}
+                  style={{
+                    backgroundColor: design.background,
+                    color: design.accent,
+                  }}
+                >
+                  <span aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+            <dl className="pastel-forms__specs">
+              <div>
+                <dt>Material</dt>
+                <dd>Glossy ceramic</dd>
+              </div>
+              <div>
+                <dt>Size</dt>
+                <dd>9 cm diameter × 10.2 cm high</dd>
+              </div>
+              <div>
+                <dt>Details</dt>
+                <dd>Drainage hole, white rim and interior</dd>
+              </div>
+            </dl>
+            <p className="pastel-forms__note">
+              One pot. Plant and saucer not included.
+            </p>
+            {product ? (
+              <>
+                <p className="pastel-forms__price">
+                  <Money as="span" data={product.priceRange.minVariantPrice} />
+                </p>
+                <Link
+                  className="primary-button"
+                  to={`/products/${product.handle}`}
+                >
+                  View {selected.title}
+                </Link>
+                {museumFirst ? null : (
+                  <p className="pastel-forms__delivery">{POT_DELIVERY}</p>
+                )}
+              </>
+            ) : (
+              <Link className="text-link" to="/contact">
+                Ask about availability
+              </Link>
+            )}
+          </div>
+        </div>
+        <div className="pastel-forms__series">
+          <div className="section-heading-row">
+            <h3 id="pastel-series-title">Four quiet characters</h3>
+            <p>Blush, sage, blue and butter.</p>
+          </div>
+          <img
+            src="/images/pastel-plant-pots/series.w1536.jpg"
+            srcSet="/images/pastel-plant-pots/series.w960.jpg 960w, /images/pastel-plant-pots/series.w1536.jpg 1536w"
+            sizes="(max-width: 700px) calc(100vw - 72px), 1160px"
+            alt="Design mockups of the four Pastel Forms ceramic plant pots"
+            width={1536}
+            height={1024}
+            loading="lazy"
+          />
+          <p className="pastel-forms__caption">Pastel Forms / The series</p>
+        </div>
       </section>
     </div>
   );

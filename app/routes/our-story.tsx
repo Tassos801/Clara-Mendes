@@ -76,8 +76,8 @@ const RANGE = [
     to: '/clothing',
   },
   {
-    name: 'Pastel Forms',
-    note: 'Small ceramic plant pots in four soft colours.',
+    name: 'Plant Pots',
+    note: 'Small ceramic plant pots wrapped in museum art, and four in soft pastel colours.',
     released: true,
     to: '/pastel-forms',
   },
