@@ -48,6 +48,27 @@ export function rijksRecordFromSearch(json) {
   return items.length === 1 ? text(items[0]?.id) || null : null;
 }
 
+/** A name in English where there is one: `notation` is a list or one entry. */
+function englishNotation(entry) {
+  const notation = [entry?.notation ?? []].flat();
+  return text(
+    (notation.find((name) => name?.['@language'] === 'en') ?? notation[0])?.[
+      '@value'
+    ],
+  );
+}
+
+/**
+ * The medium statement, or else the materials the work is made of: some
+ * records give only `made_of` (rijks-BK-1983-93-A: silk).
+ */
+function medium(record) {
+  const value =
+    statement(record, MEDIUM) ||
+    (record?.made_of ?? []).map(englishNotation).filter(Boolean).join(', ');
+  return value ? value[0].toUpperCase() + value.slice(1) : value;
+}
+
 /** The image DigitalObject: its IIIF base and its rights URL. */
 function digitalImage(record) {
   for (const subject of record?.subject_of ?? [])
@@ -79,13 +100,9 @@ export function normalizeRijksArtwork(record) {
   const parts = record?.produced_by?.part ?? [record?.produced_by];
   const artists = parts
     .flatMap((part) => part?.carried_out_by ?? [])
-    .map((person) => {
-      const notation = person?.notation ?? [];
-      return text(
-        (notation.find((entry) => entry?.['@language'] === 'en') ??
-          notation[0])?.['@value'],
-      );
-    })
+    // A list of names by language, or one name alone: the Wiener
+    // Werkstätte (a Group, rijks-BK-1983-93-A) has a single object.
+    .map(englishNotation)
     .filter(Boolean);
   const image = digitalImage(record);
   return {
@@ -99,10 +116,7 @@ export function normalizeRijksArtwork(record) {
     date: text(record?.produced_by?.timespan?.identified_by?.[0]?.content),
     dimensions: statement(record, DIMENSIONS),
     imageUrl: image.base ? `${image.base}/full/max/0/default.jpg` : '',
-    medium: (() => {
-      const value = statement(record, MEDIUM);
-      return value ? value[0].toUpperCase() + value.slice(1) : value;
-    })(),
+    medium: medium(record),
     museum: 'rijks',
     objectId: objectNumber,
     objectUrl: `https://www.rijksmuseum.nl/en/collection/${objectNumber}`,

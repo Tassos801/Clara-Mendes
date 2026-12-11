@@ -4241,6 +4241,502 @@
             "nativeWidth": 5816,
             "sourceSha256": "bc376f2d4f44cb600d44c54ff807b14c0e99b216605a63cb89d1b69a23ff9bbd"
           }
+        },
+        {
+          "slug": "morning-glories",
+          "title": "Morning Glories",
+          "sequence": 25,
+          "artworkId": "met-48982",
+          "orientation": "landscape",
+          "description": "Deep blue morning glories and green leaves climb over a gold ground on a pair of six-panel folding screens that Suzuki Kiitsu painted in ink, colour and gold leaf in the early 19th century.",
+          "alt": "Suzuki Kiitsu’s Morning Glories: deep blue flowers and green leaves climbing over a gold screen.",
+          "palette": "Gold ochre, leaf green, deep indigo",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Morning Glories print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "morning-glories-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Morning Glories print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "morning-glories-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Morning Glories print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "morning-glories-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Morning Glories print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "morning-glories-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 1837,
+            "nativeWidth": 3811,
+            "sourceSha256": "b239147a4fc55b2ffc35ed8cf1a2dfe5f7cf00056e919deda9337d547870cfd7"
+          }
+        },
+        {
+          "slug": "wisteria",
+          "title": "Wisteria",
+          "sequence": 26,
+          "artworkId": "cma-1988.23.2.16",
+          "orientation": "landscape",
+          "description": "Flat blue wisteria blossoms and green leaves on a soft paper ground: a double page from Kamisaka Sekka’s woodblock album Momoyogusa (Flowers of a Hundred Worlds), printed in 1909–10.",
+          "alt": "Kamisaka Sekka’s Wisteria: flat blue blossoms and green leaves on a pale paper ground.",
+          "palette": "Slate blue, sage green, deep green, paper beige",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Wisteria print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "wisteria-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Wisteria print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "wisteria-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Wisteria print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "wisteria-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Wisteria print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "wisteria-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 5047,
+            "nativeWidth": 7460,
+            "sourceSha256": "fdbf3c3fb1396d37b44900a2dce7be7a03c5f9a26bd683a517c1e5aa17f3193c"
+          }
+        },
+        {
+          "slug": "hydrangea",
+          "title": "Hydrangea",
+          "sequence": 27,
+          "artworkId": "cma-1988.23.2.13",
+          "orientation": "landscape",
+          "description": "A large blue hydrangea head and broad green leaves beside green bamboo, on a gold-brown ground: a double page from Kamisaka Sekka’s Momoyogusa (Flowers of a Hundred Worlds), 1909–10, printed in colour with gold and silver.",
+          "alt": "Kamisaka Sekka’s Hydrangea: a large blue hydrangea and broad green leaves on gold-brown.",
+          "palette": "Hydrangea blue, sage, olive brown, teal green",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Hydrangea print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "hydrangea-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Hydrangea print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "hydrangea-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Hydrangea print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "hydrangea-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Hydrangea print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "hydrangea-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 5026,
+            "nativeWidth": 7437,
+            "sourceSha256": "c1104fd3a58cbccc7f65a85008224bf44311b0a896fbf9a9b2dae10ee5bd351b"
+          }
+        },
+        {
+          "slug": "paulownias-and-chrysanthemums",
+          "title": "Paulownias and Chrysanthemums",
+          "sequence": 28,
+          "artworkId": "cma-1964.386",
+          "orientation": "landscape",
+          "description": "White and yellow chrysanthemums by a winding deep blue stream under a paulownia tree, painted by Sakai Hōitsu in ink and colour on a gilded two-panel screen in the early 1800s.",
+          "alt": "Sakai Hōitsu’s Paulownias and Chrysanthemums: white and yellow chrysanthemums by a deep blue stream on gold.",
+          "palette": "Pale gold, deep blue-grey, moss green, warm gold",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Paulownias and Chrysanthemums print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "paulownias-and-chrysanthemums-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Paulownias and Chrysanthemums print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "paulownias-and-chrysanthemums-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Paulownias and Chrysanthemums print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "paulownias-and-chrysanthemums-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Paulownias and Chrysanthemums print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "paulownias-and-chrysanthemums-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 8012,
+            "nativeWidth": 8347,
+            "sourceSha256": "e5b0c1edd550398265ef18fa5fb970db8374b85964a54beba48b8cdc89e4aeee"
+          }
+        },
+        {
+          "slug": "peony",
+          "title": "Peony",
+          "sequence": 29,
+          "artworkId": "cma-1937.700",
+          "orientation": "landscape",
+          "description": "A close repeat of peach peonies with slate-blue and green leaves on a cream ground: a Kate Faulkner pattern for Morris & Co., printed on cotton in 1920.",
+          "alt": "Kate Faulkner’s Peony: peach peonies with slate-blue and green leaves in a close repeat on cream.",
+          "palette": "Cream, peach, slate blue, sage green, navy",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Peony print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "peony-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Peony print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "peony-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Peony print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "peony-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Peony print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "peony-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 11684,
+            "nativeWidth": 13235,
+            "sourceSha256": "33d43141ccfeb801c09589e0e03228aa6f29784988fba73f27f089621c33a622"
+          }
+        },
+        {
+          "slug": "floral-sea",
+          "title": "Floral Sea",
+          "sequence": 30,
+          "artworkId": "cma-1950.348",
+          "orientation": "portrait",
+          "description": "Cream and yellow chrysanthemums ride curling waves of deep blue on a roller-printed silk that Arthur Silver designed in 1894.",
+          "alt": "Arthur Silver’s Floral Sea: cream and yellow chrysanthemums on curling waves of deep blue.",
+          "palette": "Deep blue, slate blue, cream, straw yellow",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Floral Sea print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "floral-sea-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Floral Sea print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "floral-sea-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Floral Sea print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "floral-sea-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Floral Sea print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "floral-sea-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7536,
+            "nativeWidth": 5646,
+            "sourceSha256": "591aec1617ecd164722f042da9b1585a6bb45a32a4878fcf3fbe583542fe19cc"
+          }
+        },
+        {
+          "slug": "oriental-poppies",
+          "title": "Oriental Poppies",
+          "sequence": 31,
+          "artworkId": "cma-1969.236",
+          "orientation": "portrait",
+          "description": "Pink oriental poppies on tall stems rise from sea-green leaves on a warm cream ground: a plate from Alphonse Mucha’s Documents décoratifs, a pattern book for designers of 1901–02.",
+          "alt": "Alphonse Mucha’s Oriental Poppies: pink poppies on tall thin stems over sea-green leaves on warm cream.",
+          "palette": "Warm cream, rose pink, sea green, ochre",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Oriental Poppies print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "oriental-poppies-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Oriental Poppies print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "oriental-poppies-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Oriental Poppies print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "oriental-poppies-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Oriental Poppies print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "oriental-poppies-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 5956,
+            "nativeWidth": 4205,
+            "sourceSha256": "799efea3d644f27acb9f2e34762dd2377d8c0779ccc6aeb3c422cfa193bd06c4"
+          }
+        },
+        {
+          "slug": "schatten",
+          "title": "Schatten",
+          "sequence": 32,
+          "artworkId": "rijks-BK-1983-93-A",
+          "orientation": "landscape",
+          "description": "Black bars frame ivory squares with black silhouettes of plants and small figures in Schatten (Shadows), a printed silk Dagobert Peche designed for the Wiener Werkstätte in 1916.",
+          "alt": "Dagobert Peche’s Schatten: black bars framing ivory squares with black silhouettes of plants and small human figures.",
+          "palette": "Black, ivory, warm grey",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Schatten print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "schatten-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Schatten print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "schatten-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Schatten print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "schatten-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Schatten print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "schatten-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 2791,
+            "nativeWidth": 4467,
+            "sourceSha256": "19446de1264012270b994501d2fa49d2528466a79d6bbae3aed3339f53f6fe73"
+          }
         }
       ]
     },

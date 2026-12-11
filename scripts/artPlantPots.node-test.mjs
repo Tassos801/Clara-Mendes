@@ -131,20 +131,34 @@ test('a plant pot is one PLANT-POT variant on Prodigi’s channel, from one wide
       );
 });
 
-const BOTANICAL = [
-  ['new-zealand-fern-plant-pot', 'mia-99168', 'CM-MM-21-POT'],
-  ['vase-of-flowers-plant-pot', 'cma-1958.46', 'CM-MM-22-POT'],
-  ['pasture-rose-plant-pot', 'cma-1959.15', 'CM-MM-23-POT'],
-  ['amaryllis-lutea-plant-pot', 'mia-4237', 'CM-MM-24-POT'],
+// The museum pots fleet's three themes (11 Dec 2026): botanical, rimpa and
+// pattern. [handle, artwork, SKU, fit of its file].
+const POTS = [
+  ['new-zealand-fern-plant-pot', 'mia-99168', 'CM-MM-21-POT', 'cover'],
+  ['vase-of-flowers-plant-pot', 'cma-1958.46', 'CM-MM-22-POT', 'cover'],
+  ['pasture-rose-plant-pot', 'cma-1959.15', 'CM-MM-23-POT', 'cover'],
+  ['amaryllis-lutea-plant-pot', 'mia-4237', 'CM-MM-24-POT', 'cover'],
+  ['morning-glories-plant-pot', 'met-48982', 'CM-MM-25-POT', 'cover'],
+  ['wisteria-plant-pot', 'cma-1988.23.2.16', 'CM-MM-26-POT', 'cover'],
+  ['hydrangea-plant-pot', 'cma-1988.23.2.13', 'CM-MM-27-POT', 'cover'],
+  [
+    'paulownias-and-chrysanthemums-plant-pot',
+    'cma-1964.386',
+    'CM-MM-28-POT',
+    'cover',
+  ],
+  ['peony-plant-pot', 'cma-1937.700', 'CM-MM-29-POT', 'tile'],
+  ['floral-sea-plant-pot', 'cma-1950.348', 'CM-MM-30-POT', 'cover'],
+  ['oriental-poppies-plant-pot', 'cma-1969.236', 'CM-MM-31-POT', 'tile'],
+  ['schatten-plant-pot', 'rijks-BK-1983-93-A', 'CM-MM-32-POT', 'tile'],
 ];
 
-test('Museum Masterpieces offers pots at EUR 29.99; four botanical pots, none on sale', () => {
+test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots, none on sale', () => {
   const config = artCollectionOf('museum-masterpieces').families['plant-pot'];
   assert.deepEqual(config.prices, {pot: '29.99'});
   assert.equal(config.providerSku, 'PLANT-POT');
   assert.match(config.providerSettings, /147873595726/);
-  // The pots-botanical theme's four works (11 Dec 2026), prepared from
-  // museum/pots/build_pots.py files: cuts of each work, not on sale.
+  // Prepared from museum/pots/build_pots.py files and staged as Drafts.
   const pots = family.ART_PRODUCT_CATALOG.products.filter(
     (product) => product.family === 'plant-pot',
   );
@@ -153,8 +167,9 @@ test('Museum Masterpieces offers pots at EUR 29.99; four botanical pots, none on
       product.handle,
       product.artworkId,
       product.variants[0].sku,
+      family.variantFile(product, product.variants[0]).provenance.aiFill.fit,
     ]),
-    BOTANICAL,
+    POTS,
   );
   for (const product of pots) {
     assert.equal(product.released, false, product.handle);
@@ -163,9 +178,10 @@ test('Museum Masterpieces offers pots at EUR 29.99; four botanical pots, none on
     assert.equal(product.variants[0].providerSku, 'PLANT-POT');
     const file = family.variantFile(product, product.variants[0]);
     assert.deepEqual([file.width, file.height, file.dpi], [2291, 1287, 300]);
-    assert.equal(file.provenance.aiFill.fit, 'cover');
     assert.equal(file.provenance.aiFill.block_identical, true);
-    assert.ok(file.ppi >= 395, `${product.handle}: ${file.ppi} ppi`);
+    // Schatten is the one under 300 ppi: 2052 museum px across (accepted).
+    assert.ok(file.ppi >= 268, `${product.handle}: ${file.ppi} ppi`);
+    assert.ok(product.shopify?.productId, product.handle);
     // Not approved yet: the owner approves each file by its sha256.
     assert.equal(family.detailApproved(product), false, product.handle);
   }

@@ -4611,3 +4611,12 @@ before launch.
 - The pot copy follows the file's fit; the MIA adapter accepts the role
   "Photographer" as the author's own.
 - Module: [catalog-and-products.md](modules/catalog-and-products.md).
+
+## [2026-12-11] catalog | Rimpa and pattern plant pots staged as Drafts
+
+- Eight more Museum Masterpieces pots from the pots-rimpa and pots-pattern
+  hand-offs, staged in Shopify as Drafts at EUR 29.99 with the themes'
+  ChatGPT photos; twelve museum pots in all, none on sale.
+- The Rijksmuseum adapter reads a maker named once and falls back to the
+  materials for the medium.
+- Module: [catalog-and-products.md](modules/catalog-and-products.md).

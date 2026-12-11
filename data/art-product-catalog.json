@@ -15635,6 +15635,398 @@
           "pot": "gid://shopify/ProductVariant/62047237046606"
         }
       }
+    },
+    {
+      "handle": "morning-glories-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "morning-glories",
+      "artworkId": "met-48982",
+      "title": "Morning Glories Plant Pot",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-25-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 396.5,
+        "preparedAt": "2026-12-11T07:25:28.686Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/morning-glories-plant-pot.webp",
+          "sha256": "4a9c1e0cdd3ee8a8aa2c01bdd526429bae46ccfcf5b2cd22d2ea329ac688a668",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/met-48982/met-48982-plant-pot.jpg",
+          "sha256": "b4c5d3adaf448c2bc6b77d4dbf10eb84c1ced52460a4563f510db41727bed6fd",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/met-48982/met-48982-plant-pot.jpg",
+            "ppi": 396.5,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[3028,1701],"crop_box_original":[690,73,3718,1774],"block_positions":[[-690,-73]],"source_across_px":3028,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.181,"top":0.04,"right":0.9755,"bottom":0.966},"fit":"cover"},"original":[3811,1837]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/met-48982/pot.png","masterSha256":"70ed3076ff047d1856fd981e896470795abe80bb86eea2f0ed0decfae65fcb1a","rotated90":false},
+            "sha256": "b4c5d3adaf448c2bc6b77d4dbf10eb84c1ced52460a4563f510db41727bed6fd",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"b239147a4fc55b2ffc35ed8cf1a2dfe5f7cf00056e919deda9337d547870cfd7\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.02,\"top\":0.041,\"right\":0.979,\"bottom\":0.969}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349935763790",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047842992462"
+        }
+      }
+    },
+    {
+      "handle": "wisteria-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "wisteria",
+      "artworkId": "cma-1988.23.2.16",
+      "title": "Wisteria Plant Pot",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-26-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 470.4,
+        "preparedAt": "2026-12-11T07:25:29.088Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/wisteria-plant-pot.webp",
+          "sha256": "312e75e0c2c8b9e51e8054ae55fe5d4bdb240210e18b31f5cc02b7767ac6818a",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1988.23.2.16/cma-1988.23.2.16-plant-pot.jpg",
+          "sha256": "7f4706cfbab4743ef65f911d1cc9b534963cf2259cc97ae45cbf62542bc88d2f",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1988.23.2.16/cma-1988.23.2.16-plant-pot.jpg",
+            "ppi": 470.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[3593,2018],"crop_box_original":[3372,101,6965,2119],"block_positions":[[-3372,-101]],"source_across_px":3593,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.452,"top":0.02,"right":0.9337,"bottom":0.42},"fit":"cover"},"original":[7460,5047]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1988.23.2.16/pot.png","masterSha256":"8e0d556d728f17419cddd37a2d6374cc711adf3f8f55b8ed364a05c64185c240","rotated90":false},
+            "sha256": "7f4706cfbab4743ef65f911d1cc9b534963cf2259cc97ae45cbf62542bc88d2f",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"fdbf3c3fb1396d37b44900a2dce7be7a03c5f9a26bd683a517c1e5aa17f3193c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.018,\"top\":0.013,\"right\":0.983,\"bottom\":0.984}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349935829326",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047843385678"
+        }
+      }
+    },
+    {
+      "handle": "hydrangea-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "hydrangea",
+      "artworkId": "cma-1988.23.2.13",
+      "title": "Hydrangea Plant Pot",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-27-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 603.7,
+        "preparedAt": "2026-12-11T07:25:29.497Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/hydrangea-plant-pot.webp",
+          "sha256": "ec3f7734e6d75520e46b1b0d1193f74a1c92b0ec3f7f7a4478479d39b41d9aa9",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-plant-pot.jpg",
+          "sha256": "b0e2d32f6b6cfa93ebdb53576cd6a46223907ad674ad7dd2c40e086e5bdbda4f",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-plant-pot.jpg",
+            "ppi": 603.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[4610,2590],"crop_box_original":[2603,1508,7213,4098],"block_positions":[[-2603,-1508]],"source_across_px":4610,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.35,"top":0.3,"right":0.97,"bottom":0.8154},"fit":"cover"},"original":[7437,5026]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1988.23.2.13/pot.png","masterSha256":"3695df2c233a2620d2bf824e0ae82fedb5b1e00c91522de217558c1a66ed2d3c","rotated90":false},
+            "sha256": "b0e2d32f6b6cfa93ebdb53576cd6a46223907ad674ad7dd2c40e086e5bdbda4f",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"c1104fd3a58cbccc7f65a85008224bf44311b0a896fbf9a9b2dae10ee5bd351b\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.017,\"top\":0.013,\"right\":0.983,\"bottom\":0.986}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349935960398",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047843811662"
+        }
+      }
+    },
+    {
+      "handle": "paulownias-and-chrysanthemums-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "paulownias-and-chrysanthemums",
+      "artworkId": "cma-1964.386",
+      "title": "Paulownias and Chrysanthemums Plant Pot",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-28-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 617.5,
+        "preparedAt": "2026-12-11T07:25:29.924Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/paulownias-and-chrysanthemums-plant-pot.webp",
+          "sha256": "67762fb8aef9b5dd738e54ee5a31cb0c9b5ab0505f612a52eb0d08735a9e5bc8",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-plant-pot.jpg",
+          "sha256": "199f6fee7c175cdb74295d5346722b8806e7513935a566d34394e7a5bcf6ed25",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-plant-pot.jpg",
+            "ppi": 617.5,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[4716,2649],"crop_box_original":[434,4006,5150,6655],"block_positions":[[-434,-4006]],"source_across_px":4716,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.052,"top":0.5,"right":0.617,"bottom":0.8307},"fit":"cover"},"original":[8347,8012]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1964.386/pot.png","masterSha256":"cae798ab988214a8f18255265c22a3968b3c8298bbc2b1c4e0353f259209605f","rotated90":false},
+            "sha256": "199f6fee7c175cdb74295d5346722b8806e7513935a566d34394e7a5bcf6ed25",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"e5b0c1edd550398265ef18fa5fb970db8374b85964a54beba48b8cdc89e4aeee\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.048,\"top\":0.046,\"right\":0.947,\"bottom\":0.967}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349936091470",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047844696398"
+        }
+      }
+    },
+    {
+      "handle": "peony-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "peony",
+      "artworkId": "cma-1937.700",
+      "title": "Peony Plant Pot",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-29-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1069.6,
+        "preparedAt": "2026-12-11T07:25:30.362Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/peony-plant-pot.webp",
+          "sha256": "db9217957f4f78b74315747464ea838e130d173fa50321a7cfeac08935c56593",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-plant-pot.jpg",
+          "sha256": "b709c89d9de583cc063e2099526c4ea511dfa98590924b05fbf58c51a7442595",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-plant-pot.jpg",
+            "ppi": 1069.6,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: one horizontal repeat of the pattern set side by side 2 times, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"tile","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[8168,4725],"crop_box_original":[3567,3505,7651,8230],"repeat_px":4084,"across":2,"front_phase":0.4229,"stretch":1.0001,"block_positions":[[-3567,-3505]],"source_across_px":8168,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.3,"top":0.3,"right":0.5,"bottom":0.7044},"fit":"tile","repeat":{"left":0.2695,"right":0.5781},"across":2},"original":[13235,11684]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1937.700/pot.png","masterSha256":"7384ee4ccd7689643a2d8106486f31f31bd53f1492e228324e71ce7a61c91942","rotated90":false},
+            "sha256": "b709c89d9de583cc063e2099526c4ea511dfa98590924b05fbf58c51a7442595",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"33d43141ccfeb801c09589e0e03228aa6f29784988fba73f27f089621c33a622\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.04,\"top\":0.029,\"right\":0.958,\"bottom\":0.964}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349936189774",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047845220686"
+        }
+      }
+    },
+    {
+      "handle": "floral-sea-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "floral-sea",
+      "artworkId": "cma-1950.348",
+      "title": "Floral Sea Plant Pot",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-30-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 369.7,
+        "preparedAt": "2026-12-11T07:25:30.925Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/floral-sea-plant-pot.webp",
+          "sha256": "711e55a6c48afe18f78ea75167fe274d7e88e6a0df422c243e14336b224027a7",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-plant-pot.jpg",
+          "sha256": "8a92d3dbe561baf2e6aa363181769aaa9d4a1c4a90197d4eef0f9c13ab3c7a67",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-plant-pot.jpg",
+            "ppi": 369.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[2823,1586],"crop_box_original":[339,2072,3162,3658],"block_positions":[[-339,-2072]],"source_across_px":2823,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.06,"top":0.275,"right":0.56,"bottom":0.4854},"fit":"cover"},"original":[5646,7536]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1950.348/pot.png","masterSha256":"ab0b570239389ce2cce9dc2aae02cbbeede5098d33b94052cff40b7a93a21aec","rotated90":false},
+            "sha256": "8a92d3dbe561baf2e6aa363181769aaa9d4a1c4a90197d4eef0f9c13ab3c7a67",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"591aec1617ecd164722f042da9b1585a6bb45a32a4878fcf3fbe583542fe19cc\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05,\"top\":0.04,\"right\":0.979,\"bottom\":0.941}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349936320846",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047846072654"
+        }
+      }
+    },
+    {
+      "handle": "oriental-poppies-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "oriental-poppies",
+      "artworkId": "cma-1969.236",
+      "title": "Oriental Poppies Plant Pot",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-31-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 578.8,
+        "preparedAt": "2026-12-11T07:25:31.558Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/oriental-poppies-plant-pot.webp",
+          "sha256": "02c2c77311f30ca74687ff382605448ef5f79bd40dcf566c1cc944e65bfaf678",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1969.236/cma-1969.236-plant-pot.jpg",
+          "sha256": "dde5b7217eb7dd340ca41632f744ddb7b576f668806d46fb52a7ab3a208bf6eb",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1969.236/cma-1969.236-plant-pot.jpg",
+            "ppi": 578.8,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: one horizontal repeat of the pattern set side by side 4 times, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"tile","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[4420,2557],"crop_box_original":[716,1560,1821,4117],"repeat_px":1105,"across":4,"front_phase":0.4556,"stretch":1.0001,"block_positions":[[-716,-1560]],"source_across_px":4420,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.2,"top":0.262,"right":0.38,"bottom":0.6913},"fit":"tile","repeat":{"left":0.1703,"right":0.4331},"across":4},"original":[4205,5956]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1969.236/pot.png","masterSha256":"cc049e9594d0550aee17f835a369f93efb4cb764dd44827546b82661afe48138","rotated90":false},
+            "sha256": "dde5b7217eb7dd340ca41632f744ddb7b576f668806d46fb52a7ab3a208bf6eb",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"799efea3d644f27acb9f2e34762dd2377d8c0779ccc6aeb3c422cfa193bd06c4\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349936419150",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047846531406"
+        }
+      }
+    },
+    {
+      "handle": "schatten-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "schatten",
+      "artworkId": "rijks-BK-1983-93-A",
+      "title": "Schatten Plant Pot",
+      "orientation": "landscape",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-32-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 268.7,
+        "preparedAt": "2026-12-11T07:25:32.194Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/schatten-plant-pot.webp",
+          "sha256": "36f10cf0bb00340c89e1a747bce3a91fbe197f517cf77d766a47e0a9309c81a6",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/rijks-BK-1983-93-A/rijks-BK-1983-93-A-plant-pot.jpg",
+          "sha256": "84ab40c5b8d48b66f365f2f06170c7cf0419cb270efada0dc1d35e1a249b3d0b",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/rijks-BK-1983-93-A/rijks-BK-1983-93-A-plant-pot.jpg",
+            "ppi": 268.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: one horizontal repeat of the pattern set side by side 3 times, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"tile","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[2052,1187],"crop_box_original":[902,558,1586,1745],"repeat_px":684,"across":3,"front_phase":0.314,"stretch":1.0001,"block_positions":[[-902,-558]],"source_across_px":2052,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.2,"top":0.2,"right":0.3,"bottom":0.6253},"fit":"tile","repeat":{"left":0.2019,"right":0.355},"across":3},"original":[4467,2791]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/rijks-BK-1983-93-A/pot.png","masterSha256":"7301e59480c3aa43469667f2228ab315a95be4b484093142f1aac6b58fc103cc","rotated90":false},
+            "sha256": "84ab40c5b8d48b66f365f2f06170c7cf0419cb270efada0dc1d35e1a249b3d0b",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"19446de1264012270b994501d2fa49d2528466a79d6bbae3aed3339f53f6fe73\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.047,\"top\":0.086,\"right\":0.918,\"bottom\":0.928}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349936517454",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047847022926"
+        }
+      }
     }
   ]
 }

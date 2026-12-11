@@ -239,7 +239,12 @@ export function displayArtworkDate(date: string | null | undefined) {
       /^(early|mid|late)(?= (?:\d{1,2}(?:st|nd|rd|th) century|\d{3}0s)$)/i,
       (word) => word.toLowerCase(),
     )
-    .replace(new RegExp(`^(${MONTHS}) (\\d{1,2}), (\\d{4})$`), '$2 $1 $3');
+    .replace(new RegExp(`^(${MONTHS}) (\\d{1,2}), (\\d{4})$`), '$2 $1 $3')
+    // A range whose end year has one digit ("1901–2", Cleveland's Mucha
+    // plate) ends in two, as "1940–41" does: "1901–02".
+    .replace(/(\d\d(\d)(\d))[–-](\d)$/, (range, start, tens, unit, end) =>
+      end > unit ? `${start}–${tens}${end}` : range,
+    );
 }
 
 export function lifePlusSeventyCutoff(year: number) {
