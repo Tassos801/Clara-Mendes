@@ -259,7 +259,7 @@ function ClaraFooter() {
               </li>
             ) : null}
             <li>
-              <Link to="/pastel-forms">Pastel Forms</Link>
+              <Link to="/pastel-forms">Plant Pots</Link>
             </li>
           </ul>
         </nav>
