@@ -1117,3 +1117,17 @@ photo rules in `scripts/blanketPreview.node-test.mjs`.
   `notation` may be one object rather than a list (the Wiener Werkstätte,
   a Group), and a record with no medium statement takes its `made_of`
   materials in English ("Silk").
+
+## 2026-12-11 - Museum plant pots: owner gates recorded (still not on sale)
+
+- The owner's "approve", typed in the builder session in reply to one
+  approval page for all twelve pots, covers: the ten new artists, the
+  rights and master reviews of the twelve works, their crops, and each pot
+  file by its sha256 (`museum-masterpieces.families.plant-pot.detailApprovals`).
+  The page showed each pot's preview, flat file, room photo, crop and
+  checksum.
+- An approved artist still has no public page until one of their products
+  is released (`publicArtists`).
+- Left before sale: map the twelve SKUs to `PLANT-POT` in Prodigi
+  (Fulfil ON, the owner's login), `mapped --family plant-pot`, then
+  `release --apply` and publishing, each on the owner's word.

@@ -820,7 +820,81 @@
             "pot": "29.99"
           },
           "providerSku": "PLANT-POT",
-          "providerSettings": "One 2291 × 1287 px JPEG at 300 dpi per work, the whole 194 × 109 mm artboard of Prodigi's template (33 px bleed a side; the 188 × 103 mm trim wraps the pot once, the middle of the file at the front); made by museum/pots/build_pots.py. Prodigi Shopify channel: SKU PLANT-POT, scale 100%, position 0/0, rotation 0, Standard shipping, fulfilled automatically, as the four Pastel Forms pots (2026-10-02). Sent from the UK by untracked Royal Mail post; Shopify shipping profile \"Pastel Forms plant pots\" (147873595726)."
+          "providerSettings": "One 2291 × 1287 px JPEG at 300 dpi per work, the whole 194 × 109 mm artboard of Prodigi's template (33 px bleed a side; the 188 × 103 mm trim wraps the pot once, the middle of the file at the front); made by museum/pots/build_pots.py. Prodigi Shopify channel: SKU PLANT-POT, scale 100%, position 0/0, rotation 0, Standard shipping, fulfilled automatically, as the four Pastel Forms pots (2026-10-02). Sent from the UK by untracked Royal Mail post; Shopify shipping profile \"Pastel Forms plant pots\" (147873595726).",
+          "detailApprovals": {
+            "mia-99168": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "fa4e922e9733f8770145d02e1509c8e0eac9133db7cdcbf33bfe2c69c60778b5"
+            },
+            "cma-1958.46": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "e9abdae1e2d378e922b7a98feb5266dde094aa7822e3d487afed91962a2411c5"
+            },
+            "cma-1959.15": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "f579477bf695271ace4204e4dadcc39f18351a1f40ab8f8fe1f3ccf9c5693969"
+            },
+            "mia-4237": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "b7b4c767d04848c12463bbdf87a83074b5d9979019799f27d80717d8ef3bfcda"
+            },
+            "met-48982": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "b4c5d3adaf448c2bc6b77d4dbf10eb84c1ced52460a4563f510db41727bed6fd"
+            },
+            "cma-1988.23.2.16": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "7f4706cfbab4743ef65f911d1cc9b534963cf2259cc97ae45cbf62542bc88d2f"
+            },
+            "cma-1988.23.2.13": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "b0e2d32f6b6cfa93ebdb53576cd6a46223907ad674ad7dd2c40e086e5bdbda4f"
+            },
+            "cma-1964.386": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "199f6fee7c175cdb74295d5346722b8806e7513935a566d34394e7a5bcf6ed25"
+            },
+            "cma-1937.700": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "b709c89d9de583cc063e2099526c4ea511dfa98590924b05fbf58c51a7442595"
+            },
+            "cma-1950.348": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "8a92d3dbe561baf2e6aa363181769aaa9d4a1c4a90197d4eef0f9c13ab3c7a67"
+            },
+            "cma-1969.236": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "dde5b7217eb7dd340ca41632f744ddb7b576f668806d46fb52a7ab3a208bf6eb"
+            },
+            "rijks-BK-1983-93-A": {
+              "at": "2026-12-11",
+              "by": "Tassos",
+              "note": "Owner approved this pot file in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed the flat file, the pot preview and this sha256. Recorded for this file only.",
+              "sha256": "84ab40c5b8d48b66f365f2f06170c7cf0419cb270efada0dc1d35e1a249b3d0b"
+            }
+          }
         }
       }
     },
