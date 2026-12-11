@@ -531,12 +531,14 @@ const PLANT_POT_DEFS: ArtVariantDef[] = [
 ];
 
 /**
- * How a pot's file is made: a wide band cut from the work (or, for a
- * repeating pattern, its repeat set side by side) and wrapped round the pot.
- * Said of every pot, whatever its file's log calls its fit.
+ * How a pot's file is made, by its log's fit (familyReproduction): a wide
+ * band cut from the work (`cover`), or one repeat of a pattern set side by
+ * side (`tile`). Wrapped round the pot either way.
  */
 const PLANT_POT_REPRODUCTION =
-  'Printed from a public-domain museum image and wrapped all the way round the pot: the print shows a part of the work cut to the pot’s wide band (a repeating pattern may be set side by side), and nothing is redrawn or filled in.';
+  'Printed from a public-domain museum image and wrapped all the way round the pot: the print shows a part of the work cut to the pot’s wide band, and nothing is redrawn or filled in.';
+const PLANT_POT_TILE_REPRODUCTION =
+  'Printed from a public-domain museum image and wrapped all the way round the pot: one repeat of the pattern, cut from the work, is set side by side to fill the band, and nothing is redrawn or filled in.';
 
 const both = (defs: ArtVariantDef[]) => ({landscape: defs, portrait: defs});
 const turns = (width: number, height: number, dpi: number) => ({
@@ -1125,6 +1127,8 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
     tags: ['Plant Pots', 'Home Decor'],
     noun: 'ceramic plant pot',
     reproduction: PLANT_POT_REPRODUCTION,
+    // The scene photo shows the pot in use (plant not included).
+    sceneAlt: 'holding a plant, in a room',
     ownReproduction: true,
     // Each work's band is its own cut, chosen per work: release needs the
     // owner's approval of that very file (detailApprovals, by sha256).
@@ -2341,6 +2345,12 @@ export function familyReproduction(
   if (editionFileOf(product, catalog)) return EDITION_REPRODUCTION;
   // A detail family says so of every work, pattern or painting, and so
   // does a family with its own sentence (the puzzle).
+  // A pot's band is a cut of the work or a pattern's repeat set side by
+  // side: its files' log says which (the browser keeps `fit: 'cover'`).
+  if (product.family === 'plant-pot')
+    return isCoverProduct(product)
+      ? PLANT_POT_REPRODUCTION
+      : PLANT_POT_TILE_REPRODUCTION;
   if (
     FAMILY_SPECS[product.family].detail ||
     FAMILY_SPECS[product.family].ownReproduction

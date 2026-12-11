@@ -761,6 +761,86 @@
         "at": "2026-12-02",
         "note": "Owner approved the printed area and the edge-to-edge crops cut from it, with the off-centre cushion crop as shown on the board, in chat on 2026-12-02 (\"Approve, release\"), after reviewing the board of flat previews and room photos."
       }
+    },
+    "mia-99168": {
+      "area": {
+        "left": 0,
+        "top": 0,
+        "right": 1,
+        "bottom": 1
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The photograph is cut inside the sheet: the blue runs to every edge, so the printed area is the whole file, the handwritten \"New Zealand\" label included. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-botanical theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1958.46": {
+      "area": {
+        "left": 0.016,
+        "top": 0.011,
+        "right": 0.982,
+        "bottom": 0.989
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area leaves out the brown backing board round the sheet and the dark line along the pastel’s edges. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-botanical theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "cma-1959.15": {
+      "area": {
+        "left": 0,
+        "top": 0,
+        "right": 1,
+        "bottom": 1
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The photograph is cut inside the pale grey sheet, with no backdrop: the printed area is the whole file, the signature included. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-botanical theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
+    },
+    "mia-4237": {
+      "area": {
+        "left": 0.016,
+        "top": 0.012,
+        "right": 0.983,
+        "bottom": 0.985
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-11",
+        "note": "The printed area is the vellum sheet: it leaves out the cream mount round it and the shadow along the sheet’s lower edge. Plant pots are cut from the original by museum/pots/pot-boxes.json (the pots-botanical theme’s boxes), inside this area. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": false
+      }
     }
   }
 }

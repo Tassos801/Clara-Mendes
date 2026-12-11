@@ -89,6 +89,14 @@ export function miaImageUrl(record) {
   return `${MIA_IMAGES}/${folder}/${stem}_full.jpg`;
 }
 
+/**
+ * Roles that name the maker's own craft: the maker is the work's author,
+ * not a qualified attribution ("Attributed to", "Workshop of", "After").
+ * Minneapolis gives Anna Atkins' cyanotypes the role "Photographer"
+ * (mia-99168).
+ */
+const AUTHOR_ROLES = new Set(['Artist', 'Photographer']);
+
 /** A Mia record as a candidate. */
 export function normalizeMiaArtwork(record) {
   const objectId = record?.id == null ? '' : String(record.id);
@@ -106,7 +114,7 @@ export function normalizeMiaArtwork(record) {
     accessionNumber: text(record?.accession_number),
     apiUrl: objectId ? `${MIA_RECORDS}/${objectId}` : '',
     artistDisplayName: artists[0]?.name ?? '',
-    artistPrefix: role && role !== 'Artist' ? role : '',
+    artistPrefix: role && !AUTHOR_ROLES.has(role) ? role : '',
     artists: artists.map((maker) => maker.name),
     copyright: '',
     creditLine: text(record?.creditline),

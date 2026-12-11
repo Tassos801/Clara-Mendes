@@ -3993,6 +3993,254 @@
             "nativeWidth": 4000,
             "sourceSha256": "ba7160774025633fab2891c33840d8316af28e5c1eba8f79a48115a065391f3c"
           }
+        },
+        {
+          "slug": "new-zealand-fern",
+          "title": "New Zealand Fern",
+          "sequence": 21,
+          "artworkId": "mia-99168",
+          "orientation": "portrait",
+          "description": "A single fern frond, white on deep Prussian blue, its leaflets spreading wide from a slender stem: a cyanotype Anna Atkins made around 1853–54 by laying the plant on light-sensitive paper, with its handwritten label, “New Zealand”.",
+          "alt": "Anna Atkins’s New Zealand fern: a white fern frond on deep Prussian blue, a cyanotype.",
+          "palette": "Prussian blue, white",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "New Zealand Fern print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "new-zealand-fern-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "New Zealand Fern print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "new-zealand-fern-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "New Zealand Fern print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "new-zealand-fern-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "New Zealand Fern print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "new-zealand-fern-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 4311,
+            "nativeWidth": 3085,
+            "sourceSha256": "580c80abc584b95f2d64ef618cf1a58ee2459f105e75c9b314ceabe798c31921"
+          }
+        },
+        {
+          "slug": "vase-of-flowers",
+          "title": "Vase of Flowers",
+          "sequence": 22,
+          "artworkId": "cma-1958.46",
+          "orientation": "portrait",
+          "description": "Red, pink and purple blooms, black flowers and sprays of small white blossom rise from a slender lilac-grey vase against a saffron and rose ground: a pastel Odilon Redon made in 1916, the last year of his life.",
+          "alt": "Odilon Redon’s Vase of Flowers: red, pink, purple and black flowers in a slender vase on a saffron and pink ground.",
+          "palette": "Saffron, rose pink, crimson, violet, black",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Vase of Flowers print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "vase-of-flowers-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Vase of Flowers print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "vase-of-flowers-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Vase of Flowers print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "vase-of-flowers-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Vase of Flowers print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "vase-of-flowers-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7701,
+            "nativeWidth": 4840,
+            "sourceSha256": "7a297a54db1f10841488f8b5c856460a3990cb0356261d4848fa8a56211832e9"
+          }
+        },
+        {
+          "slug": "pasture-rose",
+          "title": "Pasture Rose",
+          "sequence": 23,
+          "artworkId": "cma-1959.15",
+          "orientation": "portrait",
+          "description": "Pink single roses with golden centres, buds and toothed green leaves on a branching stem, painted in watercolour on pale grey paper: Pierre-Joseph Redouté’s pasture rose of 1817–24.",
+          "alt": "Redouté’s Pasture Rose: pink roses with golden centres, buds and green leaves on a pale grey sheet.",
+          "palette": "Rose pink, leaf green, pale grey, gold",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Pasture Rose print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "pasture-rose-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Pasture Rose print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "pasture-rose-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Pasture Rose print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "pasture-rose-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Pasture Rose print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "pasture-rose-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 5759,
+            "nativeWidth": 3975,
+            "sourceSha256": "ec76460780501b0e915a187e3e07735605d9afe99dfecbc458a9132d3feee034"
+          }
+        },
+        {
+          "slug": "amaryllis-lutea",
+          "title": "Amaryllis lutea",
+          "sequence": 24,
+          "artworkId": "mia-4237",
+          "orientation": "portrait",
+          "description": "A yellow amaryllis rises from its bulb and roots among long arching leaves, with pencil studies of the flower and its pistil beside it: Redouté’s watercolour on vellum of around 1800–1806, painted for Les Liliacées.",
+          "alt": "Redouté’s Amaryllis lutea: a yellow amaryllis with long arching green leaves above its bulb and roots, on ivory vellum.",
+          "palette": "Ivory, sage green, lemon yellow",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Amaryllis lutea print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "amaryllis-lutea-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Amaryllis lutea print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "amaryllis-lutea-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Amaryllis lutea print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "amaryllis-lutea-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Amaryllis lutea print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "amaryllis-lutea-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 8041,
+            "nativeWidth": 5816,
+            "sourceSha256": "bc376f2d4f44cb600d44c54ff807b14c0e99b216605a63cb89d1b69a23ff9bbd"
+          }
         }
       ]
     },

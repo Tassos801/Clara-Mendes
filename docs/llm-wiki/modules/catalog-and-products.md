@@ -1078,3 +1078,23 @@ photo rules in `scripts/blanketPreview.node-test.mjs`.
   "Pot / Included" block. Feed line `pot`, main feed, rows only while a pot
   is on sale, titled "Ceramic Plant Pot, <work> by <artist> — 9 × 10.2 cm".
 - Test: `scripts/artPlantPots.node-test.mjs`.
+
+## 2026-12-11 - Botanical plant pots staged as Drafts (not on sale)
+
+- Four works from the pots-botanical theme (`pots-2026-12/botanical/`), in
+  Museum Masterpieces at sequences 21–24 (prints `released: false`):
+  New Zealand Fern (Anna Atkins, mia-99168), Vase of Flowers (Odilon Redon,
+  cma-1958.46), Pasture Rose and Amaryllis lutea (Pierre-Joseph Redouté,
+  cma-1959.15, mia-4237). Three new artists, not approved yet.
+- Pot files from the theme's boxes (`build_pots.py --handoff`: each matches
+  the wrap the owner saw), all `cover` at 395–724 ppi. Shopify Drafts
+  `<print>-plant-pot`, SKUs `CM-MM-21-POT` … `CM-MM-24-POT`, EUR 29.99,
+  gallery = pot preview, then the theme's ChatGPT room photo.
+- The pot copy now follows the file's fit (cut of the work, or a pattern
+  repeat); `sceneAlt` "holding a plant, in a room".
+- Minneapolis gives Anna Atkins' cyanotypes the role "Photographer": the
+  MIA adapter treats it, like "Artist", as the author's own role, not a
+  qualified attribution (`AUTHOR_ROLES`, `scripts/lib/museum-mia.mjs`).
+- Owner gates before sale: the three artists, rights and master reviews,
+  crop approvals, each pot file's approval by sha256, Prodigi mapping,
+  release, publish.
