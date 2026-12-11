@@ -23,8 +23,9 @@ import {
  * 9 × 10.2 cm pot the four Pastel Forms pots are printed on, through the
  * Prodigi Shopify channel. One wraparound file per work, made outside the
  * repo by museum/pots/build_pots.py (pots-2026-12/builder/POT-SPEC.md).
- * The family is in the pipeline only: Museum Masterpieces offers it at the
- * Pastel pots' EUR 29.99, and no pot is staged or on sale.
+ * Museum Masterpieces offers it at the Pastel pots' EUR 29.99. Twelve
+ * museum pots went on sale on 11 Dec 2026, on the owner's word ("Yes, map
+ * and release"), each mapped to its own listing on Prodigi's channel.
  */
 
 const collectionOf = (slug) =>
@@ -153,12 +154,29 @@ const POTS = [
   ['schatten-plant-pot', 'rijks-BK-1983-93-A', 'CM-MM-32-POT', 'tile'],
 ];
 
-test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots approved, none on sale', () => {
+// Each pot's listing on Prodigi's Shopify channel (mapped 11 Dec 2026):
+// PLANT-POT, its approved file at 0° / 100 % / 0,0, Standard shipping.
+const PRODIGI_LISTINGS = {
+  'new-zealand-fern-plant-pot': '7636410',
+  'vase-of-flowers-plant-pot': '7636411',
+  'pasture-rose-plant-pot': '7636412',
+  'amaryllis-lutea-plant-pot': '7636413',
+  'morning-glories-plant-pot': '7636548',
+  'wisteria-plant-pot': '7636549',
+  'hydrangea-plant-pot': '7636550',
+  'paulownias-and-chrysanthemums-plant-pot': '7636552',
+  'peony-plant-pot': '7636553',
+  'floral-sea-plant-pot': '7636554',
+  'oriental-poppies-plant-pot': '7636555',
+  'schatten-plant-pot': '7636556',
+};
+
+test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots approved, mapped and on sale', () => {
   const config = artCollectionOf('museum-masterpieces').families['plant-pot'];
   assert.deepEqual(config.prices, {pot: '29.99'});
   assert.equal(config.providerSku, 'PLANT-POT');
   assert.match(config.providerSettings, /147873595726/);
-  // Prepared from museum/pots/build_pots.py files and staged as Drafts.
+  // Prepared from museum/pots/build_pots.py files, staged, then released.
   const pots = family.ART_PRODUCT_CATALOG.products.filter(
     (product) => product.family === 'plant-pot',
   );
@@ -172,8 +190,8 @@ test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots approved,
     POTS,
   );
   for (const product of pots) {
-    assert.equal(product.released, false, product.handle);
-    assert.equal(family.isArtProductOnSale(product), false);
+    assert.equal(product.released, true, product.handle);
+    assert.equal(family.isArtProductOnSale(product), true, product.handle);
     assert.equal(product.variants[0].priceEUR, '29.99');
     assert.equal(product.variants[0].providerSku, 'PLANT-POT');
     const file = family.variantFile(product, product.variants[0]);
@@ -187,7 +205,15 @@ test('Museum Masterpieces offers pots at EUR 29.99; twelve museum pots approved,
     assert.equal(family.detailApproved(product), true, product.handle);
     assert.equal(config.detailApprovals[product.artworkId].sha256, file.sha256);
     assert.equal(config.detailApprovals[product.artworkId].by, 'Tassos');
+    // Mapped on the approved file, to the pot's own Prodigi listing.
+    assert.deepEqual(product.variants[0].mapping, {
+      assetSha256: file.sha256,
+      channelProductId: PRODIGI_LISTINGS[product.handle],
+      verified: true,
+      verifiedAt: '2026-12-11',
+    });
   }
+  assert.equal(new Set(Object.values(PRODIGI_LISTINGS)).size, POTS.length);
   assert.deepEqual(
     family.validateArtProductCatalog(family.ART_PRODUCT_CATALOG),
     [],

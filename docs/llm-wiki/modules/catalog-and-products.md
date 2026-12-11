@@ -1131,3 +1131,21 @@ photo rules in `scripts/blanketPreview.node-test.mjs`.
 - Left before sale: map the twelve SKUs to `PLANT-POT` in Prodigi
   (Fulfil ON, the owner's login), `mapped --family plant-pot`, then
   `release --apply` and publishing, each on the owner's word.
+
+## 2026-12-11 - Museum plant pots on sale
+
+- On the owner's "Yes, map and release", the twelve pots were mapped in
+  Prodigi (Shopify channel listings 7636410–7636413 and 7636548–7636556;
+  `PLANT-POT`, the approved file uploaded as is, placement 0° / 100 % /
+  0,0, Standard shipping, Fulfil ON), recorded with
+  `npm run product -- mapped museum-masterpieces --family plant-pot <print>=<listing id> …`,
+  released with `release --apply`, published to Clara Mendes + Clara
+  Mendes Headless in Admin (bulk "Include in sales channels"; the Admin
+  token cannot publish), and confirmed with a second `release --apply`.
+- The ten new artists now have public pages (`publicArtists`: approved
+  artist + one released product).
+- Prodigi upload tip: the "Upload a new image" input takes one file at a
+  time; a file Prodigi is still processing can show "Image data not
+  found". Pick it from the image library once it appears there.
+- `scripts/artPlantPots.node-test.mjs` holds each pot's listing id and
+  checks its mapping is on the approved file's sha256.

@@ -438,6 +438,8 @@ assert.equal(
     'Socks',
     // Five Museum Masterpieces puzzles, on sale since 2026-12-09.
     'Jigsaw Puzzles',
+    // Twelve Museum Masterpieces plant pots, on sale since 2026-12-11.
+    'Plant Pots',
   ]);
   assert.deepEqual(live, [
     'Art Prints',

@@ -4630,3 +4630,16 @@ before launch.
 - Not covered: Prodigi mapping, `release --apply`, publishing. The pots stay
   Drafts, not on sale.
 - Module: [catalog-and-products.md](modules/catalog-and-products.md).
+
+## [2026-12-11] catalog | Museum plant pots on sale
+
+- The owner said "Yes, map and release" in the builder session. All twelve
+  museum pots are mapped on Prodigi's Shopify channel (one listing each:
+  `PLANT-POT`, the approved file at 0° / 100 % / 0,0, print quality
+  Excellent, Standard shipping, fulfilled automatically), recorded with
+  `mapped --family plant-pot`, released (`release --apply`) and published
+  to Clara Mendes + Clara Mendes Headless.
+- Shipping profile: "Pastel Forms plant pots" (147873595726), with the four
+  Pastel pots. EUR 29.99. No sample ordered: the first paid order is the
+  first QC.
+- Module: [catalog-and-products.md](modules/catalog-and-products.md).

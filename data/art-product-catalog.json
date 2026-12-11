@@ -15522,9 +15522,9 @@
       "artworkId": "mia-99168",
       "title": "New Zealand Fern Plant Pot",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-21-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-21-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"fa4e922e9733f8770145d02e1509c8e0eac9133db7cdcbf33bfe2c69c60778b5","channelProductId":"7636410","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15571,9 +15571,9 @@
       "artworkId": "cma-1958.46",
       "title": "Vase of Flowers Plant Pot",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-22-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-22-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"e9abdae1e2d378e922b7a98feb5266dde094aa7822e3d487afed91962a2411c5","channelProductId":"7636411","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15620,9 +15620,9 @@
       "artworkId": "cma-1959.15",
       "title": "Pasture Rose Plant Pot",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-23-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-23-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"f579477bf695271ace4204e4dadcc39f18351a1f40ab8f8fe1f3ccf9c5693969","channelProductId":"7636412","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15669,9 +15669,9 @@
       "artworkId": "mia-4237",
       "title": "Amaryllis lutea Plant Pot",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-24-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-24-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b7b4c767d04848c12463bbdf87a83074b5d9979019799f27d80717d8ef3bfcda","channelProductId":"7636413","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15718,9 +15718,9 @@
       "artworkId": "met-48982",
       "title": "Morning Glories Plant Pot",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-25-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-25-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b4c5d3adaf448c2bc6b77d4dbf10eb84c1ced52460a4563f510db41727bed6fd","channelProductId":"7636548","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15767,9 +15767,9 @@
       "artworkId": "cma-1988.23.2.16",
       "title": "Wisteria Plant Pot",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-26-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-26-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7f4706cfbab4743ef65f911d1cc9b534963cf2259cc97ae45cbf62542bc88d2f","channelProductId":"7636549","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15816,9 +15816,9 @@
       "artworkId": "cma-1988.23.2.13",
       "title": "Hydrangea Plant Pot",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-27-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-27-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b0e2d32f6b6cfa93ebdb53576cd6a46223907ad674ad7dd2c40e086e5bdbda4f","channelProductId":"7636550","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15865,9 +15865,9 @@
       "artworkId": "cma-1964.386",
       "title": "Paulownias and Chrysanthemums Plant Pot",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-28-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-28-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"199f6fee7c175cdb74295d5346722b8806e7513935a566d34394e7a5bcf6ed25","channelProductId":"7636552","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15914,9 +15914,9 @@
       "artworkId": "cma-1937.700",
       "title": "Peony Plant Pot",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-29-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-29-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b709c89d9de583cc063e2099526c4ea511dfa98590924b05fbf58c51a7442595","channelProductId":"7636553","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -15963,9 +15963,9 @@
       "artworkId": "cma-1950.348",
       "title": "Floral Sea Plant Pot",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-30-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-30-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8a92d3dbe561baf2e6aa363181769aaa9d4a1c4a90197d4eef0f9c13ab3c7a67","channelProductId":"7636554","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -16012,9 +16012,9 @@
       "artworkId": "cma-1969.236",
       "title": "Oriental Poppies Plant Pot",
       "orientation": "portrait",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-31-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-31-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dde5b7217eb7dd340ca41632f744ddb7b576f668806d46fb52a7ab3a208bf6eb","channelProductId":"7636555","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
@@ -16061,9 +16061,9 @@
       "artworkId": "rijks-BK-1983-93-A",
       "title": "Schatten Plant Pot",
       "orientation": "landscape",
-      "released": false,
+      "released": true,
       "variants": [
-        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-32-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-32-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"84ab40c5b8d48b66f365f2f06170c7cf0419cb270efada0dc1d35e1a249b3d0b","channelProductId":"7636556","verified":true,"verifiedAt":"2026-12-11"}}
       ],
       "assets": {
         "box": null,
