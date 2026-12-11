@@ -550,3 +550,29 @@ test('the preview shows the pot from the front, the middle of the file facing', 
   assert.ok(blue > 0 && blue < red / 3, `${blue} blue, ${red} red`);
   assert.equal(green, 0, 'the bleed is not shown');
 });
+
+test('the Pastel Forms page lists the museum pots on sale, in catalogue order', async () => {
+  const pots = await import('../app/lib/plantPots.ts');
+  assert.equal(pots.PLANT_POTS_QUERY, 'product_type:"Plant Pots"');
+  const handles = pots.museumPotHandles();
+  assert.deepEqual(
+    handles,
+    family.ART_PRODUCT_CATALOG.products
+      .filter((product) => product.family === 'plant-pot' && product.released)
+      .map((product) => product.handle),
+  );
+  assert.equal(handles.length, 12);
+  // A staged pot is not listed.
+  const {catalog, product} = withPot(MM, IRISES);
+  assert.ok(!pots.museumPotHandles(catalog).includes(product.handle));
+  // Storefront order does not matter; pastel pots and missing pots drop out.
+  const storefront = [
+    {handle: handles[2]},
+    {handle: 'blush-arc-pastel-plant-pot'},
+    {handle: handles[0]},
+  ];
+  assert.deepEqual(
+    pots.museumPotsInOrder(storefront, handles).map((entry) => entry.handle),
+    [handles[0], handles[2]],
+  );
+});

@@ -5,6 +5,7 @@
 }
 .pastel-forms__heading,
 .pastel-forms__product,
+.pastel-forms__museum,
 .pastel-forms__series {
   max-width: 1160px;
   margin: 0 auto;
@@ -121,9 +122,14 @@
   max-width: 42ch;
   margin-top: 18px;
 }
+.pastel-forms__museum,
 .pastel-forms__series {
   padding-top: 80px;
 }
+.pastel-forms__museum {
+  scroll-margin-top: 96px;
+}
+.pastel-forms__museum h2,
 .pastel-forms__series h2 {
   font-family: var(--serif);
   font-weight: 400;
@@ -134,6 +140,7 @@
   width: 100%;
   height: auto;
 }
+.pastel-forms__museum .section-heading-row p,
 .pastel-forms__series .section-heading-row p {
   color: var(--color-muted);
 }
@@ -159,9 +166,11 @@
   .pastel-forms__story {
     min-height: 0;
   }
+  .pastel-forms__museum,
   .pastel-forms__series {
     padding-top: 48px;
   }
+  .pastel-forms__museum .section-heading-row,
   .pastel-forms__series .section-heading-row {
     display: block;
   }
