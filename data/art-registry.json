@@ -442,6 +442,113 @@
         "era": "Late 19th century",
         "movement": "Impressionism"
       }
+    },
+    {
+      "id": "anna-atkins",
+      "slug": "anna-atkins",
+      "name": "Anna Atkins",
+      "sortName": "Atkins, Anna",
+      "aliases": [
+        "Atkins",
+        "Anna Atkins"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1799",
+        "year": 1799
+      },
+      "died": {
+        "display": "1871",
+        "year": 1871
+      },
+      "nationality": "British",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q264269",
+      "bio": "Anna Atkins (1799–1871) was an English botanist and one of the first photographers. With the cyanotype, the process John Herschel invented in 1842, she laid seaweeds, ferns and other plants straight on light-sensitive paper. From 1843 she issued Photographs of British Algae: Cyanotype Impressions, often called the first book illustrated with photographs; her cyanotypes of ferns followed in the 1850s, made with her friend Anne Dixon.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500001807",
+        "https://www.wikidata.org/wiki/Q264269"
+      ],
+      "curatorNote": "New Zealand, a fern Anna Atkins printed as a cyanotype around 1853–54, is white on deep Prussian blue: the shape of the plant itself, left on the paper where the light could not reach. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "United Kingdom",
+        "era": "Victorian era",
+        "movement": "Early photography"
+      }
+    },
+    {
+      "id": "odilon-redon",
+      "slug": "odilon-redon",
+      "name": "Odilon Redon",
+      "sortName": "Redon, Odilon",
+      "aliases": [
+        "Redon",
+        "Odilon Redon"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1840",
+        "year": 1840
+      },
+      "died": {
+        "display": "1916",
+        "year": 1916
+      },
+      "nationality": "French",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q154349",
+      "bio": "Odilon Redon (1840–1916) was a French Symbolist painter, draughtsman and printmaker, born in Bordeaux. For most of his career he worked in black: charcoal drawings and lithographs, his noirs, full of dreams and strange creatures. From the 1890s he turned to colour, and in his last years made the pastels and oils of flowers in vases for which he is now best known.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500007292",
+        "https://www.wikidata.org/wiki/Q154349"
+      ],
+      "curatorNote": "Vase of Flowers, a pastel of 1916, is one of the bouquets Redon drew in the last year of his life: red, pink, purple and black blooms on a saffron ground. Plant pots show a band of the work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "France",
+        "era": "Late 19th century",
+        "movement": "Symbolism"
+      }
+    },
+    {
+      "id": "pierre-joseph-redoute",
+      "slug": "pierre-joseph-redoute",
+      "name": "Pierre-Joseph Redouté",
+      "sortName": "Redouté, Pierre-Joseph",
+      "aliases": [
+        "Redouté",
+        "Redoute",
+        "Pierre-Joseph Redouté",
+        "Pierre-Joseph Redoute"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1759",
+        "year": 1759
+      },
+      "died": {
+        "display": "1840",
+        "year": 1840
+      },
+      "nationality": "Belgian",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q551638",
+      "bio": "Pierre-Joseph Redouté (1759–1840) was a painter of flowers, born in Saint-Hubert in the Ardennes, in today’s Belgium, who worked in Paris for most of his life. He painted plants on vellum for the royal collection at the Jardin des Plantes and later worked for the Empress Joséphine, whose garden at Malmaison supplied many of the plants for his two great books, Les Liliacées (1802–1816) and Les Roses (1817–1824). He is often called the “Raphael of flowers”.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500005678",
+        "https://www.wikidata.org/wiki/Q551638"
+      ],
+      "curatorNote": "Amaryllis lutea, painted in watercolour on ivory vellum around 1800–1806, is an original painting for Les Liliacées; Pasture Rose, of 1817–24, painted on pale grey paper, belongs to the years of Les Roses. Plant pots show a band of each work, wrapped all the way round.",
+      "approval": {
+        "approved": false
+      },
+      "tags": {
+        "country": "France",
+        "era": "Early 19th century",
+        "movement": "Botanical illustration"
+      }
     }
   ],
   "artworks": [
@@ -2773,6 +2880,186 @@
           "by": "Tassos",
           "at": "2026-12-09T11:08:23.846Z",
           "note": "Owner cleared in chat on 2026-12-09: \"Yes, approve all\" (the same question), after seeing the review sheet of the jigsaw puzzle page cut from this scan: the whole page with its cut and safe lines, and four details at 100% beside the file from the Met scan. Seen for the puzzle page only: no other product is made from this scan."
+        }
+      }
+    },
+    {
+      "id": "mia-99168",
+      "artistId": "anna-atkins",
+      "title": "New Zealand",
+      "shortTitle": "New Zealand",
+      "date": "c. 1853–54",
+      "medium": "Cyanotype",
+      "dimensions": "13 7/8 x 9 7/8 in. (35.24 x 25.08 cm) (image, sheet)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "99168",
+        "accessionNumber": "2006.10",
+        "objectUrl": "https://collections.artsmia.org/art/99168",
+        "apiUrl": "https://search.artsmia.org/id/99168",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/099000/100/60/99168/mia_2011405_full.jpg",
+        "artistDisplayName": "Anna Atkins",
+        "artistPrefix": "",
+        "creditLine": "The William Hood Dunwoody Fund",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-99168.json",
+        "fetchedAt": "2026-12-11T07:04:44.629Z",
+        "metadataSha256": "f4317ee501044501d802645266d0430e2d13b936c01cb4171f8e5c6c16e3b9f9"
+      },
+      "original": {
+        "fileName": "mia-99168.jpg",
+        "sha256": "580c80abc584b95f2d64ef618cf1a58ee2459f105e75c9b314ceabe798c31921",
+        "bytes": 3136741,
+        "contentType": "image/jpeg",
+        "width": 3085,
+        "height": 4311
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1958.46",
+      "artistId": "odilon-redon",
+      "title": "Vase of Flowers",
+      "shortTitle": "Vase of Flowers",
+      "date": "1916",
+      "medium": "Pastel",
+      "dimensions": "Sheet: 84.1 x 58 cm (33 1/8 x 22 13/16 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1958.46",
+        "accessionNumber": "1958.46",
+        "objectUrl": "https://clevelandart.org/art/1958.46",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1958.46",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1958.46/1958.46_full.tif",
+        "artistDisplayName": "Odilon Redon",
+        "artistPrefix": "",
+        "creditLine": "Bequest of Leonard C. Hanna Jr.",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1958.46.json",
+        "fetchedAt": "2026-12-11T07:03:37.863Z",
+        "metadataSha256": "a46d7522a6b27e680d246e5ad8f87886bb655471c2095097562e2e2a9c833cc1"
+      },
+      "original": {
+        "fileName": "cma-1958.46.tif",
+        "sha256": "7a297a54db1f10841488f8b5c856460a3990cb0356261d4848fa8a56211832e9",
+        "bytes": 111839486,
+        "contentType": "image/tiff",
+        "width": 4840,
+        "height": 7701
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "cma-1959.15",
+      "artistId": "pierre-joseph-redoute",
+      "title": "Pasture Rose (Rosa Carolina Corymbosa)",
+      "shortTitle": "Pasture Rose (Rosa Carolina Corymbosa)",
+      "date": "1817–24",
+      "medium": "Watercolor",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1959.15",
+        "accessionNumber": "1959.15",
+        "objectUrl": "https://clevelandart.org/art/1959.15",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1959.15",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1959.15/1959.15_full.tif",
+        "artistDisplayName": "Pierre-Joseph Redouté",
+        "artistPrefix": "",
+        "creditLine": "Gift in the name of Warren H. Corning from his wife and children",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1959.15.json",
+        "fetchedAt": "2026-12-11T07:03:48.902Z",
+        "metadataSha256": "731764e4c3d1e485c027d29f79b233f7ba5522193cf63fe52b9d57439ac16481"
+      },
+      "original": {
+        "fileName": "cma-1959.15.tif",
+        "sha256": "ec76460780501b0e915a187e3e07735605d9afe99dfecbc458a9132d3feee034",
+        "bytes": 68692050,
+        "contentType": "image/tiff",
+        "width": 3975,
+        "height": 5759
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
+        }
+      }
+    },
+    {
+      "id": "mia-4237",
+      "artistId": "pierre-joseph-redoute",
+      "title": "Amaryllis lutea",
+      "shortTitle": "Amaryllis lutea",
+      "date": "c. 1800–1806",
+      "medium": "Watercolor and graphite on vellum",
+      "dimensions": "18 1/2 x 13 1/4 in. (46.99 x 33.66 cm)",
+      "series": "Les Liliacées album",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "4237",
+        "accessionNumber": "91.32",
+        "objectUrl": "https://collections.artsmia.org/art/4237",
+        "apiUrl": "https://search.artsmia.org/id/4237",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/004000/200/30/4237/mia_6003636_full.jpg",
+        "artistDisplayName": "Pierre-Joseph Redouté",
+        "artistPrefix": "",
+        "creditLine": "Gift of funds from the Friends of the Institute",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-4237.json",
+        "fetchedAt": "2026-12-11T07:04:02.662Z",
+        "metadataSha256": "d50fdb3c883a896c76cd9cd0e737ab05c234feddf98c4c6f914150cd1cfc372f"
+      },
+      "original": {
+        "fileName": "mia-4237.jpg",
+        "sha256": "bc376f2d4f44cb600d44c54ff807b14c0e99b216605a63cb89d1b69a23ff9bbd",
+        "bytes": 2554350,
+        "contentType": "image/jpeg",
+        "width": 5816,
+        "height": 8041
+      },
+      "reviews": {
+        "rights": {
+          "status": "pending"
+        },
+        "master": {
+          "status": "pending"
         }
       }
     }

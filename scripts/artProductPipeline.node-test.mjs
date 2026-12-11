@@ -1140,7 +1140,8 @@ test("curator's notes say which products keep the whole composition", () => {
     assert.doesNotMatch(note, /hanger|acrylic|metal|cards/i);
     assert.match(
       note,
-      /(Prints(, framed prints and mugs| and framed prints)|Cushions and blankets|Throw blankets, cushions and mugs) keep the full composition .* set on (a white border|white|a plain off-white mount)(; canvas and phone cases use a chosen detail)?\.$/,
+      // An artist sold only as plant pots (2026-12) says the pot shows a band.
+      /((Prints(, framed prints and mugs| and framed prints)|Cushions and blankets|Throw blankets, cushions and mugs) keep the full composition .* set on (a white border|white|a plain off-white mount)(; canvas and phone cases use a chosen detail)?|Plant pots show a band of (the|each) work, wrapped all the way round)\.$/,
     );
   }
 });

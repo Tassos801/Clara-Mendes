@@ -124,20 +124,51 @@ test('a plant pot is one PLANT-POT variant on Prodigi’s channel, from one wide
   // No other product's SKU ends the way a museum pot's does.
   for (const product of family.ART_PRODUCT_CATALOG.products)
     for (const variant of product.variants)
-      assert.ok(!variant.sku.endsWith('-POT'), variant.sku);
+      assert.equal(
+        variant.sku.endsWith('-POT'),
+        product.family === 'plant-pot',
+        variant.sku,
+      );
 });
 
-test('Museum Masterpieces offers pots at EUR 29.99; none is staged or on sale', () => {
+const BOTANICAL = [
+  ['new-zealand-fern-plant-pot', 'mia-99168', 'CM-MM-21-POT'],
+  ['vase-of-flowers-plant-pot', 'cma-1958.46', 'CM-MM-22-POT'],
+  ['pasture-rose-plant-pot', 'cma-1959.15', 'CM-MM-23-POT'],
+  ['amaryllis-lutea-plant-pot', 'mia-4237', 'CM-MM-24-POT'],
+];
+
+test('Museum Masterpieces offers pots at EUR 29.99; four botanical pots, none on sale', () => {
   const config = artCollectionOf('museum-masterpieces').families['plant-pot'];
   assert.deepEqual(config.prices, {pot: '29.99'});
   assert.equal(config.providerSku, 'PLANT-POT');
   assert.match(config.providerSettings, /147873595726/);
-  assert.deepEqual(
-    family.ART_PRODUCT_CATALOG.products.filter(
-      (product) => product.family === 'plant-pot',
-    ),
-    [],
+  // The pots-botanical theme's four works (11 Dec 2026), prepared from
+  // museum/pots/build_pots.py files: cuts of each work, not on sale.
+  const pots = family.ART_PRODUCT_CATALOG.products.filter(
+    (product) => product.family === 'plant-pot',
   );
+  assert.deepEqual(
+    pots.map((product) => [
+      product.handle,
+      product.artworkId,
+      product.variants[0].sku,
+    ]),
+    BOTANICAL,
+  );
+  for (const product of pots) {
+    assert.equal(product.released, false, product.handle);
+    assert.equal(family.isArtProductOnSale(product), false);
+    assert.equal(product.variants[0].priceEUR, '29.99');
+    assert.equal(product.variants[0].providerSku, 'PLANT-POT');
+    const file = family.variantFile(product, product.variants[0]);
+    assert.deepEqual([file.width, file.height, file.dpi], [2291, 1287, 300]);
+    assert.equal(file.provenance.aiFill.fit, 'cover');
+    assert.equal(file.provenance.aiFill.block_identical, true);
+    assert.ok(file.ppi >= 395, `${product.handle}: ${file.ppi} ppi`);
+    // Not approved yet: the owner approves each file by its sha256.
+    assert.equal(family.detailApproved(product), false, product.handle);
+  }
   assert.deepEqual(
     family.validateArtProductCatalog(family.ART_PRODUCT_CATALOG),
     [],
@@ -383,6 +414,31 @@ test('the page and search descriptions lead with the pot, its size, the work and
   assert.equal(
     museumMetaDescription(WAVE_POT, {artProducts: withPot(FW, WAVE).catalog}),
     null,
+  );
+});
+
+test('the copy says whether the band is a cut of the work or a pattern repeat', () => {
+  const [pot] = family.ART_PRODUCT_CATALOG.products.filter(
+    (product) => product.family === 'plant-pot',
+  );
+  assert.match(
+    family.familyReproduction(pot),
+    /a part of the work cut to the pot’s wide band, and nothing is redrawn/,
+  );
+  const tile = structuredClone(pot);
+  tile.assets.files['plant-pot'].provenance.aiFill.fit = 'tile';
+  assert.match(
+    family.familyReproduction(tile),
+    /one repeat of the pattern, cut from the work, is set side by side/,
+  );
+  // The browser's copy keeps only `fit: 'cover'`.
+  assert.equal(
+    family.familyReproduction({...pot, assets: undefined, fit: 'cover'}),
+    family.familyReproduction(pot),
+  );
+  assert.equal(
+    family.familyReproduction({...pot, assets: undefined}),
+    family.familyReproduction(tile),
   );
 });
 

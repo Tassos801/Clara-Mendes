@@ -594,6 +594,20 @@ test('a Minneapolis record normalises with its rights, makers, full-size file an
     {name: 'Katsushika Hokusai', role: 'Artist'},
     {name: 'Nishimuraya Yohachi', role: 'Publisher'},
   ]);
+  // A role that names the maker's craft is no qualifier: Minneapolis lists
+  // Anna Atkins as the "Photographer" of her cyanotypes. A real qualifier
+  // still stops the automated screen.
+  const fern = museumSourceFor('mia').normalize(evidence('mia-99168'));
+  assert.equal(fern.artistDisplayName, 'Anna Atkins');
+  assert.equal(fern.artistPrefix, '');
+  assert.deepEqual(attributionIssues(fern), []);
+  const attributed = museumSourceFor('mia').normalize({
+    ...evidence('mia-99168'),
+    role: 'Attributed to',
+  });
+  assert.deepEqual(attributionIssues(attributed), [
+    'attribution qualifier "Attributed to"',
+  ]);
   // The first of the two size lines (the sheet, not the frame).
   assert.match(wave.dimensions, /^10 1\/4 × 14 13\/16 in\. \(26 × 37\.7 cm\)/);
   assert.doesNotMatch(wave.dimensions, /19 × 23/);

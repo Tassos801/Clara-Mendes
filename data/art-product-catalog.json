@@ -15439,6 +15439,202 @@
           "1000": "gid://shopify/ProductVariant/61992500232526"
         }
       }
+    },
+    {
+      "handle": "new-zealand-fern-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "new-zealand-fern",
+      "artworkId": "mia-99168",
+      "title": "New Zealand Fern Plant Pot",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-21-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 404,
+        "preparedAt": "2026-12-11T07:07:00.563Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/new-zealand-fern-plant-pot.webp",
+          "sha256": "c9b86e3029f3fd8f240e3ad7756f093a96dd435fc84f9b53a203fc79fca436a8",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/mia-99168/mia-99168-plant-pot.jpg",
+          "sha256": "fa4e922e9733f8770145d02e1509c8e0eac9133db7cdcbf33bfe2c69c60778b5",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/mia-99168/mia-99168-plant-pot.jpg",
+            "ppi": 404,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[3085,1733],"crop_box_original":[0,1811,3085,3544],"block_positions":[[0,-1811]],"source_across_px":3085,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0,"top":0.42,"right":1,"bottom":0.822},"fit":"cover"},"original":[3085,4311]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/mia-99168/pot.png","masterSha256":"a9bdfcba79d5ab5db2b0aa0a99a0432d1d6a4d581147c4ace4a26423423d8fe2","rotated90":false},
+            "sha256": "fa4e922e9733f8770145d02e1509c8e0eac9133db7cdcbf33bfe2c69c60778b5",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"580c80abc584b95f2d64ef618cf1a58ee2459f105e75c9b314ceabe798c31921\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349864853838",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047232328014"
+        }
+      }
+    },
+    {
+      "handle": "vase-of-flowers-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "vase-of-flowers",
+      "artworkId": "cma-1958.46",
+      "title": "Vase of Flowers Plant Pot",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-22-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 608.4,
+        "preparedAt": "2026-12-11T07:07:01.013Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/vase-of-flowers-plant-pot.webp",
+          "sha256": "778925af49746a2aa3d2c315f07e54f0232690d2eeac8ffb5480b566837bdfa7",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-plant-pot.jpg",
+          "sha256": "e9abdae1e2d378e922b7a98feb5266dde094aa7822e3d487afed91962a2411c5",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-plant-pot.jpg",
+            "ppi": 608.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[4646,2610],"crop_box_original":[97,2041,4743,4651],"block_positions":[[-97,-2041]],"source_across_px":4646,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.02,"top":0.265,"right":0.98,"bottom":0.6039},"fit":"cover"},"original":[4840,7701]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1958.46/pot.png","masterSha256":"38143b4404391e99bd8c50092b178920fad5ea0d14975186e91e495217145c11","rotated90":false},
+            "sha256": "e9abdae1e2d378e922b7a98feb5266dde094aa7822e3d487afed91962a2411c5",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"7a297a54db1f10841488f8b5c856460a3990cb0356261d4848fa8a56211832e9\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.016,\"top\":0.011,\"right\":0.982,\"bottom\":0.989}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349865083214",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047234294094"
+        }
+      }
+    },
+    {
+      "handle": "pasture-rose-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "pasture-rose",
+      "artworkId": "cma-1959.15",
+      "title": "Pasture Rose Plant Pot",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-23-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 395.6,
+        "preparedAt": "2026-12-11T07:07:01.435Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/pasture-rose-plant-pot.webp",
+          "sha256": "80226929fa18979babef000cfa9aed01a6d73cf31d1eb277ae1f622223960d90",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/cma-1959.15/cma-1959.15-plant-pot.jpg",
+          "sha256": "f579477bf695271ace4204e4dadcc39f18351a1f40ab8f8fe1f3ccf9c5693969",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/cma-1959.15/cma-1959.15-plant-pot.jpg",
+            "ppi": 395.6,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[3021,1697],"crop_box_original":[477,633,3498,2330],"block_positions":[[-477,-633]],"source_across_px":3021,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.12,"top":0.11,"right":0.88,"bottom":0.4047},"fit":"cover"},"original":[3975,5759]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/cma-1959.15/pot.png","masterSha256":"542733d8c67a29fffa2c618df41e8a9761daab44f2ac9dbabadf044357213619","rotated90":false},
+            "sha256": "f579477bf695271ace4204e4dadcc39f18351a1f40ab8f8fe1f3ccf9c5693969",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"ec76460780501b0e915a187e3e07735605d9afe99dfecbc458a9132d3feee034\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349865214286",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047235539278"
+        }
+      }
+    },
+    {
+      "handle": "amaryllis-lutea-plant-pot",
+      "family": "plant-pot",
+      "collection": "museum-masterpieces",
+      "print": "amaryllis-lutea",
+      "artworkId": "mia-4237",
+      "title": "Amaryllis lutea Plant Pot",
+      "orientation": "portrait",
+      "released": false,
+      "variants": [
+        {"key":"pot","option":"9 × 10.2 cm","sku":"CM-MM-24-POT","priceEUR":"29.99","providerSku":"PLANT-POT","file":"plant-pot","inventory":{"policy":"DENY","quantity":0,"tracked":true},"mapping":{"verified":false}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 723.5,
+        "preparedAt": "2026-12-11T07:07:01.827Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/plant-pot/web/amaryllis-lutea-plant-pot.webp",
+          "sha256": "0a7f478572a21867798048181080c3693c0cd2255b46669af6c890c13d56c93a",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1287,
+          "path": "museum/seven-products-mm/products/mia-4237/mia-4237-plant-pot.jpg",
+          "sha256": "b7b4c767d04848c12463bbdf87a83074b5d9979019799f27d80717d8ef3bfcda",
+          "width": 2291
+        },
+        "files": {
+          "plant-pot": {
+            "dpi": 300,
+            "height": 1287,
+            "path": "museum/seven-products-mm/products/mia-4237/mia-4237-plant-pot.jpg",
+            "ppi": 723.5,
+            "provenance": {"aiFill":{"status":"ok","note":"plant-pot wrap, no mount, no AI: a wide band of the work in the file's 2291:1287 shape, cut and not redrawn (museum/pots/pot-boxes.json)","map_mode":"none (no AI)","fit":"cover","block_identical":true,"fill_sides":{},"paper_rgb":null,"canvas":[5525,3104],"crop_box_original":[116,2412,5641,5516],"block_positions":[[-116,-2412]],"source_across_px":5525,"box":{"file":"museum/pots/pot-boxes.json","given":{"pot":{"left":0.02,"top":0.3,"right":0.97,"bottom":0.686},"fit":"cover"},"original":[5816,8041]}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"PLANT-POT","master":"museum/seven-products-mm/masters/mia-4237/pot.png","masterSha256":"9965b9f68f387cd315e5a0a33c25901654696b20db3eadc448cfe65fb93bfb10","rotated90":false},
+            "sha256": "b7b4c767d04848c12463bbdf87a83074b5d9979019799f27d80717d8ef3bfcda",
+            "width": 2291
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"plant-pot\",\"supplied\":[\"plant-pot\"],\"source\":\"bc376f2d4f44cb600d44c54ff807b14c0e99b216605a63cb89d1b69a23ff9bbd\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.016,\"top\":0.012,\"right\":0.983,\"bottom\":0.985}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16349865312590",
+        "variantIds": {
+          "pot": "gid://shopify/ProductVariant/62047237046606"
+        }
+      }
     }
   ]
 }

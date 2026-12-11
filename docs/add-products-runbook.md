@@ -682,8 +682,9 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
      `plant-pot`, route `channel`, product type "Plant Pots", handle
      `<print>-plant-pot`, SKU `CM-<code>-<nn>-POT`, one variant
      "9 × 10.2 cm", price key `pot`). Museum Masterpieces offers it at
-     EUR 29.99, the Pastel pots' price. Added 10 Dec 2026; no pot is staged
-     or on sale yet.
+     EUR 29.99, the Pastel pots' price. Added 10 Dec 2026. On 11 Dec four
+     botanical pots were staged as Drafts (Atkins, Redon, two Redouté;
+     sequences 21–24); none is on sale.
      - The file is Prodigi's template: 2291 × 1287 px at 300 dpi
        (194 × 109 mm), 33 px bleed a side. The 2225 × 1221 px trim wraps the
        pot once below the rim: the middle of the file faces the front, the
@@ -724,6 +725,15 @@ step and two owner reviews. Brief: [artist-shops/brief.md](artist-shops/brief.md
        rows only for pots on sale: "Ceramic Plant Pot, <work> by <artist> —
        9 × 10.2 cm", Google category "Home & Garden > Lawn & Garden >
        Gardening > Pots & Planters", material `Glossy ceramic`.
+     - Copy: a `cover` file says the pot shows "a part of the work cut to
+       the pot’s wide band"; a `tile` file says "one repeat of the pattern
+       ... is set side by side" (`familyReproduction`). A curator's note of
+       an artist sold only as pots ends "Plant pots show a band of the (or
+       each) work, wrapped all the way round."
+     - Scene: the theme's approved ChatGPT photo (1120 × 1400 JPEG) goes to
+       `<launch>/<collection>/plant-pot/scene/<handle>.jpg` with a `.json`
+       record (sha256, chat, the owner's words); its alt ends "holding a
+       plant, in a room".
      - No sample: the first paid order is the physical check of the wrap.
    - `media <collection> --family <f> [--apply]` brings staged and released
      galleries up to date: the current preview first, the scene second when

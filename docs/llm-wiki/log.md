@@ -4600,3 +4600,14 @@ before launch.
   preview (`potPreview`).
 - Runbook: [add-products-runbook.md](../add-products-runbook.md).
   Test: `scripts/artPlantPots.node-test.mjs`.
+
+## [2026-12-11] catalog | Botanical plant pots staged as Drafts
+
+- Four Museum Masterpieces pots (Atkins, Redon, Redouté × 2) prepared from
+  the pots-botanical hand-off and staged in Shopify as Drafts at EUR 29.99,
+  with the theme's ChatGPT photo as the second image. Not on sale: the
+  artists, reviews, file approvals, Prodigi mapping and release wait for
+  the owner.
+- The pot copy follows the file's fit; the MIA adapter accepts the role
+  "Photographer" as the author's own.
+- Module: [catalog-and-products.md](modules/catalog-and-products.md).
