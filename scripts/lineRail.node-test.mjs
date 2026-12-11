@@ -147,6 +147,23 @@ test('puzzles open the shop filtered to Jigsaw Puzzles, right after socks, while
   );
 });
 
+test('pots show a museum pot, all year and at Christmas', () => {
+  // Anna Atkins's fern pot (11 Dec 2026), under two names.
+  const picture = (today) =>
+    lineRailEntries({today, productFlags: {[POT_HANDLE]: true}}).find(
+      (entry) => entry.key === 'pots',
+    ).image;
+  assert.deepEqual(picture('2026-06-01'), {
+    src: '/images/line-rail/pots-atkins.jpg',
+    width: 360,
+    height: 360,
+  });
+  assert.equal(
+    picture('2026-12-11').src,
+    '/images/line-rail/pots-atkins-christmas.jpg',
+  );
+});
+
 test('an unreleased line never appears', () => {
   assert.ok(!keys(lineRailEntries({artists: 0})).includes('artists'));
   assert.ok(!keys(lineRailEntries({bookNooks: 0})).includes('book-nooks'));

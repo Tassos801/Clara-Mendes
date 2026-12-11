@@ -75,6 +75,10 @@ chategorisation on the landing page") open
 `/collections/all?type=Jigsaw+Puzzles` and show while a puzzle is on sale;
 both their pictures are a square cut from the Irises puzzle's close-up
 (loose pieces beside a finished corner), as no Christmas scene exists yet.
+Since 11 Dec 2026 both Pots pictures are a square crop of Anna Atkins's
+New Zealand Fern pot (cyanotype blue, a pothos, on a sunny sill), one of
+the museum pots; a Pastel Forms pot before. The circle still opens
+`/pastel-forms`, which lists the museum pots under the Pastel picker.
 `app/components/LineRail.tsx` renders them, one centred row from 1200px
 (74px rings there, 120px on wide screens; gap `clamp(13px, 1.1vw, 36px)` so
 thirteen fit with a desktop scrollbar; in that row each print is exactly as

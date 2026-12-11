@@ -4643,3 +4643,14 @@ before launch.
   Pastel pots. EUR 29.99. No sample ordered: the first paid order is the
   first QC.
 - Module: [catalog-and-products.md](modules/catalog-and-products.md).
+
+
+## [2026-12-11] update | Line rail: the Pots circle shows a museum pot
+
+- The owner asked for the Pots picture on the homepage rail (a Pastel
+  Forms pot with a small Christmas tree) to show one of the museum pots.
+  Both Pots rail pictures (`pots-atkins.jpg`, `pots-atkins-christmas.jpg`,
+  360 px) are a square crop of the Anna Atkins New Zealand Fern pot's
+  room photo. `pots.jpg` and `pots-christmas.jpg` are removed. New names,
+  as `public/` files are cached for a year. The link stays `/pastel-forms`.
+- Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
