@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {normalizeSingleProductTypeSearch} from '../app/lib/catalogFacets.ts';
+import {readFileSync} from 'node:fs';
+import {normalizeSingleProductTypeSearch, parseFacetSelection, buildProductsSearchQuery} from '../app/lib/catalogFacets.ts';
 
 const supported = ['Art Prints'];
 
@@ -32,4 +33,14 @@ test('clears unsupported product categories', () => {
   );
 
   assert.equal(normalized?.toString(), 'sort=price-asc');
+});
+
+test('price fields accept cents and reject a maximum below the minimum', () => {
+  const source = readFileSync(
+    new URL('../app/components/CatalogFilterPanel.tsx', import.meta.url), 'utf8',
+  );
+  assert.equal(source.match(/step="any"/g)?.length, 2);
+  assert.ok(source.includes("min={minInput || '0'}"));
+  const selection = parseFacetSelection(new URLSearchParams('min=24.99&max=26.99'));
+  assert.equal(buildProductsSearchQuery(selection), 'variants.price:>=24.99 variants.price:<=26.99');
 });

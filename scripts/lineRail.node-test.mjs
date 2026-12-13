@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {SKY_PRODUCT_HANDLE} from '../app/lib/catalogFilters.ts';
-import {lineRailEntries} from '../app/lib/lineRail.ts';
+import {catalogPictures, lineRailEntries} from '../app/lib/lineRail.ts';
 import {
   LINE_RAIL_RING_MIN,
   LINE_RAIL_RING_QUERY,
@@ -211,32 +211,35 @@ test('the rail component swipes on phones and names links by label', () => {
   assert.match(source, /scroll-snap-type: x mandatory/);
   assert.match(source, /overflow-x: auto/);
   assert.match(source, /prefers-reduced-motion/);
-  assert.match(source, /alt=""/);
+  const portrait = readFileSync(path.join(ROOT, 'app/components/GalleryPortrait.tsx'), 'utf8');
+  assert.match(portrait, /alt=""/);
   assert.match(source, /aria-label="Shop by line"/);
   assert.match(source, /suppressHydrationWarning/);
-  assert.match(source, /loading=\{index < 2 \? 'eager' : 'lazy'\}/);
+  assert.match(portrait, /loading=\{index < 2 \? 'eager' : 'lazy'\}/);
 });
 
-test('each line is a story circle: round photo, gradient ring, clear gap', () => {
-  const source = readFileSync(
-    path.join(ROOT, 'app/components/LineRail.tsx'),
-    'utf8',
-  );
-  // The owner asked for Instagram story circles on 8 Dec 2026.
-  assert.match(source, /\.line-rail__mount \{[^}]*border-radius: 50%;/);
-  assert.match(source, /\.line-rail__window \{[^}]*clip-path: circle\(50%\);/);
-  // The ring is a gradient masked to a band, so the gap is see-through.
-  assert.match(source, /\.line-rail__mount::before \{[^}]*linear-gradient\(45deg,/);
-  assert.match(source, /mask-image: radial-gradient\(farthest-side, transparent/);
-  // Labels sit centred under the circle.
-  assert.match(source, /\.line-rail__link \{\s*align-items: center;/);
-  // The phone ring's shade on a turned circle is round too.
-  assert.match(
-    source,
-    /\.line-rail__turn\.is-ring \.line-rail__mount::after \{[^}]*border-radius: 50%;/,
-  );
-  // No square paper mount is left.
-  assert.doesNotMatch(source, /border: 1px solid var\(--color-soft\)/);
+test('home and catalogue use the same arch without changing the links', () => {
+  const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
+  const css = read('app/styles/app.css');
+  assert.match(css, /\.gallery-portrait \{[^}]*border-radius: 50% 50% 3px 3px/);
+  assert.match(read('app/components/LineRail.tsx'), /<GalleryPortrait picture=\{entry\}/);
+  const shop = read('app/routes/collections.all.tsx');
+  assert.match(shop, /<GalleryPortrait picture=\{data.pictures\[category.label\]\}/);
+  assert.match(shop, /to=\{category.path\}/);
+  assert.match(shop, /aria-current=\{category.active/);
+  assert.match(shop, /aria-label="More categories"/);
+  assert.doesNotMatch(shop, /fit-content\(100px\)/);
+  assert.match(shop, /\.cv-shop \.cv-type-tabs \{[^}]*overflow-x: auto;/);
+});
+
+test('the catalogue pictures follow the store season and separate frames from canvas', () => {
+  const winter = catalogPictures('2026-12-13');
+  const spring = catalogPictures('2027-03-10');
+  assert.match(winter['Art Prints'].image.src, /prints-christmas\.jpg$/);
+  assert.match(spring['Art Prints'].image.src, /prints\.jpg$/);
+  assert.match(spring['Framed Art'].image.src, /framed-print/);
+  assert.match(spring['Canvas Art'].image.src, /canvas/);
+  assert.equal(winter['All products'], undefined);
 });
 
 test('the phone ring is an upgrade: the flat row is the markup and the fallback', () => {
@@ -306,7 +309,7 @@ test('the phone ring fetches its own pictures, so no circle stays empty', () => 
   // in the flat row had a picture, every print after them was an empty
   // circle. The browser's lazy loading did not see a print come round.
   const component = readFileSync(
-    path.join(ROOT, 'app/components/LineRail.tsx'),
+    path.join(ROOT, 'app/components/GalleryPortrait.tsx'),
     'utf8',
   );
   const ring = readFileSync(

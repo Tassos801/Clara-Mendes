@@ -137,6 +137,7 @@ export function CatalogFilterPanel({
             enterKeyHint="next"
             inputMode="decimal"
             min="0"
+            step="any"
             placeholder="Min"
             type="number"
             value={minInput}
@@ -150,7 +151,8 @@ export function CatalogFilterPanel({
             className="cv-facet-input"
             enterKeyHint="done"
             inputMode="decimal"
-            min="0"
+            min={minInput || '0'}
+            step="any"
             placeholder="Max"
             type="number"
             value={maxInput}
