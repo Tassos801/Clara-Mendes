@@ -1,5 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {Link} from 'react-router';
+import {GalleryPortrait} from './GalleryPortrait';
 import type {LineRailEntry} from '~/lib/lineRail';
 import {
   LINE_RAIL_RING_MIN,
@@ -7,15 +8,7 @@ import {
   startLineRailRing,
 } from '~/lib/lineRailRing';
 
-/**
- * The product lines as a row of story circles under the homepage hero (a
- * round photo in a gradient ring, as in Instagram's story row; the owner's
- * choice of 8 Dec 2026, replacing the square paper mounts): one centred row
- * on desktop, a swipe row on tablets and narrow windows whose last visible
- * circle is cut at the edge so the row reads as scrollable, and on phones a
- * ring the visitor turns by swiping (lineRailRing.ts). Each link is named
- * by its label, so the photo in the circle is decorative.
- */
+/** Framed miniatures on desktop, with the swipeable ring on touch phones. */
 export function LineRail({entries}: {entries: readonly LineRailEntry[]}) {
   const turnRef = useRef<HTMLDivElement | null>(null);
   const count = entries.length;
@@ -67,26 +60,7 @@ export function LineRail({entries}: {entries: readonly LineRailEntry[]}) {
               {entries.map((entry, index) => (
                 <li className="line-rail__item" key={entry.key}>
                   <Link className="line-rail__link" prefetch="intent" to={entry.href}>
-                    <span className="line-rail__mount">
-                      {/* The window clips the hover zoom inside the paper inset.
-                          Lazy loading is for the flat row; the phone ring
-                          fetches its own pictures (ringPictureFetcher). */}
-                      <span className="line-rail__window">
-                        <img
-                          alt=""
-                          decoding="async"
-                          height={entry.image.height}
-                          loading={index < 2 ? 'eager' : 'lazy'}
-                          src={entry.image.src}
-                          style={
-                            entry.objectPosition
-                              ? {objectPosition: entry.objectPosition}
-                              : undefined
-                          }
-                          width={entry.image.width}
-                        />
-                      </span>
-                    </span>
+                    <GalleryPortrait picture={entry} index={index} />
                     <span className="line-rail__label">{entry.label}</span>
                   </Link>
                 </li>
@@ -104,7 +78,7 @@ export function LineRail({entries}: {entries: readonly LineRailEntry[]}) {
 const lineRailCss = `
 .line-rail {
   background: var(--color-oat, #f4f0e8);
-  padding: clamp(28px, 4vw, 44px) clamp(16px, 2.5vw, 48px);
+  padding: clamp(24px, 3vw, 38px) clamp(16px, 2.5vw, 48px);
 }
 
 /* Sized so thirteen prints fit one row from 1200px, a desktop scrollbar
@@ -119,13 +93,12 @@ const lineRailCss = `
   padding: 0;
 }
 
-/* The label is centred under its circle, as under an Instagram story. */
 .line-rail__link {
   align-items: center;
   color: var(--color-ink);
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   text-decoration: none;
 }
 
@@ -135,79 +108,14 @@ const lineRailCss = `
   outline-offset: 4px;
 }
 
-/* A story circle, as in Instagram's story row: the photo in a circle, a
-   gradient ring round it and a clear gap between the two. The gap is
-   transparent, so the band (or the phone ring's light) shows through. */
-.line-rail__mount {
-  --story-ring: 3px;
-  border-radius: 50%;
-  box-sizing: border-box;
-  display: block;
-  height: var(--mount);
-  padding: calc(var(--story-ring) + 3px);
-  position: relative;
-  width: var(--mount);
-}
-
-/* The ring: a gradient disc masked to its outer 3px. It turns half a
-   circle on hover, as a story ring spins while a story opens. */
-.line-rail__mount::before {
-  background: linear-gradient(45deg, #f6c25a, #ee8a3c 28%, #dc4470 62%, #9640a8);
-  border-radius: 50%;
-  content: "";
-  inset: 0;
-  -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--story-ring) - 0.5px), #000 calc(100% - var(--story-ring)));
-  mask-image: radial-gradient(farthest-side, transparent calc(100% - var(--story-ring) - 0.5px), #000 calc(100% - var(--story-ring)));
-  pointer-events: none;
-  position: absolute;
-  transition: transform 700ms cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-/* clip-path, not only the radius: WebKit lets a transformed picture
-   escape a rounded overflow box. */
-.line-rail__window {
-  border-radius: 50%;
-  clip-path: circle(50%);
-  display: block;
-  height: 100%;
-  overflow: hidden;
-  width: 100%;
-}
-
-.line-rail__window img {
-  display: block;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 600ms cubic-bezier(0.25, 1, 0.5, 1);
-  width: 100%;
-}
-
-.line-rail__link:hover .line-rail__mount::before,
-.line-rail__link:focus-visible .line-rail__mount::before {
-  transform: rotate(180deg);
-}
-
-.line-rail__link:hover img,
-.line-rail__link:focus-visible img {
-  transform: scale(1.04);
-}
-
 .line-rail__label {
-  font-family: var(--sans);
-  font-size: var(--text-base);
-  font-weight: 500;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
+  font-family: var(--serif);
+  font-size: clamp(15px, 1.15vw, 19px);
+  font-weight: 400;
+  line-height: 1.25;
   white-space: nowrap;
 }
 
-/* From 1200px to 1559px the mounts are 74px to 95px wide. One type step
-   down keeps the longest label ("Book Nooks") close to its mount. */
-@media (min-width: 1200px) and (max-width: 1559px) {
-  .line-rail__label {
-    font-size: var(--text-sm);
-  }
-}
 
 /* In the one-row layout each print is exactly as wide as its mount, so
    the thirteen stay evenly spaced and the row's width does not depend on
@@ -382,7 +290,7 @@ const lineRailCss = `
   padding: 0;
   position: absolute;
   scroll-snap-align: none;
-  top: 20px;
+  top: 14px;
   width: var(--mount);
 }
 
@@ -396,17 +304,17 @@ const lineRailCss = `
 }
 
 /* --pop is 1 on the front print and 0 on the others; --face is 1 on a
-   print seen head-on and falls to 0 as it turns side-on. The front circle
+   print seen head-on and falls to 0 as it turns side-on. The front arch
    takes a deeper shadow. */
-.line-rail__turn.is-ring .line-rail__item .line-rail__link .line-rail__mount {
+.line-rail__turn.is-ring .line-rail__item .line-rail__link .gallery-portrait {
   box-shadow: 0 calc(6px + 10px * var(--pop, 0)) calc(14px + 14px * var(--pop, 0)) -8px
     rgb(58 44 30 / calc(0.16 + 0.22 * var(--pop, 0)));
 }
 
-/* A circle turned away takes less light. */
-.line-rail__turn.is-ring .line-rail__mount::after {
+/* An arch turned away takes less light. */
+.line-rail__turn.is-ring .gallery-portrait::after {
   background: rgb(46 36 26 / calc((1 - var(--face, 1)) * 0.4));
-  border-radius: 50%;
+  border-radius: inherit;
   content: "";
   inset: 0;
   pointer-events: none;
@@ -416,7 +324,7 @@ const lineRailCss = `
 /* The picture sits a little behind its mount: it is cut 12% larger and
    slides against the turn (--side runs from -1 at the left to 1 at the
    right). The selector outweighs the hover rules. */
-.line-rail__turn.is-ring .line-rail__item .line-rail__window img {
+.line-rail__turn.is-ring .line-rail__item .gallery-portrait__window img {
   transform: scale(1.12) translateX(calc(var(--side, 0) * -5%));
   transition: none;
 }
@@ -461,28 +369,4 @@ const lineRailCss = `
   scroll-snap-align: start;
 }
 
-/* A tap leaves :hover stuck on touch screens; the ring and photo rest. */
-@media (hover: none) {
-  .line-rail__link:hover:not(:focus-visible) .line-rail__mount::before {
-    transform: none;
-  }
-
-  .line-rail__link:hover:not(:focus-visible) img {
-    transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .line-rail__mount::before,
-  .line-rail__window img {
-    transition: none;
-  }
-
-  .line-rail__link:hover .line-rail__mount::before,
-  .line-rail__link:focus-visible .line-rail__mount::before,
-  .line-rail__link:hover img,
-  .line-rail__link:focus-visible img {
-    transform: none;
-  }
-}
 `;

@@ -41,8 +41,8 @@ clothing), the name in the serif, then the price. Only the first word of an
 artwork or design name is italic (`app/lib/cardTitle.ts`). During a sale
 the card shows a small tag beside the price (`blackFridayCardTag`) with the
 full line as its tooltip. Artwork images keep square corners; only buttons
-and panels are rounded. Exception: the homepage line rail's pictures are
-round story circles (owner's choice, 8 Dec 2026). Card photos show in their own colours: no filter
+and panels are rounded. The homepage and Shop all use arched picture
+frames for product lines (`app/components/GalleryPortrait.tsx`). Card photos show in their own colours: no filter
 and no shade over them (removed 2026-11-25); the quick-add button carries
 its own dark glass, so its "+" stays legible on pale and dark photos.
 
@@ -182,8 +182,11 @@ Collection pages support:
 
 At every width the toolbar scrolls away instead of staying pinned (on a
 phone it covered up to a third of the screen, on a desktop a quarter;
-pinned on desktop until 2026-11-24); on phones categories are a row of
-one-tap chips that scroll sideways, and a "Filter & sort" control appears at
+pinned on desktop until 2026-11-24); Shop all uses a horizontally scrollable row of
+arched category pictures, with arrow controls for mouse users when the row
+overflows. The label and frame mark the active category. On phones the
+collection picker gets its own row, with filters and sorting below.
+A "Filter & sort" control appears at
 the bottom once the toolbar is out of view and returns to it with filters
 open. Grids stay two columns down to 320 px. Coming back from a product
 restores every loaded page and the scroll position (Hydrogen `Pagination`
@@ -203,8 +206,9 @@ A listing filtered to exactly one product type and nothing else
 count under it and is titled "<Type> | Clara Mendes". The canonical stays
 `/collections/all`. On phones it drops the photo hero (not painted, not
 preloaded) and uses a compact toolbar so the first card row starts near the
-top. The first two cards load eager with high priority. Unfiltered and
-multi-filter views are unchanged.
+top. The first two cards load eager with high priority. The visible type heading stays when price or availability is applied.
+Picking a capsule clears an incompatible product type. The price form accepts
+decimals and checks the maximum against the entered minimum.
 
 Sources: `app/routes/collections.all.tsx`,
 `app/routes/collections.$handle.tsx`, `app/lib/collectionSort.ts`,

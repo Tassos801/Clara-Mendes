@@ -4662,3 +4662,13 @@ before launch.
 - Both product routes show the merchandise total on the standard and
   mobile add buttons. Cart inputs, discounts and checkout are unchanged.
 - Tests: `scripts/mobileLanding.node-test.mjs`, `scripts/purchaseLabels.node-test.mjs`.
+
+## [2026-12-13] update | Shop gallery and price filters
+
+- Shop all and the homepage share framed arch pictures and seasonal imagery.
+  The shop keeps its type URLs, current marker and filters. The homepage
+  retains its own destinations and touch carousel.
+- Made the shop masthead shorter, split the narrow toolbar into readable rows
+  and let price fields accept decimals. A maximum below the minimum fails
+  native validation. Incompatible product types clear when picking a capsule.
+- Tests in `scripts/lineRail.node-test.mjs` and `scripts/catalogFacets.node-test.mjs`.

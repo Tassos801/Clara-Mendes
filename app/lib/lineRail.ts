@@ -32,7 +32,7 @@ export type LineRailEntry = {
   label: string;
   href: string;
   image: {src: string; width: number; height: number};
-  /** CSS object-position for the circular crop; centre when omitted. */
+  /** CSS object-position for the arched crop; centre when omitted. */
   objectPosition?: string;
 };
 
@@ -296,4 +296,29 @@ export function lineRailEntries(gates: LineRailGates = {}): LineRailEntry[] {
   return lines.flatMap(([released, entry]) =>
     released ? [{...entry, ...PICTURES[entry.key][season]}] : [],
   );
+}
+
+/** Resolve the same seasonal photos as Home without changing the shop's filter links. */
+export function catalogPictures(today: string): Record<string, RailPicture> {
+  const keys: Partial<Record<LineRailEntry['key'], string>> = {
+    prints: 'Art Prints',
+    blankets: 'Blankets',
+    cushions: 'Cushions',
+    mugs: 'Mugs',
+    socks: 'Socks',
+    puzzles: 'Jigsaw Puzzles',
+    clothing: 'Clothing',
+    'book-nooks': 'Book Nooks',
+    cases: 'Phone Cases',
+    pots: 'Plant Pots',
+  };
+  const photos: Record<string, RailPicture> = {
+    'Framed Art': square('https://cdn.shopify.com/s/files/1/1027/6533/0766/files/cm-floating-world-kinryusan-temple-at-asakusa-framed-print.webp?v=1791895432&width=360&height=360&crop=center'),
+    'Canvas Art': square('https://cdn.shopify.com/s/files/1/1027/6533/0766/files/cm-floating-world-sudden-shower-over-shin-ohashi-bridge-and-atake-canvas.webp?v=1791895457&width=360&height=360&crop=center'),
+  };
+  for (const {key, image, objectPosition} of lineRailEntries({today})) {
+    const type = keys[key];
+    if (type) photos[type] = {image, objectPosition};
+  }
+  return photos;
 }

@@ -49,10 +49,9 @@ page, and the rail leads there. Design:
 
 ## Line rail
 
-`app/lib/lineRail.ts` lists the product lines as story circles (since 8
-Dec 2026 at the owner's request: a round photo in a 3px gradient ring with
-a 3px see-through gap, as in Instagram's story row, labels centred below;
-square paper mounts 25 Nov – 8 Dec 2026, clay circles before) under the hero
+`app/lib/lineRail.ts` supplies seasonal photos for the arched gallery
+frames on Shop all and the homepage. Shop all uses product-type filters,
+while the homepage keeps the destination links below the hero
 (Prints, Gifts, Blankets, Cushions, Mugs, Socks, Puzzles, Artists, Clothing,
 Book Nooks, Cases, Your Sky, Pots), each with a link and a decorative picture (since 12
 Nov 2026 one set of square still lifes on a warm cream backdrop with small
@@ -75,7 +74,7 @@ both their pictures are a square cut from the Irises puzzle's close-up
 (loose pieces beside a finished corner), as no Christmas scene exists yet.
 Since 11 Dec 2026 both Pots pictures are a square crop of Anna Atkins's
 New Zealand Fern pot (cyanotype blue, a pothos, on a sunny sill), one of
-the museum pots; a Pastel Forms pot before. The circle still opens
+the museum pots; a Pastel Forms pot before. The picture opens
 `/pastel-forms`, which lists the museum pots under the Pastel picker.
 `app/components/LineRail.tsx` renders them, one centred row from 1200px
 (74px rings there, 120px on wide screens; gap `clamp(13px, 1.1vw, 36px)` so

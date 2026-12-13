@@ -14,6 +14,9 @@ import {
   ClaraProductCard,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {GalleryPortrait} from '~/components/GalleryPortrait';
+import {catalogPictures} from '~/lib/lineRail';
+import {requestToday} from '~/lib/christmasDelivery';
 import {OriginalArtPreview} from '~/components/OriginalArtPreview';
 import {StructuredData} from '~/components/StructuredData';
 import {
@@ -138,6 +141,7 @@ export type CollectionViewData = {
     capsules: ClothingCapsule[];
   };
   clothingOnly?: boolean;
+  pictures?: ReturnType<typeof catalogPictures>;
   activeCapsule?: string | null;
   activeHandle: string;
   activeId: string;
@@ -266,6 +270,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
     },
     activeCapsule: capsule?.slug ?? null,
     activeHandle: 'all',
+    pictures: catalogPictures(requestToday(request)),
     activeId: capsule ? `capsule:${capsule.slug}` : 'all',
     collections: filterDemoCollections(
       data.collections.nodes as CollectionLink[],
@@ -331,20 +336,46 @@ export function CollectionView({data}: {data: CollectionViewData}) {
   const filterToggleRef = useRef<HTMLButtonElement>(null);
   const [toolbarOutOfView, setToolbarOutOfView] = useState(false);
 
-  // Phones scroll the category chips sideways; keep the active one in view
-  // without moving the page.
+  const [edges, setEdges] = useState({before: false, after: false});
   useEffect(() => {
     const tabs = typeTabsRef.current;
-    const active = tabs?.querySelector<HTMLElement>('.cv-type-link.is-active');
-    if (!tabs || !active || tabs.scrollWidth <= tabs.clientWidth) return;
-    tabs.scrollLeft = Math.max(
-      0,
-      active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2,
-    );
-  }, [activeProductType]);
+    if (!tabs) return;
+    const measure = () => {
+      const before = tabs.scrollLeft > 2;
+      const after = tabs.scrollLeft + tabs.clientWidth < tabs.scrollWidth - 2;
+      setEdges((old) =>
+        old.before === before && old.after === after ? old : {before, after},
+      );
+    };
+    const center = () => {
+      const active = tabs.querySelector<HTMLElement>('[aria-current="page"]');
+      if (active && tabs.scrollWidth > tabs.clientWidth) {
+        tabs.scrollLeft = active.offsetLeft - (tabs.clientWidth - active.offsetWidth) / 2;
+      }
+      measure();
+    };
+    center();
+    tabs.addEventListener('scroll', measure, {passive: true});
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(center);
+    observer?.observe(tabs);
+    return () => {
+      tabs.removeEventListener('scroll', measure);
+      observer?.disconnect();
+    };
+  }, [activeProductType, data.activeHandle]);
+
+  const stepGallery = (direction: number) => {
+    const tabs = typeTabsRef.current;
+    if (tabs) tabs.scrollBy({
+      left: direction * tabs.clientWidth * 0.8,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        ? 'auto'
+        : 'smooth',
+    });
+  };
 
   // Once the toolbar has scrolled away, a thumb-height "Filter & sort"
-  // control brings it back (phones only; desktop keeps a sticky toolbar).
+  // control brings it back without pinning a full toolbar above the grid.
   useEffect(() => {
     const toolbar = toolbarRef.current;
     if (!toolbar || typeof IntersectionObserver === 'undefined') return;
@@ -413,6 +444,11 @@ export function CollectionView({data}: {data: CollectionViewData}) {
     next.delete('direction');
     if (slug) {
       next.set('capsule', slug);
+      const museum = getShopCapsuleBySlug(slug)?.kind === 'museum';
+      if (activeProductType && activeProductType !== 'Art Prints' &&
+          !(museum && MUSEUM_PRODUCT_TYPES.has(activeProductType))) {
+        next.delete('type');
+      }
     } else {
       next.delete('capsule');
     }
@@ -515,7 +551,9 @@ export function CollectionView({data}: {data: CollectionViewData}) {
 
   // One product type and nothing else: on a phone the photo hero gives way
   // to the type's name and count, so the products start on the first screen.
-  const singleType = data.singleType ?? null;
+  const singleType = data.singleType ??
+    (data.pictures && !activeCapsule && activeProductType ? activeProductType : null);
+  const displayHeading = singleType || data.heading;
   const singleTypeCount =
     singleType && typeof data.totalCount === 'number'
       ? productCountLine(data.totalCount)
@@ -523,7 +561,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
 
   return (
     <div
-      className={`collection-page cv-root${
+      className={`collection-page cv-root${data.pictures ? ' cv-shop' : ''}${
         singleType ? ' cv-root--single-type' : ''
       }${singleTypeCount ? ' cv-root--counted' : ''}`}
     >
@@ -588,9 +626,9 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                 : BRAND.shopAll.eyebrow}
           </p>
           <h1 id="cv-hero-title" className="cv-title">
-            <i>{splitTitle(data.heading).italic}</i>
-            {splitTitle(data.heading).rest
-              ? ' ' + splitTitle(data.heading).rest
+            <i>{splitTitle(displayHeading).italic}</i>
+            {splitTitle(displayHeading).rest
+              ? ' ' + splitTitle(displayHeading).rest
               : ''}
           </h1>
           {data.hero?.subtitle ? (
@@ -613,12 +651,17 @@ export function CollectionView({data}: {data: CollectionViewData}) {
           <span className="cv-browse-label" id="cv-category-label">
             Product
           </span>
+          {data.pictures && edges.before ? (
+            <button type="button" className="cv-step cv-prev" aria-label="Previous categories" onClick={() => stepGallery(-1)}>
+              <span aria-hidden="true">←</span>
+            </button>
+          ) : null}
           <nav
             aria-labelledby="cv-category-label"
             className="cv-type-tabs"
             ref={typeTabsRef}
           >
-            {productCategories.map((category) => (
+            {productCategories.map((category, index) => (
               <Link
                 aria-current={category.active ? 'page' : undefined}
                 className={`cv-type-link${
@@ -628,10 +671,18 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                 prefetch="intent"
                 to={category.path}
               >
-                {category.label}
+                {data.pictures ? (
+                  <GalleryPortrait picture={data.pictures[category.label]} index={index} />
+                ) : null}
+                <span>{category.label}</span>
               </Link>
             ))}
           </nav>
+          {data.pictures && edges.after ? (
+            <button type="button" className="cv-step cv-next" aria-label="More categories" onClick={() => stepGallery(1)}>
+              <span aria-hidden="true">→</span>
+            </button>
+          ) : null}
           <select
             aria-labelledby="cv-category-label"
             className="cv-category-select"
@@ -661,7 +712,10 @@ export function CollectionView({data}: {data: CollectionViewData}) {
               id="cv-collection-select"
               value={activeCollectionPath}
               onChange={(event) =>
-                void navigate(event.target.value, {preventScrollReset: true})
+                void navigate(event.target.value, {
+                  preventScrollReset: event.target.value.startsWith(listingPath + '?') ||
+                    event.target.value === listingPath,
+                })
               }
             >
               <option value={`/collections/all${capsuleSearch(null)}`}>
@@ -702,10 +756,10 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                     </optgroup>
                   ))}
               {!data.clothingOnly && SHOP_ARTISTS.length > 0 ? (
-                <optgroup label="Artists">
+                <optgroup label="Visit an artist’s shop">
                   {SHOP_ARTISTS.map((artist) => (
                     <option key={artist.path} value={artist.path}>
-                      {artist.name}
+                      {artist.name} ↗
                     </option>
                   ))}
                 </optgroup>
@@ -791,7 +845,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
           NextLink,
         }) => (
           <>
-            <p className="cv-count">
+            <p className="cv-count" role="status">
               {listingCountLabel(nodes.length, hasNextPage, data.totalCount)}
             </p>
 
@@ -923,7 +977,7 @@ function AutoLoadGrid({
         <div
           key={product.id}
           className="cv-card-wrap"
-          style={{animationDelay: `${Math.min(index % 24, 11) * 70}ms`}}
+          style={{animationDelay: `${Math.min(index % 24, 3) * 40}ms`}}
         >
           {/* The first two cards are a phone's first row: their pictures
               come first. Cards 3-4 finish a desktop's first row. */}
@@ -1707,7 +1761,7 @@ const collectionCss = `
 .cv-card-wrap {
   opacity: 0;
   transform: translateY(18px);
-  animation: cvRise 1.2s var(--cv-ease) forwards;
+  animation: cvRise 420ms var(--cv-ease) forwards;
 }
 
 .collection-empty {
@@ -2140,59 +2194,181 @@ const collectionCss = `
     display: none;
   }
 
-  /* Chips on the first row; collection, Filters and sort on the second. */
-  .cv-root--single-type .cv-toolbar {
-    column-gap: 8px;
-    grid-template-columns: minmax(0, 1fr) auto fit-content(100px);
-    padding: 8px 16px 10px;
-    row-gap: 8px;
-  }
-
-  .cv-root--single-type .cv-browse-group--category {
-    grid-column: 1 / -1;
-    margin: 0 -16px;
-  }
-
-  .cv-root--single-type .cv-browse-group--collection {
-    padding: 0;
-  }
-
-  .cv-root--single-type .cv-toolbar-actions {
-    display: contents;
-  }
-
-  .cv-root--single-type .cv-filter-toggle {
-    letter-spacing: 0.06em;
-    padding: 0 8px;
-  }
-
-  .cv-root--single-type .cv-sort {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .cv-root--single-type .cv-sort-label {
+  /* Keep the collection name and the sort direction readable even at 320px. */
+  .cv-sort-label {
+    position: absolute;
     clip: rect(0, 0, 0, 0);
+    width: 1px;
     height: 1px;
     overflow: hidden;
-    position: absolute;
-    white-space: nowrap;
-    width: 1px;
   }
 
-  /* The sort select's own arrow on both, so the words get the room. */
-  .cv-root--single-type .cv-collection-select,
-  .cv-root--single-type .cv-sort-select {
-    -webkit-appearance: none;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2326231f' stroke-width='1.2'/%3E%3C/svg%3E");
-    background-position: right 8px center;
-    background-repeat: no-repeat;
+  .cv-sort {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .cv-sort-select {
     padding: 0 22px 0 8px;
-    text-overflow: ellipsis;
+    background-position: right 6px center;
+  }
+
+  .cv-filter-toggle {
+    padding: 0 8px;
+    letter-spacing: 0.06em;
+  }
+
+  .cv-facet-group {
+    max-width: 100%;
+  }
+
+  .cv-facet-input {
+    min-width: 0;
   }
 
   .cv-root--single-type .cv-grid {
     padding-top: 10px;
   }
+}
+/* Shop all: a compact masthead above a row of framed product lines. */
+.cv-shop .cv-hero {
+  min-height: 0;
+  padding: calc(var(--header-height) + 32px) var(--cv-gutter) 32px;
+  background-position: center 46%;
+}
+
+.cv-shop .cv-title {
+  max-width: 24ch;
+  font-size: clamp(2.4rem, 4vw, 4rem);
+  opacity: 1;
+  animation: none;
+  text-shadow: 0 2px 12px rgb(25 21 18 / 25%);
+}
+
+.cv-shop .cv-eyebrow {
+  opacity: 1;
+  animation: none;
+  color: #fff;
+  letter-spacing: 0.18em;
+  margin-bottom: 12px;
+}
+
+.cv-shop .cv-toolbar {
+  background: #f7f4ed;
+  gap: 12px;
+}
+
+.cv-shop .cv-browse-group--category {
+  position: relative;
+  display: block;
+  min-width: 0;
+  border-bottom: 1px solid #dcd5c9;
+}
+
+.cv-shop #cv-category-label {
+  position: absolute;
+  clip: rect(0,0,0,0);
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  overflow: hidden;
+}
+
+.cv-shop .cv-type-tabs {
+  position: relative;
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  width: 100%;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: 5px 4px 12px;
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+.cv-shop .cv-type-link {
+  --mount: clamp(64px, 5.4vw, 86px);
+  flex: 1 0 78px;
+  min-width: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 8px;
+  background: transparent;
+  color: var(--cv-ink);
+  border: 0;
+  border-radius: 2px;
+  box-shadow: none;
+  font: 400 clamp(14px, 1.1vw, 17px)/1.16 var(--serif);
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+  scroll-snap-align: center;
+}
+
+.cv-shop .cv-type-link.is-active .gallery-portrait {
+  border-color: #292720;
+  box-shadow: 0 0 0 1.5px #292720;
+}
+
+.cv-shop .cv-type-link.is-active > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+}
+
+.cv-step {
+  position: absolute;
+  top: 26%;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid #d8cfc0;
+  color: #25221e;
+  background: #fffcf6;
+  box-shadow: 0 3px 12px rgb(42 32 22 / 15%);
+  font-size: 19px;
+  cursor: pointer;
+}
+
+.cv-prev { left: -12px; }
+.cv-next { right: -12px; }
+.cv-step:hover { color: #fff; background: var(--cv-ink); }
+
+.cv-shop .cv-count {
+  padding-top: 12px;
+}
+
+.cv-shop .cv-grid {
+  padding-top: 16px;
+}
+
+@media (max-width: 720px) {
+  .cv-shop .cv-hero {
+    padding: calc(var(--header-height) + 18px) 16px 18px;
+  }
+
+  .cv-shop .cv-title {
+    font-size: clamp(1.8rem, 8vw, 2.45rem);
+    line-height: 1.05;
+  }
+
+  .cv-shop .cv-eyebrow { display: none; }
+  .cv-shop.cv-root--single-type .cv-hero { padding-bottom: 8px; }
+  .cv-shop .cv-toolbar { gap: 8px; padding-top: 6px; }
+  .cv-shop .cv-type-tabs { padding-inline: 12px; scroll-padding-inline: 12px; }
+  .cv-shop .cv-type-link { flex: 0 0 84px; --mount: 66px; }
+  .cv-shop .cv-grid { padding-top: 10px; }
+  .cv-prev { left: 2px; }
+  .cv-next { right: 2px; }
+}
+
+@media (pointer: coarse) {
+  .cv-step { display: none; }
 }
 `;
