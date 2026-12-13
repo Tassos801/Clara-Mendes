@@ -674,7 +674,11 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                 {data.pictures ? (
                   <GalleryPortrait picture={data.pictures[category.label]} index={index} />
                 ) : null}
-                <span>{category.label}</span>
+                <span>
+                  {data.pictures && category.label === 'Jigsaw Puzzles'
+                    ? <><span className="sr-only">Jigsaw </span>Puzzles</>
+                    : category.label}
+                </span>
               </Link>
             ))}
           </nav>
@@ -2366,6 +2370,20 @@ const collectionCss = `
   .cv-shop .cv-grid { padding-top: 10px; }
   .cv-prev { left: 2px; }
   .cv-next { right: 2px; }
+}
+
+/* Keep the sort direction visible even with an active filter count. */
+@media (max-width: 360px) {
+  .cv-toolbar-actions,
+  .cv-browse-group--collection {
+    padding-inline: 8px;
+  }
+
+  .cv-toolbar-actions { gap: 6px; }
+  .cv-filter-toggle {
+    padding-inline: 6px;
+    letter-spacing: 0.02em;
+  }
 }
 
 @media (pointer: coarse) {

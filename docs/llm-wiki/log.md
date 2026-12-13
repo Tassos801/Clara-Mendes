@@ -4672,3 +4672,10 @@ before launch.
   and let price fields accept decimals. A maximum below the minimum fails
   native validation. Incompatible product types clear when picking a capsule.
 - Tests in `scripts/lineRail.node-test.mjs` and `scripts/catalogFacets.node-test.mjs`.
+
+### 320 px toolbar follow-up
+
+With an active filter count, the sort direction needed extra space. The
+controls use smaller horizontal gaps below 361 px and keep their tap height.
+The Puzzles caption matches Home, retaining Jigsaw Puzzles for screen readers
+and in the product-type query.
