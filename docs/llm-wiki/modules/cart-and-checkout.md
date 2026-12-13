@@ -34,6 +34,12 @@ cart attributes.
 
 ## Add To Cart
 
+The product and Art Tough Phone Case pages use `purchaseLabels` in
+`app/lib/money.ts` for both add buttons. They show the selected quantity
+times the current variant price before cart discounts. The phone bar also
+shows the quantity beside the unit price for multiple items. Shopify still
+calculates the cart and checkout totals.
+
 `AddToCartButton` wraps Hydrogen `CartForm` and submits line additions to
 `/cart`. It also:
 

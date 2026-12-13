@@ -105,7 +105,7 @@ import {
 } from '~/lib/sky/products';
 import {DEFAULT_SKY_THEME} from '~/lib/sky/themes';
 import {featurePageRedirect} from '~/lib/featurePages';
-import {formatMoney, type MoneyAmount} from '~/lib/money';
+import {formatMoney, purchaseLabels, type MoneyAmount} from '~/lib/money';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductDetail} from '~/components/ProductDetail';
 import {VariantOptions} from '~/components/VariantOptions';
@@ -934,12 +934,15 @@ function ProductPage() {
   const personalisedPendingLabel = isNatal
     ? 'Add the name and birthplace'
     : 'Add your place and date';
+  const labels = selectedVariant?.availableForSale
+    ? purchaseLabels(selectedVariant.price, quantity)
+    : null;
   const purchaseButtonLabel = caseModelPending
     ? 'Choose your phone'
     : isPersonalisedPending
       ? personalisedPendingLabel
-      : selectedVariant?.availableForSale && selectedVariantPrice
-        ? `Add to cart - ${selectedVariantPrice}`
+      : labels
+        ? labels.main
         : notShippedHere
           ? `Doesn't ship to ${deliveryCountry.phrase}`
           : 'Sold out';
@@ -947,8 +950,8 @@ function ProductPage() {
     ? 'Choose your model'
     : isPersonalisedPending
       ? personalisedPendingLabel
-      : selectedVariant?.availableForSale && selectedVariantPrice
-        ? `Add - ${selectedVariantPrice}`
+      : labels
+        ? labels.sticky
         : notShippedHere
           ? "Doesn't ship here"
           : 'Sold out';
@@ -2264,6 +2267,7 @@ function ProductPage() {
                 {stickyOptions ? (
                   <span className="sticky-atc-options">{stickyOptions}</span>
                 ) : null}
+                {quantity > 1 ? `${quantity} × ` : null}
                 {formatMoney(displayPrice)}
               </p>
             ) : null}

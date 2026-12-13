@@ -21,7 +21,7 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {RecentlyViewed} from '~/components/RecentlyViewed';
 import {StructuredData} from '~/components/StructuredData';
 import {isDemoProduct} from '~/lib/catalogFilters';
-import {formatMoney} from '~/lib/money';
+import {formatMoney, purchaseLabels} from '~/lib/money';
 import {getProductDescription} from '~/lib/productCopy';
 import {PRODUCT_VARIANT_FRAGMENT} from '~/lib/productVariantFragment';
 import {recordRecentlyViewed} from '~/lib/recentlyViewed';
@@ -195,15 +195,16 @@ export default function ToughCasePage() {
   // Until a model is chosen there is no variant to judge; the button asks
   // for the phone, and the chip keeps the made-to-order promise.
   const chipAvailable = !phone || canBuy;
+  const labels = purchaseLabels(price, quantity);
   const buttonLabel = !phone
     ? 'Choose your phone'
     : canBuy
-      ? `Add to cart - ${formatMoney(price)}`
+      ? labels.main
       : 'Unavailable';
   const stickyLabel = !phone
     ? 'Choose your model'
     : canBuy
-      ? `Add - ${formatMoney(price)}`
+      ? labels.sticky
       : 'Unavailable';
   const lines = variant
     ? [{merchandiseId: variant.id, quantity, selectedVariant: variant}]
@@ -415,7 +416,7 @@ export default function ToughCasePage() {
           <div className="product-buy-box">
             <div className="quantity-row">
               <span>Quantity</span>
-              <div className="quantity-control" aria-label="Product quantity">
+              <div className="quantity-control" role="group" aria-label="Product quantity">
                 <button
                   type="button"
                   onClick={() => setQuantity((value) => Math.max(1, value - 1))}
@@ -574,6 +575,7 @@ export default function ToughCasePage() {
                   .filter(Boolean)
                   .join(' · ')}
               </span>
+              {quantity > 1 ? `${quantity} × ` : null}
               {formatMoney(price)}
             </p>
           </div>
