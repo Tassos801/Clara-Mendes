@@ -69,6 +69,7 @@ import {
 import {rotateByLine} from '~/lib/listingLines';
 import {
   categoryPath,
+  categoryShareImage,
   productCountLine,
   singleTypeFilter,
   singleTypeListingCopy,
@@ -170,7 +171,12 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
   const seo = buildSeoMeta({
     description:
       data?.description ?? BRAND.shopAll.description,
-    image: `${STOREFRONT_ORIGIN}${data?.shareImage || '/images/product-art/quiet-form/quiet-form-01.webp'}`,
+    image: new URL(
+      data?.shareImage ||
+        categoryShareImage(singleType, data?.products.nodes ?? []) ||
+        '/images/product-art/quiet-form/quiet-form-01.webp',
+      STOREFRONT_ORIGIN,
+    ).href,
     title: isCapsule
       ? `${heading} Capsule`
       : singleType

@@ -1264,10 +1264,17 @@ test('every feed route answers from catalogue reads and the tables, without a ca
   assert.ok(meta.some((row) => row[0] === 'CD-HOOD-M' && row[3] === '58.49 USD'));
 
   assert.deepEqual(mutations, []);
-  // One catalogue read per feed, and the US currency for the two EUR feeds.
+  // The unavailable frame and the dress with no shipping table are absent
+  // from the base feeds. Neither can receive a US country override.
+  const baseIds = [...Object.keys(site), ...Object.keys(printful)].sort();
+  assert.deepEqual(meta.map(([id]) => id).sort(), baseIds);
+  assert.ok(!baseIds.includes('CM-QF-01-16X20'));
+  assert.ok(!baseIds.includes('CD-DRESS-M'));
+
+  // The country override reads both markets. Each primary feed reads one.
   assert.deepEqual(queries.sort(), [
     ...Array(2).fill('FeedMarketCurrency'),
-    ...Array(5).fill('MerchantFeedProducts'),
+    ...Array(6).fill('MerchantFeedProducts'),
   ]);
   // Rows without a rate were left out and named in the log.
   assert.equal(warnings.length, 3);
@@ -1277,7 +1284,26 @@ test('every feed route answers from catalogue reads and the tables, without a ca
 
   // A repeat request inside the cache window reads nothing.
   await fetchFeed('google-merchant-printful');
-  assert.equal(queries.length, 7);
+  await fetchFeed('meta-country-us');
+  assert.equal(queries.length, 8);
+
+  // Unavailable in the US only: keep the override to suppress the ad.
+  cached.clear();
+  const usCatalog = inUsd(CATALOG);
+  usCatalog[0].variants.nodes[0].availableForSale = false;
+  const originalQuery = storefront.query;
+  storefront.query = async (query, options) => {
+    const data = await originalQuery(query, options);
+    if (options.variables.country === 'US' && data.products) {
+      data.products.nodes = usCatalog;
+    }
+    return data;
+  };
+  const [, ...restricted] = parse(await fetchFeed('meta-country-us'));
+  assert.equal(
+    restricted.find(([id]) => id === 'CM-QF-01-8X10')[6],
+    'out of stock',
+  );
 });
 
 test('the feed server holds no cart mutation', () => {

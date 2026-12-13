@@ -44,7 +44,12 @@ export function metaCommerceParameters(
   items: GoogleCommerceItem[],
   currency: string,
 ) {
+  // Use only storefront catalogue fields. Never include personalisation
+  // or pick an arbitrary product for an event containing several items.
+  const item = items.length === 1 ? items[0] : undefined;
   return {
+    ...(item?.item_name ? {content_name: item.item_name} : {}),
+    ...(item?.item_category ? {content_category: item.item_category} : {}),
     content_ids: items.map((item) => item.item_id),
     content_type: 'product',
     contents: items.map((item) => ({

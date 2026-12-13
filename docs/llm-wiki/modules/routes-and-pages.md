@@ -209,6 +209,8 @@ use their own shop links as canonical URLs while released. The same paths
 appear in `app/lib/sitemap.ts` and as exact allow rules in `app/lib/robots.ts`,
 including multiword names with a plus sign. Book Nooks points to `/book-nooks`.
 Price, availability, sort and cursor combinations stay out of the sitemap.
+Category links use the first pictured product for social previews, including
+the scene photo for scene-first types. Explicit capsule images take priority.
 On phones it drops the photo hero (not painted, not
 preloaded) and uses a compact toolbar so the first card row starts near the
 top. The first two cards load eager with high priority. The visible type heading stays when price or availability is applied.

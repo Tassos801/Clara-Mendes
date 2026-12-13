@@ -14,6 +14,7 @@ import {
   sceneFirstOrder,
 } from '../app/lib/sceneFirst.ts';
 import {
+  categoryShareImage,
   productCountLine,
   singleTypeFilter,
   singleTypeListingCopy,
@@ -160,6 +161,17 @@ test('a listing filtered to one type only, and nothing else, is a one-type page'
   assert.equal(singleTypeFilter({...none, productTypes: ['Blankets'], priceMax: 50}), null);
   assert.equal(singleTypeFilter({...none, productTypes: ['Blankets'], vendors: ['Clara Mendes']}), null);
   assert.equal(singleTypeFilter({...none, productTypes: ['Art Prints']}, {capsule: 'quiet-form'}), null);
+});
+
+test('category social previews use the listing photo, keeping the general shop fallback', () => {
+  const mug = {
+    featuredImage: {url: 'https://cdn.shopify.com/mug.jpg'},
+    images: {nodes: [{url: 'https://cdn.shopify.com/mug-scene.jpg'}]},
+  };
+  assert.equal(categoryShareImage('Mugs', [{}, mug]), mug.images.nodes[0].url);
+  assert.equal(categoryShareImage('Art Prints', [mug]), mug.featuredImage.url);
+  assert.equal(categoryShareImage(null, [mug]), null);
+  assert.equal(categoryShareImage('Mugs', []), null);
 });
 
 test('a category keeps the compact heading and has a descriptive search title', () => {

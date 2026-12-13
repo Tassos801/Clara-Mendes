@@ -111,6 +111,10 @@ cards & postcards` profile (€2.90). Shopify only lets a zone include a
     group, a fixed line with no US rate) is left out of that feed and named
     in a `console.warn`; listed without `shipping`, Merchant Center would
     price it from the account settings.
+  - Meta's US country file can override only SKUs in its two EUR sources.
+    `app/lib/merchantFeed.server.ts` reads both markets and intersects the US
+    rows with available EUR items that have delivery rates. An item sold in
+    Europe but unavailable in the US keeps its US out-of-stock override.
   - Responses are cached for 6 hours, so the catalogue is read at most once
     per window; a failed build answers 503 so Merchant Center keeps the
     last good fetch. Test: `scripts/merchantFeed.node-test.mjs` runs every
