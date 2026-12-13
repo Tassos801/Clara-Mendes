@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {robotsTxtData} from '../app/lib/robots.ts';
+import {categoryPath, singleTypeFilter, singleTypeListingCopy} from '../app/lib/singleTypeListing.ts';
+import {parseFacetSelection} from '../app/lib/catalogFacets.ts';
 import {releasedPrintCollections} from '../app/lib/printCatalog.ts';
 import {releasedBookNooks} from '../app/lib/bookNooks.ts';
 import {
@@ -123,6 +126,48 @@ assert.ok(
 assert.ok(filtered.includes('/pages/data-sharing-opt-out'));
 assert.ok(filtered.includes('/products/quiet-form-i-art-print'));
 
+const categories = [
+  '/collections/all?type=Art+Prints',
+  '/collections/all?type=Framed+Art',
+  '/collections/all?type=Canvas+Art',
+  '/collections/all?type=Phone+Cases',
+  '/collections/all?type=Mugs',
+  '/collections/all?type=Cushions',
+  '/collections/all?type=Blankets',
+  '/collections/all?type=Socks',
+  '/collections/all?type=Jigsaw+Puzzles',
+  '/collections/all?type=Plant+Pots',
+];
+const googlebot = robotsTxtData({}).split('User-agent: Googlebot\n')[1].split('User-agent:')[0];
+assert.ok(googlebot.includes('Disallow: /collections/*?type='));
+assert.ok(googlebot.includes('Disallow: /collections/*+*'));
+assert.deepEqual(
+  googlebot.split('\n').filter((rule) => rule.startsWith('Allow: /collections/')),
+  categories.map((path) => `Allow: ${path}$`),
+);
+const titles = new Set();
+const descriptions = new Set();
+for (const path of categories) {
+  const params = new URLSearchParams(path.split('?')[1]);
+  const type = params.get('type');
+  params.set('sort', 'price-asc');
+  const selected = singleTypeFilter(parseFacetSelection(params));
+  assert.equal(categoryPath(selected, [type]), path);
+  assert.equal(categoryPath(selected, []), null);
+  const copy = singleTypeListingCopy(type);
+  assert.equal(copy.heading, type);
+  assert.ok(copy.description.length <= 155);
+  assert.ok(`${copy.title} | Clara Mendes`.length <= 62);
+  titles.add(copy.title);
+  descriptions.add(copy.description);
+  params.set('min', '12');
+  assert.equal(singleTypeFilter(parseFacetSelection(params)), null);
+}
+assert.equal(titles.size, categories.length);
+assert.equal(descriptions.size, categories.length);
+assert.equal(categoryPath('Book Nooks', ['Book Nooks']), null);
+assert.equal(categoryPath('Unknown', ['Unknown']), null);
+
 // Custom child sitemap covers the important storefront routes, including
 // the five tag-backed capsule landing pages and the twelve curated gallery
 // edits Shopify cannot know about
@@ -131,6 +176,7 @@ assert.deepEqual(
   [
     '/',
     '/collections/all',
+    ...categories,
     '/clothing',
     '/gifts',
     '/pastel-forms',
@@ -193,6 +239,9 @@ assert.deepEqual(
 );
 const customXml = buildCustomRoutesSitemapXml();
 assert.ok(customXml.startsWith('<?xml'));
+for (const path of categories) {
+  assert.ok(customXml.includes(`<loc>https://shopclaramendes.com${path}</loc>`));
+}
 assert.ok(customXml.includes('<loc>https://shopclaramendes.com</loc>'));
 assert.ok(
   customXml.includes('<loc>https://shopclaramendes.com/collections/all</loc>'),

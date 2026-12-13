@@ -445,7 +445,7 @@ test('the feeds list a museum pot only once it is on sale, at the pot rates', ()
   );
   const [studio] = merchantFeedRows([pastel], 'fixed', 'CY', {artProducts});
   assert.equal(studio.title, 'Blush Arc Pastel Plant Pot — 9 × 10.2 cm');
-  assert.equal(studio.google_product_category, '');
+  assert.equal(studio.google_product_category, row.google_product_category);
   assert.ok(studio.description.startsWith('A soft pastel arc.'));
 });
 

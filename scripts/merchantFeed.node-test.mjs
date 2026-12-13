@@ -413,12 +413,27 @@ test('clothing carries the apparel attributes and its capsule label', () => {
   assert.equal(items['CM-QC-RETIRED'], undefined);
   assert.equal(
     tank.google_product_category,
-    'Apparel & Accessories > Clothing > Activewear',
+    'Apparel & Accessories > Clothing > Shirts & Tops',
   );
   // Art keeps the new columns empty.
   assert.equal(items['CM-FW-01-MUG11-PF'].custom_label_0, '');
   assert.equal(items['CM-FW-01-MUG11-PF'].gender, '');
   assert.equal(items['CD-TEE-M'], undefined);
+});
+
+test('Google categories describe the product and the selected filling', () => {
+  const rows = [
+    ...merchantFeedRows(CATALOG, 'fixed'),
+    ...merchantFeedRows(CATALOG, 'printful'),
+  ];
+  const categories = new Map(rows.map((row) => [row.id, row.google_product_category]));
+  for (const [sku, category] of categories) assert.ok(category?.trim(), sku);
+  assert.equal(categories.get('CM-POT-BLUSH'),
+    'Home & Garden > Lawn & Garden > Gardening > Pots & Planters');
+  assert.equal(categories.get('CM-FW-01-CUSH18-C'),
+    'Home & Garden > Linens & Bedding > Bedding > Pillowcases & Shams');
+  assert.equal(categories.get('CM-FW-01-CUSH18-I'),
+    'Home & Garden > Decor > Throw Pillows');
 });
 
 test('titles, links and attributes match the manual uploads', () => {
@@ -602,6 +617,33 @@ test('a home description says what the item is before the story of the work', ()
     'CM-FW-01-CFP16X20',
   ])
     assert.equal(fixed[id].description, 'A line of copy.', id);
+});
+
+test('Google wall art details follow the work and canvas selection', () => {
+  const canvas = product(
+    'stretched-canvas-art-16x20',
+    'Stretched Canvas Art',
+    'Canvas Art',
+    [STUDIO],
+    ['Midnight Garden', 'Neo Deco', 'Unknown'].map((Artwork, i) =>
+      variant(`CANVAS-${i}`, {Artwork}),
+    ),
+  );
+  const items = byId(
+    merchantFeedTsv(merchantFeedRows([...CATALOG, canvas], 'fixed')),
+  );
+  const expected = {
+    'CM-QF-01-8X10': 'Artwork:Theme:Minimalist geometric abstraction',
+    'CM-FW-01-CFP16X20': 'Artwork:Theme:Japanese seascape',
+    'CM-SKY-8X10-UNF': 'Artwork:Theme:Astronomy and constellations',
+    'CM-POT-BLUSH': '',
+    'CANVAS-0': 'Artwork:Theme:Botanical art',
+    'CANVAS-1': 'Artwork:Theme:Art Deco geometry',
+    'CANVAS-2': '',
+  };
+  for (const [sku, detail] of Object.entries(expected)) {
+    assert.equal(items[sku].product_detail, detail, sku);
+  }
 });
 
 test('product_type is the section, the shop type, then the artist or capsule', () => {

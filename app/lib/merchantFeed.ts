@@ -76,6 +76,7 @@ export const FEED_COLUMNS = [
   'additional_image_link', 'price', 'sale_price', 'availability', 'condition',
   'brand', 'google_product_category', 'product_type', 'size', 'material',
   'color', 'identifier_exists', 'gender', 'age_group', 'custom_label_0',
+  'product_detail',
 ] as const;
 
 /** The market a feed lists, and the currency its prices must be in. */
@@ -165,6 +166,7 @@ const ART =
   'Home & Garden > Decor > Artwork > Posters, Prints, & Visual Artwork';
 const CARD =
   'Arts & Entertainment > Party & Celebration > Gift Giving > Greeting & Note Cards';
+const PLANT_POTS = 'Home & Garden > Lawn & Garden > Gardening > Pots & Planters';
 const PAPER = 'Archival matte paper';
 // Museum product types (Floating World, Line and Colour): shipping table,
 // Google category and material. 'printful' lines resolve per variant, and
@@ -218,11 +220,7 @@ const MUSEUM: Record<
     'Toys & Games > Puzzles > Jigsaw Puzzles',
     'Cardboard',
   ],
-  'Plant Pots': [
-    'pot',
-    'Home & Garden > Lawn & Garden > Gardening > Pots & Planters',
-    'Glossy ceramic',
-  ],
+  'Plant Pots': ['pot', PLANT_POTS, 'Glossy ceramic'],
 };
 
 const CLOUDPRINTER_LINES: readonly FeedLine[] = ['puzzle'];
@@ -290,7 +288,7 @@ function studioItem(p: FeedProduct, o: Record<string, string>): Item | null {
         title: o.Size ? `${p.title} — ${o.Size}` : p.title,
         size: o.Size ?? '',
         material: 'Glossy ceramic',
-        google_product_category: '',
+        google_product_category: PLANT_POTS,
       };
     default:
       return null;
@@ -505,7 +503,11 @@ function museumItem(
     size: o.Size ?? '',
     material: hanger ? `${PAPER} with ${hanger} wooden hanger` : material,
     color: colours || (o.Hanger ?? ''),
-    google_product_category: category,
+    // The cover-only option is a decorative sham, sold without a pillow.
+    google_product_category:
+      line === 'cushion-cover'
+        ? 'Home & Garden > Linens & Bedding > Bedding > Pillowcases & Shams'
+        : category,
     ...(socks ? {gender: 'unisex', age_group: 'adult'} : {}),
     // Over 500 pieces a puzzle is not a toy (2009/48/EC, Annex I): adults.
     ...(puzzle ? {age_group: 'adult'} : {}),
@@ -519,8 +521,11 @@ const APPAREL_CATEGORY: Record<string, string> = {
   'Long Sleeve Shirts': 'Apparel & Accessories > Clothing > Shirts & Tops',
   Hats: 'Apparel & Accessories > Clothing Accessories > Hats',
   'Tote Bags': 'Apparel & Accessories > Handbags, Wallets & Cases > Handbags',
+  'Sports Bra': 'Apparel & Accessories > Clothing > Underwear & Socks > Bras',
+  'Studio Top': 'Apparel & Accessories > Clothing > Shirts & Tops',
+  'Biker Shorts': 'Apparel & Accessories > Clothing > Shorts',
+  'Yoga Leggings': 'Apparel & Accessories > Clothing > Pants',
 };
-const ACTIVEWEAR = 'Apparel & Accessories > Clothing > Activewear';
 
 /**
  * Printful clothing the storefront lists (Quiet Current, Counter-Diagonal).
@@ -540,9 +545,8 @@ function clothingItem(p: FeedProduct, o: Record<string, string>): Item | null {
     size: o.Size ?? '',
     material: '',
     color,
-    google_product_category: womens
-      ? ACTIVEWEAR
-      : (APPAREL_CATEGORY[p.productType] ?? 'Apparel & Accessories > Clothing'),
+    google_product_category:
+      APPAREL_CATEGORY[p.productType] ?? 'Apparel & Accessories > Clothing',
     gender: womens ? 'female' : 'unisex',
     age_group: 'adult',
     custom_label_0:
@@ -587,6 +591,47 @@ export function feedProductType(
   // "Puzzles > Vincent van Gogh": the section already names the type.
   const type = item.line === 'puzzle' ? '' : p.productType;
   return [SECTIONS[item.line], type, name].filter(Boolean).join(' > ');
+}
+
+// Merchant Center's Art Prints report asks for Theme. Match known works
+// across print, framed and canvas formats. Unreviewed artwork stays blank.
+const ART_THEMES = new Map<string, string>([
+  ['quiet-form', 'Minimalist geometric abstraction'],
+  ['patina-blue', 'Abstract art in blue'],
+  ['neo-deco', 'Art Deco geometry'],
+  ['midnight-garden', 'Botanical art'],
+  ['sunlit-mosaic', 'Abstract collage'],
+  ['orbital-silence', 'Space and science fiction'],
+  ['neon-after-rain', 'Futuristic cityscape'],
+  ['desert-signal', 'Science fiction desert landscape'],
+  ['the-fold', 'Surreal architecture'],
+  ['veil-of-stone', 'Coastal cliffs'],
+  ['tidal-mirror', 'Coastal landscape'],
+  ['winter-script', 'Winter woodland'],
+  ['fern-in-shadow', 'Botanical art'],
+  ['where-mist-rests', 'Mountain landscape'],
+  ['the-great-wave-off-kanagawa', 'Japanese seascape'],
+  ['hodogaya-on-the-tokaido', 'Mount Fuji landscape'],
+  ['sekiya-village-on-the-sumida-river', 'Japanese river landscape'],
+  ['tago-bay-near-ejiri-on-the-tokaido', 'Japanese seascape'],
+  ['ushibori-in-hitachi-province', 'Japanese waterscape'],
+  ['yoshida-on-the-tokaido', 'Mount Fuji landscape'],
+  ['nissaka-sayo-no-nakayama', 'Japanese mountain landscape'],
+  ['fireworks-at-ryogoku-bridge', 'Fireworks over Edo'],
+  ['kinryusan-temple-at-asakusa', 'Japanese temple in winter'],
+  ['sudden-shower-over-shin-ohashi-bridge-and-atake', 'Rainy river landscape'],
+  ['your-sky-star-map', 'Astronomy and constellations'],
+]);
+
+function artworkDetail(handle: string, artwork?: string) {
+  const key =
+    handle === 'stretched-canvas-art-16x20'
+      ? artwork?.toLowerCase().replaceAll(' ', '-')
+      : handle
+          .replace(/-(art-print|framed-print|canvas)$/, '')
+          .replace(/-i{1,3}$/, '');
+  const theme = key && ART_THEMES.get(key);
+  return theme ? `Artwork:Theme:${theme}` : '';
 }
 
 const money = (amount: number, currencyCode: string) =>
@@ -706,6 +751,10 @@ export function merchantFeedRows(
         price: money(reduced ? before : now, currency),
         sale_price: reduced ? money(now, currency) : '',
         product_type: feedProductType(p, item),
+        product_detail:
+          item.google_product_category === ART
+            ? artworkDetail(p.handle, options.Artwork)
+            : '',
         availability: v.availableForSale ? 'in stock' : 'out of stock',
         condition: 'new',
         brand: 'Clara Mendes',

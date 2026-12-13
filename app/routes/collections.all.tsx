@@ -68,6 +68,7 @@ import {
 } from '~/lib/museumListingOrder';
 import {rotateByLine} from '~/lib/listingLines';
 import {
+  categoryPath,
   productCountLine,
   singleTypeFilter,
   singleTypeListingCopy,
@@ -75,7 +76,7 @@ import {
 import {pageByIndex} from '~/lib/listingPage';
 import {BRAND} from '~/content/brand';
 import {releasedCuratedProductTypes} from '~/lib/curatedProducts';
-import {bookNookDeliveryPhrase} from '~/lib/bookNooks';
+import {BOOK_NOOKS_PATH, bookNookDeliveryPhrase} from '~/lib/bookNooks';
 import {loadClothingProducts} from '~/lib/clothing.server';
 import {
   clothingCategories,
@@ -175,9 +176,7 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
       : singleType
         ? singleTypeListingCopy(singleType).title
         : BRAND.shopAll.heading,
-    // Other facets canonicalize to the unfiltered page. Launch capsules use
-    // their landing pages; print-catalog collections keep their shop filter
-    // URL because they have no separate landing page.
+    // The loader gives reviewed categories and capsules a stable URL.
     url: data?.seoUrl ?? `${STOREFRONT_ORIGIN}/collections/all`,
   });
   // The shop hero paints the shared interior; preload the file it uses.
@@ -302,7 +301,11 @@ export async function loader({context, request}: Route.LoaderArgs) {
     ),
     seoUrl: getCanonicalUrl(
       request,
-      capsule ? shopCapsulePath(capsule.slug) : '/collections/all',
+      capsule
+        ? shopCapsulePath(capsule.slug)
+        : isBookNooks && singleType
+          ? BOOK_NOOKS_PATH
+          : (categoryPath(singleType, SHOP_PRODUCT_TYPES) ?? '/collections/all'),
     ),
     totalCount: 'totalCount' in data ? data.totalCount : undefined,
     singleType,
