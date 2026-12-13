@@ -1,3 +1,5 @@
+import {sceneFirstImage} from './sceneFirst.ts';
+
 /**
  * The shop listing opened on exactly one product type and nothing else
  * (`/collections/all?type=Blankets`, with any sort): the page names that
@@ -141,4 +143,22 @@ export function singleTypeListingCopy(productType: string) {
 /** "41 products", for the small line under a one-type heading. */
 export function productCountLine(count: number) {
   return `${count} ${count === 1 ? 'product' : 'products'}`;
+}
+
+/** A category link should show a product from the category being shared. */
+export function categoryShareImage(
+  type: string | null,
+  products: readonly {
+    featuredImage?: {url: string} | null;
+    images?: {nodes: {url: string}[]} | null;
+  }[],
+) {
+  if (!type) return null;
+  for (const product of products) {
+    const images = product.images?.nodes ?? [];
+    const image =
+      sceneFirstImage(type, images) ?? product.featuredImage ?? images[0];
+    if (image?.url) return image.url;
+  }
+  return null;
 }

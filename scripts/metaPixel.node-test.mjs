@@ -91,6 +91,7 @@ test('commerce parameters use SKUs, the Meta catalog ids', () => {
       product: {
         id: 'gid://shopify/Product/7',
         title: 'The Great Wave off Kanagawa Art Print',
+        productType: 'Art Prints',
       },
       sku: 'CM-FW-01-8X10',
       title: '8 × 10 in',
@@ -98,12 +99,17 @@ test('commerce parameters use SKUs, the Meta catalog ids', () => {
     quantity: 2,
   });
   assert.deepEqual(metaCommerceParameters([item], 'EUR'), {
+    content_name: 'The Great Wave off Kanagawa Art Print',
+    content_category: 'Art Prints',
     content_ids: ['CM-FW-01-8X10'],
     content_type: 'product',
     contents: [{id: 'CM-FW-01-8X10', item_price: 26.99, quantity: 2}],
     currency: 'EUR',
     value: 53.98,
   });
+  const mixed = metaCommerceParameters([item, {...item, item_category: 'Mugs'}], 'EUR');
+  assert.ok(!('content_category' in mixed));
+  assert.ok(!('content_name' in mixed));
 });
 
 test('nothing is tracked before the pixel loads', () => {

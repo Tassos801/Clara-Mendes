@@ -63,7 +63,9 @@ the id of the Merchant Center and Meta catalogs).
   loads it and sends a PageView; withdrawing sends `consent revoke`. Hydrogen
   also re-sends the current page's views after Accept, so the consent
   listener and the PAGE_VIEWED subscriber share one repeat-view map. Events:
-  PageView, ViewContent and AddToCart with `content_ids` = SKUs. Purchase
+  PageView, ViewContent and AddToCart with `content_ids` = SKUs. Single-item
+  events carry the catalog product title and type as `content_name` and
+  `content_category` when present (`app/lib/metaPixel.ts`). Purchase
   happens on Shopify checkout and is not sent by the storefront.
 - CSP (`app/lib/csp.ts`): connect.facebook.net (script), www.facebook.com
   (img, connect, frame). `CSP_FRAME_SRC` also keeps the default-src frame

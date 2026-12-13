@@ -55,19 +55,31 @@ async function buildFeed(
   feed: MerchantFeed,
   market: FeedMarket,
 ) {
-  const products = await loadProducts(storefront, market);
-
   if (feed === 'meta-country') {
-    // Prices, links and availability only; Meta ignores shipping.
-    const options = {withUnavailable: true};
-    const rows = [
-      ...merchantFeedRows(products, 'fixed', market, options),
-      ...merchantFeedRows(products, 'printful', market, options),
-    ];
+    // Meta can only override SKUs listed in its two EUR data sources.
+    // Read both markets together. US availability alone cannot distinguish
+    // a retired frame option from a live item that only ships in Europe.
+    const [base, products] = await Promise.all([
+      loadProducts(storefront, 'CY'),
+      loadProducts(storefront, market),
+    ]);
+    const sources = ['fixed', 'printful'] as const;
+    const listedIds = new Set(
+      sources.flatMap((source) =>
+        merchantFeedRows(base, source, 'CY')
+          .filter((row) => hasFeedShipping(row, {market: 'CY', includeUs: false}))
+          .map((row) => row.id),
+      ),
+    );
+    const rows = sources.flatMap((source) =>
+      merchantFeedRows(products, source, market, {withUnavailable: true})
+        .filter((row) => listedIds.has(row.id)),
+    );
     if (!rows.length) throw new Error('The Meta country feed has no items');
     return metaCountryFeedTsv(rows, 'US');
   }
 
+  const products = await loadProducts(storefront, market);
   const rows = merchantFeedRows(products, feed, market);
   if (!rows.length) throw new Error(`The ${market} ${feed} feed has no items`);
 
@@ -104,7 +116,7 @@ export async function merchantFeedResponse(
   market: FeedMarket = 'CY',
 ) {
   const key = new URL(request.url);
-  key.search = '';
+  key.search = feed === 'meta-country' ? '?catalog=base-skus-v1' : '';
   const cache = await caches.open('merchant-feeds').catch(() => null);
   const cached = await cache?.match(key.href);
   // A cached response's headers are immutable; Hydrogen adds its own.

@@ -4690,3 +4690,13 @@ and in the product-type query.
   for ten released shop tabs. The Book Nooks tab uses its existing landing
   page. See `app/lib/singleTypeListing.ts` and `app/routes/collections.all.tsx`.
 - Coverage in `scripts/merchantFeed.node-test.mjs` and `scripts/sitemap.node-test.mjs`.
+
+## 2026-12-13 — Meta catalog and category sharing
+
+- Restricted US overrides to the two primary feeds' eligible IDs in
+  `app/lib/merchantFeed.server.ts`, retaining US-only stock restrictions.
+- Added product names and categories to consented single-item Meta events
+  and product photography to category share cards. See `app/lib/metaPixel.ts`
+  and `app/lib/singleTypeListing.ts`.
+- Tests in `scripts/merchantFeed.node-test.mjs`, `scripts/metaPixel.node-test.mjs`
+  and `scripts/firstPhoneScreen.node-test.mjs`.
