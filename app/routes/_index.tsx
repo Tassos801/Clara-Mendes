@@ -3,7 +3,6 @@ import {
   Await,
   Link,
   useLoaderData,
-  useNavigate,
   useRouteLoaderData,
 } from 'react-router';
 import type {Route} from './+types/_index';
@@ -68,7 +67,6 @@ export default function Homepage() {
   const {lineRail, seoUrl} = useLoaderData<typeof loader>();
   const {open, type: asideType} = useAside();
   const cart = useRouteLoaderData<typeof rootLoader>('root')?.cart;
-  const navigate = useNavigate();
   const blurRef = useRef<HTMLDivElement | null>(null);
   const sharpRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
@@ -78,8 +76,6 @@ export default function Homepage() {
   // [data-touch-spot]); server HTML and reduced motion keep the still hero.
   const [touchSpot, setTouchSpot] = useState(false);
   const outlineRef = useRef<HTMLDivElement | null>(null);
-  const orbRef = useRef<HTMLButtonElement | null>(null);
-  const titleRef = useRef<HTMLHeadingElement | null>(null);
 
   useEffect(() => {
     // The custom cursor follows a mouse. Touch screens and reduced motion
@@ -248,58 +244,6 @@ export default function Homepage() {
     };
   }, []);
 
-  useEffect(() => {
-    const orb = orbRef.current;
-    const outline = outlineRef.current;
-    const title = titleRef.current;
-    if (!orb || !outline || !title) return;
-
-    let pressTimer: ReturnType<typeof setTimeout> | null = null;
-
-    const down = () => {
-      outline.style.width = '20px';
-      outline.style.height = '20px';
-      outline.style.backgroundColor = 'rgba(255,255,255,0.1)';
-      outline.style.borderColor = 'rgba(255,255,255,0.6)';
-      title.style.transition = 'opacity 1s ease';
-      title.style.opacity = '0';
-      pressTimer = setTimeout(() => {
-        void navigate('/collections/all');
-      }, 950);
-    };
-
-    const up = () => {
-      if (pressTimer) clearTimeout(pressTimer);
-      outline.style.width = '32px';
-      outline.style.height = '32px';
-      outline.style.backgroundColor = 'transparent';
-      outline.style.borderColor = 'rgba(255,255,255,0.3)';
-      title.style.opacity = '1';
-    };
-
-    const enterOrb = () => {
-      outline.style.width = '48px';
-      outline.style.height = '48px';
-      outline.style.borderColor = 'rgba(255,255,255,0.5)';
-    };
-
-    orb.addEventListener('mousedown', down);
-    orb.addEventListener('mouseup', up);
-    orb.addEventListener('mouseenter', enterOrb);
-    orb.addEventListener('mouseleave', up);
-    orb.addEventListener('touchstart', down);
-    orb.addEventListener('touchend', up);
-
-    return () => {
-      orb.removeEventListener('mousedown', down);
-      orb.removeEventListener('mouseup', up);
-      orb.removeEventListener('mouseenter', enterOrb);
-      orb.removeEventListener('mouseleave', up);
-      orb.removeEventListener('touchstart', down);
-      orb.removeEventListener('touchend', up);
-      if (pressTimer) clearTimeout(pressTimer);
-    };
-  }, [navigate]);
 
   return (
     <div className="commerce-home">
@@ -384,30 +328,12 @@ export default function Homepage() {
           </header>
 
           <div className="hm-hero-text">
-            <h1 ref={titleRef} id="home-title" className="hm-prompt-main" tabIndex={-1}>
+            <h1 id="home-title" className="hm-prompt-main" tabIndex={-1}>
               {BRAND.hero.headline}
             </h1>
-          </div>
-
-          <div className="hm-interaction-anchor">
-            <button
-              ref={orbRef}
-              type="button"
-              className="hm-orb-btn"
-              aria-label="Enter the shop"
-              onClick={() => {
-                void navigate('/collections/all');
-              }}
-            />
-            {/* The label is tappable too: on a phone it reads as the
-                action. Out of the tab order (the orb is the control). */}
-            <Link
-              to="/collections/all"
-              className="hm-label-enter"
-              tabIndex={-1}
-              aria-hidden="true"
-            >
+            <Link to="/collections/all" className="hm-label-enter">
               Enter the shop
+              <span className="hm-orb" aria-hidden="true">→</span>
             </Link>
           </div>
         </div>
@@ -459,7 +385,6 @@ html:has(.home-root) main {
   --hm-bg-base: #6B655B;
   --hm-bg-overlay: rgba(107, 101, 91, 0.85);
   --hm-text-main: #ffffff;
-  --hm-text-muted: rgba(255, 255, 255, 0.7);
   --hm-ease-fluid: cubic-bezier(0.25, 1, 0.5, 1);
   --hm-font-serif: var(--serif);
   --hm-font-sans: var(--sans);
@@ -563,10 +488,11 @@ html:has(.home-root) main {
   width: 100%;
   min-height: 94vh;
   min-height: 94svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 4rem 5rem;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 24px;
+  padding: clamp(24px, 6svh, 64px) 5rem;
   pointer-events: none;
 }
 
@@ -590,7 +516,7 @@ html:has(.home-root) main {
   -webkit-backdrop-filter: blur(24px) saturate(1.25);
   background:
     linear-gradient(135deg, rgba(255,255,255,0.16), transparent 48%),
-    rgba(24, 22, 18, 0.24);
+    rgba(24, 22, 18, 0.48);
   border: 1px solid rgba(255,255,255,0.24);
   border-radius: 24px;
   box-shadow:
@@ -662,10 +588,8 @@ html:has(.home-root) main {
 }
 
 .hm-hero-text {
-  position: absolute;
-  top: 48%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  align-self: center;
+  padding-bottom: 16svh;
   text-align: center;
   width: 100%;
   pointer-events: none;
@@ -681,84 +605,53 @@ html:has(.home-root) main {
   max-width: 16ch;
   text-wrap: balance;
   color: var(--hm-text-main);
-  opacity: 0;
-  animation: hmFadeInSlow 3s var(--hm-ease-fluid) forwards 0.5s;
-}
-
-.hm-interaction-anchor {
-  position: absolute;
-  bottom: 4rem;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2rem;
-  pointer-events: auto;
-}
-
-.hm-orb-btn {
-  width: 12px;
-  height: 12px;
-  background: transparent;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.6);
-  transition: all 0.6s var(--hm-ease-fluid);
-  position: relative;
-  overflow: visible;
-  padding: 0;
-}
-
-.hm-orb-btn::before {
-  content: '';
-  position: absolute;
-  top: 50%; left: 50%;
-  transform: translate(-50%, -50%);
-  width: 40px; height: 40px;
-  border: 1px solid rgba(255,255,255,0.25);
-  border-radius: 50%;
-  animation: hmOrbPulse 2.8s var(--hm-ease-fluid) infinite;
-}
-
-.hm-orb-btn::after {
-  content: '';
-  position: absolute;
-  top: 0; left: 0;
-  width: 100%; height: 100%;
-  border-radius: 50%;
-  background: white;
-  transform: scale(0);
-  transition: transform 1.5s var(--hm-ease-fluid);
-}
-
-.hm-orb-btn:active::after { transform: scale(1); }
-
-.hm-orb-btn:hover {
-  background: rgba(255,255,255,0.1);
-  border-color: rgba(255,255,255,0.9);
-}
-
-.hm-orb-btn:hover::before {
-  animation: none;
-  width: 50px; height: 50px;
-  border-color: rgba(255,255,255,0.4);
+  text-shadow: 0 2px 18px rgba(24, 21, 17, 0.48);
 }
 
 .hm-label-enter {
-  font-family: var(--hm-font-sans);
-  font-size: var(--text-xs);
-  text-transform: uppercase;
-  letter-spacing: 0.15em;
-  color: var(--hm-text-muted);
-  opacity: 0;
-  animation: hmFadeInSlow 3s var(--hm-ease-fluid) forwards 2.2s;
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
-  /* A 44 px target that keeps the text where it was. */
-  margin: -16px 0;
-  padding: 0 14px;
+  justify-content: center;
+  gap: 14px;
+  min-height: 48px;
+  margin-top: clamp(18px, 3svh, 32px);
+  padding: 8px 12px 8px 22px;
+  border: 1px solid rgba(255,255,255,0.42);
+  border-radius: 999px;
+  background: rgba(32, 29, 24, 0.9);
+  box-shadow: 0 4px 18px rgba(24, 21, 17, 0.16);
+  color: var(--hm-text-main);
+  font-family: var(--hm-font-sans);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
   text-decoration: none;
+  pointer-events: auto;
+}
+
+.hm-label-enter:hover,
+.hm-label-enter:focus-visible {
+  background: #191713;
+  color: white;
+}
+
+.hm-label-enter:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #191713;
+}
+
+.hm-orb {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255,255,255,0.58);
+  border-radius: 50%;
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
 }
 
 .hm-cursor-dot,
@@ -792,7 +685,8 @@ html:has(.home-root) main {
   pointer-events: none;
   background: radial-gradient(
     ellipse 120% 100% at 50% 50%,
-    transparent 40%,
+    rgba(24, 21, 17, 0.22) 15%,
+    transparent 55%,
     rgba(30, 28, 24, 0.55) 100%
   );
 }
@@ -820,15 +714,6 @@ html:has(.home-root) main {
   text-decoration-color: currentColor;
 }
 
-@keyframes hmFadeInSlow {
-  from { opacity: 0; transform: translateY(15px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes hmOrbPulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.2; }
-  50% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
-}
 
 /* Narrower desktops: the three links keep their size; only the page
    padding and the brand tighten. */
@@ -856,17 +741,12 @@ html:has(.home-root) main {
     cursor: auto;
   }
 
-  /* Phones keep the hero in flow: pill, words and the "Enter the shop" orb
-     as grid rows, so the hero can never be shorter than its content and
-     the centred words never slide under the pill (an absolute block at
-     46% did, on phones whose browser reported a short small-viewport
-     height). */
+  /* Keep the header and shop link in flow, even with larger text. */
   .hm-ui-layer {
     display: grid;
-    /* One full-width column; the flex layout's space-between would
-       otherwise shrink it to its content. */
+    /* Let long text wrap rather than push the grid past the viewport. */
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
     padding: 1.25rem 1.25rem 1.5rem;
     row-gap: 16px;
   }
@@ -915,8 +795,7 @@ html:has(.home-root) main {
     justify-self: center;
     left: auto;
     max-width: 340px;
-    /* The orb row below leaves a little more room below the words than
-       above, as the old 46% centre had. */
+    padding-bottom: 10svh;
     position: static;
     top: auto;
     transform: none;
@@ -931,20 +810,6 @@ html:has(.home-root) main {
     text-wrap: balance;
   }
 
-  .hm-prompt-main {
-    text-shadow: 0 2px 24px rgba(0, 0, 0, 0.18);
-  }
-
-  .hm-interaction-anchor {
-    align-self: end;
-    bottom: auto;
-    gap: 1.35rem;
-    grid-row: 3;
-    justify-self: center;
-    left: auto;
-    position: static;
-    transform: none;
-  }
 
   .hm-cursor-dot,
   .hm-cursor-outline {
@@ -966,7 +831,7 @@ html:has(.home-root) main {
 
   .hm-hero-text {
     max-width: 300px;
-    padding-bottom: 0;
+    padding-bottom: 10svh;
   }
 
   .hm-prompt-main {
@@ -975,23 +840,12 @@ html:has(.home-root) main {
     margin-bottom: 0;
   }
 
-  .hm-interaction-anchor {
-    gap: 0.85rem;
-  }
-
   .hm-label-enter {
-    font-size: var(--text-xs);
+    margin-top: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hm-prompt-main,
-  .hm-label-enter,
-  .hm-orb-btn::before {
-    animation: none !important;
-    opacity: 1 !important;
-    transform: none !important;
-  }
 
   html.home-past-hero .site-header {
     animation: none;

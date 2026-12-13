@@ -11,11 +11,9 @@ also sells museum reproductions, clothing, plant pots, phone cases and book
 nooks. Our Story and the founder's letter still say it in full.
 
 Since 2026-10-29 the homepage hero says only *Wherever it leads.*
-(`BRAND.hero.headline`, pinned by `scripts/brand.node-test.mjs`): no second
-line and no button. The "Enter the shop" orb at the bottom of the hero came
-back the same day at the owner's request, on phones too (in flow below the
-words), since it is the hero's only way into the shop. The menu pill and the
-line rail just below also lead into the shop.
+(`BRAND.hero.headline`, pinned by `scripts/brand.node-test.mjs`). The "Enter the shop"
+orb and label share one link below the words on phones and desktops.
+The menu pill and the line rail also lead into the shop.
 
 ## Where copy lives
 

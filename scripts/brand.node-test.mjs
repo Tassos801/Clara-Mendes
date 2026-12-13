@@ -31,8 +31,7 @@ const BANNED = [
 
 test('the hero carries the owner line, visible word for word', () => {
   assert.equal(BRAND.hero.headline, 'Wherever it leads.');
-  // No second line and no button since 2026-10-29; the "Enter the shop"
-  // orb is markup in app/routes/_index.tsx, not brand copy.
+  // The shop link is navigation, separate from the headline.
   assert.deepEqual(Object.keys(BRAND.hero), ['headline']);
 });
 

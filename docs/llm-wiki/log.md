@@ -4654,3 +4654,11 @@ before launch.
   room photo. `pots.jpg` and `pots-christmas.jpg` are removed. New names,
   as `public/` files are cached for a year. The link stays `/pastel-forms`.
 - Test: `scripts/lineRail.node-test.mjs`. Brand voice note updated.
+
+## [2026-12-13] update | Shop entry and quantity totals
+
+- Moved the homepage shop link under the headline and combined the orb
+  and text into a single keyboard and touch target. Removed timed navigation.
+- Both product routes show the merchandise total on the standard and
+  mobile add buttons. Cart inputs, discounts and checkout are unchanged.
+- Tests: `scripts/mobileLanding.node-test.mjs`, `scripts/purchaseLabels.node-test.mjs`.

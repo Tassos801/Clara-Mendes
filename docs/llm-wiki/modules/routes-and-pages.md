@@ -99,11 +99,10 @@ pill (`.hm-header-top`) is in view. An IntersectionObserver on the pill sets
 a 320 ms fade-down (none under reduced motion); scrolling back hides it. The
 custom hero cursor runs only with a fine pointer and without reduced motion.
 
-The mobile hero keeps its expansive composition on standard phone screens. On
-viewports no wider than 768 pixels and no taller than 680 pixels, the UI layer
-switches to a compact three-row grid so the glass navigation, hero copy and
-actions, and enter-shop control cannot overlap. Focused source regression tests
-lock that short-viewport composition. Copy and the line rail are described in
+The hero links directly to the catalogue under the headline. A single
+link contains the text and orb, with no press timer or delayed reveal.
+On phones the navigation and headline group occupy separate grid rows.
+The layout compacts at 680px height. Copy and the line rail are described in
 [Brand voice](../brand-voice.md).
 
 Important dependencies:

@@ -32,12 +32,12 @@ function getShortMobileCss() {
 test('phone landing pages keep the hero in flow so the words never meet the pill', () => {
   const css = getPhoneCss();
 
-  // Pill, words and orb as grid rows at every phone height: the hero can
+  // Pill and headline/link group as grid rows at every phone height: the hero can
   // never be shorter than its content (an absolute block at 46% slid under
   // the pill on phones whose browser reported a short viewport).
   assert.match(
     css,
-    /\.hm-ui-layer\s*\{[^}]*display:\s*grid;[^}]*grid-template-rows:\s*auto minmax\(0, 1fr\) auto;/s,
+    /\.hm-ui-layer\s*\{[^}]*display:\s*grid;[^}]*grid-template-rows:\s*auto 1fr;/s,
   );
   // One full-width column (the flex layout's space-between would shrink it).
   assert.match(css, /\.hm-ui-layer\s*\{[^}]*grid-template-columns:\s*minmax\(0, 1fr\);/s);
@@ -59,30 +59,22 @@ test('short mobile landing pages compact the hero', () => {
   assert.doesNotMatch(css, /\.hm-header-top\s*\{/);
 });
 
-test('the hero holds the headline and the "Enter the shop" orb', () => {
-  // Since 2026-10-29: no second line and no button.
+test('the hero holds the headline and one accessible shop link', () => {
+  // The headline remains the only line of brand copy.
   for (const gone of ['hm-prompt-sub', 'hm-hero-action']) {
     assert.doesNotMatch(homepageSource, new RegExp(gone), gone);
   }
   // tabIndex -1: the skip link on the homepage lands on the headline.
-  assert.match(homepageSource, /<h1 ref=\{titleRef\} id="home-title" className="hm-prompt-main" tabIndex=\{-1\}>/);
+  assert.match(homepageSource, /<h1 id="home-title" className="hm-prompt-main" tabIndex=\{-1\}>/);
   assert.match(shellSkipLink(), /pathname === '\/' \? '#home-title' : '#main'/);
-  // The orb came back the same day, on phones too: it is the hero's only
-  // way into the shop, so phones place it in flow below the words.
-  assert.match(homepageSource, /aria-label="Enter the shop"/);
-  // The label under the orb opens the shop too (2026-11-18): tapping the
-  // words is what a phone visitor tries first.
-  assert.match(
-    homepageSource,
-    /<Link\s+to="\/collections\/all"\s+className="hm-label-enter"[^>]*>\s*Enter the shop\s*<\/Link>/,
-  );
-  assert.match(homepageSource, /void navigate\('\/collections\/all'\)/);
-  const css = getPhoneCss();
-  assert.match(
-    css,
-    /\.hm-interaction-anchor\s*\{[^}]*grid-row:\s*3;[^}]*position:\s*static;[^}]*transform:\s*none;/s,
-  );
-  assert.doesNotMatch(homepageSource, /\.hm-interaction-anchor\s*\{[^}]*display:\s*none;/s);
+  // One real link works before hydration and never navigates on touchstart.
+  const link = homepageSource.match(/<Link\s+to="\/collections\/all"\s+className="hm-label-enter"[^>]*>[\s\S]*?<\/Link>/);
+  assert.ok(link);
+  assert.match(link[0], /Enter the shop/);
+  assert.doesNotMatch(link[0].split('>')[0], /tabIndex|aria-hidden/);
+  assert.doesNotMatch(homepageSource, /pressTimer|hm-orb-btn/);
+  assert.match(homepageSource, /\.hm-label-enter\s*\{[^}]*min-height:\s*48px;[^}]*pointer-events:\s*auto;/s);
+  assert.doesNotMatch(homepageSource, /\.hm-label-enter\s*\{[^}]*(opacity:\s*0|display:\s*none)/s);
 });
 
 test('phones get one calm header row that opens the site menu', () => {

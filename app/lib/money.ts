@@ -7,6 +7,18 @@ export function formatMoney(price: MoneyAmount) {
   }).format(Number(price.amount));
 }
 
+/** Merchandise total before any cart discounts, in the buyer's currency. */
+export function purchaseLabels(price: MoneyAmount, quantity: number) {
+  const total = formatMoney({
+    ...price,
+    amount: String(Number(price.amount) * quantity),
+  });
+  return {
+    main: `Add to cart - ${total}`,
+    sticky: `Add - ${total}`,
+  };
+}
+
 /** The lowest price among the variants on sale, or null if none is. */
 export function cheapestPrice(
   variants: ReadonlyArray<{availableForSale: boolean; price: MoneyAmount}>,
