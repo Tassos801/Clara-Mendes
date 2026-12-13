@@ -1,3 +1,12 @@
+import {shopProductTypes} from './catalogFilters.ts';
+import {categoryPaths} from './singleTypeListing.ts';
+
+// Exact matches outrank both the type and + disallows. The end anchor
+// keeps price, sort and pagination combinations out of these exceptions.
+const CATEGORY_RULES = categoryPaths(shopProductTypes())
+  .map((path) => `Allow: ${path}$`)
+  .join('\n');
+
 export function robotsTxtData({url}: {url?: string}) {
   const sitemapUrl = url ? `${url}/sitemap.xml` : undefined;
 
@@ -91,6 +100,7 @@ Disallow: /*/collections/*%2B*
 Disallow: /*/collections/*%2b*
 Disallow: /*/collections/*filter*&*filter*
 ${listingParamRules()}
+${CATEGORY_RULES}
 Disallow: /blogs/*+*
 Disallow: /blogs/*%2B*
 Disallow: /blogs/*%2b*

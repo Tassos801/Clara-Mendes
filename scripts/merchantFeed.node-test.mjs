@@ -413,12 +413,39 @@ test('clothing carries the apparel attributes and its capsule label', () => {
   assert.equal(items['CM-QC-RETIRED'], undefined);
   assert.equal(
     tank.google_product_category,
-    'Apparel & Accessories > Clothing > Activewear',
+    'Apparel & Accessories > Clothing > Shirts & Tops',
   );
   // Art keeps the new columns empty.
   assert.equal(items['CM-FW-01-MUG11-PF'].custom_label_0, '');
   assert.equal(items['CM-FW-01-MUG11-PF'].gender, '');
   assert.equal(items['CD-TEE-M'], undefined);
+});
+
+test('Google categories describe the product and the selected filling', () => {
+  const garments = ['Sports Bra', 'Biker Shorts', 'Yoga Leggings'].map((type, i) =>
+    product(
+      `studio-fixture-${i}`, type, type,
+      ['clara-mendes-clothing', 'Activewear', 'Made to order'],
+      [variant(`GARMENT-${i}`, {Colour: 'Moss', Size: 'S'})],
+      APPROVED,
+    ),
+  );
+  const rows = [
+    ...merchantFeedRows(CATALOG, 'fixed'),
+    ...merchantFeedRows([...CATALOG, ...garments], 'printful'),
+  ];
+  const categories = new Map(rows.map((row) => [row.id, row.google_product_category]));
+  for (const [sku, category] of categories) assert.ok(category?.trim(), sku);
+  assert.equal(categories.get('CM-POT-BLUSH'),
+    'Home & Garden > Lawn & Garden > Gardening > Pots & Planters');
+  assert.equal(categories.get('CM-FW-01-CUSH18-C'),
+    'Home & Garden > Linens & Bedding > Bedding > Pillowcases & Shams');
+  assert.equal(categories.get('CM-FW-01-CUSH18-I'),
+    'Home & Garden > Decor > Throw Pillows');
+  assert.equal(categories.get('GARMENT-0'),
+    'Apparel & Accessories > Clothing > Underwear & Socks > Bras');
+  assert.equal(categories.get('GARMENT-1'), 'Apparel & Accessories > Clothing > Shorts');
+  assert.equal(categories.get('GARMENT-2'), 'Apparel & Accessories > Clothing > Pants');
 });
 
 test('titles, links and attributes match the manual uploads', () => {

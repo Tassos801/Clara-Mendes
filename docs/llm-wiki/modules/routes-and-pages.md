@@ -203,8 +203,13 @@ model or artwork is never chosen for the shopper.
 A listing filtered to exactly one product type and nothing else
 (`/collections/all?type=Blankets`, `singleTypeFilter` in
 `app/lib/singleTypeListing.ts`) is headed by the type, shows the product
-count under it and is titled "<Type> | Clara Mendes". The canonical stays
-`/collections/all`. On phones it drops the photo hero (not painted, not
+count under it and uses category-specific titles and descriptions where
+available. The ten reviewed product types in `app/lib/singleTypeListing.ts`
+use their own shop links as canonical URLs while released. The same paths
+appear in `app/lib/sitemap.ts` and as exact allow rules in `app/lib/robots.ts`,
+including multiword names with a plus sign. Book Nooks points to `/book-nooks`.
+Price, availability, sort and cursor combinations stay out of the sitemap.
+On phones it drops the photo hero (not painted, not
 preloaded) and uses a compact toolbar so the first card row starts near the
 top. The first two cards load eager with high priority. The visible type heading stays when price or availability is applied.
 Picking a capsule clears an incompatible product type. The price form accepts

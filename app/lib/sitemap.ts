@@ -12,6 +12,7 @@ import {
   isOffThemeCollectionHandle,
   isUnreleasedExtensionHandle,
   ORIGINAL_ART_COLLECTIONS,
+  shopProductTypes,
   type CatalogProductLike,
   type CatalogCollectionLike,
 } from './catalogFilters.ts';
@@ -23,6 +24,7 @@ import {editionPagePath, listEditionPages} from './editionPages.ts';
 import {listGalleryPages} from './galleryPages.ts';
 import {GIFTS_PATH} from './giftPage.ts';
 import {releasedPrintCollections} from './printCatalog.ts';
+import {categoryPaths} from './singleTypeListing.ts';
 import {STOREFRONT_ORIGIN} from './storefrontBasics.ts';
 
 /**
@@ -35,6 +37,7 @@ import {STOREFRONT_ORIGIN} from './storefrontBasics.ts';
 export const CUSTOM_SITEMAP_PATHS: readonly string[] = [
   '/',
   '/collections/all',
+  ...categoryPaths(shopProductTypes()),
   '/clothing',
   GIFTS_PATH,
   '/pastel-forms',

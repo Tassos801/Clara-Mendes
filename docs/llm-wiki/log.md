@@ -4679,3 +4679,13 @@ With an active filter count, the sort direction needed extra space. The
 controls use smaller horizontal gaps below 361 px and keep their tap height.
 The Puzzles caption matches Home, retaining Jigsaw Puzzles for screen readers
 and in the product-type query.
+
+## 2026-12-13 — Google product categories and shop discovery
+
+- Matched both plant pot ranges, cushion options and four activewear types
+  to Google categories in `app/lib/merchantFeed.ts`. Kept feed eligibility,
+  shipping, offer identifiers and merchant product hierarchies unchanged.
+- Aligned category metadata, canonical URLs, crawler rules and custom sitemap
+  for ten released shop tabs. The Book Nooks tab uses its existing landing
+  page. See `app/lib/singleTypeListing.ts` and `app/routes/collections.all.tsx`.
+- Coverage in `scripts/merchantFeed.node-test.mjs` and `scripts/sitemap.node-test.mjs`.
