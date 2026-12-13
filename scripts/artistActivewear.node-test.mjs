@@ -176,13 +176,26 @@ test('the artist activewear gets Printful\'s all-over windows; a future piece do
   assert.match(pdp, /`Dispatched in \$\{windows\.dispatch\} business days`/);
 });
 
-test('activewear feeds as women\'s Activewear with its colour and line', () => {
+test('activewear feeds with its garment category, gender, colour and line', () => {
   const rows = merchantFeedRows([...crActivewear, ...qcPieces], 'printful');
   assert.equal(rows.length, 8);
   assert.ok(rows.every((row) => !row.item_group_id.startsWith('quiet-current')));
   assert.deepEqual([...new Set(rows.map((row) => row.color))], ['Cream', 'Black']);
   assert.ok(rows.every((row) => row.custom_label_0 === 'Circle Rhythm'));
-  assert.ok(rows.every((row) => row.gender === 'female' && row.google_product_category === 'Apparel & Accessories > Clothing > Activewear'));
+  const categories = {
+    'Yoga Leggings': 'Pants',
+    'Sports Bra': 'Underwear & Socks > Bras',
+    'Biker Shorts': 'Shorts',
+    'Studio Top': 'Shirts & Tops',
+  };
+  for (const row of rows) {
+    const garment = crActivewear.find((p) => p.handle === row.item_group_id);
+    assert.equal(row.gender, 'female');
+    assert.equal(
+      row.google_product_category,
+      `Apparel & Accessories > Clothing > ${categories[garment.productType]}`,
+    );
+  }
 });
 
 test('the page copy names the activewear, and looks put the tops first', () => {

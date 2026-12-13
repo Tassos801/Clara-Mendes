@@ -49,7 +49,7 @@ const CATEGORY_COPY = new Map<string, {title: string; description: string}>([
     {
       title: 'Stretched Canvas Art Prints',
       description:
-        'Discover Japanese woodblock prints on stretched canvas and original Clara Mendes designs. Browse coastal scenes, mountain views and abstract shapes.',
+        'Discover Japanese woodblock prints on stretched canvas and abstract designs by Clara Mendes. Browse coastal scenes and mountain views.',
     },
   ],
   [

@@ -162,26 +162,28 @@ test('a listing filtered to one type only, and nothing else, is a one-type page'
   assert.equal(singleTypeFilter({...none, productTypes: ['Art Prints']}, {capsule: 'quiet-form'}), null);
 });
 
-test('a one-type listing is headed and titled by the type', () => {
+test('a category keeps the compact heading and has a descriptive search title', () => {
   const copy = singleTypeListingCopy('Blankets');
   assert.equal(copy.heading, 'Blankets');
   const seo = buildSeoMeta({
     description: copy.description,
     title: copy.title,
-    url: 'https://shopclaramendes.com/collections/all',
+    url: 'https://shopclaramendes.com/collections/all?type=Blankets',
   });
-  assert.equal(seo.find((tag) => 'title' in tag).title, 'Blankets | Clara Mendes');
+  assert.equal(seo.find((tag) => 'title' in tag).title, 'Art Throw Blankets for Sofas & Beds | Clara Mendes');
+  assert.equal(seo.find((tag) => tag.rel === 'canonical').href, 'https://shopclaramendes.com/collections/all?type=Blankets');
   const description = seo.find((tag) => tag.name === 'description').content;
-  assert.match(description, /^Shop blankets at Clara Mendes/);
+  assert.match(description, /^Browse throw blankets/);
   assert.ok(description.length <= 155);
   assert.equal(productCountLine(41), '41 products');
   assert.equal(productCountLine(1), '1 product');
 
   const listing = read('app/routes/collections.all.tsx');
-  // The loader names the type; meta titles it; the canonical is unchanged.
+  // Capsules retain their canonical URL ahead of reviewed category paths.
   assert.match(listing, /const singleType = singleTypeFilter\(facetSelection/);
   assert.match(listing, /singleTypeListingCopy\(singleType\)\.title/);
-  assert.match(listing, /seoUrl: getCanonicalUrl\(\s*request,\s*capsule \? shopCapsulePath\(capsule\.slug\) : '\/collections\/all',/);
+  assert.match(listing, /seoUrl: getCanonicalUrl\(\s*request,\s*capsule\s*\? shopCapsulePath\(capsule\.slug\)/);
+  assert.match(listing, /categoryPath\(singleType, SHOP_PRODUCT_TYPES\) \?\? '\/collections\/all'/);
   // On a phone the hero picture is neither painted nor preloaded.
   assert.match(listing, /link\.media !== HERO_BACKDROP_MEDIA\.mobile/);
   assert.match(listing, /\.cv-root--single-type \.cv-hero \{\s*background: none;/);
