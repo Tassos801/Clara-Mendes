@@ -619,6 +619,33 @@ test('a home description says what the item is before the story of the work', ()
     assert.equal(fixed[id].description, 'A line of copy.', id);
 });
 
+test('Google wall art details follow the work and canvas selection', () => {
+  const canvas = product(
+    'stretched-canvas-art-16x20',
+    'Stretched Canvas Art',
+    'Canvas Art',
+    [STUDIO],
+    ['Midnight Garden', 'Neo Deco', 'Unknown'].map((Artwork, i) =>
+      variant(`CANVAS-${i}`, {Artwork}),
+    ),
+  );
+  const items = byId(
+    merchantFeedTsv(merchantFeedRows([...CATALOG, canvas], 'fixed')),
+  );
+  const expected = {
+    'CM-QF-01-8X10': 'Artwork:Theme:Minimalist geometric abstraction',
+    'CM-FW-01-CFP16X20': 'Artwork:Theme:Japanese seascape',
+    'CM-SKY-8X10-UNF': 'Artwork:Theme:Astronomy and constellations',
+    'CM-POT-BLUSH': '',
+    'CANVAS-0': 'Artwork:Theme:Botanical art',
+    'CANVAS-1': 'Artwork:Theme:Art Deco geometry',
+    'CANVAS-2': '',
+  };
+  for (const [sku, detail] of Object.entries(expected)) {
+    assert.equal(items[sku].product_detail, detail, sku);
+  }
+});
+
 test('product_type is the section, the shop type, then the artist or capsule', () => {
   const type = (rows) =>
     Object.fromEntries(rows.map((row) => [row.id, row.product_type]));

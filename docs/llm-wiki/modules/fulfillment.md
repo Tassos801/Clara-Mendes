@@ -79,6 +79,8 @@ cards & postcards` profile (€2.90). Shopify only lets a zone include a
   uses Pillowcases & Shams and a filled cushion uses Throw Pillows. Studio
   garments use Bras, Pants, Shorts or Shirts & Tops. The separate
   `product_type` path preserves the shop’s artist and capsule groupings.
+  Reviewed wall art also sends its theme in `product_detail` by work or
+  selected canvas design. Unmapped works omit the detail.
 - Merchant Center feeds: `/feeds/google-merchant.txt` (every line with a
   fixed EUR rate) and `/feeds/google-merchant-printful.txt` (Printful mugs,
   cushions, blankets, socks and clothing, EU only), their USD twins for the United

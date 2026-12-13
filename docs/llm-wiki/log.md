@@ -4685,6 +4685,7 @@ and in the product-type query.
 - Matched both plant pot ranges, cushion options and four activewear types
   to Google categories in `app/lib/merchantFeed.ts`. Kept feed eligibility,
   shipping, offer identifiers and merchant product hierarchies unchanged.
+- Added `Artwork:Theme` product details to reviewed wall art in the feeds.
 - Aligned category metadata, canonical URLs, crawler rules and custom sitemap
   for ten released shop tabs. The Book Nooks tab uses its existing landing
   page. See `app/lib/singleTypeListing.ts` and `app/routes/collections.all.tsx`.

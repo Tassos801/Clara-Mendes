@@ -76,6 +76,7 @@ export const FEED_COLUMNS = [
   'additional_image_link', 'price', 'sale_price', 'availability', 'condition',
   'brand', 'google_product_category', 'product_type', 'size', 'material',
   'color', 'identifier_exists', 'gender', 'age_group', 'custom_label_0',
+  'product_detail',
 ] as const;
 
 /** The market a feed lists, and the currency its prices must be in. */
@@ -592,6 +593,47 @@ export function feedProductType(
   return [SECTIONS[item.line], type, name].filter(Boolean).join(' > ');
 }
 
+// Merchant Center's Art Prints report asks for Theme. Match known works
+// across print, framed and canvas formats. Unreviewed artwork stays blank.
+const ART_THEMES = new Map<string, string>([
+  ['quiet-form', 'Minimalist geometric abstraction'],
+  ['patina-blue', 'Abstract art in blue'],
+  ['neo-deco', 'Art Deco geometry'],
+  ['midnight-garden', 'Botanical art'],
+  ['sunlit-mosaic', 'Abstract collage'],
+  ['orbital-silence', 'Space and science fiction'],
+  ['neon-after-rain', 'Futuristic cityscape'],
+  ['desert-signal', 'Science fiction desert landscape'],
+  ['the-fold', 'Surreal architecture'],
+  ['veil-of-stone', 'Coastal cliffs'],
+  ['tidal-mirror', 'Coastal landscape'],
+  ['winter-script', 'Winter woodland'],
+  ['fern-in-shadow', 'Botanical art'],
+  ['where-mist-rests', 'Mountain landscape'],
+  ['the-great-wave-off-kanagawa', 'Japanese seascape'],
+  ['hodogaya-on-the-tokaido', 'Mount Fuji landscape'],
+  ['sekiya-village-on-the-sumida-river', 'Japanese river landscape'],
+  ['tago-bay-near-ejiri-on-the-tokaido', 'Japanese seascape'],
+  ['ushibori-in-hitachi-province', 'Japanese waterscape'],
+  ['yoshida-on-the-tokaido', 'Mount Fuji landscape'],
+  ['nissaka-sayo-no-nakayama', 'Japanese mountain landscape'],
+  ['fireworks-at-ryogoku-bridge', 'Fireworks over Edo'],
+  ['kinryusan-temple-at-asakusa', 'Japanese temple in winter'],
+  ['sudden-shower-over-shin-ohashi-bridge-and-atake', 'Rainy river landscape'],
+  ['your-sky-star-map', 'Astronomy and constellations'],
+]);
+
+function artworkDetail(handle: string, artwork?: string) {
+  const key =
+    handle === 'stretched-canvas-art-16x20'
+      ? artwork?.toLowerCase().replaceAll(' ', '-')
+      : handle
+          .replace(/-(art-print|framed-print|canvas)$/, '')
+          .replace(/-i{1,3}$/, '');
+  const theme = key && ART_THEMES.get(key);
+  return theme ? `Artwork:Theme:${theme}` : '';
+}
+
 const money = (amount: number, currencyCode: string) =>
   `${amount.toFixed(2)} ${currencyCode}`;
 
@@ -709,6 +751,10 @@ export function merchantFeedRows(
         price: money(reduced ? before : now, currency),
         sale_price: reduced ? money(now, currency) : '',
         product_type: feedProductType(p, item),
+        product_detail:
+          item.google_product_category === ART
+            ? artworkDetail(p.handle, options.Artwork)
+            : '',
         availability: v.availableForSale ? 'in stock' : 'out of stock',
         condition: 'new',
         brand: 'Clara Mendes',
