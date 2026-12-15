@@ -4719,3 +4719,16 @@ and in the product-type query.
   See [brand voice](brand-voice.md) and [routes](modules/routes-and-pages.md).
 - The throw and cushion buying details and single-item estimates stay.
   Their tests moved to `scripts/textileEstimate.node-test.mjs`.
+
+## 2026-12-15 — Home sets (bundles)
+
+- Owner asked for bundles and chose 10% off any three throws, cushions or
+  mugs. A set is the throw, cushion and mug of one artwork, bought as three
+  cart lines: a "Complete the set" block on those product pages and a new
+  `/sets` page (Shop menu, footer, Gifts, sitemap). The home page is
+  unchanged. See [routes](modules/routes-and-pages.md).
+- The saving is the Shopify automatic discount "Home set 10% off", made in
+  admin; `app/lib/homeSetPricing.ts` mirrors it. It must be active before
+  the storefront change is deployed.
+- Design note: `docs/superpowers/specs/2026-12-15-home-sets-design.md`.
+  Tests: `scripts/homeSets.node-test.mjs`.
