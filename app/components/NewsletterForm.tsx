@@ -61,10 +61,7 @@ export function NewsletterForm({variant}: {variant: 'footer' | 'feature'}) {
 
   const id = `newsletter-${variant}`;
   return (
-    <div
-      className={`newsletter newsletter--${variant}`}
-      id={variant === 'footer' ? 'letters-from-nicosia' : undefined}
-    >
+    <div className={`newsletter newsletter--${variant}`}>
       {variant === 'footer' ? (
         <p className="newsletter__line">{COPY.footerLine(offer)}</p>
       ) : null}

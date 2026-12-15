@@ -10,10 +10,10 @@ boring.* It replaced "original art" as the umbrella claim, because the shop
 also sells museum reproductions, clothing, plant pots, phone cases and book
 nooks. Our Story and the founder's letter still say it in full.
 
-The Milkmaid throw leads the home page with *Art you can curl up in.*
-and the current market price. When unavailable, the seasonal hero keeps
-*Wherever it leads.* and the Enter the shop link. Both lines live in
-`BRAND.hero` and are covered by `scripts/brand.node-test.mjs`.
+Since 2026-10-29 the homepage hero says only *Wherever it leads.*
+(`BRAND.hero.headline`, pinned by `scripts/brand.node-test.mjs`). The "Enter the shop"
+orb and label share one link below the words on phones and desktops.
+The menu pill and the line rail also lead into the shop.
 
 ## Where copy lives
 
@@ -41,8 +41,8 @@ default and Our Story descriptions.
 
 ## Homepage order
 
-The homepage shows the hero, gifts, line rail, trust links and Letters from
-Nicosia in the footer. The curiosity tiles (with their price chips) and
+Since 2026-10-23 the homepage is hero → line rail → trust strip → Letters from
+Nicosia, then the site footer. The curiosity tiles (with their price chips) and
 "The collection so far" left with every other band; each line keeps its own
 page, and the rail leads there. Design:
 [home rail spec](../superpowers/specs/2026-10-23-home-rail-design.md).

@@ -10,11 +10,9 @@
  */
 
 export const BRAND = {
-  /** The seasonal hero remains the fallback when the throw is unavailable. */
+  /** The homepage hero says this and nothing else (owner, 2026-10-29). */
   hero: {
     headline: 'Wherever it leads.',
-    throwHeadline: 'Art you can curl up in.',
-    throwName: 'Vermeer’s The Milkmaid throw',
   },
   letter: {
     eyebrow: 'The person behind the name',

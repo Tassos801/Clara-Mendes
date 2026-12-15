@@ -4709,3 +4709,13 @@ and in the product-type query.
   shipping terms in the disclosure. See [routes](modules/routes-and-pages.md).
 - Verified two read-only [shopping reports](modules/analytics-and-attribution.md)
   to distinguish sessions with page views from possible verification traffic.
+
+## 2026-12-15 — Home page back to the owner's hero
+
+- Owner, the same day: keep the original landing page. The featured throw,
+  the gifts strip and the welcome-offer link left the home page; it is again
+  hero ("Wherever it leads."), line rail, trust strip and Letters from
+  Nicosia, with no Storefront query. `app/lib/homeSelection.ts` is deleted.
+  See [brand voice](brand-voice.md) and [routes](modules/routes-and-pages.md).
+- The throw and cushion buying details and single-item estimates stay.
+  Their tests moved to `scripts/textileEstimate.node-test.mjs`.
