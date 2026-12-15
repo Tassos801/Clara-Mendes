@@ -1,4 +1,7 @@
 import {Suspense, useEffect, useRef, useState} from 'react';
+import {Image} from '@shopify/hydrogen';
+import {formatMoney} from '~/lib/money';
+import {HOME_HANDLES, homeSelection} from '~/lib/homeSelection';
 import {
   Await,
   Link,
@@ -41,32 +44,64 @@ import {
 /** Set on <html> once the hero's glass pill has scrolled out of view. */
 const HOME_PAST_HERO_CLASS = 'home-past-hero';
 
-// The hero background is a CSS image; preload the one file (phone,
-// desktop or large) the stylesheet will paint, for the backdrop the root
-// loader chose for today (app/lib/heroBackdrop.ts).
+// The featured photo loads eagerly. Only preload a seasonal backdrop when
+// the shop cannot offer the featured piece in this market.
 export const meta: Route.MetaFunction = ({data, matches}) => [
   ...buildSeoMeta({
     description: BRAND.seo.homeDescription,
     title: BRAND.seo.homeTitle,
     url: data?.seoUrl ?? `${STOREFRONT_ORIGIN}/`,
   }),
-  ...heroBackdropMeta(matches),
+  ...(data?.featured ? [] : heroBackdropMeta(matches)),
 ];
 
-// Every section is static (the rail is release-gated data; the sign-up is
-// the footer's), so the homepage makes no Storefront call; the loader
-// resolves the canonical URL and picks the rail pictures for today's date.
-export function loader({request}: Route.LoaderArgs) {
+const HOME_SELECTION_QUERY = `#graphql
+  query HomeSelection(
+    $country: CountryCode
+    $language: LanguageCode
+    $throwHandle: String!
+    $mugHandle: String!
+    $puzzleHandle: String!
+    $alternateHandle: String!
+  ) @inContext(country: $country, language: $language) {
+    throwProduct: product(handle: $throwHandle) { ...HomePick }
+    mug: product(handle: $mugHandle) { ...HomePick }
+    puzzle: product(handle: $puzzleHandle) { ...HomePick }
+    alternate: product(handle: $alternateHandle) { ...HomePick }
+  }
+  fragment HomePick on Product {
+    handle
+    productType
+    title
+    vendor
+    tags
+    images(first: 4) { nodes { url altText width height } }
+    variants(first: 2) { nodes { availableForSale price { amount currencyCode } } }
+  }
+` as const;
+
+export async function loader({request, context}: Route.LoaderArgs) {
+  const {storefront} = context;
+  const selection = await storefront
+    .query(HOME_SELECTION_QUERY, {
+      variables: HOME_HANDLES,
+      cache: storefront.CacheShort(),
+    })
+    .catch(() => null);
   return {
+    ...homeSelection(selection),
     lineRail: lineRailEntries({today: requestToday(request)}),
     seoUrl: getCanonicalUrl(request, '/'),
   };
 }
 
 export default function Homepage() {
-  const {lineRail, seoUrl} = useLoaderData<typeof loader>();
+  const {featured, gifts, underForty, lineRail, seoUrl} =
+    useLoaderData<typeof loader>();
   const {open, type: asideType} = useAside();
-  const cart = useRouteLoaderData<typeof rootLoader>('root')?.cart;
+  const root = useRouteLoaderData<typeof rootLoader>('root');
+  const cart = root?.cart;
+  const hasFeature = Boolean(featured);
   const blurRef = useRef<HTMLDivElement | null>(null);
   const sharpRef = useRef<HTMLDivElement | null>(null);
   const dotRef = useRef<HTMLDivElement | null>(null);
@@ -87,6 +122,7 @@ export default function Homepage() {
       return;
     }
 
+    if (hasFeature) return;
     const blur = blurRef.current;
     const dot = dotRef.current;
     const outline = outlineRef.current;
@@ -139,7 +175,7 @@ export default function Homepage() {
       window.removeEventListener('resize', onResize);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [hasFeature]);
 
   useEffect(() => {
     // Touch screens have no hover, so the spotlight drifts slowly over the
@@ -153,6 +189,7 @@ export default function Homepage() {
     ) {
       return;
     }
+    if (hasFeature) return;
     const hero = heroRef.current;
     const sharp = sharpRef.current;
     if (!hero || !sharp) return;
@@ -224,7 +261,7 @@ export default function Homepage() {
       hero.removeEventListener('touchend', onRelease);
       hero.removeEventListener('touchcancel', onRelease);
     };
-  }, []);
+  }, [hasFeature]);
 
   // The hero carries its own glass pill, so the global header stays hidden
   // until that pill has scrolled away; then the class on <html> brings the
@@ -255,13 +292,27 @@ export default function Homepage() {
       <section
         ref={heroRef}
         className="home-root"
-        data-touch-spot={touchSpot ? '' : undefined}
+        data-featured={hasFeature ? '' : undefined}
+        data-touch-spot={!hasFeature && touchSpot ? '' : undefined}
         aria-labelledby="home-title"
       >
-        <div ref={sharpRef} className="hm-layer-sharp" />
-        <div ref={blurRef} className="hm-layer-blur" />
-        <div className="hm-noise-overlay" />
-        <div className="hm-vignette" />
+        {featured ? (
+          <Image
+            className="home-feature-photo"
+            data={featured.image}
+            alt={featured.image.altText || featured.title}
+            loading="eager"
+            sizes="(max-width: 768px) 100vw, 56vw"
+            {...{fetchpriority: 'high'}}
+          />
+        ) : (
+          <>
+            <div ref={sharpRef} className="hm-layer-sharp" />
+            <div ref={blurRef} className="hm-layer-blur" />
+            <div className="hm-noise-overlay" />
+            <div className="hm-vignette" />
+          </>
+        )}
 
         <div className="hm-ui-layer">
           <header ref={headerRef} className="hm-header-top">
@@ -329,18 +380,66 @@ export default function Homepage() {
 
           <div className="hm-hero-text">
             <h1 id="home-title" className="hm-prompt-main" tabIndex={-1}>
-              {BRAND.hero.headline}
+              {featured ? BRAND.hero.throwHeadline : BRAND.hero.headline}
             </h1>
-            <Link to="/collections/all" className="hm-label-enter">
-              Enter the shop
-              <span className="hm-orb" aria-hidden="true">→</span>
-            </Link>
+            {featured ? (
+              <>
+                <p className="home-feature-name">
+                  {BRAND.hero.throwName} · {formatMoney(featured.price)}
+                </p>
+                <div className="home-feature-links">
+                  <Link
+                    to={`/products/${featured.handle}`}
+                    className="hm-label-enter"
+                    prefetch="intent"
+                  >
+                    Shop the throw
+                    <span className="hm-orb" aria-hidden="true">→</span>
+                  </Link>
+                  <Link to="/collections/all">Shop all</Link>
+                </div>
+              </>
+            ) : (
+              <Link to="/collections/all" className="hm-label-enter">
+                Enter the shop
+                <span className="hm-orb" aria-hidden="true">→</span>
+              </Link>
+            )}
           </div>
         </div>
 
         <div ref={dotRef} className="hm-cursor-dot" />
         <div ref={outlineRef} className="hm-cursor-outline" />
       </section>
+
+      {gifts.length > 0 ? (
+        <section className="home-gifts" aria-labelledby="gift-title">
+          <div className="home-gift-heading">
+            <h2 id="gift-title">{underForty ? 'Art gifts under €40' : 'Art gifts'}</h2>
+            <Link to="/gifts">All gifts</Link>
+          </div>
+          <div className="home-gift-picks">
+            {gifts.map(({handle, title, image, price}) => (
+              <Link key={handle} to={`/products/${handle}`} prefetch="intent">
+                <Image data={image} alt="" sizes="(max-width: 768px) 45vw, 265px" />
+                <span>
+                  {handle === HOME_HANDLES.puzzleHandle
+                    ? 'Great Wave Puzzle'
+                    : handle === HOME_HANDLES.alternateHandle
+                      ? 'Great Wave Mug'
+                      : title}
+                </span>
+                <strong>{formatMoney(price)}</strong>
+              </Link>
+            ))}
+          </div>
+          {root?.newsletter.welcomeOffer ? (
+            <a className="home-letters" href="#letters-from-nicosia">
+              Join Letters from Nicosia for 10% off your first order
+            </a>
+          ) : null}
+        </section>
+      ) : null}
 
       <LineRail entries={lineRail} />
 
@@ -850,5 +949,145 @@ html:has(.home-root) main {
   html.home-past-hero .site-header {
     animation: none;
   }
+}
+
+/* The shop window shows the actual room photo. Keep the spotlight and
+   seasonal interior for the fallback only. */
+.home-root[data-featured],
+.home-root[data-featured] .hm-ui-layer {
+  min-height: clamp(530px, 52vw, 780px);
+  cursor: auto;
+}
+.home-root[data-featured] { background: #372b20; }
+.home-root[data-featured] * { cursor: auto; }
+.home-root[data-featured] :is(button, a),
+.home-root[data-featured] :is(button, a) * { cursor: pointer; }
+.home-feature-photo {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 56% !important;
+  height: 100% !important;
+  object-fit: cover;
+  object-position: center 52%;
+}
+.home-root[data-featured]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #33281e 0%, #453324 44%, transparent 62%);
+  pointer-events: none;
+}
+.home-root[data-featured] .hm-hero-text {
+  width: 45%;
+  padding: clamp(28px, 4vw, 62px) 0;
+  text-align: left;
+}
+.home-root[data-featured] .hm-prompt-main {
+  font-size: clamp(3rem, 5.2vw, 5.6rem);
+  line-height: 1.02;
+  letter-spacing: -.04em;
+  max-width: 11ch;
+  margin: 0;
+}
+.home-feature-name {
+  font-size: clamp(1rem, 1.32vw, 1.3rem);
+  margin: 1rem 0 1.5rem;
+  color: #fffaf1;
+  text-wrap: balance;
+}
+.home-feature-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+}
+.home-feature-links a { pointer-events: auto; color: white; text-underline-offset: .25em; }
+.home-feature-links .hm-label-enter {
+  color: #30261d;
+  background: #fffaf1;
+  margin-top: 0;
+}
+.home-feature-links .hm-label-enter:hover { background: #f3e2c6; }
+.home-feature-links .hm-orb { border-color: #49352955; }
+.home-feature-links a + a { padding-block: 12px; text-decoration: underline; }
+.home-gifts {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: clamp(30px, 4vw, 60px) 5% 22px;
+}
+.home-gift-heading, .home-gift-picks {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(12px, 2vw, 24px);
+}
+.home-gift-heading { margin-bottom: 20px; }
+.home-gift-heading h2 {
+  font: 400 clamp(1.45rem, 3.2vw, 2.5rem)/1.1 var(--serif);
+  letter-spacing: -.035em;
+  margin: 0;
+}
+.home-gift-heading a, .home-letters {
+  color: inherit;
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: .22em;
+}
+.home-gift-heading a { flex-shrink: 0; padding-block: 10px; }
+.home-gift-picks { align-items: stretch; }
+.home-gift-picks a {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 48% 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px 5%;
+  color: inherit;
+  text-decoration: none;
+}
+.home-gift-picks img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 1/1 !important;
+  object-fit: cover;
+  border-radius: 12px;
+  grid-row: span 2;
+}
+.home-gift-picks span {
+  font: 400 clamp(1.1rem, 1.9vw, 1.6rem)/1.15 var(--serif);
+  letter-spacing: -.02em;
+  align-self: end;
+}
+.home-gift-picks a:hover span { text-decoration: underline; text-underline-offset: .15em; }
+.home-gift-picks strong { font-weight: 500; }
+.home-gift-picks a:only-child { max-width: 470px; }
+.home-letters { display: block; text-align: center; padding: 22px 0 6px; }
+#letters-from-nicosia { scroll-margin-top: 105px; }
+@media (max-width: 768px) {
+  .home-root[data-featured], .home-root[data-featured] .hm-ui-layer {
+    min-height: clamp(435px, 124vw, 635px);
+  }
+  .home-feature-photo { width: 100% !important; }
+  .home-root[data-featured]::after {
+    background: linear-gradient(180deg, #1d140f30, transparent 26%, #21150966 52%, #170f08ed 100%);
+  }
+  .home-root[data-featured] .hm-hero-text {
+    justify-self: start;
+    align-self: end;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+  }
+  .home-root[data-featured] .hm-prompt-main { font-size: clamp(2.4rem, 10.4vw, 3.5rem); }
+  .home-feature-name { margin: 10px 0 16px; font-size: .96rem; }
+  .home-feature-links { gap: 10px 18px; }
+  .home-feature-links .hm-label-enter { font-size: .73rem; padding-left: 16px; gap: 10px; }
+  .home-gift-picks a { display: flex; flex-direction: column; min-width: 0; }
+  .home-gift-picks a:only-child { display: grid; align-items: center; }
+  .home-gift-picks a:only-child span { align-self: end; }
+  .home-gift-picks a:only-child strong { align-self: start; margin: 0; }
+  .home-gift-picks span { align-self: stretch; }
+  .home-gift-picks strong { margin-top: auto; font-size: .93rem; }
+  .home-gift-heading { margin-bottom: 12px; }
+  .home-gifts { padding-top: 18px; }
 }
 `;

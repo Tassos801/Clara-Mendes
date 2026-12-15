@@ -55,7 +55,7 @@ Sources: `app/styles/app.css`, `app/routes/_index.tsx`,
 
 | Route                                           | File                                 | Purpose                                                                         |
 | ----------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
-| `/`                                             | `app/routes/_index.tsx`              | Home page: hero, line rail, trust band, letters sign-up, structured data; no Storefront query. |
+| `/`                                             | `app/routes/_index.tsx`              | Featured throw, gifts, line rail, trust links and footer sign-up. |
 | `/collections/all`                              | `app/routes/collections.all.tsx`     | Shop-all collection, sorting, pagination, infinite loading, product grid.       |
 | `/collections/:handle`                          | `app/routes/collections.$handle.tsx` | Specific collection page, redirects demo/off-theme collections to all. Also renders the storefront-only capsule, gallery and edition pages (`app/lib/capsulePages.ts`, `galleryPages.ts`, `editionPages.ts`); `/collections/art-and-words` lists the catalog's released Art & Words products. |
 | `/clothing`                                     | `app/routes/clothing.tsx`            | Clothing destination: eligible garments; category links and sort above 8 pieces, capsule filter from 2 capsules, "Show more" past 12, colourway looks. See [Clothing](clothing.md). |
@@ -76,31 +76,32 @@ Sources: `app/styles/app.css`, `app/routes/_index.tsx`,
 
 ## Home Page
 
-Since 2026-10-23 the home page is short, in this order: the full-screen hero
-(its own glass pill and navigation), the line rail
+The home page shows a featured throw with its own navigation, up to two
+gifts and the line rail
 (`app/components/LineRail.tsx`, entries from `app/lib/lineRail.ts`; on touch
 phones a ring turned by swiping, `app/lib/lineRailRing.ts`, which fetches
 its own pictures because lazy loading does not see a print come round), the trust
-strip, Letters from Nicosia (`NewsletterForm variant="feature"`), then the
-shell's footer. The curiosity tiles with price chips and "The collection so
+strip and the footer's Letters from Nicosia form. The curiosity tiles with price chips and "The collection so
 far" were cut on 2026-10-23 (`HeroTiles.tsx` and `homeTilePrices.ts` deleted);
 the artist-shops, Your Sky, clothing, book-nook, tough-case, pastel-pot,
 brand-film, living-edit, framed-art and story bands went before them. Each
 line keeps its own page. Design:
 [home rail spec](../../superpowers/specs/2026-10-23-home-rail-design.md).
 
-Every section is static, so the loader makes no Storefront call: it returns
-`{seoUrl}` (the canonical URL) only. The rail's entries are release-gated
-data, and the letters form posts to `/api/subscribe`.
+One short-cached Storefront query reads four handles in the buyer's market.
+`app/lib/homeSelection.ts` checks each product's release, availability,
+image and single-variant price. The Great Wave mug can replace the puzzle.
+When the featured throw is missing or the query fails, the seasonal
+interior and catalogue link remain available. The letters form posts to
+`/api/subscribe` and the offer link follows the root welcome-offer flag.
 
 The global `header.site-header` is hidden on the home page while the hero's
 pill (`.hm-header-top`) is in view. An IntersectionObserver on the pill sets
 `html.home-past-hero` once it scrolls away, which shows the fixed header with
 a 320 ms fade-down (none under reduced motion); scrolling back hides it. The
-custom hero cursor runs only with a fine pointer and without reduced motion.
+custom hero cursor runs only on the fallback with a fine pointer and without reduced motion.
 
-The hero links directly to the catalogue under the headline. A single
-link contains the text and orb, with no press timer or delayed reveal.
+The featured hero links to the product and catalogue under the headline.
 On phones the navigation and headline group occupy separate grid rows.
 The layout compacts at 680px height. Copy and the line rail are described in
 [Brand voice](../brand-voice.md).
@@ -112,12 +113,19 @@ Important dependencies:
 - SEO helpers and structured data helpers
 
 Sources: `app/routes/_index.tsx`, `app/components/LineRail.tsx`,
-`app/lib/lineRail.ts`, `scripts/homeRail.node-test.mjs` (section order, no
-Storefront query, deleted files stay gone, header return, cursor gate),
+`app/lib/lineRail.ts`, `scripts/homeShopping.node-test.mjs`,
+`scripts/homeRail.node-test.mjs` (section order, cached query, header and cursor),
 `scripts/lineRail.node-test.mjs`, `scripts/mobileLanding.node-test.mjs`,
 `scripts/liquidGlass.node-test.mjs`, `scripts/brand.node-test.mjs`.
 
 ## Product Page
+
+For the catalogue's blanket and cushion families, the buyer sees fabric,
+size or filling details before the artwork story. The purchase panel uses
+the existing shipping fee for one available variant. The estimate in
+`app/lib/money.ts` sums that item's price and fee only for matching EUR or
+USD amounts. Larger quantities and missing rates defer to checkout.
+The sticky bar still shows the merchandise price in its Add button.
 
 The product route:
 

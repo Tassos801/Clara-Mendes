@@ -235,7 +235,7 @@ test('the arrival line picks a window the Shipping text already states', () => {
 test('the product page has one h1, the price above the gallery on phones and the add bar from load', () => {
   const pdp = read('app/routes/products.$handle.tsx');
   assert.equal(pdp.match(/<h1\b/g)?.length, 1);
-  assert.match(pdp, /<div className="product-heading-price">\{productPrice\}<\/div>/);
+  assert.match(pdp, /<div className="product-heading-price">\s*\{productPrice\}\s*\{filling \? <span className="textile-filling">\{filling\}<\/span> : null\}\s*<\/div>/);
   assert.match(pdp, /<div className="product-intro-price">\{productPrice\}<\/div>/);
   // Shown from load, hidden while the main button is on screen; Your Sky
   // keeps its own rule.

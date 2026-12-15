@@ -4700,3 +4700,12 @@ and in the product-type query.
   and `app/lib/singleTypeListing.ts`.
 - Tests in `scripts/merchantFeed.node-test.mjs`, `scripts/metaPixel.node-test.mjs`
   and `scripts/firstPhoneScreen.node-test.mjs`.
+
+## 2026-12-15 — Featured gifts and textile buying details
+
+- Added market-aware home picks, a seasonal fallback and a link to the
+  configured welcome offer. See [brand voice](brand-voice.md).
+- Added single-item estimates for throws and cushions and kept full
+  shipping terms in the disclosure. See [routes](modules/routes-and-pages.md).
+- Verified two read-only [shopping reports](modules/analytics-and-attribution.md)
+  to distinguish sessions with page views from possible verification traffic.

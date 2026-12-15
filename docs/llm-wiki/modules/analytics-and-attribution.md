@@ -88,6 +88,42 @@ The attribution snapshot is stored in local storage and passed through hidden
 cart form input. The cart action merges sanitized attribution into cart
 attributes.
 
+## Shopping sessions and shipping checks
+
+Use the following ShopifyQL reports together for the last 30 complete
+store days. Both queries were run against the store on 15 December 2026.
+The first counts sessions marked human with at least one tracked page
+view. A cart addition can be for any product in that session. For a
+landing-page review, add `AND landing_page_path = '/'` or
+`AND landing_page_path ENDS WITH '-blanket'` to the filter.
+
+```shopifyql
+FROM sessions
+  SHOW sessions, online_store_visitors, sessions_with_cart_additions,
+    added_to_cart_rate, sessions_that_reached_checkout,
+    sessions_that_completed_checkout, conversion_rate
+  WHERE human_or_bot_session = 'human' AND session_viewed_any_page = true
+  GROUP BY referrer_source WITH TOTALS
+  SINCE -30d UNTIL yesterday
+  ORDER BY sessions DESC
+```
+
+The second shows what that page-view filter excluded. Check dates against
+the shipping fee workflow and other cart verification runs. A missing page
+view alone cannot identify automation. Keep this report to catch missing
+tracking and checkout traffic too. Both queries are read-only and leave
+Shopify's raw records and the shipping verification schedule unchanged.
+
+```shopifyql
+FROM sessions
+  SHOW sessions, pageviews, sessions_with_cart_additions,
+    sessions_that_reached_checkout, sessions_that_completed_checkout
+  WHERE human_or_bot_session = 'human' AND session_viewed_any_page = false
+  GROUP BY day, session_api_client WITH TOTALS
+  SINCE -30d UNTIL yesterday
+  ORDER BY sessions DESC
+```
+
 ## Launch Measurement Gate
 
 Before scaling paid acquisition, the launch readiness doc says these metrics
