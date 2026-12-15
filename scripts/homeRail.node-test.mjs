@@ -26,7 +26,6 @@ function getReducedMotionCss() {
 test('the short homepage renders its sections in order', () => {
   const order = [
     'className="home-root"',
-    'className="home-gifts"',
     '<LineRail',
     'className="home-trust-line"',
   ].map((marker) => {
@@ -51,16 +50,11 @@ test('the short homepage renders its sections in order', () => {
   );
 });
 
-test('one cached buyer-market selection replaces the static hero when available', () => {
+test('the homepage makes no Storefront call and the cut sections stay gone', () => {
   assert.match(homepageSource, /seoUrl: getCanonicalUrl\(request, '\/'\),/);
-  assert.equal(homepageSource.match(/storefront\s*\.query\(/g)?.length, 1);
-  assert.match(homepageSource, /@inContext\(country: \$country, language: \$language\)/);
-  assert.match(homepageSource, /cache: storefront.CacheShort\(\)/);
-  assert.match(homepageSource, /homeSelection\(selection\)/);
-  assert.match(homepageSource, /root\?\.newsletter.welcomeOffer/);
   assert.doesNotMatch(
     homepageSource,
-    /home-curiosity|HeroTiles|OriginalArtPreview|HOMEPAGE_QUERY|HOME_TILE_PRICES_QUERY|\.mutate\(|cartCreate|hc-tile/,
+    /home-curiosity|HeroTiles|OriginalArtPreview|HOMEPAGE_QUERY|HOME_TILE_PRICES_QUERY|storefront\.query|hc-tile/,
   );
   for (const file of [
     'app/components/HeroTiles.tsx',
@@ -74,7 +68,7 @@ test('one cached buyer-market selection replaces the static hero when available'
 test('meta preloads only the hero images the root chose for today', () => {
   // The three backdrop preloads live in app/lib/heroBackdrop.ts
   // (scripts/siteSpeed.node-test.mjs pins them).
-  assert.match(homepageSource, /data\?\.featured \? \[\] : heroBackdropMeta\(matches\)/);
+  assert.match(homepageSource, /\.\.\.heroBackdropMeta\(matches\),/);
   assert.doesNotMatch(homepageSource, /export const links/);
 });
 
