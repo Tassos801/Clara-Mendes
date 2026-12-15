@@ -29,10 +29,12 @@ const BANNED = [
   /\b(an|each) original\b(?! (artwork|image|is held))/i,
 ];
 
-test('the hero carries the owner line, visible word for word', () => {
+test('the hero keeps the owner line when the featured throw cannot be shown', () => {
   assert.equal(BRAND.hero.headline, 'Wherever it leads.');
-  // The shop link is navigation, separate from the headline.
-  assert.deepEqual(Object.keys(BRAND.hero), ['headline']);
+  assert.equal(BRAND.hero.throwHeadline, 'Art you can curl up in.');
+  assert.equal(BRAND.hero.throwName, 'Vermeer’s The Milkmaid throw');
+  const home = readFileSync(path.join(ROOT, 'app/routes/_index.tsx'), 'utf8');
+  assert.match(home, /featured \? BRAND.hero.throwHeadline : BRAND.hero.headline/);
 });
 
 test('no brand sentence falls back on "original" as the umbrella word', () => {

@@ -1674,6 +1674,55 @@ button {
   padding: clamp(16px, 2.2vw, 22px);
 }
 
+.textile-estimate {
+  display: grid;
+  gap: 6px;
+  border-top: 1px solid rgba(38, 35, 31, .15);
+  padding-top: 14px;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+
+.textile-estimate > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.textile-total {
+  font-size: 1.04rem;
+  font-weight: 600;
+}
+
+.textile-estimate small {
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 720px) {
+  .product-detail-layout[data-textile] .product-heading-price:has(.textile-filling) {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .textile-filling {
+    font-size: var(--text-sm);
+    font-weight: 500;
+  }
+
+  .product-detail-layout[data-textile] .product-gallery-slide img,
+  .product-detail-layout[data-textile] .product-gallery-pending {
+    aspect-ratio: 1 !important;
+    object-fit: contain;
+  }
+
+  .product-detail-layout[data-textile] .product-gallery-slide:first-child img {
+    object-fit: cover;
+  }
+}
+
 .product-assurance-list {
   border-top: 1px solid rgba(38, 35, 31, 0.12);
   display: grid;

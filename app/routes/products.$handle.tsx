@@ -105,7 +105,7 @@ import {
 } from '~/lib/sky/products';
 import {DEFAULT_SKY_THEME} from '~/lib/sky/themes';
 import {featurePageRedirect} from '~/lib/featurePages';
-import {formatMoney, purchaseLabels, type MoneyAmount} from '~/lib/money';
+import {formatMoney, purchaseLabels, singleItemEstimate, type MoneyAmount} from '~/lib/money';
 import {ProductPrice} from '~/components/ProductPrice';
 import {ProductDetail} from '~/components/ProductDetail';
 import {VariantOptions} from '~/components/VariantOptions';
@@ -768,8 +768,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   // Printful pieces (clothing, museum mugs, blankets, cushions), for EU
   // buyers Prodigi's flat rates, and Cloudprinter's puzzles per country.
   // Never a cart: Shopify counts each cart as a visit that added to cart.
-  // The page states it in its Shipping section only: the owner took the
-  // line by the price off every product page on 2026-12-09.
+  // Keep the full terms in Shipping. The home textiles also use this
+  // rate in the buy box, separate from the headline merchandise price.
   const feeVariant = product.selectedOrFirstAvailableVariant;
   const clothingShipping =
     printfulShippingFee(product, feeVariant, visitorCountry, {
@@ -1108,6 +1108,18 @@ function ProductPage() {
     curatedProduct?.tagline ??
     apparelCopy?.lede ??
     getProductLede(product);
+  const isThrow = artProduct?.family === 'blanket';
+  const isCushion = artProduct?.family === 'cushion';
+  const textile = isThrow || isCushion;
+  const filling = isCushion
+    ? selectedVariant?.selectedOptions.find((option) => option.name === 'Filling')?.value
+    : null;
+  const estimate = textile && selectedVariant?.availableForSale
+    ? singleItemEstimate(selectedVariant.price, clothingShipping, quantity)
+    : null;
+  const textileSummary = isThrow
+    ? '127 × 152 cm (50 × 60 in) · Machine-washable, silk-touch polyester. Printed on one side with a white back.'
+    : 'Machine-washable polyester cover with a linen feel, printed on both sides. Choose a cover or add an insert.';
   const printSize = selectedPrintSize(selectedVariant?.selectedOptions);
   const selectedFrameSize = isClassicFrame
     ? selectedClassicFrameSize(selectedVariant?.selectedOptions)
@@ -1382,6 +1394,7 @@ function ProductPage() {
       </nav>
 
       <section
+        data-textile={textile ? '' : undefined}
         className={`product-detail-layout${
           isSkyMap ? ' product-detail-layout--sky' : ''
         }`}
@@ -1416,13 +1429,16 @@ function ProductPage() {
             // phone screen"); desktop shows it at the top of the panel.
             <div className="product-purchase-heading">
               {productHeading}
-              <div className="product-heading-price">{productPrice}</div>
+              <div className="product-heading-price">
+                {productPrice}
+                {filling ? <span className="textile-filling">{filling}</span> : null}
+              </div>
             </div>
           ) : null}
           <div className="product-purchase-body">
             <div className="product-purchase-intro" ref={skyIntroRef}>
               {headingAboveGallery ? null : productHeading}
-              <p className="product-lede">{productLede}</p>
+              <p className="product-lede">{textile ? textileSummary : productLede}</p>
               <div className="product-intro-price">{productPrice}</div>
               {selectedVariant?.availableForSale ? (
                 <BlackFridayProductLine
@@ -1431,7 +1447,7 @@ function ProductPage() {
                   variantTitle={selectedVariant.title}
                 />
               ) : null}
-              {artProduct?.size ? (
+              {artProduct?.size && !isThrow ? (
                 <p className="product-fixed-size">
                   Size
                   <span className="variant-legend-value">
@@ -1700,6 +1716,25 @@ function ProductPage() {
                 </div>
               </div>
 
+              {textile && selectedVariant?.availableForSale ? (
+                <div className="textile-estimate" role="status" aria-atomic="true">
+                  {estimate ? (
+                    <>
+                      <div>
+                        <span>Estimated shipping to {feeCountryPhrase}</span>
+                        <span>{estimate.shipping}</span>
+                      </div>
+                      <div className="textile-total">
+                        <span>Estimated total</span>
+                        <span>{estimate.total}</span>
+                      </div>
+                      <small>Final shipping and any applicable taxes confirmed at checkout.</small>
+                    </>
+                  ) : (
+                    <span>Shipping for your order is calculated at checkout.</span>
+                  )}
+                </div>
+              ) : null}
               <div ref={atcRef}>
                 {caseModelPending ? (
                   <button
@@ -1896,6 +1931,7 @@ function ProductPage() {
               ))}
               {artworkCredit?.artwork ? (
                 <ProductDetail label="The artwork" defaultOpen>
+                  {textile ? <p>{productLede}</p> : null}
                   {artworkCredit.artist.name}, <i>{artworkCredit.artwork.title}</i>
                   , {artworkCredit.artwork.date}. {artworkCredit.artwork.medium}.{' '}
                   {artworkCredit.artwork.reproduction}{' '}
@@ -2267,8 +2303,14 @@ function ProductPage() {
                 {stickyOptions ? (
                   <span className="sticky-atc-options">{stickyOptions}</span>
                 ) : null}
-                {quantity > 1 ? `${quantity} × ` : null}
-                {formatMoney(displayPrice)}
+                {estimate ? (
+                  <>Est. shipping {estimate.shipping}</>
+                ) : (
+                  <>
+                    {quantity > 1 ? `${quantity} × ` : null}
+                    {formatMoney(displayPrice)}
+                  </>
+                )}
               </p>
             ) : null}
           </div>
