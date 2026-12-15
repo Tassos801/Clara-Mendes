@@ -3,7 +3,9 @@
  *
  * The price reduction itself is ONE Shopify automatic discount made in
  * Shopify admin: 10% off products of type Blankets, Cushions and Mugs when
- * the cart holds three or more of them, in every market, with no end date.
+ * the cart holds three or more of them, in every market, with no end date,
+ * combining with no other discount (a code such as the welcome code replaces
+ * it only when the code saves the buyer more).
  * It acts in the cart and at checkout only; product prices, JSON-LD and the
  * feeds never change. The constants below mirror it. If the discount in
  * admin changes, change this file too (and scripts/homeSets.node-test.mjs).
@@ -86,10 +88,12 @@ function toCents(amount: string): number | null {
 }
 
 /**
- * What three or more pieces cost with the set saving. Shopify takes a
- * percentage off each line and rounds each line to the cent, so the saving
- * is summed per piece. Null for fewer pieces than the rule needs, mixed
- * currencies or an amount that is not a plain price.
+ * What three or more pieces cost with the set saving. Shopify takes the
+ * percentage off each piece and rounds that saving DOWN to the cent
+ * (real carts, 15 Dec 2026: 10% of 24.99 is 2.49, of three such mugs 7.47),
+ * so the saving is summed per piece, each rounded down. Null for fewer
+ * pieces than the rule needs, mixed currencies or an amount that is not a
+ * plain price.
  */
 export function homeSetPrice(
   prices: ReadonlyArray<SetMoney | null | undefined>,
@@ -104,7 +108,8 @@ export function homeSetPrice(
     const cents = toCents(price.amount);
     if (cents === null) return null;
     full += cents;
-    saving += Math.round((cents * HOME_SET_DISCOUNT.percent) / 100);
+    const hundredths = cents * HOME_SET_DISCOUNT.percent;
+    saving += (hundredths - (hundredths % 100)) / 100;
   }
   const money = (cents: number): SetMoney => ({
     amount: (cents / 100).toFixed(2),

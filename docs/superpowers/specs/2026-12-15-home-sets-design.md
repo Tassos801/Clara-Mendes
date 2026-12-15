@@ -34,9 +34,13 @@ it is (owner, same day).
   merchant or Meta feeds, Printful fulfils each line as today.
 - The 10% is one Shopify automatic discount made in Shopify admin (the Admin
   API token has no discount scope), titled "Home set 10% off": 10% off products of type Blankets,
-  Cushions and Mugs, minimum quantity 3 of those products, all markets, no
-  end date. It combines with shipping discounts only, so it does not stack
-  with the welcome code.
+  Cushions and Mugs (the hidden automated collection "Home set 10% (discount
+  helper)", which a new throw, cushion or mug joins by itself), minimum
+  quantity 3 of those products, all markets, no end date. It combines with
+  no other discount, so it never stacks with the welcome code: a code
+  replaces it only when the code saves the buyer more.
+- Shopify rounds the saving down to the cent per piece (10% of EUR 24.99 is
+  EUR 2.49), so the set of EUR 121.97 costs EUR 109.80, not 109.77.
 - `app/lib/homeSetPricing.ts` mirrors that discount (percent, minimum
   pieces, product types) and does the price maths. If the discount in admin
   changes, change that file too.
@@ -59,13 +63,24 @@ it is (owner, same day).
 
 November audit (`black-friday-2026-11/AUDIT.md`), dearest EU country
 (Hungary): a set at full price (EUR 121.97) leaves about EUR 60, at 10% off
-(EUR 109.77) about EUR 48. Weakest case of the rule, three mugs: about EUR 41.
+(EUR 109.80) about EUR 48. Weakest case of the rule, three mugs: about EUR 41.
 
 ## Not in this round
 
 - Throw + cushion pairs for the artworks with no mug (Line & Colour).
 - A cart hint ("add one more piece for 10% off").
 - Anything on the homepage.
+
+## Checked with real carts (15 Dec 2026, Cyprus, Germany, United States)
+
+- Set: 10% off each piece (EUR 109.80, USD 121.50); with the cushion insert
+  EUR 127.80, USD 141.30.
+- Three of one mug and three pieces of different artworks: 10% off.
+- Two pieces, two pieces plus an art print, three T-shirts: no saving. A set
+  plus an art print: the print stays at full price.
+- Welcome code on a set: one 10%, never two (EUR 109.78 with the code,
+  because the code's rounding saves two cents more; in USD the set saving
+  stays and the code is not applied).
 
 ## Tests
 

@@ -265,12 +265,16 @@ piece is missing, off the catalog allowlist or not buyable there, or when
 the read fails. The home page has no set block (owner decision).
 
 The saving is one Shopify automatic discount made in admin ("Home set 10%
-off": 10% off Blankets, Cushions and Mugs at a minimum quantity of 3, all
-markets, combines with shipping discounts only). Shopify counts pieces, not
-artworks, so the storefront states the rule as it is: "10% off any three
-throws, cushions or mugs. Taken off in your cart."
-`app/lib/homeSetPricing.ts` mirrors the discount and rounds the saving per
-piece like checkout; if the discount in admin changes, change that file.
+off", id 2329000149326: 10% off the hidden automated collection "Home set
+10% (discount helper)", id 715345428814, product type Blankets, Cushions
+or Mugs, at a minimum quantity of 3, all markets, combines with no other
+discount). Shopify counts pieces, not artworks, so the storefront states
+the rule as it is: "10% off any three throws, cushions or mugs. Taken off
+in your cart." `app/lib/homeSetPricing.ts` mirrors the discount and rounds
+the saving down per piece like checkout (EUR 121.97 becomes 109.80); if the
+discount in admin changes, change that file. A discount code that cannot
+combine (the welcome code) replaces the set saving only when it saves the
+buyer more, so the two never stack.
 No Shopify products, flags or feed changes are involved.
 
 Sources: `app/lib/homeSets.ts`, `app/lib/homeSetPricing.ts`,

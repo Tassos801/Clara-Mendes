@@ -4728,7 +4728,9 @@ and in the product-type query.
   `/sets` page (Shop menu, footer, Gifts, sitemap). The home page is
   unchanged. See [routes](modules/routes-and-pages.md).
 - The saving is the Shopify automatic discount "Home set 10% off", made in
-  admin; `app/lib/homeSetPricing.ts` mirrors it. It must be active before
-  the storefront change is deployed.
+  admin on 15 Dec and Active, on the hidden automated collection "Home set
+  10% (discount helper)"; `app/lib/homeSetPricing.ts` mirrors it. Real
+  carts for Cyprus, Germany and the United States confirmed it (set EUR
+  109.80 / USD 121.50; Shopify rounds the saving down per piece).
 - Design note: `docs/superpowers/specs/2026-12-15-home-sets-design.md`.
   Tests: `scripts/homeSets.node-test.mjs`.

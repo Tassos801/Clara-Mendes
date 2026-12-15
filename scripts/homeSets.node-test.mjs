@@ -107,15 +107,21 @@ test('the constants mirror the Shopify automatic discount', () => {
   );
 });
 
-test('the set price takes 10% off each piece, rounded per piece like checkout', () => {
+test('the set price takes 10% off each piece, the saving rounded down per piece like checkout', () => {
+  // Real carts on 15 Dec 2026 (Cyprus and Germany): 5.19 + 4.49 + 2.49 off.
   assert.deepEqual(
     homeSetPrice([money('51.99'), money('44.99'), money('24.99')]),
-    {full: money('121.97'), saving: money('12.20'), total: money('109.77')},
+    {full: money('121.97'), saving: money('12.17'), total: money('109.80')},
   );
-  // With the cushion insert.
+  // With the cushion insert: 5.19 + 6.49 + 2.49 off.
   assert.deepEqual(
     homeSetPrice([money('51.99'), money('64.99'), money('24.99')]),
-    {full: money('141.97'), saving: money('14.20'), total: money('127.77')},
+    {full: money('141.97'), saving: money('14.17'), total: money('127.80')},
+  );
+  // Three of one mug: 2.49 off each, not 10% of the line.
+  assert.deepEqual(
+    homeSetPrice([money('24.99'), money('24.99'), money('24.99')]),
+    {full: money('74.97'), saving: money('7.47'), total: money('67.50')},
   );
   // US prices, as the Storefront API writes them.
   assert.deepEqual(
@@ -176,7 +182,7 @@ test('the purchase is one piece of each member, the cushion as the buyer chose i
     first.lines.map((line) => [line.merchandiseId, line.quantity]),
     [['t', 1], ['c-18-cover', 1], ['m', 1]],
   );
-  assert.equal(first.price.total.amount, '109.77');
+  assert.equal(first.price.total.amount, '109.80');
   // Each line carries what the cart shows while the add is in flight.
   assert.equal(first.lines[1].selectedVariant.product.handle, 'cushion');
   assert.equal(first.lines[1].selectedVariant.image.url, MEMBERS[1].image.url);
@@ -186,8 +192,8 @@ test('the purchase is one piece of each member, the cushion as the buyer chose i
   assert.equal(insert.lines[1].merchandiseId, 'c-18-insert');
   assert.deepEqual(insert.price, {
     full: money('141.97'),
-    saving: money('14.20'),
-    total: money('127.77'),
+    saving: money('14.17'),
+    total: money('127.80'),
   });
   // An unknown or sold-out choice falls back to the first buyable variant.
   assert.equal(
