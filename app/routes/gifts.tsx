@@ -31,6 +31,7 @@ import {
   GIFTS_PATH,
   groupGifts,
 } from '~/lib/giftPage';
+import {HOME_SETS_PATH} from '~/lib/homeSetPricing';
 import {DEFAULT_MARKET_COUNTRY} from '~/lib/markets';
 import {formatMoney, type MoneyAmount} from '~/lib/money';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
@@ -201,6 +202,11 @@ export default function Gifts() {
           <h1>{GIFT_PAGE_COPY.title}</h1>
           <p className="gifts-subtitle">{GIFT_PAGE_COPY.subtitle}</p>
           <p className="gifts-lead">{GIFT_PAGE_COPY.lead}</p>
+          <p className="gifts-sets">
+            <Link className="text-link" to={HOME_SETS_PATH}>
+              Matching sets: throw, cushion and mug
+            </Link>
+          </p>
           {bands.length > 1 ? (
             <nav className="gifts-jump" aria-label="Price bands">
               {bands.map((band) => (

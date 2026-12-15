@@ -23,6 +23,7 @@ import {shopCapsulePath} from './capsules.ts';
 import {editionPagePath, listEditionPages} from './editionPages.ts';
 import {listGalleryPages} from './galleryPages.ts';
 import {GIFTS_PATH} from './giftPage.ts';
+import {HOME_SETS_PATH} from './homeSetPricing.ts';
 import {releasedPrintCollections} from './printCatalog.ts';
 import {categoryPaths} from './singleTypeListing.ts';
 import {STOREFRONT_ORIGIN} from './storefrontBasics.ts';
@@ -40,6 +41,7 @@ export const CUSTOM_SITEMAP_PATHS: readonly string[] = [
   ...categoryPaths(shopProductTypes()),
   '/clothing',
   GIFTS_PATH,
+  HOME_SETS_PATH,
   '/pastel-forms',
   ...(releasedBookNooks().length ? [BOOK_NOOKS_PATH] : []),
   // Artist shops exist only for approved artists with a released product.

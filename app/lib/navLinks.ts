@@ -6,6 +6,7 @@ import {
   SKY_PRODUCT_HANDLE,
 } from './catalogFilters.ts';
 import {YOUR_SKY_PAGE} from './featurePages.ts';
+import {HOME_SETS_PATH, SETS_PAGE_COPY} from './homeSetPricing.ts';
 import {publicArtists} from './artistShops.ts';
 
 export type NavLinkItem = {label: string; to: string};
@@ -20,10 +21,12 @@ const ARTISTS_LINK: NavLinkItem[] =
  * Shop menu; the mobile menu lists them in full. Lines appear only once
  * released (book nooks, personalised products); Your Sky is a feature
  * page, not a product URL. Gifts leads: the gift guide by price, with the
- * Christmas order-by dates.
+ * Christmas order-by dates. Sets follows: the throw, cushion and mug of one
+ * artwork (app/lib/homeSets.ts).
  */
 export const SHOP_LINKS: readonly NavLinkItem[] = [
   {to: '/gifts', label: 'Gifts'},
+  {to: HOME_SETS_PATH, label: SETS_PAGE_COPY.navLabel},
   {to: '/clothing', label: 'Clothing'},
   ...(releasedBookNooks().length > 0
     ? [{to: BOOK_NOOKS_PATH, label: 'Book Nooks'}]

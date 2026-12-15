@@ -179,6 +179,8 @@ assert.deepEqual(
     ...categories,
     '/clothing',
     '/gifts',
+    // Home sets: the throw, cushion and mug of one artwork.
+    '/sets',
     '/pastel-forms',
     // The book nook page exists only while a nook is released.
     ...(releasedBookNooks().length ? ['/book-nooks'] : []),

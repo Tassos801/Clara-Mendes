@@ -240,6 +240,9 @@ function ClaraFooter() {
             <li>
               <Link to="/gifts">Gifts</Link>
             </li>
+            <li>
+              <Link to="/sets">Sets</Link>
+            </li>
             {HAS_ARTISTS ? (
               <li>
                 <Link to="/artists">Artists</Link>

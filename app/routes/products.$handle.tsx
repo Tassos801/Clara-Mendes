@@ -138,6 +138,9 @@ import {
   productSchema,
 } from '~/lib/seo';
 import {wallSetsContainingHandle} from '~/lib/wallSets';
+import {HomeSetPurchase} from '~/components/HomeSetPurchase';
+import {homeSetForHandle} from '~/lib/homeSets';
+import {loadHomeSet} from '~/lib/homeSets.server';
 import {keepTabInside} from '~/lib/focusTrap';
 import {
   DAMAGE_REPORT_WINDOW_DAYS,
@@ -757,12 +760,15 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
           .then((result) => result.product?.images.nodes ?? null)
           .catch(() => null)
       : Promise.resolve(null);
-  const [reachedProduct, relatedProducts] = await Promise.all([
+  const [reachedProduct, relatedProducts, homeSet] = await Promise.all([
     withVariantReach(context.storefront, product),
     withDeliveryReach(
       context.storefront,
       museumRelated ?? [...capsuleSiblings, ...bestSellingFill],
     ),
+    // The throw, cushion and mug of this artwork, when all three are on
+    // sale to this buyer (app/lib/homeSets.ts); null otherwise.
+    loadHomeSet(context.storefront, homeSetForHandle(product.handle)),
   ]);
   // Checkout's fee for one piece to this buyer from checked-in tables:
   // Printful pieces (clothing, museum mugs, blankets, cushions), for EU
@@ -795,6 +801,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     artProduct,
     artworkCredit: productArtworkCredit(product.handle),
     clothingShipping,
+    homeSet,
     capsuleSummary: shopCapsule
       ? {
           blurb: capsulePage?.pdpBlurb ?? null,
@@ -857,6 +864,7 @@ function ProductPage() {
     clothingShipping,
     deliveryCountry,
     feeCountryPhrase,
+    homeSet,
     museumCase,
     phoneCaseCrossSell,
     product,
@@ -1822,6 +1830,10 @@ function ProductPage() {
                 Support responds within one business day.
               </li>
             </ul>
+
+            {homeSet ? (
+              <HomeSetPurchase currentHandle={product.handle} set={homeSet} />
+            ) : null}
 
             {apparelCopy?.quote ? (
               <figure className="product-pull-quote">

@@ -126,6 +126,9 @@ Since the 2026-11-18 customer-paths pass:
   line discounts taken off; the totals add "Subtotal includes €x off."
   Order-level code discounts stay their own "Discount" row. Rules:
   `app/lib/cartDiscounts.ts`, `scripts/cartDiscounts.node-test.mjs`.
+  The standing "Home set 10% off" automatic discount (three or more throws,
+  cushions or mugs; see Home Sets in [routes](routes-and-pages.md)) shows
+  the same way.
 
 Sources: `app/components/CartConnectionGuard.tsx`, `app/lib/cartFormErrors.ts`,
 `scripts/mobileShopping.node-test.mjs`.

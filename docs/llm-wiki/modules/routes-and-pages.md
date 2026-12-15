@@ -60,6 +60,7 @@ Sources: `app/styles/app.css`, `app/routes/_index.tsx`,
 | `/collections/:handle`                          | `app/routes/collections.$handle.tsx` | Specific collection page, redirects demo/off-theme collections to all. Also renders the storefront-only capsule, gallery and edition pages (`app/lib/capsulePages.ts`, `galleryPages.ts`, `editionPages.ts`); `/collections/art-and-words` lists the catalog's released Art & Words products. |
 | `/clothing`                                     | `app/routes/clothing.tsx`            | Clothing destination: eligible garments; category links and sort above 8 pieces, capsule filter from 2 capsules, "Show more" past 12, colourway looks. See [Clothing](clothing.md). |
 | `/gifts`                                        | `app/routes/gifts.tsx`               | Gift edit: curated handles (`app/lib/giftPage.ts`) kept only when live and buyable by the buyer, grouped Under/€30–60/Over in the buyer's currency; Your Sky as a link tile; Christmas order-by dates for EU/US buyers in season. In the sitemap, the footer Shop column and the homepage rail (2nd print). |
+| `/sets`                                         | `app/routes/sets.tsx`                | Home sets: every artwork on sale as throw, cushion and mug, three pictures and the set price per card; a card opens the throw's page at the set block. In the Shop menu, the footer, the Gifts page and the custom sitemap. See Home Sets below. |
 | `/black-friday`                                 | `app/routes/black-friday.tsx`        | Black Friday week 2026 (17–30 Nov, Nicosia time; `app/lib/blackFriday.ts`): the offer in plain words, EU Christmas order-by dates and best-selling grids per discounted product type (blankets first), "See all" to `/collections/all?type=…`. Before/after the window: a short not-on message, `noindex`. Linked from the sitewide announcement line; not in navigation. The custom sitemap lists it only while the sale is open and stops one cache lifetime (24 h) before the end (`seasonalSitemapPaths` in `app/lib/sitemap.ts`), so nothing needs removing afterwards. |
 | `/collections/clothing`                         | `app/routes/collections.clothing.tsx`| Permanent (301) redirect to `/clothing`, query string kept.                     |
 | `/products/:handle`                             | `app/routes/products.$handle.tsx`    | Product detail, variant selection, gallery, add to cart, Shop Pay, analytics.   |
@@ -247,6 +248,40 @@ products, flags, or price changes are involved.
 Sources: `app/lib/wallSets.ts`, `app/components/WallSetPurchase.tsx`,
 `app/routes/collections.$handle.tsx`,
 `app/routes/api.hanging-guide.$file.tsx`, `scripts/wallSets.node-test.mjs`.
+
+## Home Sets
+
+The throw, the cushion and the mug of one artwork (`app/lib/homeSets.ts`),
+derived from `data/art-product-catalog.json`: an artwork is a set while its
+blanket, cushion and Printful mug are on sale in one collection (30 on
+2026-12-15). Each of those product pages shows `HomeSetPurchase` under the
+order reassurance list ("Complete the set"): three pictures, a picker for a
+piece with more than one buyable variant (the cushion's size and filling),
+the set price with the full price struck through, and one three-line
+`LinesAdd` submit. `/sets` lists every set the buyer can buy. The
+product-page loader reads the three pieces in the buyer's market
+(`app/lib/homeSets.server.ts`, short cache) and leaves the block out when a
+piece is missing, off the catalog allowlist or not buyable there, or when
+the read fails. The home page has no set block (owner decision).
+
+The saving is one Shopify automatic discount made in admin ("Home set 10%
+off", id 2329000149326: 10% off the hidden automated collection "Home set
+10% (discount helper)", id 715345428814, product type Blankets, Cushions
+or Mugs, at a minimum quantity of 3, all markets, combines with no other
+discount). Shopify counts pieces, not artworks, so the storefront states
+the rule as it is: "10% off any three throws, cushions or mugs. Taken off
+in your cart." `app/lib/homeSetPricing.ts` mirrors the discount and rounds
+the saving down per piece like checkout (EUR 121.97 becomes 109.80); if the
+discount in admin changes, change that file. A discount code that cannot
+combine (the welcome code) replaces the set saving only when it saves the
+buyer more, so the two never stack.
+No Shopify products, flags or feed changes are involved.
+
+Sources: `app/lib/homeSets.ts`, `app/lib/homeSetPricing.ts`,
+`app/lib/homeSets.server.ts`, `app/components/HomeSetPurchase.tsx`,
+`app/routes/sets.tsx`, `app/routes/products.$handle.tsx`,
+`scripts/homeSets.node-test.mjs`,
+`docs/superpowers/specs/2026-12-15-home-sets-design.md`.
 
 ## Search
 
