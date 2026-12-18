@@ -44,6 +44,14 @@ test('every storefront reader answers the same from the browser copy', () => {
     releasedArtProductHandles(full),
   );
   assert.deepEqual(releasedArtProductTypes(slim), releasedArtProductTypes(full));
+  // The shop's museum tabs read the types of one collection in the browser.
+  for (const {slug} of full.collections) {
+    assert.deepEqual(
+      releasedArtProductTypes(slim, slug),
+      releasedArtProductTypes(full, slug),
+      slug,
+    );
+  }
   for (const handle of [...handles, 'not-a-product']) {
     assert.deepEqual(
       artProductPage(handle, slim),

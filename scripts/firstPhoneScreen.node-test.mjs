@@ -228,7 +228,11 @@ test('the arrival line picks a window the Shipping text already states', () => {
   const call = pdp.slice(pdp.indexOf('arrivalWindowForBuyer({'), pdp.indexOf('const productLede'));
   assert.match(call, /deliveryWindow: DELIVERY_EU_BUSINESS_DAYS/);
   assert.match(call, /internationalDeliveryWindow: DELIVERY_INTERNATIONAL_BUSINESS_DAYS/);
-  assert.match(call, /usDeliveryWindow,/);
+  // The US window is the page's own, given only to a visitor in the US.
+  assert.match(
+    call,
+    /usDeliveryWindow:\s*visitorCountryCode === deliveryCountry\.code\s*\? usDeliveryWindow\s*: null,/,
+  );
   assert.doesNotMatch(call, /\d/);
 });
 
@@ -248,6 +252,29 @@ test('the product page has one h1, the price above the gallery on phones and the
   const css = read('app/styles/app.css');
   assert.match(css, /\.product-heading-price \{\s*display: none;/);
   assert.match(css, /> \.product-purchase-panel \{\s*display: contents;/);
+  // The phone rules open the panel only where the page has the heading and
+  // body boxes. Bug of 18 Dec 2026: they held for every page but Your Sky,
+  // so the Art Tough Phone Case page (same layout classes, no boxes) lost
+  // its panel card on phones, and First Light would have lost its price.
+  assert.match(
+    css,
+    /\.product-detail-layout--heading-first\s*> \.product-purchase-panel \{\s*display: contents;/,
+  );
+  assert.doesNotMatch(css, /:not\(\.product-detail-layout--sky\)/);
+  assert.match(
+    pdp,
+    /\$\{headingAboveGallery \? ' product-detail-layout--heading-first' : ''\}/,
+  );
+  assert.doesNotMatch(
+    read('app/routes/products.art-tough-phone-case.tsx'),
+    /product-detail-layout--heading-first|product-purchase-body/,
+  );
+  // The delivery window follows the visitor, not a feed link's market.
+  assert.match(
+    pdp,
+    /buyerInEu: \(SHIPPING_COUNTRY_CODES as readonly string\[\]\)\.includes\(\s*visitorCountryCode,\s*\)/,
+  );
+  assert.match(pdp, /visitorCountryCode: visitorCountry,/);
 });
 
 test('a product with no reviews shows no reviews block; the form keeps its link', () => {

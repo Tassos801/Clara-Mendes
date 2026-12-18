@@ -352,7 +352,15 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     throw new Response(`Collection ${handle} not found`, {status: 404});
   }
 
-  if (isDemoCollection(data.collection)) {
+  // Judged on the unfiltered sample: `products` holds only what the
+  // shopper's filter matched, so a filter that matches nothing left it empty
+  // and a real collection was sent to the whole shop, filter gone.
+  if (
+    isDemoCollection({
+      ...data.collection,
+      products: data.collection.classification,
+    })
+  ) {
     throw redirect('/collections/all');
   }
 

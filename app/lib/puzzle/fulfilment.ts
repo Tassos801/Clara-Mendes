@@ -22,7 +22,10 @@ import type {
   CloudprinterOrderItem,
 } from '../cloudprinter.server.ts';
 import {PUZZLE_SHIPPING_FEES} from '../puzzleShipping.ts';
-import type {ShopifyOrderWebhook} from '../sky/fulfilment.ts';
+import {
+  shippingAddressProblem,
+  type ShopifyOrderWebhook,
+} from '../sky/fulfilment.ts';
 import {STOREFRONT_ORIGIN} from '../storefrontBasics.ts';
 import {boxOrderFileMd5, boxOrderFileUrl} from './boxOrderFile.ts';
 import {
@@ -244,7 +247,7 @@ export function buildCloudprinterOrderFromShopify(
     !a.zip?.trim() ||
     !a.country_code?.trim()
   ) {
-    return {kind: 'problem', reason: 'Missing shipping address.'};
+    return {kind: 'problem', reason: shippingAddressProblem(a)};
   }
   const name = splitName(a);
   if (!name) return {kind: 'problem', reason: 'Missing recipient name.'};

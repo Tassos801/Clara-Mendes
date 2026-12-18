@@ -4734,3 +4734,44 @@ and in the product-type query.
   109.80 / USD 121.50; Shopify rounds the saving down per piece).
 - Design note: `docs/superpowers/specs/2026-12-15-home-sets-design.md`.
   Tests: `scripts/homeSets.node-test.mjs`.
+
+## [2026-12-18] fix | Bug hunt: eight fixes from a live crawl and three reviews
+
+Checked the live shop first (1,265 pages and 1,245 pictures all answer,
+feeds match the pages on price and stock, phone and desktop pages have no
+console errors, a home set reaches the cart at EUR 109.80). Eight defects
+came out of that and of three code reviews:
+
+- `collections.all.tsx`: on a museum collection (for example Floating
+  World) a category tab for a type that collection does not sell opened an
+  empty page. `museumCapsuleProductTypes(slug)` in `app/lib/capsules.ts`
+  now lists only the types on sale in that collection, so such a tab opens
+  the whole category instead.
+- `collections.$handle.tsx`: a filter that matched nothing on a real
+  collection (`/collections/counter-diagonal?min=9999`) redirected to
+  `/collections/all` and lost the filter. `isDemoCollection` is now judged
+  on the unfiltered sample (`classification`), not on the filtered list.
+- `products.$handle.tsx`: the "Delivered ... business days later" line
+  followed the `?country=` pin of a feed link. It now follows the visitor's
+  own country (`visitorCountryCode`), as the cart does.
+- `products.$handle.tsx` + `app.css`: the phone rules that dissolve the buy
+  panel were keyed on `:not(.product-detail-layout--sky)`, which also hit
+  the Art Tough Phone Case page (it has no heading/body wrappers), so its
+  panel card vanished on phones. They are now keyed on
+  `.product-detail-layout--heading-first`, set only by the page that has
+  the wrappers.
+- `ClaraShell.tsx`: footer year gets `suppressHydrationWarning` (server
+  UTC year against the visitor's local year at New Year).
+- `webhooks.orders-paid.tsx`: a failed signature check now writes one log
+  line (topic and webhook id only) before the 401.
+- `sky/fulfilment.ts`, `puzzle/fulfilment.ts`: `shippingAddressProblem`
+  names the missing address part instead of "Missing shipping address."
+  for an address that only lacks a postal code.
+- `puzzle/boxOrderRoute.server.ts`: when the hosted box template answers
+  4xx (not 408/429) the route logs a `puzzle-box NEEDS ATTENTION` line;
+  the response stays 503 with `Retry-After`.
+
+Not changed, still open: a second `orders/paid` delivery after an order
+edit sends nothing new to the print partners; orders to countries with no
+postal code still need a manual check; `/sets` says "No complete set
+ships" when the product read fails.
