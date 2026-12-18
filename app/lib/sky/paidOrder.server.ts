@@ -9,7 +9,10 @@ import {
   ProdigiNotConfiguredError,
   ProdigiRequestError,
   summarizeProdigiError,
+  type ProdigiOrderPayload,
+  type ProdigiOrderResponse,
 } from '../prodigi.server.ts';
+import {lineChanges, recipientChanges} from '../sentOrderChanges.ts';
 import {STOREFRONT_ORIGIN} from '../storefrontBasics.ts';
 import {
   buildProdigiOrderFromShopify,
@@ -63,6 +66,44 @@ function attemptNote(triggeredAt: string | null | undefined, now: number) {
   if (!Number.isFinite(at)) return 'event time unknown';
   const minutes = Math.max(0, Math.round((now - at) / 60_000));
   return `attempt ${minutes} min after the event`;
+}
+
+/**
+ * What the order as it is now has that Prodigi's copy lacks, when Prodigi
+ * answers "already exists": it then returns the first order and creates
+ * nothing. Empty for every other outcome, for a plain retry (same lines,
+ * same recipient) and for an answer without the order's lines and recipient.
+ * Never throws: a surprise in the answer must not cost a sent order its 200.
+ */
+export function changedSinceSentToProdigi(
+  payload: ProdigiOrderPayload,
+  response: ProdigiOrderResponse,
+): string[] {
+  try {
+    if (String(response.outcome ?? '').toLowerCase() !== 'alreadyexists') {
+      return [];
+    }
+    const held = response.order;
+    if (!held) return [];
+    const lines = Array.isArray(held.items)
+      ? lineChanges(
+          payload.items.map((item) => ({
+            reference: item.merchantReference,
+            count: item.copies,
+          })),
+          held.items.map((item) => ({
+            reference:
+              typeof item?.merchantReference === 'string'
+                ? item.merchantReference
+                : '',
+            count: typeof item?.copies === 'number' ? item.copies : null,
+          })),
+        )
+      : [];
+    return [...lines, ...recipientChanges(payload.recipient, held.recipient)];
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -208,6 +249,19 @@ async function prodigiAnswer(
     log.warn(
       `orders/paid: ${order.name} → Prodigi${prodigi.isSandbox ? ' sandbox' : ''} ${response.outcome} ${response.order?.id ?? ''}`,
     );
+    // Prodigi keeps an order as it was first sent. A repeat delivery of an
+    // order that was edited in between (an item added and paid for later, a
+    // corrected address) changes nothing at the lab, so say so loudly.
+    const changes = changedSinceSentToProdigi(build.payload, response);
+    if (changes.length > 0) {
+      const stage = response.order?.status?.stage;
+      logNeedsAttention(
+        log,
+        order,
+        `the order changed in Shopify after it went to Prodigi as ${response.order?.id ?? 'an earlier order'}${stage ? ` (stage ${stage})` : ''}, and Prodigi keeps its first version: ${changes.join('; ')}. Nothing was sent again: make the change in the Prodigi dashboard, or place a new line as its own order by hand`,
+      );
+      return {status: 200, body: 'Needs attention'};
+    }
     return {status: 200, body: response.outcome};
   } catch (error) {
     if (error instanceof ProdigiNotConfiguredError) {

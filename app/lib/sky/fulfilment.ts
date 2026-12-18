@@ -109,29 +109,55 @@ export function isTestOrderForLiveLab(
   return order.test === true && !lab.isSandbox;
 }
 
+type OrderLine = ShopifyOrderWebhook['line_items'][number];
+
+/**
+ * A line an order edit took out of the order: Shopify keeps it in
+ * `line_items` with its first `quantity` and `current_quantity: 0`.
+ */
+function removedFromOrder(line: OrderLine) {
+  return typeof line.current_quantity === 'number' && line.current_quantity <= 0;
+}
+
+/**
+ * The copies to make: the quantity after order edits when Shopify sends it,
+ * else the quantity bought. Never less than one for a line that is sent.
+ */
+export function copiesToMake(line: OrderLine): number {
+  const current = line.current_quantity;
+  return Math.max(
+    1,
+    typeof current === 'number' && Number.isFinite(current)
+      ? Math.floor(current)
+      : line.quantity,
+  );
+}
+
 /** The lines of an order that only this integration sends to the lab. */
 function prodigiApiLines(
   order: ShopifyOrderWebhook,
   artProducts?: ArtProductCatalog,
 ) {
-  const personalisedLines = order.line_items.filter((l) =>
+  // A line removed by an order edit is no longer part of the order.
+  const lines = order.line_items.filter((l) => !removedFromOrder(l));
+  const personalisedLines = lines.filter((l) =>
     l.properties?.some((p) => p.name === '_v'),
   );
   // A personalised SKU bought without its signed properties (a /cart
   // permalink, the Shop app, a raw Storefront API cart) has nothing to
   // print. Flag it: acknowledging it as "no personalised lines" would take
   // the payment and never fulfil the order.
-  const unsigned = order.line_items.find(
+  const unsigned = lines.find(
     (l) =>
       !personalisedLines.includes(l) &&
       (skyVariantForSku(l.sku) || natalVariantForSku(l.sku)),
   );
-  const caseLines = order.line_items.filter(
+  const caseLines = lines.filter(
     (l) => !personalisedLines.includes(l) && toughCaseVariantForSku(l.sku),
   );
   // Museum cases: one product per artwork, Device option; the release gate
   // in artCaseLineForSku keeps staged Drafts out of this path.
-  const museumCaseLines = order.line_items.flatMap((l) => {
+  const museumCaseLines = lines.flatMap((l) => {
     if (personalisedLines.includes(l) || caseLines.includes(l)) return [];
     const item = artCaseLineForSku(l.sku, artProducts);
     return item ? [{item, line: l}] : [];
@@ -220,7 +246,7 @@ export async function buildProdigiOrderFromShopify(
       items.push({
         merchantReference: `line:${line.id}`,
         sku: variant.prodigiSku,
-        copies: Math.max(1, line.quantity),
+        copies: copiesToMake(line),
         sizing: 'fillPrintArea',
         attributes: variant.attributes,
         assets: [
@@ -246,7 +272,7 @@ export async function buildProdigiOrderFromShopify(
     items.push({
       merchantReference: `line:${line.id}`,
       sku: variant.prodigiSku,
-      copies: Math.max(1, line.quantity),
+      copies: copiesToMake(line),
       sizing: 'fillPrintArea',
       attributes: variant.attributes,
       assets: [{printArea: 'default', url: skyPrintUrl(origin, token, variant.size)}],
@@ -258,7 +284,7 @@ export async function buildProdigiOrderFromShopify(
     items.push({
       merchantReference: `line:${line.id}`,
       sku: variant.phone.prodigiSku,
-      copies: Math.max(1, line.quantity),
+      copies: copiesToMake(line),
       // One 4:5 print file per artwork; Prodigi centre-crops it to the
       // device's print area, matching the product previews.
       sizing: 'fillPrintArea',
@@ -273,7 +299,7 @@ export async function buildProdigiOrderFromShopify(
     items.push({
       merchantReference: `line:${line.id}`,
       sku: item.providerSku,
-      copies: Math.max(1, line.quantity),
+      copies: copiesToMake(line),
       // The same 4:5 contract as the studio cases: Prodigi centre-crops the
       // file to the device's print area.
       sizing: 'fillPrintArea',

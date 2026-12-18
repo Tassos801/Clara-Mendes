@@ -709,6 +709,71 @@ test('idempotency: an existing live order is not placed again; a dead one needs 
   }
 });
 
+test('a puzzle order edited after it went to Cloudprinter leaves the line: nothing is placed again', async () => {
+  const holds = (items) =>
+    cloudprinterFake({
+      info: () =>
+        json(200, {
+          reference: 'shopify-9001',
+          state: '1',
+          state_code: 'order_state_new',
+          items,
+        }),
+    });
+  const CHANGED = `${NEEDS}the order changed in Shopify after it went to Cloudprinter as shopify-9001 (state order_state_new), and Cloudprinter keeps its first version: `;
+  const BY_HAND =
+    '. Nothing was sent again: change it in the Cloudprinter dashboard, or place a new line by hand';
+
+  // A plain retry: the same line with the same count.
+  const same = await deliverPuzzle(
+    order([puzzleLine()]),
+    ENV,
+    holds([{reference: 'line-11', count: '1'}]),
+  );
+  assert.deepEqual(same.answer, {status: 200, body: 'Cloudprinter: already placed'});
+  assert.match(same.lines[0], /already has shopify-9001 \(state order_state_new\); not sent again/);
+
+  // A second puzzle added and paid for later.
+  const added = await deliverPuzzle(
+    order([puzzleLine(), puzzleLine(14, 'CM-FW-01-PUZZLE1000')]),
+    ENV,
+    holds([{reference: 'line-11', count: '1'}]),
+  );
+  assert.deepEqual(added.answer, {status: 200, body: 'Needs attention'});
+  assert.deepEqual(cpPaths(added.requests), ['/orders/info']);
+  assert.deepEqual(added.lines, [`${CHANGED}line 14 is not in the lab's order${BY_HAND}`]);
+  assert.ok(!added.lines.some(hasCustomerData));
+
+  // One removed (current_quantity 0), one with another count.
+  const fewer = await deliverPuzzle(
+    order([puzzleLine(11, 'CM-MM-01-PUZZLE1000', 2), puzzleLine(14, 'CM-FW-01-PUZZLE1000', 1, {current_quantity: 0})]),
+    ENV,
+    holds([
+      {reference: 'line-11', count: '1'},
+      {reference: 'line-14', count: '1'},
+    ]),
+  );
+  assert.deepEqual(fewer.lines, [
+    `${CHANGED}line 14 is in the lab's order but no longer in the Shopify order; line 11 has another quantity in the lab's order${BY_HAND}`,
+  ]);
+
+  // A dead order is still the dead-order line, whatever its items.
+  const dead = await deliverPuzzle(
+    order([puzzleLine(), puzzleLine(14, 'CM-FW-01-PUZZLE1000')]),
+    ENV,
+    cloudprinterFake({
+      info: () =>
+        json(200, {
+          reference: 'shopify-9001',
+          state: '500',
+          state_code: 'order_state_cancelled',
+          items: [{reference: 'line-11', count: '1'}],
+        }),
+    }),
+  );
+  assert.match(dead.lines[0], /will not be printed; not sent again, place it by hand/);
+});
+
 test('orders/info: only a plain object with the asked reference and a state is recognised', () => {
   const ok = {reference: 'shopify-9001', state: '1', state_code: 'order_state_new'};
   assert.equal(cloudprinterOrderInfoRecognised(ok, 'shopify-9001'), true);

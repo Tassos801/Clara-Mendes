@@ -58,6 +58,12 @@ export type ProdigiOrderResponse = {
   order?: {
     id: string;
     status?: {stage: string; issues?: unknown[]; details?: Record<string, string>};
+    /** Present on a full order; read when the lab already holds the order. */
+    items?: Array<{merchantReference?: string | null; copies?: number | null}>;
+    recipient?: {
+      name?: string | null;
+      address?: Record<string, unknown> | null;
+    } | null;
   };
   traceParent?: string;
 };

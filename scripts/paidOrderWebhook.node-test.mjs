@@ -282,6 +282,196 @@ test('an order with nothing for this integration is acknowledged without a line'
   }
 });
 
+/* ---------- an order edited after it went to the lab ---------- */
+
+const CASE_1 = {id: 1, sku: 'CM-MG-02-TC-IPHONE-16-PRO', quantity: 1, properties: []};
+const CASE_2 = {id: 2, sku: 'CM-MG-02-TC-IPHONE-15', quantity: 1, properties: []};
+/** The recipient as Prodigi returns it for the order() above. */
+const HELD_RECIPIENT = {
+  name: 'Eva Papadopoulou',
+  email: 'eva@example.com',
+  phoneNumber: null,
+  address: {
+    line1: 'Ermou 10',
+    line2: null,
+    postalOrZipCode: '10563',
+    countryCode: 'GR',
+    townOrCity: 'Athens',
+    stateOrCounty: null,
+  },
+};
+const heldItem = (id, copies = 1) => ({
+  id: `ori_${id}`,
+  merchantReference: `line:${id}`,
+  sku: 'GLOBAL-TECH-IP16P-TCB-CS-M',
+  copies,
+});
+/** Prodigi's answer to a key it has seen: the first order, as it was sent. */
+const alreadyHolds =
+  (items, {outcome = 'AlreadyExists', recipient = HELD_RECIPIENT} = {}) =>
+  () =>
+    json(200, {
+      outcome,
+      order: {id: 'ord_1', status: {stage: 'InProgress'}, recipient, items},
+    });
+const CHANGED =
+  `${NEEDS_ATTENTION}the order changed in Shopify after it went to Prodigi as ord_1 (stage InProgress), and Prodigi keeps its first version: `;
+const BY_HAND =
+  '. Nothing was sent again: make the change in the Prodigi dashboard, or place a new line as its own order by hand';
+
+test('a plain retry of an order the lab already holds stays an ordinary line', async () => {
+  // Prodigi's docs write the outcome "alreadyExists"; its answers have used "AlreadyExists".
+  for (const outcome of ['AlreadyExists', 'alreadyExists']) {
+    const {answer, lines} = await deliver(
+      caseOrder(),
+      LIVE,
+      alreadyHolds([heldItem(1)], {outcome}),
+    );
+    assert.deepEqual(answer, {status: 200, body: outcome});
+    assert.deepEqual(lines, [`orders/paid: #2077 → Prodigi ${outcome} ord_1`]);
+  }
+  // An answer without the order's lines and recipient says nothing either way.
+  const bare = await deliver(caseOrder(), LIVE, () =>
+    json(200, {outcome: 'AlreadyExists', order: {id: 'ord_1'}}),
+  );
+  assert.deepEqual(bare.answer, {status: 200, body: 'AlreadyExists'});
+  assert.deepEqual(bare.lines, ['orders/paid: #2077 → Prodigi AlreadyExists ord_1']);
+  // A first delivery is never compared, whatever the answer carries.
+  const created = await deliver(order([CASE_1, CASE_2]), LIVE, () =>
+    json(200, {outcome: 'Created', order: {id: 'ord_1', items: [heldItem(1)]}}),
+  );
+  assert.deepEqual(created.answer, {status: 200, body: 'Created'});
+  assert.equal(created.lines.length, 1);
+});
+
+test('an item added after the order went to the lab leaves the line: the lab keeps its first version', async () => {
+  const {answer, requests, lines} = await deliver(
+    order([CASE_1, CASE_2]),
+    LIVE,
+    alreadyHolds([heldItem(1)]),
+  );
+  // Acknowledged: a retry would get the same answer from the lab.
+  assert.deepEqual(answer, {status: 200, body: 'Needs attention'});
+  assert.equal(requests.length, 1);
+  assert.deepEqual(lines, [
+    'orders/paid: #2077 → Prodigi AlreadyExists ord_1',
+    `${CHANGED}line 2 is not in the lab's order${BY_HAND}`,
+  ]);
+  assert.ok(!lines.some(hasCustomerData));
+});
+
+test('a removed item, another quantity and a corrected address leave the line too', async () => {
+  const removed = await deliver(caseOrder(), LIVE, alreadyHolds([heldItem(1), heldItem(2)]));
+  assert.deepEqual(removed.answer, {status: 200, body: 'Needs attention'});
+  assert.equal(
+    removed.lines[1],
+    `${CHANGED}line 2 is in the lab's order but no longer in the Shopify order${BY_HAND}`,
+  );
+
+  const recounted = await deliver(
+    order([{...CASE_1, quantity: 2}]),
+    LIVE,
+    alreadyHolds([heldItem(1, 1)]),
+  );
+  assert.equal(
+    recounted.lines[1],
+    `${CHANGED}line 1 has another quantity in the lab's order${BY_HAND}`,
+  );
+
+  const moved = await deliver(
+    caseOrder({
+      shipping_address: {
+        name: 'Eva Papadopoulou',
+        address1: 'Stadiou 5',
+        address2: '',
+        city: 'Athens',
+        province: null,
+        zip: '10564',
+        country_code: 'GR',
+        phone: null,
+      },
+    }),
+    LIVE,
+    alreadyHolds([heldItem(1)]),
+  );
+  assert.deepEqual(moved.answer, {status: 200, body: 'Needs attention'});
+  assert.equal(
+    moved.lines[1],
+    `${CHANGED}the recipient differs from the lab's order (street, postal code)${BY_HAND}`,
+  );
+  // Field names only: neither the old nor the new address is logged.
+  assert.ok(!moved.lines.some((l) => hasCustomerData(l) || /Stadiou|10564/.test(l)));
+
+  // Both at once, in one line.
+  const both = await deliver(
+    order([CASE_1, CASE_2], {
+      shipping_address: {
+        name: 'Nikos Georgiou',
+        address1: 'Ermou 10',
+        address2: '',
+        city: 'Athens',
+        province: null,
+        zip: '10563',
+        country_code: 'GR',
+        phone: null,
+      },
+    }),
+    LIVE,
+    alreadyHolds([heldItem(1)]),
+  );
+  assert.equal(
+    both.lines[1],
+    `${CHANGED}line 2 is not in the lab's order; the recipient differs from the lab's order (name)${BY_HAND}`,
+  );
+  assert.ok(!both.lines.some((l) => /Nikos|Georgiou/.test(l)));
+});
+
+test('a line removed by an order edit is not sent, and copies follow the quantity after edits', async () => {
+  // Shopify keeps a removed line in line_items with current_quantity 0.
+  const oneLeft = await deliver(
+    order([CASE_1, {...CASE_2, current_quantity: 0}]),
+    LIVE,
+  );
+  assert.deepEqual(oneLeft.answer, {status: 200, body: 'Created'});
+  assert.deepEqual(
+    oneLeft.requests[0].body.items.map((item) => [item.merchantReference, item.copies]),
+    [['line:1', 1]],
+  );
+
+  const fewer = await deliver(
+    order([{...CASE_1, quantity: 3, current_quantity: 2}]),
+    LIVE,
+  );
+  assert.equal(fewer.requests[0].body.items[0].copies, 2);
+  // Without the field, the quantity bought, as before.
+  const asBought = await deliver(order([{...CASE_1, quantity: 3}]), LIVE);
+  assert.equal(asBought.requests[0].body.items[0].copies, 3);
+  const nullField = await deliver(
+    order([{...CASE_1, quantity: 3, current_quantity: null}]),
+    LIVE,
+  );
+  assert.equal(nullField.requests[0].body.items[0].copies, 3);
+
+  // Every line of ours removed: nothing for the lab, and no line logged.
+  const removed = order([{...CASE_1, current_quantity: 0}]);
+  assert.equal(orderHasProdigiApiLines(removed), false);
+  const none = await deliver(removed, LIVE);
+  assert.deepEqual(none.answer, {status: 200, body: 'No lines for the Prodigi API'});
+  assert.equal(none.requests.length, 0);
+  assert.deepEqual(none.lines, []);
+
+  // A removed personalised line without its personalisation is no problem any more.
+  const removedUnsigned = await deliver(
+    order([
+      CASE_1,
+      {id: 3, sku: 'CM-SKY-20X24-BLK', quantity: 1, current_quantity: 0, properties: []},
+    ]),
+    LIVE,
+  );
+  assert.deepEqual(removedUnsigned.answer, {status: 200, body: 'Created'});
+  assert.equal(removedUnsigned.requests[0].body.items.length, 1);
+});
+
 test('the route hands verified orders to handlePaidOrder and the replay script keeps the test-order rule', () => {
   const route = readFileSync(
     new URL('../app/routes/webhooks.orders-paid.tsx', import.meta.url),
