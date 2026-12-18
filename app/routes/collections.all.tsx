@@ -23,6 +23,7 @@ import {
   buildCapsuleTagQuery,
   getShopCapsuleBySlug,
   listShopCapsules,
+  museumCapsuleProductTypes,
   shopCapsuleDescription,
   shopCapsulePath,
 } from '~/lib/capsules';
@@ -33,7 +34,6 @@ import {
   shopProductTypes,
 } from '~/lib/catalogFilters';
 import {artistPath, publicArtists} from '~/lib/artistShops';
-import {releasedArtProductTypes} from '~/lib/artProductCatalog';
 import {
   buildProductsSearchQuery,
   countActiveFacets,
@@ -110,16 +110,6 @@ export type CollectionLink = {
  * its flag flips. Wall art leads the tabs (app/lib/catalogFilters.ts).
  */
 export const SHOP_PRODUCT_TYPES: readonly string[] = shopProductTypes();
-
-/**
- * Types a museum collection sells beyond its prints: a museum work is also
- * a framed print, a canvas, a phone case and more, so those tabs keep a
- * museum collection selected. Studio capsules are prints only.
- */
-const MUSEUM_PRODUCT_TYPES: ReadonlySet<string> = new Set([
-  'Art Prints',
-  ...releasedArtProductTypes(),
-]);
 
 /** Artist shops offered from the Collection picker. */
 const SHOP_ARTISTS = publicArtists().map(({artist}) => ({
@@ -455,7 +445,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
       next.set('capsule', slug);
       const museum = getShopCapsuleBySlug(slug)?.kind === 'museum';
       if (activeProductType && activeProductType !== 'Art Prints' &&
-          !(museum && MUSEUM_PRODUCT_TYPES.has(activeProductType))) {
+          !(museum && museumCapsuleProductTypes(slug).includes(activeProductType))) {
         next.delete('type');
       }
     } else {
@@ -474,8 +464,9 @@ export function CollectionView({data}: {data: CollectionViewData}) {
       next.set('type', productType);
       const keepsCapsule =
         productType === 'Art Prints' ||
-        (activeCapsuleKind === 'museum' &&
-          MUSEUM_PRODUCT_TYPES.has(productType));
+        (activeCapsule !== null &&
+          activeCapsuleKind === 'museum' &&
+          museumCapsuleProductTypes(activeCapsule).includes(productType));
       if (!keepsCapsule) next.delete('capsule');
     }
     const queryString = next.toString();

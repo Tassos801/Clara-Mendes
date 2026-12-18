@@ -236,6 +236,26 @@ test('an order the lab rejects, or that cannot be built, is acknowledged with th
   assert.deepEqual(noAddress.lines, [
     `${NEEDS_ATTENTION}Missing shipping address.`,
   ]);
+
+  // A country without postal codes (Hong Kong, the UAE) gives a whole
+  // address with an empty zip: the line says what is missing.
+  const noZip = await deliver(
+    caseOrder({
+      shipping_address: {
+        name: 'Mei Wong',
+        address1: '18 Queen\'s Road Central',
+        city: 'Hong Kong',
+        zip: '',
+        country_code: 'HK',
+      },
+    }),
+    LIVE,
+  );
+  assert.deepEqual(noZip.answer, {status: 200, body: 'Needs attention'});
+  assert.equal(noZip.requests.length, 0);
+  assert.deepEqual(noZip.lines, [
+    `${NEEDS_ATTENTION}The shipping address has no postal code.`,
+  ]);
 });
 
 test('an order with nothing for this integration is acknowledged without a line', async () => {

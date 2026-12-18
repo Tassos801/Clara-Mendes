@@ -37,6 +37,13 @@ export async function action({request, context}: Route.ActionArgs) {
       secret,
     ))
   ) {
+    // No order can be named before the delivery is verified. If this line
+    // repeats for real deliveries, SHOPIFY_WEBHOOK_SECRET no longer matches
+    // the store's signing key and no paid order reaches a lab. Headers
+    // only, never the body.
+    console.error(
+      `orders/paid: signature check failed; rejecting the delivery with 401 (topic ${request.headers.get('X-Shopify-Topic') ?? 'none'}, webhook id ${request.headers.get('X-Shopify-Webhook-Id') ?? 'none'}). If Shopify sent it, SHOPIFY_WEBHOOK_SECRET does not match the store's webhook signing key.`,
+    );
     return new Response('Unauthorized', {status: 401});
   }
   const topic = request.headers.get('X-Shopify-Topic');

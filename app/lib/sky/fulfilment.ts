@@ -65,6 +65,26 @@ export type ShopifyOrderWebhook = {
   }>;
 };
 
+/**
+ * Why a shipping address cannot go to a lab, naming the part it lacks. A
+ * country without postal codes (Hong Kong, the UAE) gives a whole address
+ * with an empty zip: the log line must not call that a missing address.
+ */
+export function shippingAddressProblem(
+  address: ShopifyOrderWebhook['shipping_address'],
+): string {
+  if (!address) return 'Missing shipping address.';
+  const missing = [
+    !address.address1?.trim() && 'street',
+    !address.city?.trim() && 'city',
+    !address.zip?.trim() && 'postal code',
+    !address.country_code?.trim() && 'country',
+  ].filter(Boolean);
+  return missing.length > 0
+    ? `The shipping address has no ${missing.join(', ')}.`
+    : 'Missing shipping address.';
+}
+
 export type FulfilmentBuild =
   | {kind: 'skip'; reason: string}
   | {kind: 'problem'; reason: string}
@@ -264,7 +284,7 @@ export async function buildProdigiOrderFromShopify(
 
   const a = order.shipping_address;
   if (!a?.address1 || !a.city || !a.zip || !a.country_code) {
-    return {kind: 'problem', reason: 'Missing shipping address.'};
+    return {kind: 'problem', reason: shippingAddressProblem(a)};
   }
   const name =
     a.name || [a.first_name, a.last_name].filter(Boolean).join(' ') || 'Customer';

@@ -1,6 +1,11 @@
 // Relative imports keep this module loadable by the plain-Node test runner,
 // which cannot resolve the Vite "~" alias.
 import artCatalog from '../../data/original-art-catalog.json' with {type: 'json'};
+import {
+  ART_PRODUCT_CATALOG,
+  releasedArtProductTypes,
+  type ArtProductCatalog,
+} from './artProductCatalog.ts';
 import {ORIGINAL_ART_COLLECTIONS} from './catalogFilters.ts';
 import {
   PRINT_CATALOG,
@@ -94,6 +99,20 @@ export function findShopCapsuleForHandle(
       capsule.handles.includes(key),
     ) ?? null
   );
+}
+
+/**
+ * Product types whose shop tab keeps a museum collection selected: its
+ * prints, and each other type its works are on sale as (a museum work is
+ * also a framed print, a canvas, a phone case and more). A type the
+ * collection has no work in is left out, so that tab opens the shop's list
+ * of the type and never an empty page (Floating World has no plant pot).
+ */
+export function museumCapsuleProductTypes(
+  slug: string,
+  artCatalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
+): string[] {
+  return ['Art Prints', ...releasedArtProductTypes(artCatalog, slug)];
 }
 
 /** Only the launch capsules have landing pages; the rest use the shop filter. */

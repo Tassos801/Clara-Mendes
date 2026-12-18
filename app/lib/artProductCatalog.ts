@@ -2194,14 +2194,20 @@ export function releasedArtProductHandles(
 /**
  * Shopify product types of the family products on sale, in family order,
  * so the shop's type filter offers a family the day it releases and drops
- * it the day its last collection retires it.
+ * it the day its last collection retires it. With `collection`, only the
+ * types that one collection's works are on sale as.
  */
 export function releasedArtProductTypes(
   catalog: ArtProductCatalog = ART_PRODUCT_CATALOG,
+  collection?: string,
 ) {
   const released = new Set(
     catalog.products
-      .filter((product) => isArtProductOnSale(product, catalog))
+      .filter(
+        (product) =>
+          (!collection || product.collection === collection) &&
+          isArtProductOnSale(product, catalog),
+      )
       .map((product) => product.family),
   );
   return [

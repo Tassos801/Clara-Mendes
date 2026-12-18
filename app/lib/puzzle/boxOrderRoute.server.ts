@@ -73,15 +73,31 @@ export async function puzzleBoxFileResponse(
   if (!templateUrl) return new Response('Not configured', {status: 500});
 
   let template: Uint8Array;
+  let templateStatus: number | null = null;
   try {
     const response = await fetchImpl(templateUrl);
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    if (!response.ok) {
+      templateStatus = response.status;
+      throw new Error(`HTTP ${response.status}`);
+    }
     template = new Uint8Array(await response.arrayBuffer());
   } catch (error: unknown) {
-    // A fetch that fails now may work on the next attempt. Never the URL:
-    // a files base may carry an access key.
+    const why = error instanceof Error ? error.message : 'fetch failed';
+    // A fetch that fails now may work on the next attempt. A file the host
+    // says is not there (4xx) stays away until someone uploads it, and the
+    // order waits at Cloudprinter meanwhile: that line names the order, in
+    // the words the owner searches the log for. Never the URL: a files base
+    // may carry an access key.
+    const gone =
+      templateStatus !== null &&
+      templateStatus >= 400 &&
+      templateStatus < 500 &&
+      templateStatus !== 408 &&
+      templateStatus !== 429;
     log.error(
-      `puzzle-box: box template of ${variant.sku} unavailable (${error instanceof Error ? error.message : 'fetch failed'})`,
+      gone
+        ? `puzzle-box NEEDS ATTENTION ${variant.sku} ${reference}: the hosted box template answered ${why}; upload the mapped template again or run mapped again`
+        : `puzzle-box: box template of ${variant.sku} unavailable for ${reference} (${why})`,
     );
     return new Response('Box template temporarily unavailable', {
       status: 503,

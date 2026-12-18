@@ -40,6 +40,21 @@ test('collection tabs stay on their collection; a clothing line keeps its line',
   assert.match(handle, /clothingOnly\s*\?\s*clothing\.filter\(\(product\) =>\s*product\.collections\.nodes\.some/);
 });
 
+test('a filter that matches nothing stays on its collection', () => {
+  // Bug of 18 Dec 2026: the guard read the filtered list, so
+  // /collections/counter-diagonal?min=9999 went to the whole shop.
+  const handle = read('app/routes/collections.$handle.tsx');
+  assert.match(
+    handle,
+    /isDemoCollection\(\{\s*\.\.\.data\.collection,\s*products: data\.collection\.classification,\s*\}\)/,
+  );
+  assert.doesNotMatch(handle, /isDemoCollection\(data\.collection\)/);
+  // The museum tabs ask the collection, not the whole shop, for its types.
+  const view = read('app/routes/collections.all.tsx');
+  assert.match(view, /museumCapsuleProductTypes\(activeCapsule\)\.includes\(productType\)/);
+  assert.match(view, /museumCapsuleProductTypes\(slug\)\.includes\(activeProductType\)/);
+});
+
 test('the shop count never shows a "+" or a filtered-off number', () => {
   const view = read('app/routes/collections.all.tsx');
   assert.match(view, /listingCountLabel\(nodes\.length, hasNextPage, data\.totalCount\)/);

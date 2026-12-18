@@ -843,6 +843,9 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     christmasRegion: christmasRegionForVisitor(buyerCountry, visitorCountry),
     // The country the shipping-fee line names (see visitorCountry).
     feeCountryPhrase: countryPhrase(visitorCountry),
+    // The visitor's country, for the delivery window beside the dispatch
+    // time: it follows the visitor, like the fee.
+    visitorCountryCode: visitorCountry,
     storeDomain: context.env.PUBLIC_STORE_DOMAIN,
   };
 }
@@ -864,6 +867,7 @@ function ProductPage() {
     clothingShipping,
     deliveryCountry,
     feeCountryPhrase,
+    visitorCountryCode,
     homeSet,
     museumCase,
     phoneCaseCrossSell,
@@ -1097,18 +1101,24 @@ function ProductPage() {
         ? 'selected'
         : 'worldwide';
   // The delivery window the Shipping section states for this buyer, shown
-  // beside the dispatch window (only where that section states one).
+  // beside the dispatch window (only where that section states one). It
+  // follows the visitor, not the market a feed link pins: every EUR feed
+  // link carries `?country=CY`, and a visitor in Canada or Japan who opened
+  // one read the EU window. The US window only for a visitor in the US.
   const arrivalWindow = windows
     ? arrivalWindowForBuyer({
         buyerInEu: (SHIPPING_COUNTRY_CODES as readonly string[]).includes(
-          deliveryCountry.code,
+          visitorCountryCode,
         ),
         curatedShipping: curatedProduct?.shipping,
         deliveryWindow: DELIVERY_EU_BUSINESS_DAYS,
         internationalDeliveryWindow: DELIVERY_INTERNATIONAL_BUSINESS_DAYS,
         isPlantPot,
         reach: shippingReach,
-        usDeliveryWindow,
+        usDeliveryWindow:
+          visitorCountryCode === deliveryCountry.code
+            ? usDeliveryWindow
+            : null,
       })
     : null;
   const productLede =
@@ -1405,7 +1415,7 @@ function ProductPage() {
         data-textile={textile ? '' : undefined}
         className={`product-detail-layout${
           isSkyMap ? ' product-detail-layout--sky' : ''
-        }`}
+        }${headingAboveGallery ? ' product-detail-layout--heading-first' : ''}`}
       >
         {isNatal ? (
           <NatalConfigurator

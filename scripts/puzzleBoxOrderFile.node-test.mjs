@@ -354,7 +354,15 @@ test('route: a template that cannot be fetched is retried; a wrong one is never 
     assert.equal(response.status, 503);
     assert.equal(response.headers.get('retry-after'), '60');
     assert.equal(lines.length, 1);
-    assert.match(lines[0], /^puzzle-box: box template of CM-MM-01-PUZZLE1000 unavailable \((socket hang up|HTTP 404|HTTP 500)\)$/);
+    // A file the host says is not there waits for an upload, so its line
+    // names the order in the words the owner searches for; the rest may
+    // pass on the next attempt.
+    assert.match(
+      lines[0],
+      hosted === 404
+        ? /^puzzle-box NEEDS ATTENTION CM-MM-01-PUZZLE1000 shopify-9001: the hosted box template answered HTTP 404; upload the mapped template again or run mapped again$/
+        : /^puzzle-box: box template of CM-MM-01-PUZZLE1000 unavailable for shopify-9001 \((socket hang up|HTTP 500)\)$/,
+    );
     // The files base may carry an access key: it is never logged.
     assert.doesNotMatch(lines[0], /key=abc|files\.example/);
   }

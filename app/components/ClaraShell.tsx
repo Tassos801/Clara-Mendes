@@ -302,7 +302,9 @@ function ClaraFooter() {
         </nav>
       </div>
       <div className="footer-bottom">
-        <p className="footer-copyright">
+        {/* The server's clock is UTC and the visitor's is local: for a few
+            hours around New Year the two years differ, which is not an error. */}
+        <p className="footer-copyright" suppressHydrationWarning>
           © {new Date().getFullYear()} Clara Mendes · Nicosia, Cyprus
         </p>
         <nav className="footer-social" aria-label="Social">
