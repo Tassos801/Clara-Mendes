@@ -24,10 +24,20 @@ export const meta: Route.MetaFunction = ({data}) =>
 
 export async function loader({context, request}: Route.LoaderArgs) {
   const {storefront} = context;
-  // A failed read shows the empty state with its way back to the shop.
-  const sets = await loadHomeSets(storefront).catch(() => []);
+  // A failed read still renders the page, with its own message and a way
+  // back to the shop: it must not tell the buyer that no set ships to them.
+  let readFailed = false;
+  const sets = await loadHomeSets(storefront).catch((error: unknown) => {
+    readFailed = true;
+    console.error(
+      'sets: the product read failed; the page shows its retry message.',
+      error,
+    );
+    return [];
+  });
   return {
     countryPhrase: countryPhrase(storefront.i18n.country),
+    readFailed,
     seoUrl: getCanonicalUrl(request, HOME_SETS_PATH),
     shareImage: sets[0]?.members[0]?.image?.url ?? null,
     sets: sets.flatMap((set) => {
@@ -38,8 +48,12 @@ export async function loader({context, request}: Route.LoaderArgs) {
 }
 
 export default function Sets() {
-  const {countryPhrase: country, seoUrl, sets} =
-    useLoaderData<typeof loader>();
+  const {
+    countryPhrase: country,
+    readFailed,
+    seoUrl,
+    sets,
+  } = useLoaderData<typeof loader>();
   const shopUrl = new URL('/collections/all', seoUrl).toString();
 
   return (
@@ -119,6 +133,18 @@ export default function Sets() {
             </li>
           ))}
         </ul>
+      ) : readFailed ? (
+        <div className="sets-empty" role="status">
+          <p>The sets did not load. Please try again in a moment.</p>
+          <p className="sets-empty-links">
+            <a className="text-link" href={HOME_SETS_PATH}>
+              Try again
+            </a>
+            <Link className="text-link" to="/collections/all">
+              Shop everything
+            </Link>
+          </p>
+        </div>
       ) : (
         <p className="sets-empty">
           No complete set ships to {country} at the moment.{' '}
@@ -231,5 +257,16 @@ const setsCss = `
 
 .sets-empty {
   margin: 0 0 40px;
+}
+
+.sets-empty p {
+  margin: 0;
+}
+
+.sets-empty .sets-empty-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 26px;
+  margin-top: 14px;
 }
 `;

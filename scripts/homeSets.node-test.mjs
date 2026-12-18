@@ -278,6 +278,26 @@ test('the Sets page lists the sets and is linked from the shop menu, the footer,
   assert.match(read('app/routes/gifts.tsx'), /to=\{HOME_SETS_PATH\}/);
 });
 
+test('the Sets page tells a failed read apart from "no set ships here"', () => {
+  const route = read('app/routes/sets.tsx');
+  // A failed read is flagged and logged. It is never an empty list that
+  // reads as "no set ships to you".
+  assert.doesNotMatch(route, /loadHomeSets\(storefront\)\.catch\(\(\) => \[\]\)/);
+  assert.match(route, /readFailed = true;/);
+  assert.match(route, /console\.error\(\s*'sets: the product read failed/);
+  assert.match(route, /countryPhrase: countryPhrase\(storefront\.i18n\.country\),\s+readFailed,/);
+  // Order on the page: the sets, else the retry message, else the
+  // delivery message.
+  const grid = route.indexOf('sets.length > 0 ? (');
+  const failed = route.indexOf(') : readFailed ? (');
+  const retry = route.indexOf('The sets did not load.');
+  const noSet = route.indexOf('No complete set ships to {country}');
+  assert.ok(grid > -1 && grid < failed && failed < retry && retry < noSet);
+  // Both messages keep a way on: try again, or the whole shop.
+  assert.match(route, /href=\{HOME_SETS_PATH\}>\s*Try again/);
+  assert.equal(route.match(/to="\/collections\/all">\s*Shop everything/g)?.length, 2);
+});
+
 test('the Sets page reads each discounted product type in one page', () => {
   const server = read('app/lib/homeSets.server.ts');
   const first = Number(server.match(/products\(first: (\d+), query: \$query\)/)?.[1]);
