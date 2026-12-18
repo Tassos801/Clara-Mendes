@@ -4775,3 +4775,15 @@ Not changed, still open: a second `orders/paid` delivery after an order
 edit sends nothing new to the print partners; orders to countries with no
 postal code still need a manual check; `/sets` says "No complete set
 ships" when the product read fails.
+
+## [2026-12-18] fix | Sets page: a failed read has its own message
+
+`/sets` caught a failed product read and showed the empty state, which
+says "No complete set ships to <country> at the moment." That is wrong
+for a failed read. The loader in `app/routes/sets.tsx` now returns
+`readFailed`, writes one `console.error` line (`sets: the product read
+failed`), and the page says "The sets did not load. Please try again in
+a moment." with "Try again" and "Shop everything". The delivery message
+is kept for the case where the read works and no set is buyable in the
+buyer's market. The status stays 200. Test in
+`scripts/homeSets.node-test.mjs`.
