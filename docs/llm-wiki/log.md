@@ -4787,3 +4787,23 @@ a moment." with "Try again" and "Shop everything". The delivery message
 is kept for the case where the read works and no set is buyable in the
 buyer's market. The status stays 200. Test in
 `scripts/homeSets.node-test.mjs`.
+
+## [2026-12-18] fix | Paid-order webhook: an edited order leaves the line
+
+A change to a paid order in Shopify never reaches Prodigi or Cloudprinter:
+the shop hears `orders/paid` only, and both labs keep an order as it was
+first sent (Prodigi answers a repeated idempotency key with "already
+exists"). The rule is now written in
+`docs/llm-wiki/modules/fulfillment.md` (2026-12-18 section): make the same
+change at the lab by hand.
+
+Code: a repeat `orders/paid` delivery whose lines or recipient differ from
+the lab's copy writes a `orders/paid NEEDS ATTENTION` line that names the
+line ids and the changed fields (`app/lib/sentOrderChanges.ts`, used by
+`sky/paidOrder.server.ts` and `puzzle/paidOrder.server.ts`). Nothing is
+sent or changed at the lab by code. The Prodigi builder also leaves out a
+line with `current_quantity: 0` and makes `current_quantity` copies, as the
+puzzle builder did.
+
+Not built: hearing `orders/edited` or `orders/cancelled` and changing the
+lab order by code.

@@ -906,3 +906,73 @@ order file byte for byte, refused references and sheets, the route's
 answers). `scripts/artPuzzles.node-test.mjs`
 covers the print PDF and box template checks of `mapped`. Not tested against
 Cloudprinter: no key exists on this PC.
+
+## 2026-12-18 - A change to a paid order does not reach the lab
+
+**The rule.** After any change to a paid order in Shopify, make the same
+change at the print partner by hand, the same day. This holds for an added
+item, a removed item, another quantity, a cancellation, a refund and a
+corrected address.
+
+**Why.** The shop subscribes to one Shopify topic, `orders/paid`. No code
+hears an order edit, a cancellation or an address change. Both labs keep an
+order as it was first sent:
+
+- Prodigi (star maps, phone cases): the idempotency key is
+  `shopify:<order id>`. Prodigi's v4 docs (read 2026-12-18): outcome
+  `alreadyExists`, "The new order has not been created, and we have returned
+  the existing order."
+- Cloudprinter (puzzles): the reference is `shopify-<order id>`; the
+  webhook looks it up first and places nothing twice.
+
+**What each lab lets you change.** Prodigi, before the order is in
+fulfilment only: cancel, change the recipient, change the shipping method
+(dashboard, or `/v4.0/orders/<id>/actions`). An item cannot be added to a
+sent order in v4: place the new item as its own Prodigi order. Prodigi's
+dashboard has an "order edit window" that pauses every order before
+production; the owner set it to 24 hours in July 2026 (not read back since).
+Cloudprinter: cancel and reorder in its dashboard.
+
+**The warning line.** When Shopify delivers `orders/paid` again and the lab
+already holds the order, the webhook compares the order as it is now with
+the lab's copy (`app/lib/sentOrderChanges.ts`): our line references
+(`line:<id>` at Prodigi, `line-<id>` at Cloudprinter) with their counts,
+and at Prodigi the recipient's name and address. A difference writes
+
+`orders/paid NEEDS ATTENTION order <id> (<name>): the order changed in
+Shopify after it went to Prodigi as <ord id> (stage <stage>), and Prodigi
+keeps its first version: line 2 is not in the lab's order; the recipient
+differs from the lab's order (street). Nothing was sent again: …`
+
+and answers 200 "Needs attention". Line ids and field names only, never an
+address. A plain retry (same lines, same recipient) stays the ordinary
+"AlreadyExists" / "already has" line. A part the lab's answer does not carry
+is not compared. Nothing is sent or changed at the lab by code.
+
+**Limits.** The line is a backstop, not the rule:
+
+- It is written only if Shopify sends `orders/paid` again. Shopify's docs do
+  not say that it does after an edit balance is paid. A removal, a refund, a
+  cancellation or an address change alone sends no `orders/paid`.
+- It is a log line in Oxygen. Nobody is alerted.
+- The shape of Prodigi's "already exists" answer is taken from its docs, not
+  from a live call.
+- The Prodigi and Printful Shopify apps send every other product. How they
+  treat an edit was not checked; Shopify's help says "some apps might not
+  recognize order edits".
+
+**Lines removed before the first delivery.** Shopify keeps a line that an
+order edit removed in `line_items`, with its first `quantity` and
+`current_quantity: 0` ("The line item's quantity, minus the removed
+quantity."). The Prodigi builder now leaves such a line out and makes
+`current_quantity` copies when the payload has the field
+(`copiesToMake` in `app/lib/sky/fulfilment.ts`), as the puzzle builder
+already did. Before, an order edited while unpaid and paid afterwards sent
+the removed item to the lab.
+`scripts/sky-replay-order.mjs` reads `quantity` only (it asks the Admin API,
+not a webhook payload): before a replay of an edited order, check its
+lines by hand.
+
+Tests: `scripts/sentOrderChanges.node-test.mjs`,
+`scripts/paidOrderWebhook.node-test.mjs`,
+`scripts/cloudprinterPuzzle.node-test.mjs`.

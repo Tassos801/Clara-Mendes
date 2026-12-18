@@ -19,6 +19,7 @@ import {
   summarizeCloudprinterError,
   type CloudprinterOrderInfo,
 } from '../cloudprinter.server.ts';
+import {lineChanges, type SentLine} from '../sentOrderChanges.ts';
 import type {ShopifyOrderWebhook} from '../sky/fulfilment.ts';
 import {SUPPORT_EMAIL} from '../storefrontBasics.ts';
 import {
@@ -78,6 +79,31 @@ export function cloudprinterOrderDead(
     state === '501' ||
     /cancel|fail|error|reject|sandbox/i.test(code)
   );
+}
+
+/**
+ * What the order as it is now has that Cloudprinter's copy lacks. Empty for
+ * a plain retry and for a lookup answer without items. Never throws.
+ */
+export function changedSinceSentToCloudprinter(
+  linesNow: SentLine[],
+  info: Pick<CloudprinterOrderInfo, 'items'>,
+): string[] {
+  try {
+    if (!Array.isArray(info.items)) return [];
+    return lineChanges(
+      linesNow,
+      info.items.map((item) => {
+        const count = Number(item?.count);
+        return {
+          reference: typeof item?.reference === 'string' ? item.reference : '',
+          count: item?.count != null && Number.isFinite(count) ? count : null,
+        };
+      }),
+    );
+  } catch {
+    return [];
+  }
 }
 
 function needsAttention(log: Log, order: ShopifyOrderWebhook, detail: string) {
@@ -190,6 +216,12 @@ async function puzzlePart(
   }
 
   const reference = cloudprinterReference(order);
+  // The lines as they are now, to compare with an order Cloudprinter
+  // already holds.
+  const linesNow: SentLine[] = build.order.items.map((item) => ({
+    reference: item.reference,
+    count: Number(item.count),
+  }));
   const client = createCloudprinterClient(env, {
     signal: AbortSignal.timeout(deadlineMs),
   });
@@ -242,6 +274,17 @@ async function puzzlePart(
         log,
         order,
         `Cloudprinter already has ${reference}${when} but in state ${state} (cancelled, failed or sandbox): it will not be printed; not sent again, place it by hand`,
+      );
+      return {status: 200, body: 'Needs attention'};
+    }
+    // Cloudprinter keeps an order as it was first sent. A repeat delivery
+    // of an order that was edited in between changes nothing there.
+    const changes = changedSinceSentToCloudprinter(linesNow, info);
+    if (changes.length > 0) {
+      needsAttention(
+        log,
+        order,
+        `the order changed in Shopify after it went to Cloudprinter as ${reference}${when} (state ${state}), and Cloudprinter keeps its first version: ${changes.join('; ')}. Nothing was sent again: change it in the Cloudprinter dashboard, or place a new line by hand`,
       );
       return {status: 200, body: 'Needs attention'};
     }

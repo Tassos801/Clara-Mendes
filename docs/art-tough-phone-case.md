@@ -121,7 +121,9 @@ to the Prodigi API: variant SKU `<artwork prefix>-TC-<phone code>` →
 `sizing: fillPrintArea`. Prints in the same order stay with the Prodigi app.
 A Shopify test order is not sent to the live Prodigi API, and an order that
 could not be sent logs `orders/paid NEEDS ATTENTION` (see the 2026-11-23
-section of `docs/llm-wiki/modules/fulfillment.md`).
+section of `docs/llm-wiki/modules/fulfillment.md`). A change to a paid
+order (item, quantity, address, cancellation) does not reach Prodigi: make
+it in the Prodigi dashboard too (2026-12-18 section of the same file).
 
 - Print files: one 4:5 JPEG per artwork, 2000 × 2500, served from
   `public/print-files/tough-case/`. Prodigi centre-crops it to each device; the
