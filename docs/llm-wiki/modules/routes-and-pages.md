@@ -56,7 +56,7 @@ Sources: `app/styles/app.css`, `app/routes/_index.tsx`,
 | Route                                           | File                                 | Purpose                                                                         |
 | ----------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
 | `/`                                             | `app/routes/_index.tsx`              | Home page: hero, line rail, trust band, letters sign-up, structured data; no Storefront query. |
-| `/collections/all`                              | `app/routes/collections.all.tsx`     | The shop: opening, five shelves, then the full list with sorting, filters and infinite loading (see The shop front). |
+| `/collections/all`                              | `app/routes/collections.all.tsx`     | The shop. With nothing chosen: opening, five shelves, artists, collections (see The shop front). With `?view=list`, a type, a capsule, a filter or a sort: a list with sorting, filters and infinite loading. |
 | `/collections/:handle`                          | `app/routes/collections.$handle.tsx` | Specific collection page, redirects demo/off-theme collections to all. Also renders the storefront-only capsule, gallery and edition pages (`app/lib/capsulePages.ts`, `galleryPages.ts`, `editionPages.ts`); `/collections/art-and-words` lists the catalog's released Art & Words products. |
 | `/clothing`                                     | `app/routes/clothing.tsx`            | Clothing destination: eligible garments; category links and sort above 8 pieces, capsule filter from 2 capsules, "Show more" past 12, colourway looks. See [Clothing](clothing.md). |
 | `/gifts`                                        | `app/routes/gifts.tsx`               | Gift edit: curated handles (`app/lib/giftPage.ts`) kept only when live and buyable by the buyer, grouped Under/€30–60/Over in the buyer's currency; Your Sky as a link tile; Christmas order-by dates for EU/US buyers in season. In the sitemap, the footer Shop column and the homepage rail (2nd print). |
@@ -234,7 +234,16 @@ Sources: `app/routes/collections.all.tsx`,
 ## The shop front
 
 `/collections/all` with no filter, capsule or sort opens on the products
-sorted by where they go in a home, before the full list:
+sorted by where they go in a home, then the artists and the collections. It
+has no list of products under it (owner, 2026-12-22: the shelves show them
+better than one mixed list):
+
+- The list of every product is at `/collections/all?view=list`, linked from
+  the last tile of the page and from the "All products" tab of a list.
+  `app/lib/shopListView.ts` holds the rule: `opensShopFront` says which
+  addresses show the front, `keepInList` adds `view=list` where taking off
+  the last filter would otherwise open it. The canonical URL stays
+  `/collections/all`. An old `?cursor=…` link opens the front.
 
 - `SHOP_PLACES` (`app/lib/shopPlaces.ts`): On the sofa (throws, cushions),
   On the table (mugs, puzzles), On the wall (prints, framed, canvas, star
@@ -252,17 +261,19 @@ sorted by where they go in a home, before the full list:
 - The first card of a shelf is large (`.sf-lead`): its product in a room,
   with the name, the price and the yellow "+" in one bar under it. On a phone
   a place is about one screen, with its categories as cells under the row.
-- `PlaceDock` is the bar with the five places at the foot of the screen. It
-  shows between the opening and the full list, where "Filter & sort" takes
-  the same spot.
+- `PlaceDock` is the bar with the five places and the artists at the foot of
+  the screen. It shows from the first shelf to the footer. In a list "Filter
+  & sort" takes the same spot.
 - The eight artists with the most products each show a detail of one work
   (`ARTIST_DETAILS`, `public/images/shop-front/artists/`). When another
   artist enters the eight, the test asks for a picture.
-- `HoldPlace` keeps the toolbar where it is when a sort or filter removes the
-  shelves above it. Safari does not always do this on its own; without it
-  the shopper lands thousands of pixels down the sorted list.
+- Every collection on sale is a tile (`shopCollections`): the capsules and
+  the clothing lines, with counts from the products loaded. Their order and
+  pictures are `COLLECTION_TILES`; the pictures are cut by
+  `scripts/build-shop-collection-tiles.mjs`. A capsule without one fails the
+  test; a new clothing line shows a product photo until it has one.
 - On a phone a throw takes the width of two cards about every ten cards of
-  the full list (`wideCards`, `app/lib/listingLines.ts`).
+  the list of every product (`wideCards`, `app/lib/listingLines.ts`).
 - The planes say the set discount, the return window and whether we deliver
   to the buyer's country. No countdowns, stock warnings or quotes: we have
   nothing true to put in them.

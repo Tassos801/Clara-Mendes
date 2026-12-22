@@ -203,7 +203,7 @@ test('a category keeps the compact heading and has a descriptive search title', 
   // Still one h1: the shop's opening carries it where there is one.
   assert.equal(listing.match(/<h1\b/g)?.length, 1);
   assert.equal(read('app/components/ShopFront.tsx').match(/<h1\b/g)?.length, 1);
-  assert.match(listing, /\{front \? \(\s*<>\s*<ShopOpening/);
+  assert.match(listing, /if \(!front\) return <CollectionView data=\{data\} \/>;/);
 });
 
 test('the arrival line picks a window the Shipping text already states', () => {

@@ -3,10 +3,14 @@ import {existsSync, readFileSync} from 'node:fs';
 import test from 'node:test';
 import {HOME_SET_DISCOUNT} from '../app/lib/homeSetPricing.ts';
 import {artworkKey} from '../app/lib/listingLines.ts';
+import {listShopCapsules} from '../app/lib/capsules.ts';
+import {keepInList, opensShopFront, SHOP_LIST_PATH} from '../app/lib/shopListView.ts';
 import {
   ARTIST_DETAILS,
+  COLLECTION_TILES,
   SHELF_SIZE,
   buildShopFront,
+  shopCollections,
   shopPlaceShelves,
   shopSetOffer,
 } from '../app/lib/shopFront.server.ts';
@@ -177,15 +181,86 @@ test('neighbours on a shelf carry different artworks', () => {
   }
 });
 
-test('the shop opens on its shelves and keeps them while the list loads', () => {
+const LINES = ['Counter-Diagonal', 'Circle Rhythm', 'Free Abyss'].map((title) => ({
+  handle: title.toLowerCase().replace(' ', '-'),
+  title,
+  count: 13,
+}));
+
+test('every collection on sale has a tile, with its size and its own page', () => {
+  const products = listShopCapsules().map(({title}, index) =>
+    product(`print-${index}`, 'Art Prints', '26.99', {tags: [title]}));
+  products.push(product('a-wave-mug', 'Mugs', '24.99', {tags: ['Floating World']}));
+  const tiles = shopCollections(products, LINES);
+  assert.equal(tiles.length, listShopCapsules().length + LINES.length);
+  const tile = (title) => tiles.find((entry) => entry.title === title);
+  assert.deepEqual(tile('Patina Blue'), {
+    title: 'Patina Blue',
+    path: '/collections/patina-blue',
+    size: '1 print',
+    image: '/images/shop-front/collections/patina-blue.jpg',
+  });
+  assert.equal(tile('Floating World').path, '/collections/all?capsule=floating-world');
+  assert.equal(tile('Floating World').size, '2 pieces');
+  assert.equal(tile('Counter-Diagonal').path, '/collections/counter-diagonal');
+  assert.equal(tile('Counter-Diagonal').size, '13 pieces');
+  // In the order of the pictures, whichever source a collection comes from.
+  const slug = ({image}) => image.split('/').pop().replace('.jpg', '');
+  assert.deepEqual(tiles.map(slug), COLLECTION_TILES);
+  // Nothing on sale, no tile. No picture of its own yet: last, with another.
+  assert.deepEqual(shopCollections([], []), []);
+  const fresh = {handle: 'new-line', title: 'New Line', count: 2, image: 'https://cdn.shopify.com/new.jpg'};
+  assert.equal(shopCollections(products, [fresh, ...LINES]).at(-1).image, fresh.image);
+  assert.equal(shopCollections([], [{...fresh, image: null}]).length, 0);
+});
+
+test('every collection has a picture that exists, in both sizes', () => {
+  for (const {slug} of listShopCapsules())
+    assert.ok(COLLECTION_TILES.includes(slug), `${slug} has no tile: scripts/build-shop-collection-tiles.mjs`);
+  for (const slug of COLLECTION_TILES)
+    for (const file of [`${slug}.jpg`, `${slug}-560.jpg`])
+      assert.ok(existsSync(new URL(`../public/images/shop-front/collections/${file}`, import.meta.url)), file);
+});
+
+test('the shop shows its front while nothing is chosen, and a list otherwise', () => {
+  const front = (search) => opensShopFront(new URLSearchParams(search));
+  for (const search of [
+    '',
+    'utm_source=instagram',
+    // An old link to a page of the list that stood under the shelves.
+    'direction=next&cursor=i.47',
+    'sort=featured',
+    'capsule=long-gone',
+  ])
+    assert.equal(front(search), true, search);
+  for (const search of ['view=list', 'type=Blankets', 'sort=price-asc', 'capsule=neo-deco', 'available=1', 'max=30'])
+    assert.equal(front(search), false, search);
+  assert.equal(front(SHOP_LIST_PATH.split('?')[1]), false);
+});
+
+test('taking the last choice off a list leaves the shopper in the list', () => {
+  const kept = (search) => keepInList(new URLSearchParams(search)).toString();
+  assert.equal(kept(''), 'view=list');
+  assert.equal(kept('utm_source=x'), 'utm_source=x&view=list');
+  // A chosen type or order has an address of its own, the one search engines know.
+  assert.equal(kept('view=list&type=Blankets'), 'type=Blankets');
+  assert.equal(kept('view=list&sort=price-asc'), 'sort=price-asc');
+  const given = new URLSearchParams('view=list&type=Mugs');
+  keepInList(given);
+  assert.equal(given.get('view'), 'list');
+});
+
+test('the front ends on the collections: no list, filters or paging under it', () => {
   const route = read('app/routes/collections.all.tsx').replace(/\r\n/g, '\n');
-  assert.match(route, /sort === 'featured' &&\s+!capsule/);
-  // The page of the list asked for does not decide whether they are there.
-  assert.doesNotMatch(route, /front =[^;]*cursor/);
-  assert.match(route, /<ShopShelves front=\{front\} total=/);
-  // Sorting takes the shelves away: the list must stay where the shopper is.
-  assert.match(route, /<HoldPlace anchor=\{toolbarRef\} watch=\{Boolean\(front\)\} \/>/);
-  assert.match(route, /id=\{SHOP_LIST_ID\}/);
+  const page = route.slice(route.indexOf('export default function'), route.indexOf('function ListingHead'));
+  assert.match(page, /<ShopShelves front=\{front\} total=\{total\} \/>\n\s*<\/div>/);
+  assert.doesNotMatch(page, /Pagination|cv-toolbar|AutoLoadGrid/);
+  // Every control of a list goes through the one rule for its address.
+  assert.match(route, /searchFor=\{searchFor\}/);
+  assert.equal(route.match(/return searchFor\(next\);/g)?.length, 2);
+  assert.match(route, /keepInList\(next\)\.toString\(\)/);
+  const front = read('app/components/ShopFront.tsx');
+  assert.equal(front.match(/to=\{SHOP_LIST_PATH\}/g)?.length, 1);
   // The styles of a card are on the page once, not once per card.
   assert.equal(route.match(/<ProductCardStyles \/>/g)?.length, 1);
   assert.match(route, /embedStyles=\{false\}/);

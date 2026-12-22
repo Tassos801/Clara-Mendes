@@ -1,5 +1,6 @@
 // Relative imports keep this module loadable by the plain-Node test runner.
 import {artistFeature} from './artistShops.ts';
+import {listShopCapsules, shopCapsulePath} from './capsules.ts';
 import {PERSONALISED_RELEASE_FLAGS, SKY_PRODUCT_HANDLE} from './catalogFilters.ts';
 import {christmasPicturesSeason} from './christmasDelivery.ts';
 import {deliveringTo} from './deliveryCountry.ts';
@@ -14,6 +15,7 @@ import {
   shopCategory,
   type PlacePicture,
   type PlaceShelf,
+  type ShopCollection,
   type ShopFront,
   type ShopPlaceKey,
   type ShopSetOffer,
@@ -31,6 +33,7 @@ export type ShopFrontProduct = Omit<ReachProduct, 'sizeVariants' | 'variants'> &
   handle: string;
   title: string;
   productType?: string | null;
+  tags?: string[] | null;
   featuredImage?: Picture | null;
   images?: {nodes: Picture[]} | null;
   priceRange?: {minVariantPrice?: Money | null} | null;
@@ -298,10 +301,96 @@ export const ARTIST_DETAILS: readonly string[] = [
   'william-morris',
 ];
 
-/** Everything `/collections/all` shows above the full list. */
+/**
+ * The collections with a picture (public/images/shop-front/collections, cut
+ * by scripts/build-shop-collection-tiles.mjs), in the order the page shows
+ * them: neighbours differ in colour, and a clothing line stands between
+ * prints. The tiles' widths follow this order (shop-front.css).
+ */
+export const COLLECTION_TILES: readonly string[] = [
+  'floating-world',
+  'sunlit-mosaic',
+  'counter-diagonal',
+  'midnight-garden',
+  'neo-deco',
+  'circle-rhythm',
+  'light-and-silence',
+  'patina-blue',
+  'scifi-cinema',
+  'free-abyss',
+  'quiet-form',
+];
+
+/** A clothing line as the clothing loader finds it (a Shopify collection). */
+export type ClothingLine = {
+  handle: string;
+  title: string;
+  count: number;
+  /** A photo of one of its pieces, until the line has a tile of its own. */
+  image?: string | null;
+};
+
+/**
+ * Every collection with something on sale. One that is new and has no
+ * picture yet comes last, with the picture it already has.
+ */
+export function shopCollections(
+  products: readonly ShopFrontProduct[],
+  lines: readonly ClothingLine[],
+): ShopCollection[] {
+  const prints = listShopCapsules().map((capsule) => {
+    // The sync tags each member with the collection's title.
+    const members = products.filter(({tags}) => tags?.includes(capsule.title));
+    const kind = members.every(({productType}) => productType === 'Art Prints')
+      ? 'print'
+      : 'piece';
+    return {
+      slug: capsule.slug,
+      title: capsule.title,
+      path: shopCapsulePath(capsule.slug),
+      count: members.length,
+      kind,
+      image: capsule.image as string | null | undefined,
+    };
+  });
+  const clothing = lines.map(({count, handle, image, title}) => ({
+    slug: handle,
+    title,
+    path: `/collections/${handle}`,
+    count,
+    kind: 'piece',
+    image,
+  }));
+  const place = (slug: string) => {
+    const index = COLLECTION_TILES.indexOf(slug);
+    return index < 0 ? COLLECTION_TILES.length : index;
+  };
+  return [...prints, ...clothing]
+    .sort((a, b) => place(a.slug) - place(b.slug))
+    .flatMap(({count, image, kind, path, slug, title}) => {
+      const picture = COLLECTION_TILES.includes(slug)
+        ? `/images/shop-front/collections/${slug}.jpg`
+        : image;
+      if (!count || !picture) return [];
+      return [
+        {
+          title,
+          path,
+          size: `${count} ${kind}${count === 1 ? '' : 's'}`,
+          image: picture,
+        },
+      ];
+    });
+}
+
+/** Everything `/collections/all` shows while nothing is chosen. */
 export function buildShopFront<T extends ShopFrontProduct>(
   products: readonly T[],
-  {country, today}: {country: string; today: string},
+  {
+    country,
+    lines = [],
+    today,
+  }: {country: string; lines?: readonly ClothingLine[]; today: string},
 ): ShopFront<T> {
   const {artists} = artistFeature();
   return {
@@ -323,6 +412,7 @@ export function buildShopFront<T extends ShopFrontProduct>(
         };
       }),
     artistCount: artists.length,
+    collections: shopCollections(products, lines),
     delivery: deliveringTo(country),
   };
 }
