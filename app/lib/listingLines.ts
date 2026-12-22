@@ -1,5 +1,6 @@
 // Relative imports keep this module loadable by the plain-Node test runner.
 import {isClothingProductType} from './clothing.ts';
+import {sceneFirstImage} from './sceneFirst.ts';
 import {isPersonalisedProductType} from './storefrontBasics.ts';
 
 /**
@@ -97,4 +98,32 @@ export function rotateByLine<
     }
   }
   return out;
+}
+
+/**
+ * The cards that take the width of two on a phone: throws photographed in a
+ * room, at least ten cards apart, to break the even rows of a long mixed
+ * list. The first ten cards stay as they are; the shelves above the list
+ * open with a throw already.
+ */
+export function wideCards(
+  products: ReadonlyArray<{
+    id: string;
+    productType?: string | null;
+    images?: {nodes: Array<{altText?: string | null; url: string}>} | null;
+  }>,
+): Set<string> {
+  const wide = new Set<string>();
+  let last = 0;
+  products.forEach(({id, images, productType}, index) => {
+    if (
+      index - last >= 10 &&
+      productType === 'Blankets' &&
+      sceneFirstImage(productType, images?.nodes ?? [])
+    ) {
+      wide.add(id);
+      last = index;
+    }
+  });
+  return wide;
 }

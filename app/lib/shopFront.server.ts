@@ -1,5 +1,5 @@
 // Relative imports keep this module loadable by the plain-Node test runner.
-import {artistPath, publicArtists} from './artistShops.ts';
+import {artistFeature} from './artistShops.ts';
 import {PERSONALISED_RELEASE_FLAGS, SKY_PRODUCT_HANDLE} from './catalogFilters.ts';
 import {christmasPicturesSeason} from './christmasDelivery.ts';
 import {deliveringTo} from './deliveryCountry.ts';
@@ -43,7 +43,8 @@ export type ShopFrontProduct = Omit<ReachProduct, 'sizeVariants' | 'variants'> &
 export const SHELF_SIZE = 8;
 
 /**
- * What each shelf shows first: chosen by eye for the photographs, so that
+ * What each shelf shows, the first one large: chosen by eye for the
+ * photographs, so that
  * neighbours differ in artwork, colour and kind. A handle that is off sale
  * or doesn't ship to the buyer gives its place to the next product of the
  * same place, so this list can go stale without leaving a gap.
@@ -90,8 +91,8 @@ const PICKS: Record<ShopPlaceKey, readonly string[]> = {
     'sea-breeze-diy-book-nook-kit',
   ],
   you: [
-    'counter-diagonal-heavyweight-hoodie',
     'composition-with-red-yellow-and-blue-socks',
+    'counter-diagonal-heavyweight-hoodie',
     'the-great-wave-off-kanagawa-phone-case',
     'counter-diagonal-cap',
     'irises-socks',
@@ -139,6 +140,8 @@ function leadPicture(product: ShopFrontProduct): PlacePicture | null {
   return asPicture(
     sceneFirstImage(product.productType, images) ??
       images.find((image) => /-scene/.test(image.url)) ??
+      // A print above a sofa, at its largest size.
+      images.find((image) => /-room-sofa-20x24/.test(image.url)) ??
       product.featuredImage ??
       images[0],
     product.title,
@@ -227,6 +230,7 @@ export function shopPlaceShelves<T extends ShopFrontProduct>(
             : [];
         }),
         picture: placePicture(LEADS[place.key][season], byHandle, shelf),
+        lead: leadPicture(shelf[0]),
         products: shelf,
       },
     ];
@@ -275,26 +279,49 @@ export function shopSetOffer(
   };
 }
 
-/** Artists named in the shop: those with the most in it. */
+/** Artists shown in the shop: those with the most in it. */
 const NAMED_ARTISTS = 8;
+
+/**
+ * A detail of one work by each, cut to fill a tile
+ * (public/images/shop-front/artists). An artist who enters the first eight
+ * without one shows the print's own picture until it is made.
+ */
+export const ARTIST_DETAILS: readonly string[] = [
+  'hiroshige',
+  'hokusai',
+  'kandinsky',
+  'mondrian',
+  'monet',
+  'renoir',
+  'van-gogh',
+  'william-morris',
+];
 
 /** Everything `/collections/all` shows above the full list. */
 export function buildShopFront<T extends ShopFrontProduct>(
   products: readonly T[],
   {country, today}: {country: string; today: string},
 ): ShopFront<T> {
-  const artists = publicArtists();
+  const {artists} = artistFeature();
   return {
     places: shopPlaceShelves(products, {today}),
     set: shopSetOffer(products),
     artists: [...artists]
-      .sort((a, b) => b.products.length - a.products.length)
+      .sort((a, b) => b.products - a.products)
       .slice(0, NAMED_ARTISTS)
-      .map((entry) => ({
-        name: entry.artist.name,
-        path: artistPath(entry.artist),
-        count: entry.products.length,
-      })),
+      .map(({image, name, path, products: count, shortName}) => {
+        const slug = path.split('/').pop() ?? '';
+        return {
+          name: shortName,
+          fullName: name,
+          path,
+          count,
+          image: ARTIST_DETAILS.includes(slug)
+            ? `/images/shop-front/artists/${slug}.jpg`
+            : image,
+        };
+      }),
     artistCount: artists.length,
     delivery: deliveringTo(country),
   };

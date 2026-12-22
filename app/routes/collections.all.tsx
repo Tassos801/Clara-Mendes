@@ -16,6 +16,7 @@ import {
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
 import {GalleryPortrait} from '~/components/GalleryPortrait';
+import {HoldPlace} from '~/components/HoldPlace';
 import {
   SHOP_LIST_ID,
   ShopOpening,
@@ -82,7 +83,7 @@ import {
   type ListingConnection,
   type ListingPaginationVariables,
 } from '~/lib/museumListingOrder';
-import {rotateByLine} from '~/lib/listingLines';
+import {rotateByLine, wideCards} from '~/lib/listingLines';
 import {
   categoryPath,
   categoryShareImage,
@@ -665,12 +666,14 @@ export function CollectionView({data}: {data: CollectionViewData}) {
             heading={splitTitle(displayHeading)}
             total={data.totalCount ?? 0}
           />
-          <ShopShelves front={front} />
+          <ShopShelves front={front} total={data.totalCount ?? 0} />
           <header className="sf-list-head" id={SHOP_LIST_ID}>
             <h2>
               Everything, <i>in one list</i>
             </h2>
-            <p>Every product we make, mixed. Narrow it down or just scroll.</p>
+            <p>
+              {data.totalCount} products, mixed. Narrow it down or just scroll.
+            </p>
           </header>
         </>
       ) : (
@@ -745,6 +748,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         </section>
       )}
 
+      <HoldPlace anchor={toolbarRef} watch={Boolean(front)} />
       <div
         className="cv-toolbar"
         aria-label="Collection toolbar"
@@ -985,6 +989,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                 <AutoLoadGrid
                   products={nodes}
                   first={!front}
+                  mixed={Boolean(front)}
                   inView={inView}
                   hasNextPage={hasNextPage}
                   nextPageUrl={nextPageUrl}
@@ -1077,6 +1082,7 @@ export function buildCollectionAnalyticsProducts(products: ClaraCardProduct[]) {
  */
 function AutoLoadGrid({
   first,
+  mixed,
   products,
   inView,
   hasNextPage,
@@ -1085,6 +1091,8 @@ function AutoLoadGrid({
 }: {
   /** The grid is the first thing on the page, so its pictures lead. */
   first: boolean;
+  /** All product lines in turn: on a phone a throw now and then goes wide. */
+  mixed: boolean;
   products: ClaraCardProduct[];
   inView: boolean;
   hasNextPage: boolean;
@@ -1103,12 +1111,14 @@ function AutoLoadGrid({
     }
   }, [inView, hasNextPage, navigate, nextPageUrl, state]);
 
+  const wide = mixed ? wideCards(products) : null;
+
   return (
     <div className="cv-grid">
       {products.map((product, index) => (
         <div
           key={product.id}
-          className="cv-card-wrap"
+          className={`cv-card-wrap${wide?.has(product.id) ? ' cv-card-wrap--wide' : ''}`}
           style={{animationDelay: `${Math.min(index % 24, 3) * 40}ms`}}
         >
           {/* The first two cards are a phone's first row: their pictures
@@ -1119,12 +1129,15 @@ function AutoLoadGrid({
             loading={first && index < 4 ? 'eager' : 'lazy'}
             priority={first && index < 2}
             showStory
+            sizes={wide?.has(product.id) ? WIDE_CARD_SIZES : undefined}
           />
         </div>
       ))}
     </div>
   );
 }
+
+const WIDE_CARD_SIZES = '(min-width: 1181px) 25vw, (min-width: 721px) 33vw, 100vw';
 
 /**
  * Minimal IntersectionObserver hook (callback-ref based) so we don't
@@ -2589,82 +2602,179 @@ const collectionCss = `
   flex-wrap: nowrap;
   align-items: stretch;
   width: 100%;
-  gap: clamp(14px, 1.7vw, 26px);
+  gap: clamp(14px, 1.5vw, 22px);
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  padding: 2px 2px 10px;
+  padding: 2px 4px 14px;
   background: none;
   border: none;
   box-shadow: none;
   border-radius: 0;
 }
 
+/* Tiles like the pictures above: a photograph, its name under it, black
+   lines between. Each tile draws its own frame, and neighbours share one. */
 .cv-shop .cv-type-group {
+  --line: 4px;
   display: grid;
-  flex: var(--tabs) 0 calc(var(--tabs) * 74px);
+  flex: var(--tabs) 0 calc(var(--tabs) * 86px);
   align-content: start;
-  gap: 12px 4px;
+  gap: var(--line);
   grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
 }
 
 .cv-shop .cv-type-place {
-  border-bottom: 2px solid var(--cv-ink);
   color: var(--cv-ink);
   font: 400 var(--text-base)/1.2 var(--serif);
   grid-column: 1 / -1;
-  min-height: calc(1.2em + 7px);
+  min-height: 1.2em;
+  margin-bottom: 7px;
   white-space: nowrap;
 }
 
 .cv-shop .cv-type-link {
-  --mount: clamp(62px, 5.2vw, 80px);
+  align-items: stretch;
+  background: var(--sf-ground);
+  border: 0;
+  border-radius: 0;
+  box-shadow: 0 0 0 var(--line) var(--sf-line);
+  color: #26231f;
+  flex-direction: column;
+  font: 400 clamp(13px, 1vw, 14px)/1.15 var(--serif);
+  gap: 0;
   justify-content: flex-start;
   min-width: 0;
   padding: 0;
-  flex-direction: column;
-  gap: 8px;
-  background: transparent;
-  color: var(--cv-ink);
-  border: 0;
-  border-radius: 2px;
-  box-shadow: none;
-  font: 400 clamp(14px, 1.05vw, 16px)/1.16 var(--serif);
-  white-space: normal;
-  text-align: center;
-  text-wrap: balance;
-  text-decoration: none;
   scroll-snap-align: center;
+  text-align: left;
+  text-decoration: none;
+  white-space: nowrap;
 }
 
-.cv-shop .cv-type-link.is-active .gallery-portrait {
-  border-color: #292720;
-  box-shadow: 0 0 0 1.5px #292720;
+.cv-shop .cv-type-link .gallery-portrait {
+  background: #302c26;
+  border: 0;
+  border-bottom: var(--line) solid var(--sf-line);
+  border-radius: 0;
+  box-shadow: none;
+  height: clamp(74px, 6.4vw, 96px);
+  padding: 0;
+  width: 100%;
 }
 
-.cv-shop .cv-type-link.is-active > span:last-child {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  text-decoration-thickness: 1.5px;
+.cv-shop .cv-type-link .gallery-portrait__window:has(svg) { background: #302c26; }
+
+.cv-shop .cv-type-link > span:last-child {
+  padding: 8px 7px 9px;
+  transition: background 200ms ease;
 }
+
+.cv-shop .cv-type-link:hover > span:last-child { background: #fff; }
+.cv-shop .cv-type-link.is-active > span:last-child { background: var(--sf-yellow); color: var(--sf-line); }
+.cv-shop .cv-type-link:focus-visible { outline: 3px solid var(--sf-blue); outline-offset: -3px; }
 
 .cv-step {
   position: absolute;
-  top: 40%;
+  top: 42px;
   z-index: 1;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid #d8cfc0;
-  color: #25221e;
-  background: #fffcf6;
-  box-shadow: 0 3px 12px rgb(42 32 22 / 15%);
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  color: #fff;
+  background: var(--sf-line);
   font-size: 19px;
   cursor: pointer;
 }
 
 .cv-prev { left: -12px; }
 .cv-next { right: -12px; }
-.cv-step:hover { color: #fff; background: var(--cv-ink); }
+.cv-step:hover { background: var(--sf-blue); }
+
+/* Collection, filters and order: one bar, its cells divided by lines. */
+.cv-shop :is(.cv-browse-controls, .cv-toolbar-actions) {
+  align-items: stretch;
+  border-block: 2px solid var(--sf-line);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.cv-shop .cv-toolbar { column-gap: 0; }
+.cv-shop .cv-browse-group--collection { padding: 0; }
+.cv-shop :is(.cv-browse-group--collection .cv-browse-label, .cv-sort-label) {
+  position: absolute;
+  width: 1px;
+  min-width: 0;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.cv-shop :is(.cv-collection-select, .cv-sort-select, .cv-filter-toggle) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--cv-ink);
+  cursor: pointer;
+  font-family: var(--sans);
+  /* Smaller, and an iPhone zooms the page when the list opens. */
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0;
+  min-height: 48px;
+  text-overflow: ellipsis;
+  text-transform: none;
+}
+
+.cv-shop :is(.cv-collection-select, .cv-sort-select) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg width='10' height='6' viewBox='0 0 10 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2326231f' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-position: right 9px center;
+  background-repeat: no-repeat;
+  padding: 0 28px 0 14px;
+}
+
+.cv-shop .cv-collection-select { padding-left: 2px; }
+.cv-shop .cv-filter-toggle { background-image: none; padding: 0 20px; }
+.cv-shop :is(.cv-filter-toggle, .cv-sort) { border-left: 2px solid var(--sf-line); }
+.cv-shop .cv-filter-toggle:is(:hover, .is-active) { background-color: var(--sf-line); color: #fff; }
+
+.cv-shop :is(.cv-collection-select, .cv-sort-select, .cv-filter-toggle):focus-visible {
+  outline: 2px solid var(--sf-blue);
+  outline-offset: -2px;
+}
+
+.cv-shop :is(.cv-facet-input, .cv-facet-apply) {
+  background-color: transparent;
+  border: 1.5px solid var(--cv-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cv-shop .cv-facet-apply { letter-spacing: 0; text-transform: none; }
+.cv-shop .cv-facet-apply:hover { background-color: var(--cv-ink); }
+
+.cv-shop .cv-facets {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+/* The heading above the full list says how many there are. */
+.cv-shop:has(.sf-open) .cv-count {
+  clip-path: inset(50%);
+  height: 1px;
+  margin: 0 0 -1px;
+  overflow: hidden;
+  padding: 0;
+}
 
 .cv-shop .cv-count { padding-top: 8px; }
 .cv-shop .cv-grid { padding-top: 18px; }
@@ -2712,11 +2822,34 @@ const collectionCss = `
   .cv-shop .cv-type-count { font-size: var(--text-sm); margin-top: 4px; }
   .cv-shop .cv-type-offer { font-size: var(--text-xs); margin-top: 8px; }
   .cv-shop .cv-toolbar { gap: 8px; padding: 4px 0 6px; }
-  .cv-shop .cv-type-tabs { gap: 16px; padding-inline: 14px; scroll-padding-inline: 14px; }
-  .cv-shop .cv-type-group { flex: none; gap: 9px 2px; grid-template-columns: repeat(var(--tabs), 80px); }
+  .cv-shop .cv-type-tabs { gap: 18px; padding-inline: 18px; scroll-padding-inline: 18px; }
+  .cv-shop .cv-type-group { flex: none; grid-template-columns: repeat(var(--tabs), 94px); }
   .cv-shop .cv-type-place { font-size: var(--text-sm); }
-  .cv-shop .cv-type-link { --mount: 64px; }
-  .cv-shop .cv-grid { padding-top: 10px; }
+  .cv-shop .cv-type-link { font-size: 0.94rem; }
+  .cv-shop .cv-type-link .gallery-portrait { height: 82px; }
+  .cv-shop .cv-grid { padding: 14px 14px 32px; gap: 22px 11px; }
+
+  /* A throw at the width of two cards. The next small card fills the gap a
+     wide one would leave beside it. */
+  .cv-shop .cv-grid { grid-auto-flow: dense; }
+  .cv-shop .cv-card-wrap--wide { grid-column: 1 / -1; }
+  .cv-shop .cv-card-wrap--wide .cm-card-media { aspect-ratio: 1; }
+  .cv-shop .cv-card-wrap--wide .cm-card-title { font-size: 1.35rem; line-height: 1.15; }
+
+  .cv-shop .cv-toolbar {
+    display: grid;
+    gap: 14px 0;
+    grid-template-columns: min(156px, 43vw) minmax(0, 1fr);
+  }
+
+  .cv-shop .cv-browse-controls { margin-left: 14px; }
+  .cv-shop .cv-toolbar-actions { margin-right: 14px; }
+  .cv-shop .cv-collection-select { padding-left: 2px; min-width: 0; width: 100%; }
+  .cv-shop .cv-toolbar-actions { grid-template-columns: auto minmax(0, 1fr); }
+  .cv-shop .cv-filter-toggle { padding: 0 13px; }
+  .cv-shop .cv-sort { display: grid; }
+  .cv-shop .cv-sort-select { padding-left: 12px; width: 100%; }
+
   .cv-prev { left: 2px; }
   .cv-next { right: 2px; }
 }

@@ -156,9 +156,10 @@ export function ShopOpening({
 }
 
 /** The shelves, the set offer and the artists, above the full list. */
-export function ShopShelves({front}: {front: Front}) {
+export function ShopShelves({front, total}: {front: Front; total: number}) {
   return (
     <>
+      <PlaceDock places={front.places} total={total} />
       {front.places.map((shelf, index) => (
         <div key={shelf.key}>
           <PlaceSection shelf={shelf} />
@@ -166,35 +167,116 @@ export function ShopShelves({front}: {front: Front}) {
         </div>
       ))}
       {front.artists.length > 0 ? (
-        <section className="sf-artists" aria-labelledby="sf-artists-title">
+        <section
+          className="sf-artists"
+          id="by-artist"
+          aria-labelledby="sf-artists-title"
+        >
           <h2 id="sf-artists-title">
             Or start with a <i>name</i>
           </h2>
+          <p>Pick the artist first, the thing second.</p>
           <ul>
             {front.artists.map((artist) => (
               <li key={artist.path}>
-                <Link prefetch="intent" to={artist.path}>
-                  {artist.name}
+                <Link className="sf-artist" prefetch="intent" to={artist.path}>
+                  <img
+                    alt=""
+                    decoding="async"
+                    height={520}
+                    loading="lazy"
+                    src={artist.image}
+                    width={560}
+                  />
+                  <span className="sf-label">
+                    <span className="sr-only">{artist.fullName}, </span>
+                    <span className="sf-label-name" aria-hidden="true">
+                      {artist.name}
+                    </span>
+                    <span className="sf-label-price">
+                      {artist.count} {artist.count === 1 ? 'piece' : 'pieces'}
+                    </span>
+                  </span>
                 </Link>
-                <sup>
-                  <span className="sr-only">, </span>
-                  {artist.count}
-                  <span className="sr-only"> pieces</span>
-                </sup>
               </li>
             ))}
+            <li className="sf-artists-links">
+              <Link prefetch="intent" to="/artists">
+                <span>All {front.artistCount} artists</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link prefetch="intent" to={GIFTS_PATH}>
+                <span>Gifts by price</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </li>
           </ul>
-          <p>
-            <Link prefetch="intent" to="/artists">
-              All {front.artistCount} artists
-            </Link>
-            <Link prefetch="intent" to={GIFTS_PATH}>
-              Gifts by price
-            </Link>
-          </p>
         </section>
       ) : null}
     </>
+  );
+}
+
+const LEAD_SIZES = '(min-width: 981px) 32vw, (min-width: 721px) 42vw, 64vw';
+
+/**
+ * The places again, in a small bar at the foot of the screen, for the length
+ * of the shelves: the page is long and the opening is soon far above. It
+ * stands where the list below keeps its "Filter & sort", and leaves when the
+ * list begins. The line across the middle of the screen says where we are.
+ */
+function PlaceDock({places, total}: {places: Shelf[]; total: number}) {
+  const [here, setHere] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const stops = [
+      ...places.map((shelf) => document.getElementById(placeOf(shelf).id)?.parentElement),
+      document.getElementById('by-artist'),
+      document.getElementById(SHOP_LIST_ID),
+      document.querySelector('.sf-open'),
+    ].filter((stop): stop is HTMLElement => Boolean(stop));
+    const crossing = new Set<Element>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const {isIntersecting, target} of entries)
+          if (isIntersecting) crossing.add(target);
+          else crossing.delete(target);
+        const stop = stops.find((element) => crossing.has(element));
+        const id = stop?.id || stop?.querySelector('section')?.id;
+        setHere(
+          !stop || id === SHOP_LIST_ID || stop.matches('.sf-open')
+            ? null
+            : (id ?? null),
+        );
+      },
+      {rootMargin: '-50% 0px -49% 0px'},
+    );
+    stops.forEach((stop) => observer.observe(stop));
+    return () => observer.disconnect();
+  }, [places]);
+
+  return (
+    <nav
+      aria-label="Places in the shop"
+      className={`sf-dock${here ? ' is-visible' : ''}`}
+    >
+      {places.map((shelf) => {
+        const place = placeOf(shelf);
+        return (
+          <JumpLink
+            aria-current={here === place.id ? 'location' : undefined}
+            className={`sf-dock--${place.key}`}
+            key={place.key}
+            section={place.id}
+          >
+            <span className="sr-only">{place.name[0]} </span>
+            <i>{place.name[1]}</i>
+          </JumpLink>
+        );
+      })}
+      <JumpLink section={SHOP_LIST_ID}>All {total}</JumpLink>
+    </nav>
   );
 }
 
@@ -212,28 +294,36 @@ function PlaceSection({shelf}: {shelf: Shelf}) {
           <PlaceName place={place} />
         </h2>
         <p>{place.line}</p>
-        <ul aria-label={`${place.name.join(' ')}: categories`}>
-          {shelf.categories.map(({category, count, from}) => (
-            <li key={category}>
-              <Link prefetch="intent" to={categoryHref(category)}>
-                {categoryLabel(category)}
-                {/* The star map is one product made for each buyer. */}
-                {count > 1 ? <span className="sf-count">{count}</span> : null}
-                {from ? <span className="sr-only">, from {from}</span> : null}
-              </Link>
-            </li>
-          ))}
-        </ul>
       </header>
+      {/* Beside the name on a desktop, under the row on a phone. */}
+      <ul
+        aria-label={`${place.name.join(' ')}: categories`}
+        className="sf-cats"
+      >
+        {shelf.categories.map(({category, count, from}) => (
+          <li key={category}>
+            <Link prefetch="intent" to={categoryHref(category)}>
+              {categoryLabel(category)}{' '}
+              <span className="sf-cat-facts">
+                {/* The star map is one product made for each buyer. */}
+                {count > 1 ? <span className="sf-count">{count}</span> : null}{' '}
+                {from ? <span className="sf-cat-from">from {from}</span> : null}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
       <Rail label={place.name.join(' ')}>
         {(onScreen) => (
           <>
-            {shelf.products.map((product) => (
-              <li key={product.id}>
+            {shelf.products.map((product, index) => (
+              <li className={index === 0 ? 'sf-lead' : undefined} key={product.id}>
                 <ClaraProductCard
                   embedStyles={false}
                   loading={onScreen ? 'eager' : 'lazy'}
+                  picture={index === 0 ? shelf.lead : undefined}
                   product={product}
+                  sizes={index === 0 ? LEAD_SIZES : undefined}
                 />
               </li>
             ))}

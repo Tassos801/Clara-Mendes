@@ -4930,3 +4930,25 @@ photo, with the best room photos far down.
 
 Details: `modules/routes-and-pages.md` (The shop front) and
 `brand-voice.md` (Featured order).
+
+## [2026-12-22] design | The shop page on a phone
+
+The owner liked the direction and asked for more, mostly on phones. The five
+shelves looked the same and their photographs were small, nothing led back to
+another place, and the artists were a list of names.
+
+- Each place is about one phone screen: a large photograph of its first
+  product with the "+" beside the price, the row, then its categories as
+  cells with prices.
+- A small bar at the foot of the screen leads to every place and to the full
+  list.
+- Eight artists show a detail of one work each.
+- The artists and the full list open with the same line and coloured tab as
+  the places, and the category pictures are framed squares instead of arches
+  (the homepage keeps its own row).
+- The full list starts with one bar (collection, filters, order) and has a
+  wide throw now and then on phones.
+- Sorting or filtering keeps the shopper at the top of the list. On Safari
+  for Mac the released page landed them some 3,000 px down it (`HoldPlace`).
+
+Details: `modules/routes-and-pages.md` (The shop front).
