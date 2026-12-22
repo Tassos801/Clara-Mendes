@@ -410,7 +410,7 @@ main:has(> .cv-shop) { margin: 0; }
 .cv-shop .sf-lead .cm-card-reach { color: #5b554b; }
 
 /* Named by its row, to stand above the shop's own rule for the button. */
-.cv-shop .sf-rail .sf-lead .cm-quick-add.cm-quick-add {
+.cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add.cm-quick-add {
   position: relative;
   inset: auto;
   align-self: stretch;
@@ -430,12 +430,12 @@ main:has(> .cv-shop) { margin: 0; }
   transform: none;
 }
 
-.cv-shop .sf-rail .sf-lead .cm-quick-add.cm-quick-add:hover { background: #ffd43a; }
-.cv-shop .sf-rail .sf-lead .cm-quick-add[aria-busy='true'] { color: transparent; }
-.cv-shop .sf-rail .sf-lead .cm-quick-add[aria-busy='true']::after { border-color: rgb(22 20 15 / 30%); border-top-color: var(--sf-line); }
-.cv-shop .sf-rail .sf-lead .cm-quick-add-word { display: none; }
+.cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add.cm-quick-add:hover { background: #ffd43a; }
+.cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add[aria-busy='true'] { color: transparent; }
+.cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add[aria-busy='true']::after { border-color: rgb(22 20 15 / 30%); border-top-color: var(--sf-line); }
+.cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add-word { display: none; }
 
-.cv-shop .sf-rail .sf-lead .cm-quick-add.cm-quick-add--unavailable {
+.cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add.cm-quick-add--unavailable {
   background: #ded7ca !important;
   color: #625c52;
 }
@@ -496,8 +496,9 @@ main:has(> .cv-shop) { margin: 0; }
     transition: opacity 200ms ease, background 200ms ease;
   }
 
-  .sf-steps button:first-child { left: calc(var(--cv-gutter) - 24px); }
-  .sf-steps button:last-child { right: calc(var(--cv-gutter) - 24px); }
+  /* Half over the edge of the row, and never past the edge of the screen. */
+  .sf-steps button:first-child { left: max(0px, var(--cv-gutter) - 24px); }
+  .sf-steps button:last-child { right: max(0px, var(--cv-gutter) - 24px); }
   .sf-steps button:hover { background: var(--sf-blue); }
   .sf-steps button:disabled { opacity: 0; pointer-events: none; }
 }
@@ -517,8 +518,16 @@ main:has(> .cv-shop) { margin: 0; }
   scroll-margin-top: calc(var(--header-height) - 6px);
 }
 
-/* The print is small in the photograph of the whole room. */
-.sf-place--wall .sf-lead .cm-card-img--base { transform: scale(1.34); transform-origin: 47% 6%; }
+/* The print is small in the photographs of a whole room. */
+.sf-rail .sf-lead .cm-card-img--base[src*='-room-sofa'] { transform: scale(1.34); transform-origin: 47% 6%; }
+.sf-rail .sf-lead .cm-card-img--base[src*='-living-room'] {
+  object-position: 50% 20%;
+  transform: scale(1.24);
+  transform-origin: 50% 60%;
+}
+
+/* A phone case stands whole in its frame. */
+.sf-rail .sf-lead .cm-card-img--base[src*='-phone-case'] { object-fit: contain; }
 
 /* Its line and tab run on the painted wall's edge. */
 .sf-place--wall::after { border-left: var(--bar) solid var(--sf-line); }
@@ -934,7 +943,7 @@ main:has(> .cv-shop) { margin: 0; }
   .sf-lead .cm-card { min-height: 84vw; }
   .cv-shop .sf-lead .cm-card-copy { padding: 9px 11px 10px; }
   .cv-shop .sf-lead .cm-card-title { font-size: 1.12rem; }
-  .cv-shop .sf-rail .sf-lead .cm-quick-add.cm-quick-add { min-width: 58px; padding: 0; }
+  .cv-shop :is(.sf-rail, .sp-few) .sf-lead .cm-quick-add.cm-quick-add { min-width: 58px; padding: 0; }
   .cv-shop .sf-lead .cm-quick-add::before { inset: 0; }
 
   /* The cells under the row lead to the rest. */
@@ -1020,6 +1029,7 @@ main:has(> .cv-shop) { margin: 0; }
 @media (max-width: 350px) {
   .sf-label { padding-inline: 7px 6px; }
   .sf-label-name { font-size: 0.94rem; white-space: nowrap; }
+  .sf-artists .sf-label-name { white-space: normal; }
   .sf-plane--yellow { justify-content: center; }
   .sf-plane--yellow span + span { display: none; }
   .sf-plane--red { gap: 8px; padding: 0 9px; font-size: 0.74rem; }

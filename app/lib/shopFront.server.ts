@@ -8,12 +8,14 @@ import {nothingBuyable, type ReachProduct} from './deliveryReach.ts';
 import {HOME_SET_ANCHOR, homeSetPrice} from './homeSetPricing.ts';
 import {HOME_SET_FAMILIES, HOME_SET_PIECE_LABELS, listHomeSets} from './homeSets.ts';
 import {rotateByLine} from './listingLines.ts';
+import {pageHeadTile} from './pageHeads.ts';
 import {deriveCardPricing, formatCardPrice} from './productCardPricing.ts';
 import {sceneFirstImage} from './sceneFirst.ts';
 import {
   SHOP_PLACES,
   shopCategory,
   type PlacePicture,
+  type ShopArtist,
   type PlaceShelf,
   type ShopCollection,
   type ShopFront,
@@ -74,14 +76,14 @@ const PICKS: Record<ShopPlaceKey, readonly string[]> = {
     'strawberry-thief-jigsaw-puzzle',
   ],
   wall: [
+    'sudden-shower-over-shin-ohashi-bridge-and-atake-art-print',
     'sunlit-mosaic-i-art-print',
-    'sudden-shower-over-shin-ohashi-bridge-and-atake-framed-print',
-    'neo-deco-i-art-print',
     'the-great-wave-off-kanagawa-canvas',
-    'midnight-garden-ii-art-print',
+    'neo-deco-i-art-print',
     'kinryusan-temple-at-asakusa-framed-print',
-    'patina-blue-ii-art-print',
+    'midnight-garden-ii-art-print',
     'the-fold-art-print',
+    'patina-blue-ii-art-print',
   ],
   shelf: [
     'new-zealand-fern-plant-pot',
@@ -138,13 +140,15 @@ function same(lead: Lead) {
   return {year: lead, christmas: lead};
 }
 
-function leadPicture(product: ShopFrontProduct): PlacePicture | null {
+export function leadPicture(product: ShopFrontProduct): PlacePicture | null {
   const images = product.images?.nodes ?? [];
   return asPicture(
     sceneFirstImage(product.productType, images) ??
       images.find((image) => /-scene/.test(image.url)) ??
       // A print above a sofa, at its largest size.
       images.find((image) => /-room-sofa-20x24/.test(image.url)) ??
+      // A museum print, over a cabinet or a sofa.
+      images.find((image) => /-living-room\b/.test(image.url)) ??
       product.featuredImage ??
       images[0],
     product.title,
@@ -171,7 +175,7 @@ function placePicture(
   return asPicture(chosen, product.title) ?? leadPicture(product);
 }
 
-function lowestPrice(products: readonly ShopFrontProduct[]): string | null {
+export function lowestPrice(products: readonly ShopFrontProduct[]): string | null {
   let lowest: Money | null = null;
   for (const product of products) {
     const {price} = deriveCardPricing(product);
@@ -184,7 +188,7 @@ function lowestPrice(products: readonly ShopFrontProduct[]): string | null {
 const YOUR_SKY_ON_SALE = Boolean(PERSONALISED_RELEASE_FLAGS[SKY_PRODUCT_HANDLE]);
 
 /** What the buyer can buy, or everything where nothing ships to them. */
-function buyableOrAll<T extends ShopFrontProduct>(products: readonly T[]): T[] {
+export function buyableOrAll<T extends ShopFrontProduct>(products: readonly T[]): T[] {
   const buyable = products.filter((product) => !nothingBuyable(product));
   return buyable.length ? buyable : [...products];
 }
@@ -288,7 +292,8 @@ const NAMED_ARTISTS = 8;
 /**
  * A detail of one work by each, cut to fill a tile
  * (public/images/shop-front/artists). An artist who enters the first eight
- * without one shows the print's own picture until it is made.
+ * without one shows the picture of their own page (pageHeads.ts), or the
+ * print's, until it is made.
  */
 export const ARTIST_DETAILS: readonly string[] = [
   'hiroshige',
@@ -383,6 +388,26 @@ export function shopCollections(
     });
 }
 
+/** An artist as a picture: a detail of one work with the name on it. */
+export function artistTile({
+  image,
+  name,
+  path,
+  products,
+  shortName,
+}: ReturnType<typeof artistFeature>['artists'][number]): ShopArtist {
+  const slug = path.split('/').pop() ?? '';
+  return {
+    name: shortName,
+    fullName: name,
+    path,
+    count: products,
+    image: ARTIST_DETAILS.includes(slug)
+      ? `/images/shop-front/artists/${slug}.jpg`
+      : (pageHeadTile(slug) ?? image),
+  };
+}
+
 /** Everything `/collections/all` shows while nothing is chosen. */
 export function buildShopFront<T extends ShopFrontProduct>(
   products: readonly T[],
@@ -399,18 +424,7 @@ export function buildShopFront<T extends ShopFrontProduct>(
     artists: [...artists]
       .sort((a, b) => b.products - a.products)
       .slice(0, NAMED_ARTISTS)
-      .map(({image, name, path, products: count, shortName}) => {
-        const slug = path.split('/').pop() ?? '';
-        return {
-          name: shortName,
-          fullName: name,
-          path,
-          count,
-          image: ARTIST_DETAILS.includes(slug)
-            ? `/images/shop-front/artists/${slug}.jpg`
-            : image,
-        };
-      }),
+      .map(artistTile),
     artistCount: artists.length,
     collections: shopCollections(products, lines),
     delivery: deliveringTo(country),

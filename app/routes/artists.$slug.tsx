@@ -8,12 +8,15 @@ import {
   useNavigation,
   useSearchParams,
 } from 'react-router';
-import {Image} from '@shopify/hydrogen';
 import type {Route} from './+types/artists.$slug';
 import {
   ClaraProductCard,
+  ProductCardStyles,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {PageHead} from '~/components/PageHead';
+import {ArtistTile, PlaceSection} from '~/components/ShopFront';
+import {FewProducts} from '~/components/FewProducts';
 import {
   ARTIST_SORTS,
   artistArtworks,
@@ -24,10 +27,13 @@ import {
   artistPath,
   artistProductsQuery,
   artistShopView,
+  artistShortName,
   collectPages,
   firstSentence,
   publicArtistBySlug,
+  publicArtists,
   type ArtistFacetGroup,
+  type ArtistProduct,
 } from '~/lib/artistShops';
 import {
   artworkCreditLine,
@@ -38,12 +44,32 @@ import {
 import {filterDemoProducts} from '~/lib/catalogFilters';
 import {withDeliveryReach} from '~/lib/deliveryReach.server';
 import {keepTabInside} from '~/lib/focusTrap';
+import {pageHeadPicture} from '~/lib/pageHeads';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import {buildSeoMeta} from '~/lib/seo';
+import {
+  buyableOrAll,
+  leadPicture,
+  lowestPrice,
+} from '~/lib/shopFront.server';
+import {
+  artistShelves,
+  FEW_PRODUCTS,
+  otherArtists,
+} from '~/lib/shopPages.server';
+import {
+  categoryLabel,
+  categoryOrder,
+  type PlaceShelf,
+} from '~/lib/shopPlaces';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 import styles from '~/styles/artists.css?url';
+import shopStyles from '~/styles/shop-front.css?url';
+import pageStyles from '~/styles/shop-pages.css?url';
 
 export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: shopStyles},
+  {rel: 'stylesheet', href: pageStyles},
   {rel: 'stylesheet', href: styles},
 ];
 
@@ -52,15 +78,16 @@ export const meta: Route.MetaFunction = ({data}) => {
   const {artist} = data;
   return buildSeoMeta({
     description: firstSentence(artist.bio),
-    image: data.portrait?.url ?? undefined,
+    image: data.shareImage ?? undefined,
     title: artist.pageTitle,
     // Refine and sort are views of one page.
     url: `${STOREFRONT_ORIGIN}${artist.path}`,
   });
 };
 
-/** Designs in the "featured" slideshow beside the biography. */
-const FEATURED_COUNT = 3;
+/** Where the story and the list of products start, for the links to them. */
+const STORY_ID = 'about';
+const SHOP_ID = 'shop';
 
 export async function loader({context, params, request}: Route.LoaderArgs) {
   const entry = publicArtistBySlug(params.slug);
@@ -88,29 +115,47 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   const listed = entry.products.filter((product) => live.has(product.handle));
   if (!listed.length) throw new Response('Not found', {status: 404});
 
+  // Framed pieces don't reach every country; their cards say so instead of
+  // "Sold out".
+  const cards = new Map(
+    (
+      await withDeliveryReach(
+        context.storefront,
+        listed.map((product) => live.get(product.handle)!),
+      )
+    ).map((product) => [product.handle, product]),
+  );
+  const cardsOf = (products: ArtistProduct[]) =>
+    products.map((product) => cards.get(product.handle)!);
+
+  // Everything by place, as the shop sorts it, or, once a type or an order
+  // is chosen, one list. An artist with few products shows them all at once.
   const view = artistShopView(listed, url.searchParams);
-  const cardOf = (handle: string) => live.get(handle)!;
-  const lead =
-    listed.find(
-      (product) => product.artworkId === artist.representativeArtworkId,
-    ) ?? listed[0];
-  const featured = [lead, ...listed.filter((product) => product !== lead)]
-    .slice(0, FEATURED_COUNT)
-    .map((product) => {
-      const card = cardOf(product.handle);
-      // The first room scene after the flat artwork, as on the product page.
-      const scene =
-        card.images?.nodes.find(
-          (image) => image.url !== card.featuredImage?.url,
-        ) ?? card.featuredImage;
-      return {
-        handle: product.handle,
-        image: scene ?? null,
-        title: product.title,
-      };
-    })
-    .filter((slide) => slide.image);
+  const asked = view.activeCount > 0 || view.sort !== 'featured';
+  const few = listed.length <= FEW_PRODUCTS && !asked;
+  const byPlace = view.sections
+    ? artistShelves(
+        view.sections.map((section) => {
+          const search = new URLSearchParams(url.searchParams);
+          search.set('type', section.value);
+          return {
+            label: section.label,
+            path: `${artistPath(artist)}?${search}#${SHOP_ID}`,
+            products: cardsOf(section.products),
+          };
+        }),
+      )
+    : null;
+  const shelves = few ? null : byPlace;
+  const products =
+    few && byPlace
+      ? byPlace.flatMap((shelf) => shelf.products)
+      : cardsOf(view.products);
+
   const artworks = artistArtworks(listed);
+  const first =
+    listed.find((product) => product.artworkId === artworks[0]?.id) ??
+    listed[0];
 
   return {
     artist: {
@@ -124,6 +169,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
         artist.tags?.movement,
       ].filter((value): value is string => Boolean(value)),
       name: artist.name,
+      shortName: artistShortName(artist),
       pageTitle: artistPageTitle(artist, artistFamilies(listed)),
       path: artistPath(artist),
     },
@@ -138,23 +184,24 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
       shortTitle: artwork.shortTitle,
       title: artwork.title,
     })),
-    featured,
+    artistCount: publicArtists().length,
+    few,
+    from: lowestPrice(buyableOrAll([...cards.values()])),
     groups: view.groups,
-    portrait: cardOf(lead.handle).featuredImage
-      ? {...cardOf(lead.handle).featuredImage!, title: lead.title}
-      : null,
-    // Cards and framed pieces don't reach every country; their cards say so
-    // instead of "Sold out".
-    products: await withDeliveryReach(
-      context.storefront,
-      view.products.map((product) => cardOf(product.handle)),
-    ),
-    sections:
-      view.sections?.map((section) => ({
-        handles: section.products.map((product) => product.handle),
-        label: section.label,
-        value: section.value,
-      })) ?? null,
+    // A new artist has no picture of their own yet: the print's stands in.
+    head: pageHeadPicture(artist.slug) ?? {
+      height: first.sheet.height,
+      src: first.sheet.src,
+      width: first.sheet.width,
+    },
+    lead: few ? leadPicture(products[0]) : null,
+    others: otherArtists(artist.slug),
+    // In the rows already, when there are rows.
+    products: shelves ? [] : products,
+    shareImage: cards.get(first.handle)?.featuredImage?.url ?? null,
+    sheet: first.sheet,
+    shelves,
+    shown: view.products.length,
     sort: view.sort,
     total: listed.length,
   };
@@ -163,108 +210,187 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
 export default function ArtistShop() {
   const {
     artist,
+    artistCount,
     artworks,
-    featured,
+    few,
+    from,
     groups,
-    portrait,
+    head,
+    lead,
+    others,
     products,
-    sections,
+    sheet,
+    shelves,
+    shown,
     sort,
     total,
   } = useLoaderData<typeof loader>();
 
   return (
-    <div className="artists-page artist-shop">
-      <nav className="artist-crumbs" aria-label="Breadcrumb">
-        <ol>
-          <li>
-            <Link prefetch="intent" to="/">
-              Home
-            </Link>
-          </li>
-          <li>
-            <Link prefetch="intent" to="/artists">
-              Artists
-            </Link>
-          </li>
-          <li aria-current="page">{artist.name}</li>
-        </ol>
-      </nav>
+    <div className="cv-shop shop-page artists-page artist-shop">
+      <ProductCardStyles />
+      <PageHead
+        line={[
+          artist.kind === 'studio' ? 'Generated studio work' : null,
+          ...artist.meta,
+        ]
+          .filter(Boolean)
+          .join(' · ')}
+        name={<ArtistName name={artist.name} shortName={artist.shortName} />}
+        picture={
+          head
+            ? {
+                ...head,
+                alt: artworks[0]
+                  ? `Detail of ${artworks[0].shortTitle} by ${artist.name}`
+                  : '',
+              }
+            : null
+        }
+        pieces={{count: `${total} ${total === 1 ? 'piece' : 'pieces'}`, from}}
+        story={{label: `About ${artist.shortName}`, section: STORY_ID}}
+        trail={[
+          {label: 'Home', to: '/'},
+          {label: 'Artists', to: '/artists'},
+          {label: artist.name},
+        ]}
+      />
 
-      <header className="artist-masthead">
-        <h1>{artist.name}</h1>
-        {artist.kind === 'studio' ? (
-          <span className="artist-hero__label">Generated studio work</span>
-        ) : null}
-      </header>
+      {/* One or two products leave room beside them for the story. */}
+      <div className={total <= 2 ? 'sp-beside' : undefined}>
+        <section
+          aria-labelledby="artist-products"
+          className="artist-listing"
+          id={SHOP_ID}
+        >
+          <h2 className="sr-only" id="artist-products">
+            Shop {artist.name}
+          </h2>
+          {few ? (
+            <FewProducts lead={lead} products={products} />
+          ) : (
+            <ArtistListing
+              groups={groups}
+              path={artist.path}
+              products={products}
+              shelves={shelves}
+              shown={shown}
+              sort={sort}
+              total={total}
+            />
+          )}
+        </section>
 
-      <section className="artist-about" aria-labelledby="artist-about">
-        <div className="artist-about__copy">
-          {portrait ? (
-            <div className="artist-about__portrait">
-              <Image
-                alt={`Detail of ${portrait.title}`}
-                aspectRatio="1/1"
-                data={portrait}
-                loading="eager"
-                sizes="168px"
-              />
-            </div>
-          ) : null}
-          <h2 id="artist-about">About the artist</h2>
-          {artist.meta.length ? (
-            <p className="artist-hero__meta">{artist.meta.join(' · ')}</p>
-          ) : null}
-          {artist.bio ? (
-            <p className="artist-about__bio">{artist.bio}</p>
-          ) : null}
-          {artist.curatorNote ? (
-            <figure className="artist-about__note">
-              <p>{artist.curatorNote}</p>
-              <figcaption>Curator’s note</figcaption>
-            </figure>
-          ) : null}
-          {artist.elsewhere.length ? (
-            <div className="artist-about__elsewhere">
-              <p>See more of their work at</p>
-              <ul>
-                {artist.elsewhere.map((link) => (
-                  <li key={link.url}>
-                    <a href={link.url} rel="noreferrer" target="_blank">
-                      {link.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </div>
-        {featured.length ? <FeaturedDesigns slides={featured} /> : null}
-      </section>
-
-      <section className="artist-listing" aria-labelledby="artist-products">
-        <h2 className="sr-only" id="artist-products">
-          Shop {artist.name}
-        </h2>
-        <ArtistListing
-          byline={artist.name}
-          groups={groups}
-          path={artist.path}
-          products={products}
-          sections={sections}
-          sort={sort}
-          total={total}
-        />
-      </section>
+        <ArtistStory artist={artist} artwork={artworks[0]} sheet={sheet} />
+      </div>
 
       {artworks.length ? <ArtistWorks artworks={artworks} /> : null}
 
-      <p className="artists-back">
-        <Link className="text-link" prefetch="intent" to="/artists">
-          All artists
-        </Link>
-      </p>
+      {others.length ? (
+        <section className="sf-artists" aria-labelledby="other-artists">
+          <h2 id="other-artists">
+            Another <i>name</i>
+          </h2>
+          <ul>
+            {others.map((other) => (
+              <li key={other.path}>
+                <ArtistTile artist={other} />
+              </li>
+            ))}
+            <li className="sf-picture-links">
+              <Link prefetch="intent" to="/artists">
+                <span>All {artistCount} artists</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <Link prefetch="intent" to="/collections/all">
+                <span>The whole shop</span>
+                <span aria-hidden="true">→</span>
+              </Link>
+            </li>
+          </ul>
+        </section>
+      ) : null}
     </div>
+  );
+}
+
+/** "Katsushika *Hokusai*": the name we call them by in italics. */
+function ArtistName({name, shortName}: {name: string; shortName: string}) {
+  const start = name.length - shortName.length;
+  const known = name.slice(start);
+  return start > 0 && known.toLowerCase() === shortName.toLowerCase() ? (
+    <>
+      {name.slice(0, start)}
+      <i>{known}</i>
+    </>
+  ) : (
+    <>{name}</>
+  );
+}
+
+type LoaderData = Awaited<ReturnType<typeof loader>>;
+
+/** Who they were, beside the work of the big picture, whole. */
+function ArtistStory({
+  artist,
+  artwork,
+  sheet,
+}: {
+  artist: LoaderData['artist'];
+  artwork?: ArtworkSource;
+  sheet: LoaderData['sheet'];
+}) {
+  return (
+    <section
+      aria-labelledby="artist-about"
+      className="sp-story artist-about"
+      id={STORY_ID}
+    >
+      <figure className="sp-story-work">
+        <img
+          alt={artwork ? `${artwork.shortTitle} by ${artist.name}` : ''}
+          decoding="async"
+          height={sheet.height}
+          loading="lazy"
+          src={sheet.src}
+          width={sheet.width}
+        />
+        {artwork ? (
+          <figcaption className="sf-label">
+            <span className="sf-label-name">{artwork.shortTitle}</span>
+            <span className="sf-label-price">
+              {artwork.date} · {artwork.museum}
+            </span>
+          </figcaption>
+        ) : null}
+      </figure>
+      <div className="sp-story-copy">
+        <h2 id="artist-about">
+          About <i>{artist.shortName}</i>
+        </h2>
+        {artist.bio ? <p>{artist.bio}</p> : null}
+        {artist.curatorNote ? (
+          <figure className="artist-about__note">
+            <p>{artist.curatorNote}</p>
+            <figcaption>Curator’s note</figcaption>
+          </figure>
+        ) : null}
+        {artist.elsewhere.length ? (
+          <div className="artist-about__elsewhere">
+            <p>See more of their work at</p>
+            <ul>
+              {artist.elsewhere.map((link) => (
+                <li key={link.url}>
+                  <a href={link.url} rel="noreferrer" target="_blank">
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </div>
+    </section>
   );
 }
 
@@ -290,8 +416,10 @@ function ArtistWorks({artworks}: {artworks: ArtworkSource[]}) {
   const compact = useMediaQuery('(max-width: 900px)');
 
   return (
-    <section className="artist-works" aria-labelledby="artist-works">
-      <h2 id="artist-works">About the works</h2>
+    <section className="sp-line artist-works" aria-labelledby="artist-works">
+      <h2 id="artist-works">
+        About the <i>{artworks.length === 1 ? 'work' : 'works'}</i>
+      </h2>
       <ol>
         {artworks.map((artwork) => {
           const facts = (
@@ -374,137 +502,25 @@ function useMediaQuery(query: string) {
   return matches;
 }
 
-type Slide = {
-  handle: string;
-  image: {
-    altText?: string | null;
-    height?: number | null;
-    id?: string;
-    url: string;
-    width?: number | null;
-  } | null;
-  title: string;
-};
-
 /**
- * A few of the artist's designs in a room, one at a time. Swipe or use the
- * numbered buttons; nothing advances on its own.
- */
-function FeaturedDesigns({slides}: {slides: Slide[]}) {
-  const track = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  const current = slides[Math.min(active, slides.length - 1)];
-
-  const show = (index: number) => {
-    const element = track.current;
-    if (!element) return;
-    element.scrollTo({behavior: 'smooth', left: index * element.clientWidth});
-    setActive(index);
-  };
-
-  return (
-    <div
-      aria-label="Featured designs"
-      aria-roledescription="carousel"
-      className="artist-featured"
-      role="region"
-    >
-      <div
-        className="artist-featured__track"
-        onScroll={(event) => {
-          const element = event.currentTarget;
-          const index = Math.round(element.scrollLeft / element.clientWidth);
-          if (index !== active) setActive(index);
-        }}
-        ref={track}
-      >
-        {slides.map((slide, index) => (
-          <figure
-            aria-label={`${index + 1} of ${slides.length}: ${slide.title}`}
-            aria-roledescription="slide"
-            className="artist-featured__slide"
-            key={slide.handle}
-          >
-            <Link
-              prefetch="intent"
-              tabIndex={-1}
-              to={`/products/${slide.handle}`}
-            >
-              <Image
-                alt={slide.image!.altText ?? slide.title}
-                aspectRatio="1/1"
-                data={slide.image!}
-                loading={index === 0 ? 'eager' : 'lazy'}
-                sizes="(min-width: 900px) 48vw, 92vw"
-              />
-            </Link>
-          </figure>
-        ))}
-      </div>
-      <div className="artist-featured__bar">
-        {slides.length > 1 ? (
-          <div className="artist-featured__pager">
-            {slides.map((slide, index) => (
-              <button
-                aria-label={`Show ${slide.title}`}
-                aria-pressed={index === active}
-                key={slide.handle}
-                onClick={() => show(index)}
-                type="button"
-              >
-                {String(index + 1).padStart(2, '0')}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <span />
-        )}
-        <Link
-          aria-label={`Shop ${current.title}`}
-          className="artist-featured__shop"
-          prefetch="intent"
-          to={`/products/${current.handle}`}
-        >
-          Shop this design
-          <span aria-hidden className="artist-featured__arrow">
-            <svg fill="none" height="14" viewBox="0 0 16 16" width="14">
-              <path
-                d="M6 3.5 10.5 8 6 12.5"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.5"
-              />
-            </svg>
-          </span>
-        </Link>
-      </div>
-    </div>
-  );
-}
-
-type Section = {handles: string[]; label: string; value: string};
-
-/**
- * Product-type chips, Refine (left, or a sheet on phones), sort and the
- * grid, or one section per type (a swiped row on phones). Every choice
- * lives in the URL; without JavaScript the chips are links and the panel is
- * a plain GET form.
+ * Product types, then everything by place in rows, as the shop shows it, or
+ * the one list the shopper chose. Refine opens as a sheet from the right, and
+ * every choice lives in the URL, so without JavaScript the types are links.
  */
 function ArtistListing({
-  byline,
   groups,
   path,
   products,
-  sections,
+  shelves,
+  shown,
   sort,
   total,
 }: {
-  byline: string;
   groups: ArtistFacetGroup[];
   path: string;
   products: ClaraCardProduct[];
-  sections: Section[] | null;
+  shelves: Array<PlaceShelf<ClaraCardProduct>> | null;
+  shown: number;
   sort: string;
   total: number;
 }) {
@@ -607,22 +623,15 @@ function ArtistListing({
     toggleRef.current?.focus();
   };
 
-  const count = `${products.length} ${products.length === 1 ? 'product' : 'products'}`;
-  const productByHandle = new Map(
-    products.map((product) => [product.handle, product]),
-  );
+  const count = `${shown} ${shown === 1 ? 'piece' : 'pieces'}`;
 
   // The form wraps the panel only: each card's quick add is a form of its
   // own, and forms cannot nest. The sort menu joins it by id. With no group
-  // that can narrow the shop there is no panel, Filter button or sidebar.
+  // that can narrow the shop there is no panel and no Filter button.
   // Open, the sheet is a modal and keeps wheel scrolling native under smooth
   // scroll, so its list scrolls instead of the page behind it.
   return (
-    <div
-      className={`artist-listing__layout${
-        refine.length ? '' : ' artist-listing__layout--full'
-      }`}
-    >
+    <div>
       {refine.length ? (
         <>
           <aside
@@ -761,7 +770,9 @@ function ArtistListing({
         </>
       ) : null}
 
-      <div className="artist-listing__results">
+      <div
+        className={`artist-listing__bar${shelves && !refineCount ? ' is-front' : ''}`}
+      >
         {types ? (
           <nav
             aria-label="Product type"
@@ -782,6 +793,7 @@ function ArtistListing({
             </Link>
             {types.options
               .filter((option) => option.count || option.selected)
+              .sort((a, b) => categoryOrder(a.label) - categoryOrder(b.label))
               .map((option) => (
                 <Link
                   aria-current={
@@ -793,7 +805,7 @@ function ArtistListing({
                   preventScrollReset
                   to={typeTo(option.value)}
                 >
-                  {option.label}
+                  {categoryLabel(option.label)}
                   <span className="artist-types__count">{option.count}</span>
                 </Link>
               ))}
@@ -827,12 +839,10 @@ function ArtistListing({
             </button>
           ) : null}
           <p aria-live="polite" className="artist-listing__count">
-            {products.length === total
-              ? count
-              : `${products.length} of ${total} products`}
+            {shown === total ? count : `${shown} of ${total} pieces`}
           </p>
           <label className="artist-listing__sort">
-            <span>Sort by:</span>
+            <span className="sr-only">Sort by</span>
             <select
               form={refine.length ? REFINE_FORM_ID : undefined}
               name="sort"
@@ -853,68 +863,31 @@ function ArtistListing({
             </select>
           </label>
         </div>
-
-        {sections ? (
-          <div className="artist-sections">
-            {sections.map((section, sectionIndex) => (
-              <section
-                aria-labelledby={`artist-type-${section.value}`}
-                className="artist-section"
-                key={section.value}
-              >
-                <div className="artist-section__head">
-                  <h3 id={`artist-type-${section.value}`}>{section.label}</h3>
-                  <span className="artist-section__count">
-                    {section.handles.length}
-                  </span>
-                  <Link
-                    aria-label={`See all ${section.handles.length} ${section.label}`}
-                    className="artist-section__all"
-                    prefetch="intent"
-                    preventScrollReset
-                    to={typeTo(section.value)}
-                  >
-                    See all
-                  </Link>
-                </div>
-                <div className="artist-grid artist-section__row">
-                  {section.handles.map((handle, index) => {
-                    const product = productByHandle.get(handle);
-                    return product ? (
-                      <ClaraProductCard
-                        byline={byline}
-                        key={product.id}
-                        loading={
-                          sectionIndex === 0 && index < 3 ? 'eager' : 'lazy'
-                        }
-                        product={product}
-                      />
-                    ) : null;
-                  })}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : products.length ? (
-          <div className="artist-grid">
-            {products.map((product, index) => (
-              <ClaraProductCard
-                byline={byline}
-                key={product.id}
-                loading={index < 3 ? 'eager' : 'lazy'}
-                product={product}
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="artist-listing__empty">
-            <p>Nothing matches every choice.</p>
-            <button className="text-link" onClick={clear} type="button">
-              Clear all
-            </button>
-          </div>
-        )}
       </div>
+
+      {shelves ? (
+        shelves.map((shelf) => (
+          <PlaceSection complete key={shelf.key} shelf={shelf} />
+        ))
+      ) : products.length ? (
+        <div className="artist-grid">
+          {products.map((product, index) => (
+            <ClaraProductCard
+              embedStyles={false}
+              key={product.id}
+              loading={index < 4 ? 'eager' : 'lazy'}
+              product={product}
+            />
+          ))}
+        </div>
+      ) : (
+        <div className="artist-listing__empty">
+          <p>Nothing matches every choice.</p>
+          <button className="text-link" onClick={clear} type="button">
+            Clear all
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -1,0 +1,505 @@
+/* The pages behind the pictures of /collections/all: an artist's shop and our
+   own print collections. They take the shop's colours, lines, rows and tiles
+   from shop-front.css, which loads first; here is what only they have: the
+   picture at the top (components/PageHead.tsx), a dozen products or fewer in
+   view (components/FewProducts.tsx) and the story below them. */
+
+.shop-page {
+  /* The same column as the shop's own page. */
+  --cv-gutter: max(
+    var(--page-gutter),
+    calc((100% - var(--page-max)) / 2 + var(--page-gutter))
+  );
+  padding-bottom: clamp(56px, 6vw, 96px);
+}
+
+/* Links inside the page's text, as the shop writes them. */
+.shop-page .text-link,
+.sp-empty a {
+  padding: 0;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-transform: none;
+  text-underline-offset: 5px;
+}
+
+.shop-page .text-link::after { content: none; }
+
+/* The first row stands right under the top. */
+.shop-page .artist-listing__bar + .sf-place { padding-top: clamp(26px, 2.6vw, 40px); }
+
+.cv-shop .sp-products { padding: 0; }
+.sp-empty { margin: 40px var(--cv-gutter) 0; }
+
+/* ── The top ── */
+.ph { padding: calc(var(--header-height) + 20px) var(--cv-gutter) 0; }
+
+.ph-trail ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  line-height: 1.4;
+  list-style: none;
+}
+
+.ph-trail li + li::before { content: '/'; margin-right: 6px; }
+.ph-trail a { color: inherit; text-decoration: none; }
+.ph-trail a:is(:hover, :focus-visible) {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ph-grid {
+  --line: 6px;
+  display: grid;
+  gap: var(--line);
+  height: clamp(330px, 32vw, 470px);
+  background: var(--sf-line);
+  border-block: var(--line) solid var(--sf-line);
+  grid-template-areas:
+    'text   picture'
+    'yellow picture'
+    'blue   picture';
+  grid-template-columns: minmax(0, 3.4fr) minmax(0, 7fr);
+  grid-template-rows: minmax(0, 1fr) 60px 60px;
+}
+
+.ph-picture {
+  grid-area: picture;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-tile);
+}
+
+.ph-picture img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.ph-text {
+  /* Covers the grid's black at the edge, a hairline at some zoom levels. */
+  box-shadow: -1px 0 0 var(--sf-ground);
+  grid-area: text;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 18px 24px 18px 0;
+  background: var(--sf-ground);
+}
+
+.ph-text h1 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 400 clamp(2.4rem, 4.1vw, 3.9rem) / 1.02 var(--serif);
+  letter-spacing: -0.03em;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+
+.ph-text p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-base);
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+
+.ph .sf-plane--yellow {
+  flex-wrap: wrap;
+  align-content: center;
+  gap: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ph .sf-plane--blue {
+  grid-area: blue;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 0 20px;
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* ── A dozen products or fewer, all in view ── */
+.sp-few {
+  --gap: clamp(14px, 1.7vw, 26px);
+  display: grid;
+  gap: clamp(26px, 2.8vw, 40px) var(--gap);
+  margin: clamp(26px, 3vw, 44px) var(--cv-gutter) 0;
+  padding: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  list-style: none;
+}
+
+.sp-few > li { min-width: 0; margin: 0; }
+.sp-few--1 { grid-template-columns: minmax(0, 1fr); }
+.sp-few--2 { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.sp-few--3 { grid-template-columns: minmax(0, 1.42fr) repeat(2, minmax(0, 1fr)); }
+.sp-few--4 { grid-template-columns: minmax(0, 1.42fr) repeat(3, minmax(0, 1fr)); }
+.sp-few--5 > .sf-lead { grid-area: span 2 / span 2; }
+.sp-few--1 .sf-lead .cm-card { aspect-ratio: 4 / 5; }
+
+/* ── The story, beside the whole work ── */
+.cv-shop .sp-story {
+  --line: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--line);
+  margin: clamp(46px, 5.2vw, 78px) var(--cv-gutter) 0;
+  padding: 0;
+  background: var(--sf-line);
+  border: var(--line) solid var(--sf-line);
+  scroll-margin-top: calc(var(--header-height) + 14px);
+}
+
+/* A painted wall, as behind the prints of the shop. */
+.sp-story-work {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: clamp(28px, 3.4vw, 52px) clamp(24px, 3.4vw, 52px) 96px;
+  background: #1c2b3a;
+}
+
+.sp-story-work img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 420px;
+  box-shadow: 0 18px 34px -14px rgb(0 0 0 / 55%);
+}
+
+.sp-story-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: clamp(22px, 3vw, 48px);
+  background: var(--color-paper);
+}
+
+.sp-story-copy h2,
+.sp-line h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 400 clamp(1.9rem, 3vw, 2.7rem) / 1.05 var(--serif);
+  letter-spacing: -0.03em;
+}
+
+.sp-story-copy > p {
+  max-width: 62ch;
+  margin: 0;
+  line-height: 1.65;
+}
+
+/* A product or two leave room for the story beside them. */
+@media (min-width: 981px) {
+  .sp-beside {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(14px, 1.7vw, 26px);
+    margin: clamp(26px, 3vw, 44px) var(--cv-gutter) 0;
+  }
+
+  .sp-beside:has(.sp-few--2) { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
+  .cv-shop .sp-beside :is(.sp-few, .sp-story) { margin: 0; }
+  .sp-beside .sp-story { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+  .sp-beside .sp-few { height: 100%; }
+  .sp-beside .sp-few--1 .sf-lead .cm-card { aspect-ratio: auto; min-height: 460px; }
+
+  /* Beside two of them there is room for the words alone; the work itself is
+     the large picture above. */
+  .sp-beside:has(.sp-few--2) .sp-story { grid-template-columns: minmax(0, 1fr); }
+  .sp-beside:has(.sp-few--2) .sp-story-work { display: none; }
+}
+
+/* ── A black line with its tab, over a section without a frame ── */
+.cv-shop .sp-line {
+  --bar: 5px;
+  position: relative;
+  margin: clamp(46px, 5.2vw, 78px) var(--cv-gutter) 0;
+  padding: 34px 0 0;
+  border-top: var(--bar) solid var(--sf-line);
+  scroll-margin-top: calc(var(--header-height) + 6px);
+}
+
+.sp-line::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--bar) * -1);
+  left: 0;
+  box-sizing: content-box;
+  width: 74px;
+  height: 14px;
+  background: var(--tab, var(--sf-yellow));
+  border-right: var(--bar) solid var(--sf-line);
+  border-bottom: var(--bar) solid var(--sf-line);
+}
+
+/* Two paragraphs, side by side where they fit. */
+.sp-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px clamp(28px, 4vw, 64px);
+  margin-top: 18px;
+}
+
+.sp-columns p {
+  margin: 0;
+  line-height: 1.65;
+}
+
+/* ── The three prints as one wall (components/WallSetPurchase.tsx), framed
+   like the shop's set of three ── */
+.shop-page .wall-set {
+  --line: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0 var(--line);
+  margin: clamp(40px, 4.4vw, 64px) var(--cv-gutter) 0;
+  padding: 0;
+  background: var(--color-paper);
+  border: var(--line) solid var(--sf-line);
+  border-radius: 0;
+}
+
+.shop-page .wall-set .section-heading-row {
+  grid-area: 1 / 2;
+  margin: 0;
+  padding: clamp(20px, 2.4vw, 36px) clamp(18px, 2vw, 32px) 0;
+}
+
+.shop-page .wall-set .eyebrow {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.shop-page .wall-set h2 {
+  margin: 4px 0 0;
+  font: 400 clamp(1.7rem, 2.5vw, 2.35rem) / 1.05 var(--serif);
+  letter-spacing: -0.03em;
+}
+
+.shop-page .wall-set-story { color: var(--color-muted); line-height: 1.45; opacity: 1; }
+
+.shop-page .wall-set-row {
+  grid-area: 1 / 1 / 3 / 2;
+  align-content: stretch;
+  gap: var(--line);
+  margin: 0;
+  background: var(--sf-line);
+  border-right: var(--line) solid var(--sf-line);
+  margin-right: calc(var(--line) * -1);
+}
+
+.shop-page .wall-set-print { position: relative; min-width: 0; overflow: hidden; background: var(--color-tile); }
+.shop-page .wall-set-print img { height: 100%; }
+
+.shop-page .wall-set-print-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  margin: 0;
+  padding: 6px 12px 7px 10px;
+  background: var(--sf-ground);
+  color: var(--color-ink);
+  font: 400 var(--text-base) / 1.2 var(--serif);
+  letter-spacing: 0;
+}
+
+.shop-page .wall-set-controls {
+  grid-area: 2 / 2;
+  align-content: flex-start;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 18px;
+  margin: 0;
+  padding: 18px clamp(18px, 2vw, 32px) clamp(20px, 2.4vw, 32px);
+}
+
+.shop-page .wall-set-size-options { gap: 8px; }
+
+.shop-page .wall-set-size {
+  min-height: 48px;
+  padding: 7px 12px;
+  border: 1.5px solid var(--color-ink);
+  border-radius: 0;
+}
+
+.shop-page .wall-set-size.is-active { background: var(--sf-yellow); color: var(--sf-line); }
+.shop-page .wall-set-size:focus-visible { outline: 3px solid var(--sf-blue); outline-offset: -3px; }
+.shop-page .wall-set-size-cm { opacity: 1; }
+.shop-page .wall-set-action { gap: 8px; min-width: 0; }
+.shop-page .wall-set-total { font-weight: 600; font-size: var(--text-lg); }
+
+.shop-page .wall-set-action { justify-items: stretch; }
+
+.shop-page .wall-set-add.wall-set-add {
+  width: 100%;
+  min-height: 50px;
+  padding: 8px 18px;
+  background: var(--sf-line);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.shop-page .wall-set-add.wall-set-add:hover:not(:disabled) { background: var(--sf-blue); }
+
+.shop-page .wall-set-guide {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 44px;
+}
+
+/* ── Tablets and phones ── */
+@media (max-width: 980px) {
+  .ph { padding-top: calc(var(--header-height) + 12px); }
+  .ph-trail ol { margin-bottom: 9px; }
+
+  /* The picture across the screen, the name on it, the planes under it. */
+  .ph-grid {
+    --line: 4px;
+    height: auto;
+    grid-template-areas:
+      'picture picture'
+      'yellow  blue';
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    grid-template-rows: auto 50px;
+  }
+
+  .ph-picture { aspect-ratio: 3 / 2; max-height: 56vh; width: 100%; }
+
+  .ph-text {
+    grid-area: picture;
+    box-shadow: none;
+    align-self: end;
+    justify-self: start;
+    z-index: 1;
+    gap: 3px;
+    max-width: calc(100% - 28px);
+    padding: 8px 14px 8px 11px;
+    border-top: var(--line) solid var(--sf-line);
+    border-right: var(--line) solid var(--sf-line);
+  }
+
+  .ph-text h1 { font-size: clamp(1.6rem, 7.4vw, 2.9rem); }
+  .ph-text p { font-size: var(--text-xs); }
+
+  .ph .sf-plane {
+    padding: 0 11px;
+    font-size: var(--text-sm);
+  }
+
+  .ph .sf-plane--yellow { justify-content: flex-start; gap: 0 7px; white-space: normal; }
+
+  .sp-few,
+  .sp-few--3,
+  .sp-few--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .sp-few--5 > .sf-lead,
+  .sp-few--4 > .sf-lead { grid-area: span 2 / span 2; }
+  .sp-few--3 { grid-template-columns: minmax(0, 1.42fr) repeat(2, minmax(0, 1fr)); }
+
+  .shop-page .wall-set {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .shop-page .wall-set-row {
+    grid-area: auto;
+    grid-row: 1;
+    margin: 0;
+    border: 0;
+    border-bottom: var(--line) solid var(--sf-line);
+  }
+
+  .shop-page .wall-set :is(.section-heading-row, .wall-set-controls) { grid-area: auto; }
+}
+
+@media (min-width: 721px) and (max-width: 980px) {
+  .ph-picture { aspect-ratio: 2 / 1; }
+}
+
+@media (max-width: 720px) {
+  .shop-page { --cv-gutter: 14px; }
+
+  .sp-few.sp-few {
+    gap: 22px 11px;
+    margin-top: 18px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sp-few.sp-few--1 { grid-template-columns: minmax(0, 1fr); }
+  .sp-few.sp-few > .sf-lead { grid-area: auto / 1 / auto / -1; }
+  .sp-few .sf-lead { --frame: 4px; }
+  .sp-few .sf-lead .cm-card { aspect-ratio: auto; min-height: 104vw; }
+
+  /* The last one alone in its row lies on its side. */
+  .sp-few > li:last-child:nth-child(even) { grid-column: 1 / -1; }
+  .sp-few > li:last-child:nth-child(even) .cm-card {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 14px;
+  }
+
+  .shop-page .wall-set { --line: 4px; margin-top: 34px; }
+  .shop-page .wall-set-print-name { padding: 4px 8px 5px 6px; font-size: var(--text-xs); }
+  .sp-columns { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+
+  .cv-shop .sp-story {
+    --line: 4px;
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 38px;
+  }
+
+  .sp-story-work { padding: 22px 22px 78px; }
+  .sp-story-work img { max-height: 300px; }
+  .sp-story-copy { gap: 12px; padding: 18px 15px 20px; }
+
+  .cv-shop .sp-line { --bar: 4px; margin-top: 40px; padding-top: 26px; }
+  .sp-line::before { width: 56px; height: 11px; }
+}
+
+/* ── A type or an order chosen: the same cards in a plain grid. The button
+   that puts one in the cart stands on the picture at rest, as in the shop's
+   lists (routes/collections.all.tsx). ── */
+@media (hover: hover) and (min-width: 981px) {
+  .shop-page .cm-quick-add {
+    opacity: 1;
+    transform: none;
+  }
+}
