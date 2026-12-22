@@ -4893,6 +4893,24 @@ and feeds are unchanged. `/book-nooks` says "Doesn't ship to …" for any
 buyer a kit can't reach (it said "Sold out"). Rule and exceptions:
 `modules/fulfillment.md`; tests: `scripts/undeliverable.node-test.mjs`.
 
+## [2026-12-22] fix | Links down the page work every time
+
+On `/gifts`, `/clothing`, `/our-story`, `/your-sky` and the policy pages a
+link to a section of the same page worked once and then stopped. After one
+was used, the first such link on another page, "Skip to content" included,
+could land thousands of pixels away.
+
+Cause: a plain `<a href="#x">` reaches the router as a step through the
+history, all of these steps share one key, and `ScrollRestoration` puts the
+page back to the height saved under it. These links are now `JumpLink`
+(`app/components/JumpLink.tsx`), which scrolls by the router and moves the
+keyboard to the section. Links with a scroll handler of their own (size
+guide, shipping rates, two on the star map) were never affected.
+
+`scripts/jumpLinks.node-test.mjs` fails when a plain one is added. Policy
+texts written in the Shopify admin are not covered by it: a `#` link typed
+there still has the fault.
+
 ## [2026-12-22] design | The shop sorted by where things go
 
 The owner asked for a more beautiful `/collections/all` with better

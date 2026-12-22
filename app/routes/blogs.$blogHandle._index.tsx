@@ -4,6 +4,7 @@ import type {Route} from './+types/blogs.$blogHandle._index';
 import {Image, getPaginationVariables} from '@shopify/hydrogen';
 import {ensurePaginatedData} from '~/lib/pagination';
 import type {ArticleItemFragment} from 'storefrontapi.generated';
+import {JumpLink} from '~/components/JumpLink';
 import {PaginatedResourceSection} from '~/components/PaginatedResourceSection';
 import {StructuredData} from '~/components/StructuredData';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
@@ -225,9 +226,9 @@ function KarinaJournal({
             through time.
           </p>
           <div className="kot-keel" aria-hidden />
-          <a className="kot-descend" href="#kot-issues">
+          <JumpLink className="kot-descend" section="kot-issues">
             Descend<span aria-hidden> ↓</span>
-          </a>
+          </JumpLink>
         </div>
       </section>
 

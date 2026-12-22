@@ -7,6 +7,7 @@ import {
   type StudioVariant,
 } from '~/components/SkyStudio';
 import {ChristmasOrderBy} from '~/components/ChristmasOrderBy';
+import {JumpLink} from '~/components/JumpLink';
 import {StructuredData} from '~/components/StructuredData';
 import {
   christmasLineFor,
@@ -169,9 +170,12 @@ export default function YourSkyPage() {
             region={christmasRegionFor(buyerCountry)}
             today={christmasToday}
           />
-          <a className="primary-button your-sky-hero-cta" href="#design">
+          <JumpLink
+            className="primary-button your-sky-hero-cta"
+            section="design"
+          >
             {page.hero.cta}
-          </a>
+          </JumpLink>
         </div>
         <figure className="your-sky-hero-figure">
           <img
@@ -262,9 +266,9 @@ export default function YourSkyPage() {
 
       <section className="your-sky-closing">
         <h2>{page.closing}</h2>
-        <a className="primary-button" href="#design">
+        <JumpLink className="primary-button" section="design">
           {page.hero.cta}
-        </a>
+        </JumpLink>
         <p>
           Prefer the prints?{' '}
           <Link to="/collections/all">Browse the collection</Link>.

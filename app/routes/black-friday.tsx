@@ -6,6 +6,7 @@ import {
   ClaraProductCard,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {JumpLink} from '~/components/JumpLink';
 import {buildCollectionAnalyticsProducts} from './collections.all';
 import {
   BLACK_FRIDAY_COPY,
@@ -187,9 +188,9 @@ export default function BlackFriday() {
         {groups.length > 1 ? (
           <nav className="black-friday-jump" aria-label="Offer groups">
             {groups.map((group) => (
-              <a key={group.key} href={`#bf-${group.key}`}>
+              <JumpLink key={group.key} section={`bf-${group.key}`}>
                 {group.heading}
-              </a>
+              </JumpLink>
             ))}
           </nav>
         ) : null}

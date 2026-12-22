@@ -8,6 +8,7 @@ import {
 } from 'react-router';
 import type {Route} from './+types/clothing';
 import {ClothingProductCard} from '~/components/ClothingProductCard';
+import {JumpLink} from '~/components/JumpLink';
 import {StructuredData} from '~/components/StructuredData';
 import {
   loadCapsuleSummaries,
@@ -213,9 +214,12 @@ export default function Clothing() {
           <h1 id="clothing-title">{hero.title}</h1>
           <p className="clothing-hero-text">{hero.text}</p>
           {data.catalogTotal ? (
-            <a className="primary-button clothing-hero-cta" href="#pieces">
+            <JumpLink
+              className="primary-button clothing-hero-cta"
+              section="pieces"
+            >
               {hero.cta}
-            </a>
+            </JumpLink>
           ) : null}
           {hero.accent ? (
             <img
