@@ -113,7 +113,7 @@ export function createAdminClient(env: Env): AdminClient {
 
 // --- Validation --------------------------------------------------------------
 
-function validateSubmitInput(input: SubmitReviewInput): void {
+export function validateSubmitInput(input: SubmitReviewInput): void {
   const {rating, authorName, body, photos} = input;
 
   if (!Number.isInteger(rating) || rating < 1 || rating > 5) {

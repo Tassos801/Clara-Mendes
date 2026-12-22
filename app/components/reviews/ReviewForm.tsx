@@ -114,6 +114,8 @@ export function ReviewForm({
     if (submitting || rating < 1) return;
 
     const form = event.currentTarget;
+    // The browser names the field and what it needs, before anything is sent.
+    if (!form.reportValidity()) return;
     const formData = new FormData(form);
     formData.set('intent', 'submit');
     formData.set('productId', productGid);
@@ -222,7 +224,8 @@ export function ReviewForm({
           type="text"
           name="authorName"
           required
-          maxLength={80}
+          minLength={2}
+          maxLength={60}
           autoComplete="name"
           placeholder="How should we credit you?"
         />
@@ -235,6 +238,7 @@ export function ReviewForm({
           name="body"
           required
           rows={4}
+          minLength={10}
           maxLength={2000}
           placeholder="What did you love? How does it live in your home?"
         />

@@ -8,6 +8,8 @@ export type CollectionHero = {
   subtitle?: string;
   image: string;
   imageMobile: string;
+  /** The pictures' own flat background: it carries the words on a phone. */
+  color: string;
   alt: string;
 };
 
@@ -31,6 +33,7 @@ const HEROES: Record<string, HeroEntry> = {
       'One geometric design on hoodies, tees and more, tilted to the 45° angle of Van Doesburg’s counter-compositions. Made for you after you order.',
     image: '/images/clothing/counter-diagonal-collection-hero.jpg',
     imageMobile: '/images/clothing/counter-diagonal-collection-hero-mobile.jpg',
+    color: '#0c2c55',
     alt: 'Counter-Diagonal heavyweight hoodie from the back and oversized tee with the chest emblem, digital mockups on deep blue',
   },
   // Our own composition: credit "Inspired by Sophie Taeuber-Arp", never
@@ -43,6 +46,7 @@ const HEROES: Record<string, HeroEntry> = {
       'One design of circles, rings and bars on hoodies, tees and more, with a line from her 1922 essay on the printed pieces. Made for you after you order.',
     image: '/images/clothing/circle-rhythm-collection-hero.jpg',
     imageMobile: '/images/clothing/circle-rhythm-collection-hero-mobile.jpg',
+    color: '#2a56ad',
     alt: 'Circle Rhythm heavyweight hoodie from the back and oversized tee with the chest emblem, digital mockups on blue',
   },
   // Our own composition: credit "Inspired by Kazimir Malevich", never "Art
@@ -55,6 +59,7 @@ const HEROES: Record<string, HeroEntry> = {
       'One Suprematist design of a black wedge and an ochre plane on hoodies, tees and more, with the closing line of his 1919 text on the printed pieces. Made for you after you order.',
     image: '/images/clothing/free-abyss-collection-hero.jpg',
     imageMobile: '/images/clothing/free-abyss-collection-hero-mobile.jpg',
+    color: '#161616',
     alt: 'Free Abyss heavyweight hoodie from the back and oversized tee with the chest emblem, digital mockups on black',
   },
 };

@@ -2,6 +2,7 @@ import * as serverBuild from 'virtual:react-router/server-build';
 import {createRequestHandler, storefrontRedirect} from '@shopify/hydrogen';
 import {createHydrogenRouterContext} from '~/lib/context';
 import {headForPublicFile} from '~/lib/publicFileHead.server';
+import {withLocalRedirectParams} from '~/lib/redirect';
 
 /**
  * Export a fetch handler in module format.
@@ -52,7 +53,7 @@ export default {
          * will pass through the 404 response.
          */
         return storefrontRedirect({
-          request,
+          request: withLocalRedirectParams(request),
           response,
           storefront: hydrogenContext.storefront,
         });

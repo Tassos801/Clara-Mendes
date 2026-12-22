@@ -594,6 +594,12 @@ assert.equal(
   false,
   'back to the PDP is a new view',
 );
+// Product, home, the same product: the second look is a view of its own,
+// although no other product came between.
+assert.equal(isRepeatedView(lastViews, 'view_item', pdp), false);
+assert.equal(isRepeatedView(lastViews, 'page_view', '/'), false);
+assert.equal(isRepeatedView(lastViews, 'view_item', pdp), false);
+assert.equal(isRepeatedView(lastViews, 'view_item', pdp), true);
 assert.equal(
   isRepeatedView(lastViews, 'search', '/search?q=blue', 'blue'),
   false,

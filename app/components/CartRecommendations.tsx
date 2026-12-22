@@ -1,6 +1,6 @@
 import type {OptimisticCart} from '@shopify/hydrogen';
-import {useEffect, useMemo, useRef} from 'react';
-import {Link, useFetcher} from 'react-router';
+import {useEffect, useMemo, useState} from 'react';
+import {Link} from 'react-router';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
@@ -27,6 +27,10 @@ type CartRecommendationsResponse = {
  * shown inside the cart. Loads
  * related products for the items currently in the cart and lets the
  * customer add one without leaving the drawer.
+ *
+ * A plain fetch, not a router fetcher: the closed drawer asks on every page
+ * once the cart holds something, and a router request that fails replaces
+ * the whole page with the error page.
  */
 export function CartRecommendations({
   cart,
@@ -35,9 +39,8 @@ export function CartRecommendations({
   cart: OptimisticCart<CartApiQueryFragment | null>;
   layout: CartLayout;
 }) {
-  const fetcher = useFetcher<CartRecommendationsResponse>();
   const {close} = useAside();
-  const lastLoadedIds = useRef<string | null>(null);
+  const [suggested, setSuggested] = useState<ClaraCardProduct[]>([]);
 
   const cartProductIds = useMemo(() => {
     const ids = new Set<string>();
@@ -51,16 +54,31 @@ export function CartRecommendations({
   const serializedIds = cartProductIds.join(',');
 
   useEffect(() => {
-    if (!serializedIds || lastLoadedIds.current === serializedIds) return;
-    lastLoadedIds.current = serializedIds;
-    void fetcher.load(
+    if (!serializedIds) return;
+    const controller = new AbortController();
+    void fetch(
       `/api/cart-recommendations?productIds=${encodeURIComponent(serializedIds)}`,
-    );
-  }, [fetcher, serializedIds]);
+      {signal: controller.signal},
+    )
+      .then(async (response) =>
+        response.ok
+          ? (response.json() as Promise<CartRecommendationsResponse>)
+          : null,
+      )
+      .then((result) => {
+        if (result && !controller.signal.aborted) {
+          setSuggested(result.products);
+        }
+      })
+      .catch(() => {
+        /* Suggestions are optional; a failed request leaves them out. */
+      });
+    return () => controller.abort();
+  }, [serializedIds]);
 
   const inCart = new Set(cartProductIds);
   const products = fittingCartRecommendations(
-    fetcher.data?.products ?? [],
+    suggested,
     (cart?.lines?.nodes ?? []).map((line) => line.merchandise?.product),
   )
     .filter((product) => !inCart.has(product.id))

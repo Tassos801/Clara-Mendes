@@ -20,6 +20,9 @@ export function maxTextWidth(sheetWidth: number) {
 /**
  * Canvas and PDF metrics differ from the final rasteriser by a percent or
  * two (kerning, hinting), so fitting aims 3 % inside the allowed width.
+ * Whether a shrunk line fits is asked of the allowed width itself: measured
+ * again it can come out a hair over the target, and the print then broke a
+ * title in two that the preview showed on one line.
  */
 export const FIT_SAFETY = 0.97;
 
@@ -63,7 +66,7 @@ export function fitSubtitle(
 ): FittedSubtitle {
   const joined = `${parts.place} · ${parts.rest}`;
   const single = fitTextSize(joined, baseSize, maxWidth, measure, SKY_SUBTITLE_SPLIT_SCALE);
-  if (measure(joined, single) <= maxWidth * FIT_SAFETY) return {lines: [joined], size: single};
+  if (measure(joined, single) <= maxWidth) return {lines: [joined], size: single};
   const size = Math.min(
     fitTextSize(parts.place, baseSize, maxWidth, measure),
     fitTextSize(parts.rest, baseSize, maxWidth, measure),
@@ -114,7 +117,7 @@ export function fitTitle(
 ): FittedTitle {
   if (!text) return {lines: [], size: baseSize};
   const single = fitTextSize(text, baseSize, maxWidth, measure, SKY_TITLE_SPLIT_SCALE);
-  if (measure(text, single) <= maxWidth * FIT_SAFETY) return {lines: [text], size: single};
+  if (measure(text, single) <= maxWidth) return {lines: [text], size: single};
   const halves = splitNearMiddle(text);
   if (!halves) {
     return {lines: [text], size: fitTextSize(text, baseSize, maxWidth, measure, SKY_TITLE_FLOOR_SCALE)};

@@ -195,7 +195,11 @@ import {
   type ReviewsMetafieldResponse,
 } from '~/lib/reviews';
 import {summarizeReviews, type ProductReviewsData} from '~/lib/reviewTypes';
-import {countryPhrase, structuredDataView} from '~/lib/deliveryReach';
+import {
+  countryPhrase,
+  shippableFirst,
+  structuredDataView,
+} from '~/lib/deliveryReach';
 import {
   deliveryCountryChoices,
   withDeliveryReach,
@@ -509,7 +513,9 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
           : isNookPage
             ? `product_type:"${BOOK_NOOK_PRODUCT_TYPE}"`
             : 'tag:"__no-capsule__"',
-        first: 4,
+        // Three cards show; the spare ones stand in for best sellers that
+        // don't ship to the buyer.
+        first: 12,
         classicFrameHandle: classicFrameEligible
           ? CLASSIC_FRAME_HANDLE
           : '__classic-frame-not-applicable__',
@@ -760,7 +766,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
           .then((result) => result.product?.images.nodes ?? null)
           .catch(() => null)
       : Promise.resolve(null);
-  const [reachedProduct, relatedProducts, homeSet] = await Promise.all([
+  const [reachedProduct, relatedReach, homeSet] = await Promise.all([
     withVariantReach(context.storefront, product),
     withDeliveryReach(
       context.storefront,
@@ -793,6 +799,14 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   const shownProduct: ProductDetail = colourGallery
     ? {...reachedProduct, galleryImages: {nodes: colourGallery.slice(0, 10)}}
     : reachedProduct;
+  const relatedProducts = shippableFirst(relatedReach).slice(0, 3);
+  // The section names a capsule only when all its cards come from there.
+  const siblingsOnly =
+    !museumRelated &&
+    relatedProducts.length === 3 &&
+    relatedProducts.every((related) =>
+      capsuleSiblings.some((sibling) => sibling.id === related.id),
+    );
   const outOfReach = reachedProduct.variants.nodes.some(
     (variant: ProductVariant) => variant.outOfReach,
   );
@@ -828,10 +842,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     toughCaseCrossSell,
     product: shownProduct,
     relatedByArtist: museumPairing ? museumPairing.artist : null,
-    // The section shows three cards; it is "from the same capsule" only
-    // when no best-selling fill is among them.
-    relatedFromCapsule: !museumRelated && capsuleSiblings.length >= 3,
-    relatedFromBookNooks: isNookPage && capsuleSiblings.length > 0,
+    relatedFromCapsule: siblingsOnly,
+    relatedFromBookNooks: isNookPage && siblingsOnly,
     relatedProducts,
     reviews,
     seoUrl: getCanonicalUrl(request, `/products/${product.handle}`),
@@ -2282,7 +2294,7 @@ function ProductPage() {
             ) : null}
           </div>
           <div className="product-grid compact-grid">
-            {relatedProducts.slice(0, 3).map((relatedProduct) => (
+            {relatedProducts.map((relatedProduct) => (
               <ClaraProductCard
                 key={relatedProduct.id}
                 product={relatedProduct}
@@ -3030,7 +3042,8 @@ const PRODUCT_QUERY = `#graphql
         ...ClaraProductCard
       }
     }
-    capsuleProducts: products(first: 3, query: $capsuleQuery) {
+    # Three cards, and one spare: the product itself is dropped.
+    capsuleProducts: products(first: 4, query: $capsuleQuery) {
       nodes {
         ...ClaraProductCard
       }

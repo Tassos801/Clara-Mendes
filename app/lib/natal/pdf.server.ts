@@ -7,7 +7,7 @@ import fontkit from '@pdf-lib/fontkit';
 import {PDFDocument, rgb, type PDFFont, type PDFPage, type RGB} from 'pdf-lib';
 import {fitTextSize, fitTitle, trackedWidth} from '../sky/fit.ts';
 import {moonLitPath} from '../sky/moon.ts';
-import type {SkyFonts} from '../sky/pdf.server.ts';
+import {supported, type SkyFonts} from '../sky/pdf.server.ts';
 import type {SkyTheme} from '../sky/themes.ts';
 import type {NatalScene} from './scene.ts';
 
@@ -38,20 +38,6 @@ function drawTracked(
     page.drawText(c, {x: cursor, y, size, font, color});
     cursor += font.widthOfTextAtSize(c, size) + tracking;
   }
-}
-
-/** Drop characters the font cannot shape rather than failing the order. */
-function supported(font: PDFFont, text: string) {
-  const chars = [...text];
-  const kept = chars.filter((c) => {
-    try {
-      font.widthOfTextAtSize(c, 10);
-      return true;
-    } catch {
-      return false;
-    }
-  });
-  return kept.join('');
 }
 
 export async function renderNatalPdf({

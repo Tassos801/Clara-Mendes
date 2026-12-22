@@ -238,6 +238,8 @@ export const GIFT_PAGE_COPY = {
   heroAlt:
     'The Great Wave off Kanagawa by Katsushika Hokusai printed as a throw blanket',
   christmasHeading: 'Order by these dates for Christmas',
+  /** The heading once no date is left to list, or for a region without one. */
+  christmasHeadingNoDates: 'Christmas delivery',
   christmasNote:
     'Our estimates for delivery by 24 December, from each maker’s production time and the delivery times on our product pages, with a few days’ margin. They are not guarantees, and carriers are slower in December.',
   christmasPassed:

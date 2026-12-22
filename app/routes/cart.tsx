@@ -3,7 +3,12 @@ import {data, useLoaderData} from 'react-router';
 import type {Route} from './+types/cart';
 import {CartMain} from '~/components/CartMain';
 import {getCartOrNull} from '~/lib/cart';
-import {DEFAULT_CART_ERROR} from '~/lib/cartFormErrors';
+import {
+  CART_CONNECTION_MESSAGE,
+  CART_EXPIRED_MESSAGE,
+  DEFAULT_CART_ERROR,
+  getCartFormErrorMessages,
+} from '~/lib/cartFormErrors';
 import {
   marketingAttributionToCartAttributes,
   MARKETING_ATTRIBUTION_INPUT_NAME,
@@ -13,6 +18,12 @@ import {
   relevantCartWarnings,
   removeUnfulfilledLines,
 } from '~/lib/cartLineWarnings';
+import {showCartNotice} from '~/lib/cartNotice';
+import {
+  cartCreateLines,
+  isMissingCartResult,
+  recreateMissingCart,
+} from '~/lib/cartRecovery';
 import {toLocalPath} from '~/lib/redirect';
 import {signSkyCartLines} from '~/lib/sky/cartLines.server';
 
@@ -63,7 +74,12 @@ export async function action({request, context}: Route.ActionArgs) {
         if (!signed.ok) {
           return data({errors: [{message: signed.error}]}, {status: 400});
         }
-        const added = await cart.addLines(signed.lines);
+        // After a paid order the cookie still names the old cart; the buyer's
+        // next add starts a new one instead of failing.
+        const added = await recreateMissingCart(
+          await cart.addLines(signed.lines),
+          () => cart.create({lines: cartCreateLines(signed.lines)}),
+        );
         submittedMerchandiseIds = signed.lines.map(
           (line) => line.merchandiseId,
         );
@@ -127,6 +143,10 @@ export async function action({request, context}: Route.ActionArgs) {
     return data({errors: [{message: DEFAULT_CART_ERROR}]}, {status: 502});
   }
 
+  if (isMissingCartResult(result)) {
+    result = {...result, userErrors: [{message: CART_EXPIRED_MESSAGE}]};
+  }
+
   const cartResult = result?.cart;
   const headers = cartResult?.id
     ? cart.setCartId(cartResult.id)
@@ -153,6 +173,46 @@ export async function action({request, context}: Route.ActionArgs) {
     },
     {status, headers},
   );
+}
+
+/**
+ * The offline guard (CartConnectionGuard) only knows what the device reports.
+ * In a lift or on a captive portal the phone still says it is online and the
+ * request fails; left alone, React Router replaces the whole page with the
+ * error page. It comes back to the form as a message instead. The 503 also
+ * skips the page refresh that follows a cart change, which would fail the
+ * same way.
+ */
+export async function clientAction({
+  request,
+  serverAction,
+}: Route.ClientActionArgs) {
+  const submitted = CartForm.getFormInput(await request.clone().formData());
+
+  try {
+    const result = await serverAction();
+    const [message] = getCartFormErrorMessages(result);
+    // A removed line leaves the list at once and takes its own message
+    // with it, and an expired cart leaves no list at all.
+    if (
+      message &&
+      (submitted.action === CartForm.ACTIONS.LinesRemove ||
+        message === CART_EXPIRED_MESSAGE)
+    ) {
+      showCartNotice(message);
+    }
+    return result;
+  } catch (error) {
+    // Redirects travel as thrown responses.
+    if (error instanceof Response) throw error;
+    if (submitted.action === CartForm.ACTIONS.LinesRemove) {
+      showCartNotice(CART_CONNECTION_MESSAGE);
+    }
+    return data(
+      {errors: [{message: CART_CONNECTION_MESSAGE}]},
+      {status: 503},
+    );
+  }
 }
 
 async function updateCartAttribution({

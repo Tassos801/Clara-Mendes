@@ -1,4 +1,4 @@
-import {getSelectedProductOptions} from '@shopify/hydrogen';
+import {Analytics, getSelectedProductOptions} from '@shopify/hydrogen';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/your-sky';
 import {
@@ -112,6 +112,25 @@ export default function YourSkyPage() {
 
   return (
     <div className="your-sky-page">
+      {selectedVariant ? (
+        <Analytics.ProductView
+          data={{
+            products: [
+              {
+                id: product.id,
+                price: selectedVariant.price.amount,
+                productType: product.productType || undefined,
+                quantity: 1,
+                sku: selectedVariant.sku || undefined,
+                title: product.title,
+                variantId: selectedVariant.id,
+                variantTitle: selectedVariant.title,
+                vendor: product.vendor || 'Clara Mendes',
+              },
+            ],
+          }}
+        />
+      ) : null}
       <StructuredData
         data={[
           productSchema({

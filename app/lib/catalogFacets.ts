@@ -5,6 +5,7 @@
  *
  *   ?available=1&min=10&max=120&type=Ceramics&type=Lighting&vendor=Studio+X
  */
+import {nothingBuyable, type ReachProduct} from './deliveryReach.ts';
 
 export type CatalogFacetSelection = {
   available: boolean;
@@ -74,25 +75,75 @@ export function countActiveFacets(selection: CatalogFacetSelection): number {
   );
 }
 
+type PricedNodes = {
+  nodes?: ReadonlyArray<{
+    availableForSale?: boolean | null;
+    price?: {amount: string} | null;
+  } | null> | null;
+} | null;
+
+export type FacetProduct = Omit<ReachProduct, 'sizeVariants'> & {
+  priceRange?: {minVariantPrice?: {amount: string} | null} | null;
+  sizeVariants?: PricedNodes;
+};
+
+/** The buyer's currency, as the first card's price names it. */
+export function listingCurrency(
+  products: ReadonlyArray<{
+    priceRange?: {minVariantPrice?: {currencyCode: string} | null} | null;
+  }>,
+): string | null {
+  return products[0]?.priceRange?.minVariantPrice?.currencyCode ?? null;
+}
+
+/** Price or availability is chosen, so listing cards are judged here. */
+export function hasCardFacets(selection: CatalogFacetSelection): boolean {
+  return (
+    selection.available ||
+    selection.priceMin != null ||
+    selection.priceMax != null
+  );
+}
+
+/**
+ * Whether a card belongs in the chosen price range and availability, read
+ * from the prices the card itself shows. Shopify's own filters cannot do
+ * this: they compare dollars with the euro price, do nothing at all on a US
+ * buyer's collection, match sizes that are not on sale yet, and count a
+ * product that doesn't ship to the buyer as in stock.
+ */
+export function matchesCardFacets(
+  product: FacetProduct,
+  selection: CatalogFacetSelection,
+): boolean {
+  if (selection.available && nothingBuyable(product)) return false;
+  if (selection.priceMin == null && selection.priceMax == null) return true;
+
+  const buyable = (product.sizeVariants?.nodes ?? []).flatMap((variant) =>
+    variant?.availableForSale === true && variant.price ? [variant.price] : [],
+  );
+  // With nothing to buy the card falls back to the product's lowest price.
+  const shown = buyable.length
+    ? buyable
+    : [product.priceRange?.minVariantPrice];
+  return shown.some((price) => {
+    const amount = Number(price?.amount ?? NaN);
+    return (
+      amount >= (selection.priceMin ?? 0) &&
+      amount <= (selection.priceMax ?? Infinity)
+    );
+  });
+}
+
 /**
  * Maps the selection to `collection.products(filters:)` inputs. Filters with
- * the same key are OR'd by Shopify; different keys are AND'd.
+ * the same key are OR'd by Shopify; different keys are AND'd. Price and
+ * availability are applied to the loaded cards (`matchesCardFacets`).
  */
 export function buildCollectionProductFilters(
   selection: CatalogFacetSelection,
 ): Array<Record<string, unknown>> {
   const filters: Array<Record<string, unknown>> = [];
-
-  if (selection.available) filters.push({available: true});
-
-  if (selection.priceMin != null || selection.priceMax != null) {
-    filters.push({
-      price: {
-        ...(selection.priceMin != null ? {min: selection.priceMin} : {}),
-        ...(selection.priceMax != null ? {max: selection.priceMax} : {}),
-      },
-    });
-  }
 
   for (const productType of selection.productTypes) {
     filters.push({productType});
@@ -112,19 +163,14 @@ function quoteSearchValue(value: string): string {
 /**
  * Maps the selection to the `products(query:)` search syntax used on
  * /collections/all, where the root connection has no `filters` argument.
+ * Price and availability are applied to the loaded cards
+ * (`matchesCardFacets`).
  */
 export function buildProductsSearchQuery(
   selection: CatalogFacetSelection,
 ): string | undefined {
   const parts: string[] = [];
 
-  if (selection.available) parts.push('available_for_sale:true');
-  if (selection.priceMin != null) {
-    parts.push(`variants.price:>=${selection.priceMin}`);
-  }
-  if (selection.priceMax != null) {
-    parts.push(`variants.price:<=${selection.priceMax}`);
-  }
   if (selection.productTypes.length > 0) {
     parts.push(
       `(${selection.productTypes

@@ -155,7 +155,7 @@ export function computeNatal({
           ...projectAltAz(sky.moon.alt, sky.moon.az, disc),
           r: 7 * scale * (disc.r / (width * 0.4)),
           phaseFraction: sky.moon.phaseFraction,
-          litRight: params.lat >= 0 ? sky.moon.waxing : !sky.moon.waxing,
+          litRight: sky.moon.waxing,
         }
       : null;
 

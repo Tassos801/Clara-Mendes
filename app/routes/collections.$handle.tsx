@@ -65,6 +65,9 @@ import {
 } from '~/lib/collectionHeroes';
 import {
   buildCollectionProductFilters,
+  hasCardFacets,
+  listingCurrency,
+  matchesCardFacets,
   extractFacetOptions,
   normalizeSingleProductTypeSearch,
   parseFacetSelection,
@@ -301,12 +304,14 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     } satisfies EditionLoaderData;
   }
 
-  const paginationVariables = getPaginationVariables(request, {
-    pageBy: 24,
-  });
   const searchParams = new URL(request.url).searchParams;
   const sort = getCollectionSortValue(searchParams);
   const facetSelection = parseFacetSelection(searchParams);
+  // Price and stock are filtered on the loaded cards, so read a whole
+  // collection at once: ours hold far fewer than this.
+  const paginationVariables = getPaginationVariables(request, {
+    pageBy: hasCardFacets(facetSelection) ? 100 : 24,
+  });
   const productFilters = buildCollectionProductFilters(facetSelection);
   // Clothing only adds tabs: a failed read leaves the collection up. The
   // listing loads alongside it; the type redirect below still wins, so the
@@ -406,6 +411,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     collections: filterDemoCollections(
       data.collections.nodes as CollectionLink[],
     ),
+    currencyCode: listingCurrency(products.nodes),
     description:
       data.collection.description || BRAND.shopAll.collectionFallback,
     facets,
@@ -416,7 +422,9 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
       // Labelled where they don't ship to the buyer, not "Sold out".
       nodes: await withDeliveryReach(
         context.storefront,
-        filterDemoProducts(products.nodes),
+        filterDemoProducts(products.nodes).filter((product) =>
+          matchesCardFacets(product, facetSelection),
+        ),
       ),
     },
     seoUrl: getCanonicalUrl(request, `/collections/${data.collection.handle}`),

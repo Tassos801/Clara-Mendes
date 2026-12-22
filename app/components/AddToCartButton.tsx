@@ -3,6 +3,7 @@ import {useCallback, useEffect, useRef} from 'react';
 import {CartFormError} from '~/components/CartFormError';
 import {useMarketingConsent} from '~/hooks/useMarketingConsent';
 import {getCartFormErrorMessages} from '~/lib/cartFormErrors';
+import {showCartNotice} from '~/lib/cartNotice';
 import {
   getSerializedMarketingAttribution,
   marketingAttributionValueForConsent,
@@ -36,6 +37,7 @@ export function AddToCartButton({
   onSettled?: (data: unknown) => void;
   onSuccess?: () => void;
   pendingChildren?: React.ReactNode;
+  /** False where there is no room beside the button: the notice shows it. */
   showErrors?: boolean;
 }) {
   return (
@@ -110,10 +112,20 @@ function AddToCartButtonContent({
     wasSubmitting.current = false;
     onSettled?.(fetcher.data);
 
-    if (getCartFormErrorMessages(fetcher.data).length === 0) {
+    const [message] = getCartFormErrorMessages(fetcher.data);
+    if (!message) {
       onSuccess?.();
+    } else if (!showErrors) {
+      showCartNotice(message);
     }
-  }, [analytics, fetcher.data, fetcher.state, onSettled, onSuccess]);
+  }, [
+    analytics,
+    fetcher.data,
+    fetcher.state,
+    onSettled,
+    onSuccess,
+    showErrors,
+  ]);
 
   return (
     <>

@@ -63,6 +63,11 @@ test('draft codec preserves valid incomplete state and rejects unsafe state', ()
   );
 });
 
+test('an emoji in the title does not cost the buyer the date and the place', () => {
+  const draft = {...complete, title: 'Us two 😊'};
+  assert.deepEqual(parseSkyDraft(serializeSkyDraft(draft), 'linen'), draft);
+});
+
 test('a v1 draft restores as Classic with no details', () => {
   const v1 = {
     place,
@@ -166,7 +171,7 @@ test('configurator exposes accessible recovery and all existing styles', () => {
     'aria-activedescendant',
     'ArrowDown',
     'ArrowUp',
-    'No places found',
+    'NO_PLACES_MESSAGE',
     'Try again',
     'SKY_DRAFT_STORAGE_KEY',
     'Reset',

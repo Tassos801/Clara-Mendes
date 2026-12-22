@@ -130,7 +130,7 @@ export default function BlackFriday() {
               ? BLACK_FRIDAY_COPY.before
               : BLACK_FRIDAY_COPY.ended}
           </p>
-          <p>
+          <p className="black-friday-onward">
             <Link className="text-link" to={SHOP_PATH}>
               Browse the shop
             </Link>
@@ -259,8 +259,7 @@ export default function BlackFriday() {
 
 const css = `
 .black-friday-page {
-  padding-top: calc(var(--header-height) + 22px);
-  padding-bottom: clamp(52px, 7vw, 96px);
+  padding: calc(var(--header-height) + 22px) var(--page-gutter) clamp(52px, 7vw, 96px);
 }
 .black-friday-hero {
   max-width: 760px;
@@ -306,6 +305,9 @@ const css = `
   line-height: 1.7;
   margin: 18px 0 0;
   padding-top: 18px;
+}
+.black-friday-onward {
+  margin: 22px 0 0;
 }
 .black-friday-jump {
   display: flex;

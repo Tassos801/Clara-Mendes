@@ -120,6 +120,15 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const phone =
     requestedPhone && phoneValues.has(requestedPhone) ? requestedPhone : null;
 
+  // A link that names a phone but no artwork we sell (a shared link cut
+  // short, a renamed design) shows the first artwork, which can be bought;
+  // Shopify answered for another variant, so ask again for that one.
+  if (phone && artwork && artwork.name !== requestedArtwork) {
+    const url = new URL(request.url);
+    url.searchParams.set(TOUGH_CASE_ARTWORK_OPTION, artwork.name);
+    throw redirect(`${url.pathname}${url.search}`);
+  }
+
   const candidate = product.selectedOrFirstAvailableVariant as CaseVariant | null;
   const variant =
     phone &&

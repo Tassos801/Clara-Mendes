@@ -3,6 +3,14 @@ export const DEFAULT_CART_ERROR = 'We could not update the cart. Please try agai
 export const CART_OFFLINE_MESSAGE =
   'You’re offline. Check your connection, then try again — your cart is unchanged.';
 
+/** The device says it is online, but the request never got an answer. */
+export const CART_CONNECTION_MESSAGE =
+  'We couldn’t reach the shop. Check your connection, then try again.';
+
+/** The cart was paid for or has expired, so there is nothing left to change. */
+export const CART_EXPIRED_MESSAGE =
+  'This cart has expired. Please add your items again.';
+
 /**
  * Whether a cart submission should be held back because the device has no
  * connection. Submitting anyway would fail mid-flight: React Router then

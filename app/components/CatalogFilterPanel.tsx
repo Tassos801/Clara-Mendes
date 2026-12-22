@@ -12,11 +12,14 @@ import {
  * filtered views stay shareable and reset pagination correctly.
  */
 export function CatalogFilterPanel({
+  currencyCode,
   facets,
   id,
   open,
   showProductTypes = true,
 }: {
+  /** The currency the prices on the page are in. */
+  currencyCode?: string | null;
   facets: CatalogFacetOptions;
   id?: string;
   open: boolean;
@@ -123,7 +126,9 @@ export function CatalogFilterPanel({
       </div>
 
       <div className="cv-facet-group">
-        <p className="cv-facet-title">Price</p>
+        <p className="cv-facet-title">
+          Price{currencyCode ? ` (${currencyCode})` : ''}
+        </p>
         <form
           className="cv-facet-price"
           onSubmit={(event) => {
@@ -132,7 +137,7 @@ export function CatalogFilterPanel({
           }}
         >
           <input
-            aria-label="Minimum price"
+            aria-label={`Minimum price${currencyCode ? ` in ${currencyCode}` : ''}`}
             className="cv-facet-input"
             enterKeyHint="next"
             inputMode="decimal"
@@ -147,7 +152,7 @@ export function CatalogFilterPanel({
             –
           </span>
           <input
-            aria-label="Maximum price"
+            aria-label={`Maximum price${currencyCode ? ` in ${currencyCode}` : ''}`}
             className="cv-facet-input"
             enterKeyHint="done"
             inputMode="decimal"

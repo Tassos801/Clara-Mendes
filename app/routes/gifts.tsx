@@ -232,7 +232,11 @@ export default function Gifts() {
 
       {christmas ? (
         <section className="gifts-christmas" aria-labelledby="gifts-christmas">
-          <h2 id="gifts-christmas">{GIFT_PAGE_COPY.christmasHeading}</h2>
+          <h2 id="gifts-christmas">
+            {christmas.notices.length
+              ? GIFT_PAGE_COPY.christmasHeading
+              : GIFT_PAGE_COPY.christmasHeadingNoDates}
+          </h2>
           {christmas.region === null ? (
             <p>
               We list Christmas order-by dates for EU and US addresses. For

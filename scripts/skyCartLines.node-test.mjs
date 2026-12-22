@@ -45,6 +45,23 @@ test('a forged signature from the browser is replaced', async () => {
   assert.notEqual(result.lines[0].attributes.find((a) => a.key === '_sig').value, 'forged');
 });
 
+test('a loose accent is joined to its letter before the line is signed', async () => {
+  const sign = async (title) =>
+    (
+      await signSkyCartLines(
+        [
+          {
+            merchandiseId: 'x',
+            quantity: 1,
+            attributes: toCartAttributes({...params, title}),
+          },
+        ],
+        SECRET,
+      )
+    ).lines[0].attributes;
+  assert.deepEqual(await sign('Zoe\u0308 & Rene\u0301'), await sign('Zoë & René'));
+});
+
 test('rejects invalid sky lines and a missing secret', async () => {
   const bad = [
     {

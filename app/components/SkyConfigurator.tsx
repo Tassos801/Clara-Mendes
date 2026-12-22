@@ -36,6 +36,7 @@ import {
   SKY_THEME_IDS,
   SKY_THEME_LABELS,
   SKY_TITLE_MAX,
+  canonicalSkyParams,
   unprintableCharacters,
   validateSkyParams,
   type SkyDetail,
@@ -44,6 +45,7 @@ import {
   type SkyThemeId,
 } from '~/lib/sky/params';
 import type {PlaceResult} from '~/lib/sky/places.server';
+import {NO_PLACES_MESSAGE, placeDetails} from '~/lib/sky/placeDetails';
 import {describeSkyScene} from '~/lib/sky/describe';
 import {SKY_SIZES, type SkyFinish, type SkySizeKey} from '~/lib/sky/products';
 import {createSkySceneMemo} from '~/lib/sky/sceneMemo';
@@ -122,6 +124,19 @@ function readSessionDraft() {
   }
 }
 
+/** The share link this tab already opened, so its later edits win over it. */
+const APPLIED_LINK_KEY = 'cm:your-sky:link';
+
+function linkAlreadyApplied(link: string) {
+  try {
+    if (window.sessionStorage.getItem(APPLIED_LINK_KEY) === link) return true;
+    window.sessionStorage.setItem(APPLIED_LINK_KEY, link);
+  } catch {
+    // Without storage there is no draft to prefer either.
+  }
+  return false;
+}
+
 function writeSessionDraft(value: string | null) {
   try {
     if (value === null) window.sessionStorage.removeItem(SKY_DRAFT_STORAGE_KEY);
@@ -154,7 +169,10 @@ export function SkyConfigurator({
   const [place, setPlace] = useState<PlaceResult | null>(null);
   const [date, setDate] = useState('');
   const [time, setTime] = useState(SKY_DEFAULT_TIME);
-  const [title, setTitle] = useState('');
+  const linkOpenedRef = useRef<boolean | null>(null);
+  const [typedTitle, setTitle] = useState('');
+  // Pasted text can hold "é" as two characters, which would print apart.
+  const title = typedTitle.normalize('NFC');
   const [theme, setTheme] = useState(initialTheme);
   const [layout, setLayout] = useState<SkyLayoutId>('classic');
   const [details, setDetails] = useState<SkyDetail[]>([]);
@@ -196,7 +214,14 @@ export function SkyConfigurator({
 
   useEffect(() => {
     const shared = parseSkySearch(window.location.search);
-    if (shared) {
+    const restoredDraft = parseSkyDraft(readSessionDraft(), initialTheme);
+    // A refresh, or Back from the cart, must keep what was changed since the
+    // link was opened.
+    // Asked once per visit: asking also marks the link as opened.
+    linkOpenedRef.current ??= shared
+      ? linkAlreadyApplied(canonicalSkyParams(shared))
+      : false;
+    if (shared && !(linkOpenedRef.current && restoredDraft)) {
       const [name, ...rest] = shared.place.split(',');
       setPlace({
         name: name.trim(),
@@ -218,7 +243,6 @@ export function SkyConfigurator({
       setRestored(true);
       return;
     }
-    const restoredDraft = parseSkyDraft(readSessionDraft(), initialTheme);
     if (restoredDraft) {
       setPlace(restoredDraft.place);
       setPlaceQuery(restoredDraft.place?.label ?? '');
@@ -700,7 +724,7 @@ export function SkyConfigurator({
         {rendered.kind === 'ready' ? (
           <div className="sky-preview-footer">
             <p className="sky-preview-facts">
-              {describeSkyScene(rendered.scene, previewInput.lat)}
+              {describeSkyScene(rendered.scene)}
             </p>
             <div
               aria-label="Preview view"
@@ -829,7 +853,7 @@ export function SkyConfigurator({
                   role="option"
                 >
                   <span>{result.name}</span>
-                  <small>{result.country}</small>
+                  <small>{placeDetails(placeResults)[index]}</small>
                 </li>
               ))}
             </ul>
@@ -846,7 +870,7 @@ export function SkyConfigurator({
                 : placesStatus === 'ready'
                   ? `${placeResults.length} place${placeResults.length === 1 ? '' : 's'} found`
                   : placesStatus === 'empty'
-                    ? 'No places found'
+                    ? NO_PLACES_MESSAGE
                     : placesStatus === 'error'
                       ? 'Place search is unavailable.'
                       : place

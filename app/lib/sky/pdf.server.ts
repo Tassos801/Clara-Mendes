@@ -86,18 +86,19 @@ function drawTracked(
   }
 }
 
-/** Drop characters the font cannot shape rather than failing the order. */
+const characterSets = new WeakMap<PDFFont, Set<number>>();
+
+/**
+ * Drop characters the font has no glyph for (emoji, Chinese, Arabic): pdf-lib
+ * sets those as an empty box instead of failing. Line breaks are layout.
+ */
 export function supported(font: PDFFont, text: string) {
-  const chars = [...text];
-  const kept = chars.filter((c) => {
-    try {
-      font.widthOfTextAtSize(c, 10);
-      return true;
-    } catch {
-      return false;
-    }
-  });
-  return kept.join('');
+  let set = characterSets.get(font);
+  if (!set) characterSets.set(font, (set = new Set(font.getCharacterSet())));
+  const known = set;
+  return [...text]
+    .filter((c) => c === '\n' || known.has(c.codePointAt(0) ?? 0))
+    .join('');
 }
 
 /**

@@ -548,15 +548,20 @@ function RemoveGiftCardForm({
         giftCardCodes: [giftCardId],
       }}
     >
-      {children}
-      <button
-        type="submit"
-        aria-label={`Remove gift card ending in ${lastCharacters}`}
-        onClick={onRemoveClick}
-        ref={buttonRef}
-      >
-        Remove
-      </button>
+      {(fetcher) => (
+        <>
+          {children}
+          <button
+            type="submit"
+            aria-label={`Remove gift card ending in ${lastCharacters}`}
+            onClick={onRemoveClick}
+            ref={buttonRef}
+          >
+            Remove
+          </button>
+          <CartFormError data={fetcher.data} />
+        </>
+      )}
     </CartForm>
   );
 }

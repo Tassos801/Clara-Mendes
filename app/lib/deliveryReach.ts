@@ -96,6 +96,19 @@ export function markNotShippedTo<T extends ReachProduct>(
   );
 }
 
+/**
+ * Suggestions the buyer can be sent first, each group in its given order, so
+ * a short row is not spent on cards that don't ship to them.
+ */
+export function shippableFirst<T extends NotShippedTo>(
+  products: readonly T[],
+): T[] {
+  return [
+    ...products.filter((product) => !product.notShippedTo),
+    ...products.filter((product) => product.notShippedTo),
+  ];
+}
+
 /** Variants worth re-reading: only when the buyer cannot buy some of them. */
 export function needsVariantReach(
   buyerCountry: string,

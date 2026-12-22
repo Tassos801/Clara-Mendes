@@ -9,6 +9,7 @@ import {
   needsVariantReach,
   nothingBuyable,
   reachCheckIds,
+  shippableFirst,
   structuredDataView,
 } from '../app/lib/deliveryReach.ts';
 import {
@@ -177,6 +178,16 @@ test('withDeliveryReach makes one default-market read per listing', async () => 
   assert.deepEqual(
     marked.map((entry) => entry.notShippedTo),
     ['the United States', undefined, undefined],
+  );
+});
+
+test('a short row leads with what ships to the buyer', () => {
+  const [a, b, c, d] = [1, 2, 3, 4].map((id) => product(id, true));
+  const far = {notShippedTo: 'the United States'};
+  const row = shippableFirst([{...a, ...far}, b, {...c, ...far}, d]);
+  assert.deepEqual(
+    row.map((entry) => entry.id),
+    [b.id, d.id, a.id, c.id],
   );
 });
 

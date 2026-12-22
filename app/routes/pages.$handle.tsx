@@ -7,9 +7,15 @@ import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 /**
  * Shopify pages that duplicate dedicated storefront routes. Requests are
  * permanently redirected so only the canonical route is served or indexed.
+ *
+ * The US opt-out page is Shopify's own form: it needs a script and an address
+ * that exist only on the checkout domain, where the privacy policy already
+ * links to it. Here its button would answer "Method Not Allowed".
  */
 const PAGE_REDIRECTS: Record<string, string> = {
   contact: '/contact',
+  'data-sharing-opt-out':
+    'https://checkout.shopclaramendes.com/pages/data-sharing-opt-out',
 };
 
 export const meta: Route.MetaFunction = ({data}) => {

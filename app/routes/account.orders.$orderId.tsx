@@ -6,6 +6,11 @@ export const meta: Route.MetaFunction = ({data}) => {
   return [{title: `${data?.order.name ?? 'Order'} | Clara Mendes`}];
 };
 
+/** Holds the buyer's address: never kept by the browser (as in account.tsx). */
+export const headers: Route.HeadersFunction = () => ({
+  'Cache-Control': 'no-cache, no-store, must-revalidate',
+});
+
 export async function loader({context, params}: Route.LoaderArgs) {
   if (!params.orderId) {
     throw redirect('/account');

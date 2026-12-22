@@ -48,6 +48,15 @@ async function signedGiftAttributes(
   );
 }
 
+/**
+ * "é" pasted from a file name or a PDF can arrive as "e" plus a loose accent,
+ * which the print sets beside the letter. Composed here, before signing: the
+ * decoding side must never do it, or orders already signed stop matching.
+ */
+function composed(attrs: LineLike['attributes']): LineLike['attributes'] {
+  return attrs?.map((attr) => ({...attr, value: attr.value?.normalize('NFC')}));
+}
+
 export const SKY_UNAVAILABLE_MESSAGE =
   'Personalisation is not available right now. Please try again later.';
 
@@ -56,7 +65,8 @@ export async function signSkyCartLines<T extends LineLike>(
   secret: string | undefined,
 ): Promise<{ok: true; lines: T[]} | {ok: false; error: string}> {
   const out: T[] = [];
-  for (const line of lines) {
+  for (const submitted of lines) {
+    const line = {...submitted, attributes: composed(submitted.attributes)};
     if (isNatalCartLine(line.attributes)) {
       if (!secret) return {ok: false, error: SKY_UNAVAILABLE_MESSAGE};
       const decoded = fromNatalCartAttributes(line.attributes);
@@ -75,7 +85,7 @@ export async function signSkyCartLines<T extends LineLike>(
       continue;
     }
     if (!isSkyCartLine(line.attributes)) {
-      out.push(line);
+      out.push(submitted);
       continue;
     }
     if (!secret) return {ok: false, error: SKY_UNAVAILABLE_MESSAGE};

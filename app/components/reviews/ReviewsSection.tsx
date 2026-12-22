@@ -356,7 +356,7 @@ function ReviewCard({
 }) {
   const fetcher = useFetcher<
     | {ok: true; message: string; helpfulCount?: number}
-    | {ok: false; error: string}
+    | {ok: false; error: string; counted?: boolean}
   >();
   const storageKey = `review-helpful:${review.id}`;
   const [voted, setVoted] = useState(false);
@@ -372,6 +372,19 @@ function ReviewCard({
       // Ignore storage access errors (private mode, disabled storage).
     }
   }, [storageKey]);
+
+  // A vote that was not saved goes back to "Helpful", so it can be cast again.
+  const failed = fetcher.data?.ok === false && !fetcher.data.counted;
+  useEffect(() => {
+    if (!failed || fetcher.state !== 'idle') return;
+    setVoted(false);
+    setVotedNow(false);
+    try {
+      localStorage.removeItem(storageKey);
+    } catch {
+      // Ignore storage access errors.
+    }
+  }, [failed, fetcher.state, storageKey]);
 
   const submitting = fetcher.state !== 'idle';
   // The server's answer wins; until it arrives, count this visit's vote.

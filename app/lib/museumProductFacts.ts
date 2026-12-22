@@ -235,8 +235,9 @@ export type MuseumFamilyFacts = {
   /** Print-catalog collections that sell it. */
   collections: string[];
   /**
-   * The lowest owner-approved price (EUR, "64.99") among its released
-   * variants; absent when every released price is still pending.
+   * The lowest price (EUR, "64.99") among its released products: what the
+   * shop charges now where that is known, the owner-approved catalog price
+   * otherwise; absent when every released price is still pending.
    */
   fromPriceEUR?: string;
 };
@@ -278,7 +279,18 @@ const FAMILY_LABEL: Record<ArtProductFamily, string> = {
 export function releasedMuseumFamilies({
   artProducts = ART_PRODUCT_CATALOG,
   catalog = PRINT_CATALOG,
-}: Sources = {}): MuseumFamilyFacts[] {
+  livePrices,
+}: Sources & {
+  /** Today's lowest EUR price by product handle ("51.99"). */
+  livePrices?: ReadonlyMap<string, string>;
+} = {}): MuseumFamilyFacts[] {
+  // An offer changes the shop's price, not the catalog's.
+  const lowestLive = (
+    handles: string[],
+    catalogPrices: Array<string | undefined>,
+  ) =>
+    lowestPriceEUR(handles.map((handle) => livePrices?.get(handle))) ??
+    lowestPriceEUR(catalogPrices);
   const museumCollections = catalog.collections.filter(
     (collection) => collectionKind(collection) === 'museum',
   );
@@ -311,7 +323,12 @@ export function releasedMuseumFamilies({
           dispatch: DISPATCH_WINDOW_BUSINESS_DAYS,
           reach: 'worldwide',
           collections: printCollections.map((collection) => collection.title),
-          fromPriceEUR: lowestPriceEUR(
+          fromPriceEUR: lowestLive(
+            printCollections.flatMap((collection) =>
+              collection.prints
+                .filter((print) => print.released === true)
+                .map(printHandle),
+            ),
             printCollections.flatMap((collection) => {
               const releasedSizes = new Set(
                 collection.prints.flatMap((print) =>
@@ -363,7 +380,8 @@ export function releasedMuseumFamilies({
         dispatch: windows?.dispatch ?? DISPATCH_WINDOW_BUSINESS_DAYS,
         reach: spec.shippingReach,
         collections,
-        fromPriceEUR: lowestPriceEUR(
+        fromPriceEUR: lowestLive(
+          released.map((product) => product.handle),
           released.flatMap((product) =>
             product.variants.map((variant) => variant.priceEUR),
           ),

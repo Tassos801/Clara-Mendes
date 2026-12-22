@@ -7,7 +7,7 @@ import {
   normalizeEmail,
   welcomeCodeFor,
 } from '../app/lib/newsletter.ts';
-import {subscribeEmail} from '../app/lib/newsletter.server.ts';
+import {InvalidEmailError, subscribeEmail} from '../app/lib/newsletter.server.ts';
 import {ReviewsNotConfiguredError} from '../app/lib/reviews.server.ts';
 
 test('emails are trimmed and lower-cased, then validated', () => {
@@ -90,7 +90,15 @@ test('other user errors and access problems throw', async () => {
   const invalid = fakeClient([
     {customerCreate: {customer: null, userErrors: [{field: ['input', 'email'], message: 'Email is invalid'}]}},
   ]);
-  await assert.rejects(() => subscribeEmail(env, {email: 'a@b.co'}, {client: invalid.client}), /invalid/);
+  // An address Shopify refuses is the visitor's to correct, not an outage.
+  await assert.rejects(() => subscribeEmail(env, {email: 'a@b.co'}, {client: invalid.client}), InvalidEmailError);
+  const phone = fakeClient([
+    {customerCreate: {customer: null, userErrors: [{field: ['input', 'phone'], message: 'Phone is invalid'}]}},
+  ]);
+  await assert.rejects(
+    () => subscribeEmail(env, {email: 'a@b.co'}, {client: phone.client}),
+    (error) => !(error instanceof InvalidEmailError) && /Phone is invalid/.test(error.message),
+  );
 });
 
 test('without an admin token the feature reports itself disabled', async () => {
