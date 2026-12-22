@@ -101,10 +101,15 @@ export function printScaleGeometry(
 export function printSizeAvailabilityCopy(
   variants: Array<{
     availableForSale: boolean;
+    outOfReach?: boolean;
     selectedOptions: Array<{name: string; value: string}>;
   }> = [],
 ) {
-  const available = variants.filter((variant) => variant.availableForSale);
+  const buyable = variants.filter((variant) => variant.availableForSale);
+  // Nothing ships to this buyer: name the sizes on sale elsewhere.
+  const available = buyable.length
+    ? buyable
+    : variants.filter((variant) => variant.outOfReach);
   const labels = [
     ...new Set(
       (available.length ? available : variants)

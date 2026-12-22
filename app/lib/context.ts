@@ -1,7 +1,8 @@
 import {cartSetIdDefault, createHydrogenContext} from '@shopify/hydrogen';
 import {AppSession} from '~/lib/session';
 import {CART_MUTATE_FRAGMENT, CART_QUERY_FRAGMENT} from '~/lib/fragments';
-import {getLocaleFromRequest, MARKET_SESSION_KEY} from '~/lib/markets';
+import {getLocaleFromRequest, savedMarketCountry} from '~/lib/markets';
+import {withdrawOffersWhereUndeliverable} from '~/lib/undeliverable';
 
 /** Shopify drops a cart that nobody has changed for 30 days. */
 const CART_COOKIE_SECONDS = 60 * 60 * 24 * 30;
@@ -51,7 +52,7 @@ export async function createHydrogenRouterContext(
       cache,
       waitUntil,
       session,
-      i18n: getLocaleFromRequest(request, session.get(MARKET_SESSION_KEY)),
+      i18n: getLocaleFromRequest(request, savedMarketCountry(request, session)),
       cart: {
         // Without an age the cookie ends with the browser session, so a cart
         // filled in the Instagram or Facebook browser was empty next time.
@@ -65,6 +66,8 @@ export async function createHydrogenRouterContext(
     },
     additionalContext,
   );
+
+  withdrawOffersWhereUndeliverable(hydrogenContext.storefront);
 
   return hydrogenContext;
 }

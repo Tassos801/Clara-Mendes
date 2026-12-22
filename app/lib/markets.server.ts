@@ -3,6 +3,7 @@ import type {MarketCountryCode} from './markets.ts';
 import {
   MARKET_SESSION_KEY,
   MARKET_URL_PARAM,
+  marketCookie,
   normalizeMarketCountry,
 } from './markets.ts';
 import {toLocalPath, withSearchParams} from './redirect.ts';
@@ -168,6 +169,7 @@ export async function processMarketSelectionRequest({
   const cartId = selection.result.cart?.id;
   const headers = cartId ? cart.setCartId(cartId) : new Headers();
   headers.append('Set-Cookie', await session.commit());
+  headers.append('Set-Cookie', marketCookie(selection.country));
 
   return {
     ok: true as const,

@@ -8,6 +8,8 @@ type MoneyAmount = {
 
 type PricedVariant = {
   availableForSale?: boolean;
+  /** On sale, but not shipped to this buyer's country (undeliverable.ts). */
+  outOfReach?: boolean;
   price?: MoneyAmount | null;
 };
 
@@ -36,8 +38,13 @@ export function deriveCardPricing(product: {
 }): CardPricing {
   const sample = product.sizeVariants?.nodes ?? product.variants?.nodes ?? [];
   const released: MoneyAmount[] = [];
+  // On sale, but not to this buyer's country (undeliverable.ts): the card
+  // keeps the price it shows everywhere else.
+  const onSale = sample.some((variant) => variant?.availableForSale === true)
+    ? (variant: PricedVariant) => variant.availableForSale === true
+    : (variant: PricedVariant) => variant.outOfReach === true;
   for (const variant of sample) {
-    if (!variant || variant.availableForSale !== true) continue;
+    if (!variant || !onSale(variant)) continue;
     const price = variant.price;
     if (!price || !Number.isFinite(Number(price.amount))) continue;
     released.push(price);

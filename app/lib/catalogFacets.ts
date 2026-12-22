@@ -78,6 +78,7 @@ export function countActiveFacets(selection: CatalogFacetSelection): number {
 type PricedNodes = {
   nodes?: ReadonlyArray<{
     availableForSale?: boolean | null;
+    outOfReach?: boolean;
     price?: {amount: string} | null;
   } | null> | null;
 } | null;
@@ -119,9 +120,13 @@ export function matchesCardFacets(
   if (selection.available && nothingBuyable(product)) return false;
   if (selection.priceMin == null && selection.priceMax == null) return true;
 
-  const buyable = (product.sizeVariants?.nodes ?? []).flatMap((variant) =>
-    variant?.availableForSale === true && variant.price ? [variant.price] : [],
-  );
+  const sizes = product.sizeVariants?.nodes ?? [];
+  const pricesOf = (flag: 'availableForSale' | 'outOfReach') =>
+    sizes.flatMap((variant) =>
+      variant?.[flag] === true && variant.price ? [variant.price] : [],
+    );
+  const onSale = pricesOf('availableForSale');
+  const buyable = onSale.length ? onSale : pricesOf('outOfReach');
   // With nothing to buy the card falls back to the product's lowest price.
   const shown = buyable.length
     ? buyable

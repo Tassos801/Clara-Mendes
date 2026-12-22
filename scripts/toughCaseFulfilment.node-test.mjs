@@ -197,7 +197,9 @@ test('the structured data reports a buyable case as in stock before a model is c
       'availableForSale: toughCaseOfferAvailable(variant, anyAvailable)',
     ),
   );
-  assert.ok(
-    route.includes('anyAvailable: Boolean(candidate?.availableForSale)'),
+  // On sale but not shipped to this buyer (the UK) still counts as in stock.
+  assert.match(
+    route,
+    /anyAvailable: Boolean\(\s*candidate\?\.availableForSale \|\| candidate\?\.outOfReach,?\s*\)/,
   );
 });

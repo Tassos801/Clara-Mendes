@@ -316,6 +316,13 @@
   color: var(--clothing-secondary);
   font-size: var(--text-sm);
 }
+.clothing-card-reach {
+  color: var(--clothing-secondary);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  margin: 4px 0 0;
+}
 .clothing-colors {
   align-items: center;
   display: flex;

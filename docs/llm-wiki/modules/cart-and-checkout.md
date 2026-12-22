@@ -121,6 +121,15 @@ Since the 2026-12-22 bug hunt:
   page can still appear.
 - The cart cookie lasts 30 days. The session cookie does not: it holds the
   customer's sign-in tokens.
+- The delivery country can be changed in the footer of every page and under
+  the cart's subtotal (`DeliveryCountrySwitch`), not in the header (owner's
+  word, August). It posts to `/locale`, which moves the cart too. "Back to
+  <country>" appears when the choice differs from where the visitor is
+  (`oxygen-buyer-country`). From the cart drawer the change ends on `/cart`.
+- The choice is kept in the session and in the `delivery_country` cookie
+  (30 days, as long as the cart). Read it only with `savedMarketCountry`
+  (`app/lib/markets.ts`). For the UK, which is in no market, footer and cart
+  say "We don't deliver to the United Kingdom".
 
 Since the 2026-11-18 customer-paths pass:
 

@@ -251,6 +251,26 @@ export const MARKET_COUNTRIES = [
 
 export type MarketCountryCode = (typeof MARKET_COUNTRIES)[number]['code'];
 
+/**
+ * Every country a shopper can choose, by name: the table above without the
+ * UK. The /locale action still checks Shopify's own list before it saves one.
+ */
+export const DELIVERY_COUNTRIES: ReadonlyArray<{
+  code: MarketCountryCode;
+  name: string;
+}> = [
+  ...EU_MARKET_COUNTRIES,
+  ...US_MARKET_COUNTRIES,
+  ...INTERNATIONAL_MARKET_COUNTRIES,
+]
+  .map(({code, name}) => ({code, name}))
+  .sort((a, b) => a.name.localeCompare(b.name, 'en'));
+
+export function deliversTo(code: unknown): boolean {
+  const country = normalizeMarketCountry(code);
+  return DELIVERY_COUNTRIES.some((entry) => entry.code === country);
+}
+
 const MARKET_COUNTRY_CODES = new Set<string>(
   MARKET_COUNTRIES.map(({code}) => code),
 );
@@ -278,6 +298,34 @@ export function marketCountryName(code: unknown): string | null {
   return country
     ? (MARKET_COUNTRIES.find((entry) => entry.code === country)?.name ?? null)
     : null;
+}
+
+/**
+ * Remembers the chosen country for as long as the cart (context.ts): the
+ * session cookie ends with the browser, and the cart then stayed in a
+ * country the shop no longer showed.
+ */
+export const MARKET_COOKIE = 'delivery_country';
+const MARKET_COOKIE_SECONDS = 60 * 60 * 24 * 30;
+
+export function marketCookie(country: MarketCountryCode): string {
+  return `${MARKET_COOKIE}=${country}; Max-Age=${MARKET_COOKIE_SECONDS}; Path=/; HttpOnly; SameSite=Lax`;
+}
+
+/** The country the shopper chose: this visit's, or an earlier one's. */
+export function savedMarketCountry(
+  request: Request,
+  session: {get: (key: string) => unknown},
+): MarketCountryCode | null {
+  const remembered = (request.headers.get('Cookie') ?? '')
+    .split(';')
+    .map((pair) => pair.trim())
+    .find((pair) => pair.startsWith(`${MARKET_COOKIE}=`))
+    ?.slice(MARKET_COOKIE.length + 1);
+  return (
+    normalizeMarketCountry(session.get(MARKET_SESSION_KEY)) ??
+    normalizeMarketCountry(remembered)
+  );
 }
 
 // `?country=XX` on a page URL pins that one request to a market country, so a

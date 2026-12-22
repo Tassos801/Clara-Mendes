@@ -15,6 +15,7 @@ import {
   releasedBookNooks,
 } from '~/lib/bookNooks';
 import {curatedImages, curatedImageSrcSet} from '~/lib/curatedProducts';
+import {withDeliveryReach} from '~/lib/deliveryReach.server';
 import {formatMoney} from '~/lib/money';
 import {buildSeoMeta} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
@@ -50,8 +51,9 @@ export async function loader({context, request}: Route.LoaderArgs) {
   });
   // Shopify returns only products published to this channel; the registry
   // decides which of those are released, and in what order they shelve.
-  const shelf = buildBookNookShelf(
-    data.products.nodes as BookNookStorefrontProduct[],
+  // A kit that doesn't ship to the buyer says so instead of "Sold out".
+  const shelf = buildBookNookShelf<BookNookStorefrontProduct>(
+    await withDeliveryReach(context.storefront, data.products.nodes),
   );
   if (!shelf.length) throw new Response('Not found', {status: 404});
 
@@ -247,6 +249,7 @@ const BOOK_NOOKS_QUERY = `#graphql
   ) @inContext(country: $country, language: $language) {
     products(first: 50, query: $query) {
       nodes {
+        id
         handle
         title
         availableForSale

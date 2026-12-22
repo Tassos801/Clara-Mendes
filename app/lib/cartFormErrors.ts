@@ -12,8 +12,8 @@ export const CART_EXPIRED_MESSAGE =
   'This cart has expired. Please add your items again.';
 
 /**
- * Whether a cart submission should be held back because the device has no
- * connection. Submitting anyway would fail mid-flight: React Router then
+ * Whether a cart submission, or a change of delivery country, should be held
+ * back because the device has no connection. Submitting anyway would fail mid-flight: React Router then
  * reloads the page to fetch route code, or shows the error page when
  * revalidation fails, and the shopper loses their place.
  */
@@ -26,7 +26,8 @@ export function shouldHoldCartSubmission({
 }) {
   if (online || !action) return false;
   try {
-    return new URL(action, 'https://shop.invalid').pathname === '/cart';
+    const {pathname} = new URL(action, 'https://shop.invalid');
+    return pathname === '/cart' || pathname === '/locale';
   } catch {
     return false;
   }

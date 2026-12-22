@@ -23,6 +23,7 @@ import {
   getInapplicableDiscountMessages,
 } from '~/lib/cartFormErrors';
 import {CartFormError} from './CartFormError';
+import {DeliveryCountrySwitch} from './DeliveryCountrySwitch';
 
 type CartSummaryProps = {
   cart: OptimisticCart<CartApiQueryFragment | null>;
@@ -116,9 +117,13 @@ function CartTotals({cart}: {cart: CartSummaryProps['cart']}) {
           Subtotal includes {formatMoney(lineSavings)} off.
         </p>
       ) : null}
-      <p className="cart-totals-note">
-        {updating ? 'Updating your cart…' : cartShippingNote(countryCode)}
-      </p>
+      <div className="cart-totals-note">
+        {/* From the drawer too, the change ends on the cart page: the
+            reloaded page would have the drawer closed. */}
+        <DeliveryCountrySwitch countryCode={countryCode ?? ''} redirectTo="/cart">
+          {updating ? 'Updating your cart…' : cartShippingNote(countryCode)}
+        </DeliveryCountrySwitch>
+      </div>
       {christmasOrderBy && !updating ? (
         <p className="cart-totals-note">{christmasOrderBy}</p>
       ) : null}

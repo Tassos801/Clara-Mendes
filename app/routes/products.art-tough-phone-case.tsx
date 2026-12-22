@@ -1,5 +1,11 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Link, redirect, useLoaderData, useNavigate} from 'react-router';
+import {
+  Link,
+  redirect,
+  useLoaderData,
+  useLocation,
+  useNavigate,
+} from 'react-router';
 import {Analytics, getSelectedProductOptions, ShopPayButton} from '@shopify/hydrogen';
 import type {Route} from './+types/products.art-tough-phone-case';
 import {BlackFridayProductLine} from '~/components/BlackFridayProductLine';
@@ -14,6 +20,7 @@ import {
   focusPhoneModelPicker,
   PhoneModelPicker,
 } from '~/components/PhoneModelPicker';
+import {DeliveryCountryNote} from '~/components/DeliveryCountryNote';
 import {ProductDetail} from '~/components/ProductDetail';
 import {sizedImageUrl} from '~/lib/cartPresentation';
 import {useAside} from '~/components/Aside';
@@ -21,6 +28,8 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {RecentlyViewed} from '~/components/RecentlyViewed';
 import {StructuredData} from '~/components/StructuredData';
 import {isDemoProduct} from '~/lib/catalogFilters';
+import {countryPhrase, defaultMarketVariants} from '~/lib/deliveryReach';
+import {DELIVERY_COUNTRIES} from '~/lib/markets';
 import {formatMoney, purchaseLabels} from '~/lib/money';
 import {getProductDescription} from '~/lib/productCopy';
 import {PRODUCT_VARIANT_FRAGMENT} from '~/lib/productVariantFragment';
@@ -55,6 +64,8 @@ type CaseVariant = {
   id: string;
   title: string;
   availableForSale: boolean;
+  /** On sale, but not shipped to this buyer's country (undeliverable.ts). */
+  outOfReach?: boolean;
   barcode?: string | null;
   sku?: string | null;
   price: {amount: string; currencyCode: string};
@@ -149,7 +160,10 @@ export async function loader({context, request}: Route.LoaderArgs) {
   return {
     // For the structured data while no model is chosen: Shopify's fallback
     // variant is the first one that can be bought, if there is one.
-    anyAvailable: Boolean(candidate?.availableForSale),
+    anyAvailable: Boolean(
+      candidate?.availableForSale || candidate?.outOfReach,
+    ),
+    notShippedHere: Boolean(candidate?.outOfReach),
     artwork: artwork?.name ?? null,
     artworkImage:
       artwork?.firstSelectableVariant?.image ?? product.featuredImage ?? null,
@@ -185,6 +199,7 @@ export default function ToughCasePage() {
     artworks,
     christmasToday,
     marketCountry,
+    notShippedHere,
     phone,
     product,
     seoUrl,
@@ -193,6 +208,7 @@ export default function ToughCasePage() {
     variant,
   } = useLoaderData<typeof loader>();
   const {open} = useAside();
+  const location = useLocation();
   const navigate = useNavigate();
   const [quantity, setQuantity] = useState(1);
   const [showStickyATC, setShowStickyATC] = useState(false);
@@ -203,18 +219,23 @@ export default function ToughCasePage() {
   const canBuy = Boolean(variant?.availableForSale);
   // Until a model is chosen there is no variant to judge; the button asks
   // for the phone, and the chip keeps the made-to-order promise.
-  const chipAvailable = !phone || canBuy;
+  const chipAvailable = !notShippedHere && (!phone || canBuy);
   const labels = purchaseLabels(price, quantity);
-  const buttonLabel = !phone
-    ? 'Choose your phone'
-    : canBuy
-      ? labels.main
-      : 'Unavailable';
-  const stickyLabel = !phone
-    ? 'Choose your model'
-    : canBuy
-      ? labels.sticky
-      : 'Unavailable';
+  const deliveryCountry = countryPhrase(marketCountry);
+  const buttonLabel = notShippedHere
+    ? `Doesn't ship to ${deliveryCountry}`
+    : !phone
+      ? 'Choose your phone'
+      : canBuy
+        ? labels.main
+        : 'Unavailable';
+  const stickyLabel = notShippedHere
+    ? "Doesn't ship here"
+    : !phone
+      ? 'Choose your model'
+      : canBuy
+        ? labels.sticky
+        : 'Unavailable';
   const lines = variant
     ? [{merchandiseId: variant.id, quantity, selectedVariant: variant}]
     : [];
@@ -283,7 +304,7 @@ export default function ToughCasePage() {
             title: product.title,
             url: seoUrl,
             vendor: product.vendor,
-            variants: variant ? [variant] : [],
+            variants: defaultMarketVariants(variant ? [variant] : []),
           }),
           breadcrumbSchema({
             items: [
@@ -359,7 +380,11 @@ export default function ToughCasePage() {
                   chipAvailable ? 'is-available' : 'is-unavailable'
                 }`}
               >
-                {chipAvailable ? 'Made to order' : 'Unavailable'}
+                {chipAvailable
+                  ? 'Made to order'
+                  : notShippedHere
+                    ? 'Not shipped here'
+                    : 'Unavailable'}
               </span>
               <span>Printed for your exact model</span>
               <span>{RETURN_WINDOW_DAYS}-day returns</span>
@@ -448,7 +473,7 @@ export default function ToughCasePage() {
               </div>
             </div>
             <div ref={atcRef}>
-              {phone ? (
+              {phone || notShippedHere ? (
                 <AddToCartButton
                   analytics={
                     analyticsProduct
@@ -473,6 +498,14 @@ export default function ToughCasePage() {
                 </button>
               )}
             </div>
+            {notShippedHere ? (
+              <DeliveryCountryNote
+                choices={DELIVERY_COUNTRIES}
+                countryCode={marketCountry}
+                countryPhrase={deliveryCountry}
+                redirectTo={`${location.pathname}${location.search}`}
+              />
+            ) : null}
             {canBuy && variant && storeDomain ? (
               <div className="shop-pay-accelerator" aria-label="Express checkout with Shop Pay">
                 {showShopPay ? (
@@ -589,7 +622,7 @@ export default function ToughCasePage() {
             </p>
           </div>
         </div>
-        {phone ? (
+        {phone || notShippedHere ? (
           <AddToCartButton
             className="primary-button sticky-atc-button"
             disabled={!canBuy}

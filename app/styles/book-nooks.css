@@ -334,6 +334,15 @@
   text-transform: uppercase;
 }
 
+/* A sentence, not a label: "Doesn’t ship to the United Kingdom". */
+.nook-card__foot .nook-card__reach {
+  color: var(--color-muted);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1.4;
+  text-transform: none;
+}
+
 .nook-card__foot strong {
   color: var(--color-ink);
   font-size: var(--text-sm);
