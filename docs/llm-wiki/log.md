@@ -4952,3 +4952,21 @@ another place, and the artists were a list of names.
   for Mac the released page landed them some 3,000 px down it (`HoldPlace`).
 
 Details: `modules/routes-and-pages.md` (The shop front).
+
+## [2026-12-22] design | The shop page ends without the mixed list
+
+The owner asked whether the shop needs every product in one list under the
+shelves: the shelves show them better. Each of the 254 products is in one of
+the twelve categories above, so the list only repeated them, and it took
+almost half of the page on a phone.
+
+- `/collections/all` ends on eleven collections as pictures, with their
+  sizes. They had only been in the "All collections" menu of the list.
+- The list of every product has its own address, `?view=list`, with the same
+  filters and orders. The last tile of the page leads there.
+- The yellow plane of the opening and the end of the bar at the foot of the
+  screen lead to the artists instead of the list.
+- Category, capsule and sorted lists keep their addresses. `HoldPlace` is
+  gone: nothing above a list comes or goes any more.
+
+Details: `modules/routes-and-pages.md` (The shop front).

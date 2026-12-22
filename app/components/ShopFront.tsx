@@ -9,6 +9,7 @@ import {JumpLink} from '~/components/JumpLink';
 import {HOME_SET_RULE_LINE, HOME_SETS_PATH} from '~/lib/homeSetPricing';
 import {GIFTS_PATH} from '~/lib/giftPage';
 import {storefrontImageLoader} from '~/lib/imageLoader';
+import {SHOP_LIST_PATH} from '~/lib/shopListView';
 import {RETURN_WINDOW_DAYS} from '~/lib/storefrontBasics';
 import {
   SHOP_PLACES,
@@ -16,13 +17,14 @@ import {
   categoryLabel,
   type PlacePicture,
   type PlaceShelf,
+  type ShopCollection,
   type ShopFront,
   type ShopPlace,
   type ShopSetOffer,
 } from '~/lib/shopPlaces';
 
-/** The section id of the full list under the shelves. */
-export const SHOP_LIST_ID = 'everything';
+const ARTISTS_ID = 'by-artist';
+const COLLECTIONS_ID = 'by-collection';
 
 type Shelf = PlaceShelf<ClaraCardProduct>;
 type Front = ShopFront<ClaraCardProduct>;
@@ -132,8 +134,8 @@ export function ShopOpening({
           </JumpLink>
         ))}
 
-        <JumpLink className="sf-plane sf-plane--yellow" section={SHOP_LIST_ID}>
-          <span>See all {total}</span>
+        <JumpLink className="sf-plane sf-plane--yellow" section={ARTISTS_ID}>
+          <span>By artist</span>
           <span aria-hidden="true">↓</span>
         </JumpLink>
         {front.set ? (
@@ -155,11 +157,14 @@ export function ShopOpening({
   );
 }
 
-/** The shelves, the set offer and the artists, above the full list. */
+/**
+ * The shelves, the set offer, the artists and the collections. The page ends
+ * there: the list of every product, mixed, has its own address, one tile away.
+ */
 export function ShopShelves({front, total}: {front: Front; total: number}) {
   return (
     <>
-      <PlaceDock places={front.places} total={total} />
+      <PlaceDock places={front.places} />
       {front.places.map((shelf, index) => (
         <div key={shelf.key}>
           <PlaceSection shelf={shelf} />
@@ -169,7 +174,7 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
       {front.artists.length > 0 ? (
         <section
           className="sf-artists"
-          id="by-artist"
+          id={ARTISTS_ID}
           aria-labelledby="sf-artists-title"
         >
           <h2 id="sf-artists-title">
@@ -179,7 +184,7 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
           <ul>
             {front.artists.map((artist) => (
               <li key={artist.path}>
-                <Link className="sf-artist" prefetch="intent" to={artist.path}>
+                <Link className="sf-picture" prefetch="intent" to={artist.path}>
                   <img
                     alt=""
                     decoding="async"
@@ -200,7 +205,7 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
                 </Link>
               </li>
             ))}
-            <li className="sf-artists-links">
+            <li className="sf-picture-links">
               <Link prefetch="intent" to="/artists">
                 <span>All {front.artistCount} artists</span>
                 <span aria-hidden="true">→</span>
@@ -213,27 +218,91 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
           </ul>
         </section>
       ) : null}
+      <section
+        className="sf-artists sf-collections"
+        id={COLLECTIONS_ID}
+        aria-labelledby="sf-collections-title"
+      >
+        <h2 id="sf-collections-title">
+          Or start with a <i>collection</i>
+        </h2>
+        <p>Each one has a look of its own.</p>
+        <ul>
+          {front.collections.map((collection) => (
+            <li key={collection.path}>
+              <CollectionTile collection={collection} />
+            </li>
+          ))}
+          <li className="sf-picture-links">
+            <Link prefetch="intent" to={SHOP_LIST_PATH}>
+              <span>See all {total} in one list</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </>
+  );
+}
+
+/** A detail of one work, or the hoodie of a clothing line. */
+function CollectionTile({collection}: {collection: ShopCollection}) {
+  const {image, path, size, title} = collection;
+  const ours = image.startsWith('/images/shop-front/');
+  return (
+    <Link className="sf-picture" prefetch="intent" to={path}>
+      <img
+        alt=""
+        decoding="async"
+        height={640}
+        loading="lazy"
+        sizes="(min-width: 981px) 32vw, 50vw"
+        src={image}
+        srcSet={
+          ours
+            ? `${image.replace(/\.jpg$/, '-560.jpg')} 560w, ${image} 960w`
+            : undefined
+        }
+        width={960}
+      />
+      <span className="sf-label">
+        <span className="sf-label-name">{title}</span>{' '}
+        <span className="sf-label-price">{size}</span>
+      </span>
+    </Link>
   );
 }
 
 const LEAD_SIZES = '(min-width: 981px) 32vw, (min-width: 721px) 42vw, 64vw';
 
 /**
- * The places again, in a small bar at the foot of the screen, for the length
- * of the shelves: the page is long and the opening is soon far above. It
- * stands where the list below keeps its "Filter & sort", and leaves when the
- * list begins. The line across the middle of the screen says where we are.
+ * The places again, in a small bar at the foot of the screen, from the first
+ * shelf to the end of the page: it is long and the opening is soon far above.
+ * It stands where a list keeps its "Filter & sort", and leaves with the
+ * footer. The line across the middle of the screen says where we are.
  */
-function PlaceDock({places, total}: {places: Shelf[]; total: number}) {
+function PlaceDock({places}: {places: Shelf[]}) {
   const [here, setHere] = useState<string | null>(null);
+  const [atFooter, setAtFooter] = useState(false);
+
+  // The collections are the last thing on the page: the bar goes as the
+  // footer comes in, or it would stand on the footer's links.
+  useEffect(() => {
+    const footer = document.querySelector('.site-footer');
+    if (!footer || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setAtFooter(entry.isIntersecting),
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typeof IntersectionObserver === 'undefined') return;
     const stops = [
       ...places.map((shelf) => document.getElementById(placeOf(shelf).id)?.parentElement),
-      document.getElementById('by-artist'),
-      document.getElementById(SHOP_LIST_ID),
+      document.getElementById(ARTISTS_ID),
+      document.getElementById(COLLECTIONS_ID),
       document.querySelector('.sf-open'),
     ].filter((stop): stop is HTMLElement => Boolean(stop));
     const crossing = new Set<Element>();
@@ -244,11 +313,7 @@ function PlaceDock({places, total}: {places: Shelf[]; total: number}) {
           else crossing.delete(target);
         const stop = stops.find((element) => crossing.has(element));
         const id = stop?.id || stop?.querySelector('section')?.id;
-        setHere(
-          !stop || id === SHOP_LIST_ID || stop.matches('.sf-open')
-            ? null
-            : (id ?? null),
-        );
+        setHere(!stop || stop.matches('.sf-open') ? null : (id ?? null));
       },
       {rootMargin: '-50% 0px -49% 0px'},
     );
@@ -259,7 +324,7 @@ function PlaceDock({places, total}: {places: Shelf[]; total: number}) {
   return (
     <nav
       aria-label="Places in the shop"
-      className={`sf-dock${here ? ' is-visible' : ''}`}
+      className={`sf-dock${here && !atFooter ? ' is-visible' : ''}`}
     >
       {places.map((shelf) => {
         const place = placeOf(shelf);
@@ -275,7 +340,12 @@ function PlaceDock({places, total}: {places: Shelf[]; total: number}) {
           </JumpLink>
         );
       })}
-      <JumpLink section={SHOP_LIST_ID}>All {total}</JumpLink>
+      <JumpLink
+        aria-current={here === ARTISTS_ID ? 'location' : undefined}
+        section={ARTISTS_ID}
+      >
+        Artists
+      </JumpLink>
     </nav>
   );
 }

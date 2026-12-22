@@ -5,8 +5,8 @@ import {YOUR_SKY_PAGE} from './featurePages.ts';
 
 /**
  * The shop, sorted by where things go in a home. `/collections/all` opens on
- * these five places, each with its own shelf, before the full list; the type
- * tabs are grouped the same way. The lists of products are in
+ * these five places, each with its own shelf; the type tabs of a list are
+ * grouped the same way. The lists of products are in
  * shopFront.server.ts; this file is small enough for the browser.
  */
 export type ShopPlaceKey = 'sofa' | 'table' | 'wall' | 'shelf' | 'you';
@@ -134,6 +134,16 @@ export type ShopSetOffer = {
   total: string;
 };
 
+/** A collection as a tile: a look of its own, with a page of its own. */
+export type ShopCollection = {
+  title: string;
+  path: string;
+  /** "3 prints", "13 pieces". */
+  size: string;
+  /** Ours, with a copy at 560 px beside it, or a picture of one product. */
+  image: string;
+};
+
 export type ShopFront<T> = {
   places: Array<PlaceShelf<T>>;
   set: ShopSetOffer | null;
@@ -146,6 +156,7 @@ export type ShopFront<T> = {
     image: string;
   }>;
   artistCount: number;
+  collections: ShopCollection[];
   /** "Delivering to Cyprus", or that we don't deliver to the buyer's country. */
   delivery: string;
 };

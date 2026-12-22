@@ -1,5 +1,6 @@
-/* The opening and the shelves of /collections/all (components/ShopFront.tsx).
-   The full list under them keeps its own styles in routes/collections.all.tsx.
+/* The front of the shop, /collections/all with nothing chosen
+   (components/ShopFront.tsx). A list keeps its own styles in
+   routes/collections.all.tsx.
 
    The look comes from the logo: black lines dividing a picture into planes,
    three of them red, yellow and blue. Each place on the page takes one of
@@ -259,8 +260,7 @@ main:has(> .cv-shop) { margin: 0; }
 
 .sf-place-head h2,
 .sf-artists h2,
-.sf-set h2,
-.sf-list-head h2 {
+.sf-set h2 {
   margin: 0;
   color: var(--color-ink);
   font: 400 clamp(2rem, 3.3vw, 3rem) / 1.05 var(--serif);
@@ -628,20 +628,19 @@ main:has(> .cv-shop) { margin: 0; }
 
 .sf-button:hover { background: var(--sf-blue); }
 
-/* ── Artists: a detail of one work each, divided like the opening ── */
-.cv-shop :is(.sf-artists, .sf-list-head) {
+/* ── Artists and collections: a detail of one work each, divided like the
+   opening ── */
+.cv-shop .sf-artists {
   --bar: 5px;
   position: relative;
   margin: clamp(46px, 5.2vw, 78px) var(--cv-gutter) 0;
   padding: 34px 0 0;
   border-top: var(--bar) solid var(--sf-line);
+  scroll-margin-top: calc(var(--header-height) + 6px);
 }
 
-.cv-shop .sf-list-head { padding-bottom: 18px; }
-
 /* The coloured tab every place has. */
-.sf-artists::before,
-.sf-list-head::before {
+.sf-artists::before {
   content: '';
   position: absolute;
   top: calc(var(--bar) * -1);
@@ -672,9 +671,9 @@ main:has(> .cv-shop) { margin: 0; }
 
 .sf-artists li { display: grid; grid-column: span 3; min-width: 0; }
 .sf-artists li:first-child { grid-column: span 5; }
-.sf-artists li:is(:nth-child(2), :nth-child(3), :nth-child(6), :nth-child(7), .sf-artists-links) { grid-column: span 2; }
+.sf-artists li:is(:nth-child(2), :nth-child(3), :nth-child(6), :nth-child(7), .sf-picture-links) { grid-column: span 2; }
 
-.sf-artist {
+.sf-picture {
   position: relative;
   overflow: hidden;
   background: var(--color-tile);
@@ -682,7 +681,7 @@ main:has(> .cv-shop) { margin: 0; }
   text-decoration: none;
 }
 
-.sf-artist img {
+.sf-picture img {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -691,14 +690,14 @@ main:has(> .cv-shop) { margin: 0; }
   transition: transform 900ms cubic-bezier(0.25, 1, 0.5, 1);
 }
 
-.sf-artist:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+.sf-picture:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
 
-.sf-artists-links {
+.sf-picture-links {
   grid-template-rows: repeat(2, minmax(0, 1fr));
   gap: var(--line);
 }
 
-.sf-artists-links a {
+.sf-picture-links a {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -711,12 +710,32 @@ main:has(> .cv-shop) { margin: 0; }
   text-decoration: none;
 }
 
-.sf-artists-links a + a { background: var(--sf-blue); color: #fff; }
-.sf-artists-links a:hover span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.sf-picture-links a + a { background: var(--sf-blue); color: #fff; }
+.sf-picture-links a:hover span:first-child { text-decoration: underline; text-underline-offset: 4px; }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .sf-artist:hover img { transform: scale(1.035); }
+  .sf-picture:hover img { transform: scale(1.035); }
 }
+
+/* The collections come and go with what is on sale, so every row fills itself:
+   a tile asks for its share of twelve and grows with its neighbours. The
+   widths follow COLLECTION_TILES (lib/shopFront.server.ts). */
+.cv-shop .sf-collections {
+  --tab: var(--sf-blue);
+  padding-bottom: clamp(56px, 6vw, 96px);
+}
+
+.sf-collections ul { display: flex; flex-wrap: wrap; }
+
+.sf-collections li {
+  --share: 3;
+  flex: var(--share) 1 calc(var(--share) * 7.6%);
+  height: clamp(190px, 18vw, 260px);
+}
+
+.sf-collections li:is(:nth-child(1), :nth-child(7), :nth-child(9)) { --share: 4; }
+.sf-collections li:is(:nth-child(4), :nth-child(5), .sf-picture-links) { --share: 2; }
+.sf-collections .sf-picture-links { grid-template: none; text-wrap: balance; }
 
 /* ── The places, at the foot of the screen ── */
 .sf-dock {
@@ -767,7 +786,7 @@ main:has(> .cv-shop) { margin: 0; }
 .sf-dock a.sf-dock--shelf[aria-current] { background: var(--sf-blue); }
 .sf-dock a:focus-visible { outline: 2px solid #fff; outline-offset: -5px; }
 
-/* "Filter & sort" takes the same place when the list begins. */
+/* In a list "Filter & sort" takes the same place. */
 .cv-shop .cv-jump {
   background: var(--sf-line);
   border-radius: 0;
@@ -776,18 +795,6 @@ main:has(> .cv-shop) { margin: 0; }
   letter-spacing: 0;
   text-transform: none;
 }
-
-/* ── The full list's heading ── */
-.sf-list-head {
-  --tab: var(--sf-blue);
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px clamp(18px, 2.4vw, 36px);
-  scroll-margin-top: calc(var(--header-height) + 6px);
-}
-
-.sf-list-head p { margin: 0; color: var(--color-muted); }
 
 /* ── Tablets ── */
 @media (max-width: 1180px) {
@@ -813,7 +820,19 @@ main:has(> .cv-shop) { margin: 0; }
   .sf-artists li:nth-child(n) { grid-column: span 2; }
   .sf-artists li:is(:nth-child(1), :nth-child(5), :nth-child(8)) { grid-column: span 4; }
   .sf-artists li:nth-child(2) { grid-row: span 2; }
-  .sf-artists .sf-artists-links:nth-child(n) { grid-column: 1 / -1; grid-template: none / 1fr 1fr; }
+  .sf-artists .sf-picture-links:nth-child(n) { grid-column: 1 / -1; grid-template: none / 1fr 1fr; }
+
+  /* One picture across, then pairs: every name has its line. Shares of six. */
+  .sf-collections li:nth-child(n) {
+    --share: 3;
+    flex-basis: calc(var(--share) * 15%);
+    height: calc(var(--row) * 1.02);
+  }
+
+  .sf-collections li:nth-child(1) { --share: 6; height: calc(var(--row) * 1.5); }
+  .sf-collections li:is(:nth-child(4), :nth-child(9)) { --share: 4; }
+  .sf-collections li:is(:nth-child(5), :nth-child(8)) { --share: 2; }
+  .sf-collections .sf-picture-links:nth-child(n) { --share: 6; grid-template: none; height: 54px; }
 }
 
 /* ── Phones and small tablets: the same picture, two rows of photographs and
@@ -988,18 +1007,13 @@ main:has(> .cv-shop) { margin: 0; }
   .sf-set-links { width: 100%; }
   .sf-set-links .sf-button { flex: 1; justify-content: center; }
 
-  .cv-shop :is(.sf-artists, .sf-list-head) { --bar: 4px; margin: 40px 14px 0; padding-top: 26px; }
-  .cv-shop .sf-list-head { padding-bottom: 14px; }
-  .sf-artists::before,
-  .sf-list-head::before { width: 56px; height: 11px; }
+  .cv-shop .sf-artists { --bar: 4px; margin: 40px 14px 0; padding-top: 26px; }
+  .sf-artists::before { width: 56px; height: 11px; }
   .sf-artists h2,
   .sf-artists p { display: block; margin: 0; }
   .sf-artists p { margin-top: 4px; font-size: var(--text-sm); line-height: 1.45; }
   .sf-artists ul { --line: 4px; --row: 29vw; margin-top: 14px; }
-  .sf-artists-links a { padding: 0 12px; font-size: var(--text-sm); }
-
-  .sf-list-head { display: block; }
-  .sf-list-head p { margin-top: 4px; font-size: var(--text-sm); }
+  .sf-picture-links a { padding: 0 12px; font-size: var(--text-sm); }
 }
 
 /* The narrowest phones: the names stay on one line. */
@@ -1019,7 +1033,7 @@ main:has(> .cv-shop) { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   .sf-tile img,
-  .sf-artist img,
+  .sf-picture img,
   .sf-dock,
   .sf-dock a { transition: none; }
 }

@@ -80,6 +80,8 @@ export const BRAND = {
   },
   shopAll: {
     heading: "Everything we've made so far",
+    /** The page with every product in one list (/collections/all?view=list). */
+    listHeading: 'Everything in one list',
     eyebrow: 'Our own work, borrowed masterpieces, curious objects',
     description:
       'Shop Clara Mendes: our own art prints, museum masterpieces, canvas, phone cases, ceramic plant pots, book nook kits and activewear.',

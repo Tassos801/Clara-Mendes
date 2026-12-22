@@ -16,6 +16,7 @@ export function CatalogFilterPanel({
   facets,
   id,
   open,
+  searchFor = (params) => params,
   showProductTypes = true,
 }: {
   /** The currency the prices on the page are in. */
@@ -23,6 +24,8 @@ export function CatalogFilterPanel({
   facets: CatalogFacetOptions;
   id?: string;
   open: boolean;
+  /** The last word on the new address, for a page that has its own rules. */
+  searchFor?: (params: URLSearchParams) => URLSearchParams;
   showProductTypes?: boolean;
 }) {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -52,7 +55,7 @@ export function CatalogFilterPanel({
         next.delete('cursor');
         next.delete('direction');
         mutate(next);
-        return next;
+        return searchFor(next);
       },
       {preventScrollReset: true},
     );
