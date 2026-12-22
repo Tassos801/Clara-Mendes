@@ -66,7 +66,7 @@ test('the hero holds the headline and one accessible shop link', () => {
   }
   // tabIndex -1: the skip link on the homepage lands on the headline.
   assert.match(homepageSource, /<h1 id="home-title" className="hm-prompt-main" tabIndex=\{-1\}>/);
-  assert.match(shellSkipLink(), /pathname === '\/' \? '#home-title' : '#main'/);
+  assert.match(shellSkipLink(), /pathname === '\/' \? 'home-title' : 'main'/);
   // One real link works before hydration and never navigates on touchstart.
   const link = homepageSource.match(/<Link\s+to="\/collections\/all"\s+className="hm-label-enter"[^>]*>[\s\S]*?<\/Link>/);
   assert.ok(link);

@@ -6,6 +6,7 @@ import {
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
 import {DeliveryCountryForm} from '~/components/DeliveryCountryForm';
+import {JumpLink} from '~/components/JumpLink';
 import {StructuredData} from '~/components/StructuredData';
 import {buildCollectionAnalyticsProducts} from './collections.all';
 import {artProductByHandle, FAMILY_SPECS} from '~/lib/artProductCatalog';
@@ -221,9 +222,9 @@ export default function Gifts() {
           {bands.length > 1 ? (
             <nav className="gifts-jump" aria-label="Price bands">
               {bands.map((band) => (
-                <a key={band.key} href={`#gifts-${band.key}`}>
+                <JumpLink key={band.key} section={`gifts-${band.key}`}>
                   {band.heading}
-                </a>
+                </JumpLink>
               ))}
             </nav>
           ) : null}

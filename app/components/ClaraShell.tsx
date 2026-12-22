@@ -17,6 +17,7 @@ import {CartMain} from './CartMain';
 import {CinematicProvider} from './cinematic/CinematicProvider';
 import {DeliveryCountrySwitch} from './DeliveryCountrySwitch';
 import {NewsletterForm} from './NewsletterForm';
+import {JumpLink} from './JumpLink';
 import {isReleasedProductHandle} from '~/lib/catalogFilters';
 import {TOUGH_CASE_HANDLE} from '~/lib/toughCase';
 import {BOOK_NOOKS_PATH, releasedBookNooks} from '~/lib/bookNooks';
@@ -55,12 +56,12 @@ export function ClaraShell({
   return (
     <Aside.Provider>
       <CinematicProvider>
-        <a
+        <JumpLink
           className="skip-link"
-          href={pathname === '/' ? '#home-title' : '#main'}
+          section={pathname === '/' ? 'home-title' : 'main'}
         >
           Skip to content
-        </a>
+        </JumpLink>
         {blackFridayWeek ? <BlackFridayAnnouncement /> : null}
         <ClaraHeader cart={cart} />
         <main id="main" tabIndex={-1}>

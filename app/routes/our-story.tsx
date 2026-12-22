@@ -5,6 +5,7 @@ import {BrandLogo} from '~/components/BrandLogo';
 import {PRIMARY_LINKS} from '~/lib/navLinks';
 import {StructuredData} from '~/components/StructuredData';
 import {useAside} from '~/components/Aside';
+import {JumpLink} from '~/components/JumpLink';
 import {
   isReleasedExtensionHandle,
   isReleasedProductHandle,
@@ -269,10 +270,10 @@ export default function OurStory() {
                 <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
-            <a className="os-scroll-cue" href="#os-letter">
+            <JumpLink className="os-scroll-cue" section="os-letter">
               Read the story
               <span aria-hidden>↓</span>
-            </a>
+            </JumpLink>
           </div>
         </div>
 

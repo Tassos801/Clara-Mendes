@@ -95,7 +95,7 @@ test('the founder letter is complete and the portrait exists', () => {
   );
   const story = readFileSync(path.join(ROOT, 'app/routes/our-story.tsx'), 'utf8');
   assert.match(story, /BRAND\.letter\.paragraphs\.map/);
-  assert.match(story, /href="#os-letter"/);
+  assert.match(story, /<JumpLink[^>]*section="os-letter"/);
   assert.match(story, /'@type': 'Person'/);
 });
 
