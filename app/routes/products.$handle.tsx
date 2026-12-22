@@ -110,6 +110,7 @@ import {ProductPrice} from '~/components/ProductPrice';
 import {ProductDetail} from '~/components/ProductDetail';
 import {VariantOptions} from '~/components/VariantOptions';
 import {sizedImageUrl} from '~/lib/cartPresentation';
+import productStyles from '~/styles/product-page.css?url';
 import {selectedOptionsSummary} from '~/lib/variantOptions';
 import {PRODUCT_VARIANT_FRAGMENT} from '~/lib/productVariantFragment';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
@@ -413,6 +414,10 @@ function sanitizeClassicFrameProduct(product: ProductDetail): ProductDetail {
 function absoluteImageUrl(url?: string | null) {
   return url?.startsWith('/') ? `${STOREFRONT_ORIGIN}${url}` : url;
 }
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: productStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) => {
   const product = data?.product;
@@ -1350,7 +1355,7 @@ function ProductPage() {
   ) : null;
 
   return (
-    <div className="product-page">
+    <div className="product-page pdp">
       <StructuredData
         data={[
           productSchema({
@@ -1409,13 +1414,13 @@ function ProductPage() {
       ) : null}
       <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link to="/collections/all">Shop</Link>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">/</span>
         {capsuleSummary ? (
           <>
             <Link to={capsuleSummary.path} prefetch="intent">
               {capsuleSummary.title}
             </Link>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true">/</span>
           </>
         ) : null}
         {bookNook ? (
@@ -1423,7 +1428,7 @@ function ProductPage() {
             <Link to={BOOK_NOOKS_PATH} prefetch="intent">
               {BOOK_NOOK_PRODUCT_TYPE}
             </Link>
-            <span aria-hidden="true">›</span>
+            <span aria-hidden="true">/</span>
           </>
         ) : null}
         <span>{displayTitle}</span>
@@ -1475,7 +1480,66 @@ function ProductPage() {
             <div className="product-purchase-intro" ref={skyIntroRef}>
               {headingAboveGallery ? null : productHeading}
               <p className="product-lede">{textile ? textileSummary : productLede}</p>
-              <div className="product-intro-price">{productPrice}</div>
+              {/* The price and the delivery facts, two planes side by side. */}
+              <div className="pdp-planes">
+                <div className="product-intro-price">{productPrice}</div>
+                <div
+                  className="product-availability-row"
+                  role="group"
+                  aria-label="Purchase status"
+                >
+                  <span
+                    className={`product-availability-chip ${
+                      selectedVariant?.availableForSale ||
+                      (caseModelPending && productAvailableForSale)
+                        ? 'is-available'
+                        : 'is-unavailable'
+                    }`}
+                  >
+                    {selectedVariant?.availableForSale ||
+                    (caseModelPending && productAvailableForSale)
+                      ? curatedProduct
+                        ? 'DIY kit'
+                        : isFutureClothing && !isTaggedMadeToOrder
+                          ? 'Available'
+                          : 'Made to order'
+                      : notShippedHere
+                        ? 'Not shipped here'
+                        : 'Unavailable'}
+                  </span>
+                  <span>
+                    {curatedProduct
+                      ? curatedProduct.processing
+                        ? `Processing ${curatedProduct.processing}`
+                        : 'Processing estimate at checkout'
+                      : windows
+                        ? // The dispatch window, as the Shipping row and Your Sky
+                          // state it: production alone read as a shorter wait.
+                          `Dispatched in ${windows.dispatch} business days`
+                        : 'Shipping calculated at checkout'}
+                  </span>
+                  {arrivalWindow &&
+                  !curatedProduct &&
+                  (selectedVariant?.availableForSale ||
+                    (caseModelPending && productAvailableForSale)) ? (
+                    <span>Delivered {arrivalWindow} business days later</span>
+                  ) : null}
+                  {curatedProduct ? (
+                    <span>
+                      Delivery included{' '}
+                      {deliveryIncludedPhrase(
+                        curatedProduct.verifiedDeliveryCountries,
+                        curatedProduct.deliversWorldwide,
+                      )}
+                    </span>
+                  ) : null}
+                  <span>
+                    {isPersonalisedType
+                      ? 'Free replacement or refund if damaged'
+                      : `${RETURN_WINDOW_DAYS}-day returns`}
+                  </span>
+                </div>
+              </div>
               {selectedVariant?.availableForSale ? (
                 <BlackFridayProductLine
                   handle={product.handle}
@@ -1493,63 +1557,6 @@ function ProductPage() {
                 </p>
               ) : null}
               {showApparelTable ? <ApparelShippingLine /> : null}
-
-              <div
-                className="product-availability-row"
-                role="group"
-                aria-label="Purchase status"
-              >
-                <span
-                  className={`product-availability-chip ${
-                    selectedVariant?.availableForSale ||
-                    (caseModelPending && productAvailableForSale)
-                      ? 'is-available'
-                      : 'is-unavailable'
-                  }`}
-                >
-                  {selectedVariant?.availableForSale ||
-                  (caseModelPending && productAvailableForSale)
-                    ? curatedProduct
-                      ? 'DIY kit'
-                      : isFutureClothing && !isTaggedMadeToOrder
-                        ? 'Available'
-                        : 'Made to order'
-                    : notShippedHere
-                      ? 'Not shipped here'
-                      : 'Unavailable'}
-                </span>
-                <span>
-                  {curatedProduct
-                    ? curatedProduct.processing
-                      ? `Processing ${curatedProduct.processing}`
-                      : 'Processing estimate at checkout'
-                    : windows
-                      ? // The dispatch window, as the Shipping row and Your Sky
-                        // state it: production alone read as a shorter wait.
-                        `Dispatched in ${windows.dispatch} business days`
-                      : 'Shipping calculated at checkout'}
-                </span>
-                {arrivalWindow &&
-                !curatedProduct &&
-                (selectedVariant?.availableForSale ||
-                  (caseModelPending && productAvailableForSale)) ? (
-                  <span>Delivered {arrivalWindow} business days later</span>
-                ) : null}
-                {curatedProduct ? (
-                  <span>
-                    Delivery included{' '}
-                    {deliveryIncludedPhrase(
-                      curatedProduct.verifiedDeliveryCountries,
-                      curatedProduct.deliversWorldwide,
-                    )}
-                  </span>
-                ) : null}
-                <span>
-                  {isPersonalisedType
-                    ? 'Free replacement or refund if damaged'
-                    : `${RETURN_WINDOW_DAYS}-day returns`}
-                </span>
-              </div>
 
               <ChristmasOrderBy />
 
@@ -1771,7 +1778,7 @@ function ProductPage() {
                   )}
                 </div>
               ) : null}
-              <div ref={atcRef}>
+              <div className="pdp-add" ref={atcRef}>
                 {caseModelPending ? (
                   <button
                     className="primary-button full-width"
@@ -1858,395 +1865,404 @@ function ProductPage() {
                 Support responds within one business day.
               </li>
             </ul>
+          </div>
+        </div>
+      </section>
 
-            {homeSet ? (
-              <HomeSetPurchase currentHandle={product.handle} set={homeSet} />
-            ) : null}
+      {homeSet ? (
+        <HomeSetPurchase currentHandle={product.handle} set={homeSet} />
+      ) : null}
 
-            {apparelCopy?.quote ? (
-              <figure className="product-pull-quote">
-                <blockquote>
-                  <p>“{apparelCopy.quote.text}”</p>
-                </blockquote>
-                {apparelCopy.quote.cite ? (
-                  <figcaption>
-                    <cite>{apparelCopy.quote.cite}</cite>
-                  </figcaption>
+      <section className="pdp-details" aria-label="Product details">
+        <div className="pdp-details-column">
+          <h2>About this piece</h2>
+          {apparelCopy?.quote ? (
+            <figure className="product-pull-quote">
+              <blockquote>
+                <p>“{apparelCopy.quote.text}”</p>
+              </blockquote>
+              {apparelCopy.quote.cite ? (
+                <figcaption>
+                  <cite>{apparelCopy.quote.cite}</cite>
+                </figcaption>
+              ) : null}
+            </figure>
+          ) : null}
+          <div className="product-details-list">
+            {apparelCopy ? (
+              <>
+                {apparelCopy.features.length || apparelCopy.madeToOrder ? (
+                  <ProductDetail label="Details" defaultOpen>
+                    {apparelCopy.features.length ? (
+                      <ul className="apparel-features">
+                        {apparelCopy.features.map((feature) => (
+                          <li key={feature}>{feature}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {apparelCopy.madeToOrder ? (
+                      <p>{apparelCopy.madeToOrder}</p>
+                    ) : null}
+                  </ProductDetail>
                 ) : null}
-              </figure>
+                {apparelCopy.fabricAndCare.length ? (
+                  <ProductDetail label="Fabric & care">
+                    {apparelCopy.fabricAndCare.map((paragraph) => (
+                      <p key={paragraph}>{paragraph}</p>
+                    ))}
+                  </ProductDetail>
+                ) : null}
+                {apparelCopy.sizeGuide ? (
+                  <ProductDetail id="size-guide" label="Size guide">
+                    <table className="apparel-table">
+                      <caption className="sr-only">Body size guide</caption>
+                      {apparelCopy.sizeGuide.headers.length ? (
+                        <thead>
+                          <tr>
+                            {apparelCopy.sizeGuide.headers.map((header) => (
+                              <th key={header} scope="col">
+                                {header}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                      ) : null}
+                      <tbody>
+                        {apparelCopy.sizeGuide.rows.map(([size, ...values]) => (
+                          <tr key={size}>
+                            <th scope="row">{size}</th>
+                            {values.map((cell, column) => (
+                              // Cells are positional under the column headers.
+                              // eslint-disable-next-line react/no-array-index-key
+                              <td key={column}>{cell}</td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                    {apparelCopy.fitNotes.map((note) => (
+                      <p key={note}>{note}</p>
+                    ))}
+                  </ProductDetail>
+                ) : null}
+              </>
             ) : null}
-
-            <div className="product-details-list">
-              {apparelCopy ? (
-                <>
-                  {apparelCopy.features.length || apparelCopy.madeToOrder ? (
-                    <ProductDetail label="Details" defaultOpen>
-                      {apparelCopy.features.length ? (
-                        <ul className="apparel-features">
-                          {apparelCopy.features.map((feature) => (
-                            <li key={feature}>{feature}</li>
-                          ))}
-                        </ul>
-                      ) : null}
-                      {apparelCopy.madeToOrder ? (
-                        <p>{apparelCopy.madeToOrder}</p>
-                      ) : null}
-                    </ProductDetail>
-                  ) : null}
-                  {apparelCopy.fabricAndCare.length ? (
-                    <ProductDetail label="Fabric & care">
-                      {apparelCopy.fabricAndCare.map((paragraph) => (
-                        <p key={paragraph}>{paragraph}</p>
-                      ))}
-                    </ProductDetail>
-                  ) : null}
-                  {apparelCopy.sizeGuide ? (
-                    <ProductDetail id="size-guide" label="Size guide">
-                      <table className="apparel-table">
-                        <caption className="sr-only">Body size guide</caption>
-                        {apparelCopy.sizeGuide.headers.length ? (
-                          <thead>
-                            <tr>
-                              {apparelCopy.sizeGuide.headers.map((header) => (
-                                <th key={header} scope="col">
-                                  {header}
-                                </th>
-                              ))}
-                            </tr>
-                          </thead>
-                        ) : null}
-                        <tbody>
-                          {apparelCopy.sizeGuide.rows.map(([size, ...values]) => (
-                            <tr key={size}>
-                              <th scope="row">{size}</th>
-                              {values.map((cell, column) => (
-                                // Cells are positional under the column headers.
-                                // eslint-disable-next-line react/no-array-index-key
-                                <td key={column}>{cell}</td>
-                              ))}
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                      {apparelCopy.fitNotes.map((note) => (
-                        <p key={note}>{note}</p>
-                      ))}
-                    </ProductDetail>
-                  ) : null}
-                </>
-              ) : null}
-              {potDesign ? (
-                <>
-                  <ProductDetail label="Pot" defaultOpen>
-                    Glossy ceramic, 9 cm diameter × 10.2 cm high, with a drainage
-                    hole and white rim and interior.
-                  </ProductDetail>
-                  <ProductDetail label="Included" defaultOpen>
-                    One pot. Plant and saucer not included. Images are design
-                    mockups; printed colours may vary.
-                  </ProductDetail>
-                </>
-              ) : null}
-              {curatedProduct ? (
-                <ProductDetail label="Kit" defaultOpen>
-                  {curatedProduct.details}
+            {potDesign ? (
+              <>
+                <ProductDetail label="Pot" defaultOpen>
+                  Glossy ceramic, 9 cm diameter × 10.2 cm high, with a drainage
+                  hole and white rim and interior.
                 </ProductDetail>
-              ) : null}
-              {isArtPrint ? (
+                <ProductDetail label="Included" defaultOpen>
+                  One pot. Plant and saucer not included. Images are design
+                  mockups; printed colours may vary.
+                </ProductDetail>
+              </>
+            ) : null}
+            {curatedProduct ? (
+              <ProductDetail label="Kit" defaultOpen>
+                {curatedProduct.details}
+              </ProductDetail>
+            ) : null}
+            {isArtPrint ? (
+              <ProductDetail label="Print" defaultOpen>
+                Giclée print in archival pigment inks on 200gsm Enhanced Matte
+                Art paper. {printSizeAvailabilityCopy(product.variants.nodes)}{' '}
+                Ships unframed in the selected size; frame not included. Screen
+                and print colours can vary slightly.
+              </ProductDetail>
+            ) : null}
+            {artProduct?.details.map((detail) => (
+              <ProductDetail
+                key={detail.label}
+                label={detail.label}
+                defaultOpen
+              >
+                {detail.text}
+              </ProductDetail>
+            ))}
+            {artworkCredit?.artwork ? (
+              <ProductDetail label="The artwork" defaultOpen>
+                {textile ? <p>{productLede}</p> : null}
+                {artworkCredit.artist.name}, <i>{artworkCredit.artwork.title}</i>
+                , {artworkCredit.artwork.date}. {artworkCredit.artwork.medium}.{' '}
+                {artworkCredit.artwork.reproduction}{' '}
+                {artworkCredit.artwork.credit}{' '}
+                <a
+                  className="text-link"
+                  href={artworkCredit.artwork.objectUrl}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  Museum record
+                </a>{' '}
+                Clara Mendes is not affiliated with or endorsed by the museum.
+                {artworkCredit.artist.path ? (
+                  <>
+                    {' '}
+                    <Link
+                      className="text-link"
+                      prefetch="intent"
+                      to={artworkCredit.artist.path}
+                    >
+                      More by {artworkCredit.artist.name}
+                    </Link>
+                  </>
+                ) : null}
+              </ProductDetail>
+            ) : null}
+            {isClassicFrame ? (
+              <>
+                <ProductDetail label="Frame" defaultOpen>
+                  Natural classic picture frame in satin-laminated solid wood,
+                  with a 20 mm face, shatterproof clear Perspex glazing, and a
+                  removable flat backloader.
+                </ProductDetail>
+                <ProductDetail label="Size">
+                  Choose {CLASSIC_FRAME_SIZE_LABELS.join(', ')} to match the
+                  three available print sizes. The selected size is the artwork
+                  opening.
+                </ProductDetail>
+                <ProductDetail label="Included" defaultOpen>
+                  Frame, Perspex glazing, backing, and wall hanger only. Print,
+                  artwork and mount are not included.
+                </ProductDetail>
+              </>
+            ) : null}
+            {capsuleSummary?.blurb ? (
+              <ProductDetail label="Capsule">
+                {capsuleSummary.blurb}{' '}
+                <Link
+                  className="text-link"
+                  to={capsuleSummary.path}
+                  prefetch="intent"
+                >
+                  Explore {capsuleSummary.title}
+                </Link>
+              </ProductDetail>
+            ) : null}
+            {memberWallSets.length > 0 ? (
+              <ProductDetail label="Gallery wall">
+                This print hangs in{' '}
+                {memberWallSets.map((wallSet, index) => (
+                  <span key={wallSet.slug}>
+                    {index > 0 ? ' and ' : ''}
+                    <Link
+                      className="text-link"
+                      to={`/collections/${wallSet.slug}`}
+                      prefetch="intent"
+                    >
+                      {wallSet.name}
+                    </Link>
+                  </span>
+                ))}
+                {' — buy the complete three-print wall in one size.'}
+              </ProductDetail>
+            ) : null}
+            {isPhoneCase && !artProduct ? (
+              <>
+                <ProductDetail label="Case" defaultOpen>
+                  Slim snap case in impact-resistant polycarbonate with an
+                  all-over matte print of the original artwork. Printed to
+                  order; screen and print colours can vary slightly.
+                </ProductDetail>
+                <ProductDetail label="Fit" defaultOpen>
+                  Made for {formatPhoneCaseDeviceList()} only. Cases are cut per
+                  device and printed to order, so check your exact model before
+                  ordering.
+                </ProductDetail>
+              </>
+            ) : null}
+            {isSkyMap ? (
+              <>
                 <ProductDetail label="Print" defaultOpen>
                   Giclée print in archival pigment inks on 200gsm Enhanced Matte
-                  Art paper. {printSizeAvailabilityCopy(product.variants.nodes)}{' '}
-                  Ships unframed in the selected size; frame not included. Screen
-                  and print colours can vary slightly.
+                  Art paper, made to order at {SKY_SIZES[skySize].label}. Framed
+                  editions come in a solid wood classic frame with clear acrylic
+                  glazing, delivered ready to hang.
                 </ProductDetail>
-              ) : null}
-              {artProduct?.details.map((detail) => (
-                <ProductDetail
-                  key={detail.label}
-                  label={detail.label}
-                  defaultOpen
-                >
-                  {detail.text}
+                <ProductDetail label="Accuracy">
+                  Every star brighter than the naked-eye limit, the Moon at its
+                  true phase and place, and the visible planets — calculated for
+                  your exact place and moment. Star data: Yale Bright Star
+                  Catalogue; places: GeoNames (CC BY 4.0).
                 </ProductDetail>
-              ))}
-              {artworkCredit?.artwork ? (
-                <ProductDetail label="The artwork" defaultOpen>
-                  {textile ? <p>{productLede}</p> : null}
-                  {artworkCredit.artist.name}, <i>{artworkCredit.artwork.title}</i>
-                  , {artworkCredit.artwork.date}. {artworkCredit.artwork.medium}.{' '}
-                  {artworkCredit.artwork.reproduction}{' '}
-                  {artworkCredit.artwork.credit}{' '}
-                  <a
-                    className="text-link"
-                    href={artworkCredit.artwork.objectUrl}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    Museum record
-                  </a>{' '}
-                  Clara Mendes is not affiliated with or endorsed by the museum.
-                  {artworkCredit.artist.path ? (
-                    <>
-                      {' '}
-                      <Link
-                        className="text-link"
-                        prefetch="intent"
-                        to={artworkCredit.artist.path}
-                      >
-                        More by {artworkCredit.artist.name}
-                      </Link>
-                    </>
-                  ) : null}
+                <ProductDetail label="Personalisation">
+                  Your title, the place, the date and its coordinates are set in
+                  the lower band. We print exactly what the preview shows, so
+                  check the spelling before you add to cart.
                 </ProductDetail>
-              ) : null}
-              {isClassicFrame ? (
-                <>
-                  <ProductDetail label="Frame" defaultOpen>
-                    Natural classic picture frame in satin-laminated solid wood,
-                    with a 20 mm face, shatterproof clear Perspex glazing, and a
-                    removable flat backloader.
-                  </ProductDetail>
-                  <ProductDetail label="Size">
-                    Choose {CLASSIC_FRAME_SIZE_LABELS.join(', ')} to match the
-                    three available print sizes. The selected size is the artwork
-                    opening.
-                  </ProductDetail>
-                  <ProductDetail label="Included" defaultOpen>
-                    Frame, Perspex glazing, backing, and wall hanger only. Print,
-                    artwork and mount are not included.
-                  </ProductDetail>
-                </>
-              ) : null}
-              {capsuleSummary?.blurb ? (
-                <ProductDetail label="Capsule">
-                  {capsuleSummary.blurb}{' '}
-                  <Link
-                    className="text-link"
-                    to={capsuleSummary.path}
-                    prefetch="intent"
-                  >
-                    Explore {capsuleSummary.title}
-                  </Link>
-                </ProductDetail>
-              ) : null}
-              {memberWallSets.length > 0 ? (
-                <ProductDetail label="Gallery wall">
-                  This print hangs in{' '}
-                  {memberWallSets.map((wallSet, index) => (
-                    <span key={wallSet.slug}>
-                      {index > 0 ? ' and ' : ''}
-                      <Link
-                        className="text-link"
-                        to={`/collections/${wallSet.slug}`}
-                        prefetch="intent"
-                      >
-                        {wallSet.name}
-                      </Link>
-                    </span>
-                  ))}
-                  {' — buy the complete three-print wall in one size.'}
-                </ProductDetail>
-              ) : null}
-              {isPhoneCase && !artProduct ? (
-                <>
-                  <ProductDetail label="Case" defaultOpen>
-                    Slim snap case in impact-resistant polycarbonate with an
-                    all-over matte print of the original artwork. Printed to
-                    order; screen and print colours can vary slightly.
-                  </ProductDetail>
-                  <ProductDetail label="Fit" defaultOpen>
-                    Made for {formatPhoneCaseDeviceList()} only. Cases are cut per
-                    device and printed to order, so check your exact model before
-                    ordering.
-                  </ProductDetail>
-                </>
-              ) : null}
-              {isSkyMap ? (
-                <>
-                  <ProductDetail label="Print" defaultOpen>
-                    Giclée print in archival pigment inks on 200gsm Enhanced Matte
-                    Art paper, made to order at {SKY_SIZES[skySize].label}. Framed
-                    editions come in a solid wood classic frame with clear acrylic
-                    glazing, delivered ready to hang.
-                  </ProductDetail>
-                  <ProductDetail label="Accuracy">
-                    Every star brighter than the naked-eye limit, the Moon at its
-                    true phase and place, and the visible planets — calculated for
-                    your exact place and moment. Star data: Yale Bright Star
-                    Catalogue; places: GeoNames (CC BY 4.0).
-                  </ProductDetail>
-                  <ProductDetail label="Personalisation">
-                    Your title, the place, the date and its coordinates are set in
-                    the lower band. We print exactly what the preview shows, so
-                    check the spelling before you add to cart.
-                  </ProductDetail>
-                </>
-              ) : null}
-              {isNatal ? (
-                <>
-                  <ProductDetail label="Print" defaultOpen>
-                    Giclée print in archival pigment inks on 200gsm Enhanced Matte
-                    Art paper, made to order at {SKY_SIZES[skySize].label}. Framed
-                    editions come in a solid wood classic frame with clear acrylic
-                    glazing, delivered ready to hang.
-                  </ProductDetail>
-                  <ProductDetail label="The medallion">
-                    A star chart of the sky over the birthplace at the moment of
-                    birth — every naked-eye star, the Moon at its true phase and
-                    the visible planets. Leave the time blank and the chart is
-                    drawn for midday, with no time printed. Star data: Yale Bright
-                    Star Catalogue; places: GeoNames (CC BY 4.0).
-                  </ProductDetail>
-                  <ProductDetail label="Personalisation">
-                    The name, the birth date, the place with its coordinates, and
-                    an optional line in your words — weight, length, a welcome. We
-                    print exactly what the preview shows, so check the spelling
-                    before you add to cart.
-                  </ProductDetail>
-                </>
-              ) : null}
-              {isBlanket ? (
-                <ProductDetail label="Blanket" defaultOpen>
-                  Single-sided premium polyester fleece, hemmed at 30 × 40 in with
-                  the artwork printed across the full face. Printed to order;
-                  screen and print colours can vary slightly.
-                </ProductDetail>
-              ) : null}
-              <ProductDetail
-                label="Shipping"
-                id={showApparelTable ? APPAREL_SHIPPING_DETAIL_ID : undefined}
-              >
-                {showApparelTable ? <ApparelShippingRates /> : null}
-                {!showApparelTable && clothingShipping ? (
-                  <>
-                    Shipping to {feeCountryPhrase} is{' '}
-                    {shippingFeeText(clothingShipping)} for this piece; more pieces
-                    can change the fee.{' '}
-                  </>
-                ) : null}
-                {windows ? <ProductShippingText
-                  madeBy={
-                    counterDiagonalTechnique(product.productType, product.handle) ===
-                    'embroidered'
-                      ? 'Embroidered'
-                      : 'Printed'
-                  }
-                  curatedShipping={curatedProduct?.shipping}
-                  isPlantPot={isPlantPot}
-                  reach={shippingReach}
-                  dispatchWindow={windows.dispatch}
-                  deliveryWindow={DELIVERY_EU_BUSINESS_DAYS}
-                  internationalDeliveryWindow={
-                    DELIVERY_INTERNATIONAL_BUSINESS_DAYS
-                  }
-                  usDeliveryWindow={usDeliveryWindow}
-                  usDomestic={shipsWithinUs(product.productType)}
-                /> : (
-                  <>
-                    Available destinations and shipping fees are confirmed at checkout.
-                    See the product details for any item-specific processing and delivery information.
-                  </>
-                )}
-              </ProductDetail>
-              <ProductDetail label="Returns">
-                {isPersonalisedType ? (
-                  <>
-                    Made to order for you, so personalised pieces can&apos;t be
-                    returned unless the law requires it. If yours arrives
-                    damaged, defective or incorrect, contact us within{' '}
-                    {DAMAGE_REPORT_WINDOW_DAYS} days of delivery with your order
-                    number and photos, and we&apos;ll arrange a replacement or
-                    full refund at no cost to you.
-                  </>
-                ) : (
-                  <>
-                    {RETURN_WINDOW_DAYS}-day return window from delivery. Items
-                    must be unused and in original packaging.
-                  </>
-                )}{' '}
-                <Link to="/policies/refund-policy" className="text-link">
-                  Full policy
-                </Link>
-              </ProductDetail>
-              <ProductDetail label="Support">
-                Questions before or after your purchase? We respond within one
-                business day.{' '}
-                <Link to="/contact" className="text-link">
-                  Get in touch
-                </Link>
-              </ProductDetail>
-            </div>
-
-            {phoneCaseCrossSell ? (
-              <aside
-                className="product-cross-sell"
-                aria-label="Also available as a phone case"
-              >
-                {phoneCaseCrossSell.image ? (
-                  <img
-                    src={phoneCaseCrossSell.image.url}
-                    alt={
-                      phoneCaseCrossSell.image.altText ||
-                      `${phoneCaseCrossSell.capsuleTitle} snap phone case`
-                    }
-                    loading="lazy"
-                  />
-                ) : null}
-                <div className="product-cross-sell-copy">
-                  <p className="eyebrow">Also available</p>
-                  <p className="product-cross-sell-title">
-                    {phoneCaseCrossSell.capsuleTitle} artwork on a slim snap phone
-                    case
-                    {phoneCaseCrossSell.price
-                      ? ` — ${formatMoney(phoneCaseCrossSell.price)}`
-                      : ''}
-                  </p>
-                  <Link
-                    className="text-link"
-                    to={phoneCaseCrossSell.url}
-                    prefetch="intent"
-                  >
-                    View the case
-                  </Link>
-                </div>
-              </aside>
+              </>
             ) : null}
-
-            {toughCaseCrossSell ? (
-              <aside
-                className="product-cross-sell"
-                aria-label="Also available as a phone case"
-              >
-                {toughCaseCrossSell.image ? (
-                  <img
-                    src={toughCaseCrossSell.image.url}
-                    alt={
-                      toughCaseCrossSell.image.altText ||
-                      `${toughCaseCrossSell.artworkTitle} on a tough phone case`
-                    }
-                    loading="lazy"
-                  />
-                ) : null}
-                <div className="product-cross-sell-copy">
-                  <p className="eyebrow">Also available</p>
-                  <p className="product-cross-sell-title">
-                    {toughCaseCrossSell.artworkTitle} on a matte tough phone case
-                    for iPhone, Galaxy and Pixel
-                    {toughCaseCrossSell.price
-                      ? ` — ${formatMoney(toughCaseCrossSell.price)}`
-                      : ''}
-                  </p>
-                  <Link
-                    className="text-link"
-                    to={toughCaseCrossSell.url}
-                    prefetch="intent"
-                  >
-                    View the case
-                  </Link>
-                </div>
-              </aside>
+            {isNatal ? (
+              <>
+                <ProductDetail label="Print" defaultOpen>
+                  Giclée print in archival pigment inks on 200gsm Enhanced Matte
+                  Art paper, made to order at {SKY_SIZES[skySize].label}. Framed
+                  editions come in a solid wood classic frame with clear acrylic
+                  glazing, delivered ready to hang.
+                </ProductDetail>
+                <ProductDetail label="The medallion">
+                  A star chart of the sky over the birthplace at the moment of
+                  birth — every naked-eye star, the Moon at its true phase and
+                  the visible planets. Leave the time blank and the chart is
+                  drawn for midday, with no time printed. Star data: Yale Bright
+                  Star Catalogue; places: GeoNames (CC BY 4.0).
+                </ProductDetail>
+                <ProductDetail label="Personalisation">
+                  The name, the birth date, the place with its coordinates, and
+                  an optional line in your words — weight, length, a welcome. We
+                  print exactly what the preview shows, so check the spelling
+                  before you add to cart.
+                </ProductDetail>
+              </>
+            ) : null}
+            {isBlanket ? (
+              <ProductDetail label="Blanket" defaultOpen>
+                Single-sided premium polyester fleece, hemmed at 30 × 40 in with
+                the artwork printed across the full face. Printed to order;
+                screen and print colours can vary slightly.
+              </ProductDetail>
             ) : null}
           </div>
+        </div>
+        <div className="pdp-details-column">
+          <h2>Delivery and returns</h2>
+          <div className="product-details-list">
+            <ProductDetail
+              label="Shipping"
+              id={showApparelTable ? APPAREL_SHIPPING_DETAIL_ID : undefined}
+            >
+              {showApparelTable ? <ApparelShippingRates /> : null}
+              {!showApparelTable && clothingShipping ? (
+                <>
+                  Shipping to {feeCountryPhrase} is{' '}
+                  {shippingFeeText(clothingShipping)} for this piece; more pieces
+                  can change the fee.{' '}
+                </>
+              ) : null}
+              {windows ? <ProductShippingText
+                madeBy={
+                  counterDiagonalTechnique(product.productType, product.handle) ===
+                  'embroidered'
+                    ? 'Embroidered'
+                    : 'Printed'
+                }
+                curatedShipping={curatedProduct?.shipping}
+                isPlantPot={isPlantPot}
+                reach={shippingReach}
+                dispatchWindow={windows.dispatch}
+                deliveryWindow={DELIVERY_EU_BUSINESS_DAYS}
+                internationalDeliveryWindow={
+                  DELIVERY_INTERNATIONAL_BUSINESS_DAYS
+                }
+                usDeliveryWindow={usDeliveryWindow}
+                usDomestic={shipsWithinUs(product.productType)}
+              /> : (
+                <>
+                  Available destinations and shipping fees are confirmed at checkout.
+                  See the product details for any item-specific processing and delivery information.
+                </>
+              )}
+            </ProductDetail>
+            <ProductDetail label="Returns">
+              {isPersonalisedType ? (
+                <>
+                  Made to order for you, so personalised pieces can&apos;t be
+                  returned unless the law requires it. If yours arrives
+                  damaged, defective or incorrect, contact us within{' '}
+                  {DAMAGE_REPORT_WINDOW_DAYS} days of delivery with your order
+                  number and photos, and we&apos;ll arrange a replacement or
+                  full refund at no cost to you.
+                </>
+              ) : (
+                <>
+                  {RETURN_WINDOW_DAYS}-day return window from delivery. Items
+                  must be unused and in original packaging.
+                </>
+              )}{' '}
+              <Link to="/policies/refund-policy" className="text-link">
+                Full policy
+              </Link>
+            </ProductDetail>
+            <ProductDetail label="Support">
+              Questions before or after your purchase? We respond within one
+              business day.{' '}
+              <Link to="/contact" className="text-link">
+                Get in touch
+              </Link>
+            </ProductDetail>
+          </div>
+
+          {phoneCaseCrossSell ? (
+            <aside
+              className="product-cross-sell"
+              aria-label="Also available as a phone case"
+            >
+              {phoneCaseCrossSell.image ? (
+                <img
+                  src={phoneCaseCrossSell.image.url}
+                  alt={
+                    phoneCaseCrossSell.image.altText ||
+                    `${phoneCaseCrossSell.capsuleTitle} snap phone case`
+                  }
+                  loading="lazy"
+                />
+              ) : null}
+              <div className="product-cross-sell-copy">
+                <p className="eyebrow">Also available</p>
+                <p className="product-cross-sell-title">
+                  {phoneCaseCrossSell.capsuleTitle} artwork on a slim snap phone
+                  case
+                  {phoneCaseCrossSell.price
+                    ? ` — ${formatMoney(phoneCaseCrossSell.price)}`
+                    : ''}
+                </p>
+                <Link
+                  className="text-link"
+                  to={phoneCaseCrossSell.url}
+                  prefetch="intent"
+                >
+                  View the case
+                </Link>
+              </div>
+            </aside>
+          ) : null}
+
+          {toughCaseCrossSell ? (
+            <aside
+              className="product-cross-sell"
+              aria-label="Also available as a phone case"
+            >
+              {toughCaseCrossSell.image ? (
+                <img
+                  src={toughCaseCrossSell.image.url}
+                  alt={
+                    toughCaseCrossSell.image.altText ||
+                    `${toughCaseCrossSell.artworkTitle} on a tough phone case`
+                  }
+                  loading="lazy"
+                />
+              ) : null}
+              <div className="product-cross-sell-copy">
+                <p className="eyebrow">Also available</p>
+                <p className="product-cross-sell-title">
+                  {toughCaseCrossSell.artworkTitle} on a matte tough phone case
+                  for iPhone, Galaxy and Pixel
+                  {toughCaseCrossSell.price
+                    ? ` — ${formatMoney(toughCaseCrossSell.price)}`
+                    : ''}
+                </p>
+                <Link
+                  className="text-link"
+                  to={toughCaseCrossSell.url}
+                  prefetch="intent"
+                >
+                  View the case
+                </Link>
+              </div>
+            </aside>
+          ) : null}
         </div>
       </section>
 
@@ -2340,7 +2356,7 @@ function ProductPage() {
             <p className="sticky-atc-title">{displayTitle}</p>
             {displayPrice ? (
               <p className="sticky-atc-price">
-                {stickyOptions ? (
+                {stickyOptions && stickyOptions !== displayTitle ? (
                   <span className="sticky-atc-options">{stickyOptions}</span>
                 ) : null}
                 {estimate ? (
@@ -2399,13 +2415,16 @@ function ProductPage() {
 }
 
 /**
- * The gallery picture's rendered width. On a phone the frame sits inside
- * the page's side padding and the frame's own, so it is about 64 px
- * narrower than the screen: a 390 px phone asks for the 800 px file at
- * 2x and the 1000 px file at 3x, not 1200 px.
+ * The gallery picture's rendered width. On a phone the picture is a little
+ * wider than this says (the screen less 28 px): asked for in full, a 390 px
+ * phone at 3x would fetch the 1200 px file for a picture the 1000 px one
+ * fills as well.
  */
 const PRODUCT_GALLERY_SIZES =
-  '(min-width: 981px) min(51vw, 760px), (max-width: 720px) calc(100vw - 64px), calc(100vw - 32px)';
+  '(min-width: 981px) min(46vw, 690px), (max-width: 720px) calc(100vw - 64px), 50vw';
+
+/** The small pictures beside the large one: 76 px, sharp at 2x. */
+const THUMB_WIDTH = 160;
 
 function ProductGalleryCarousel({
   images,
@@ -2430,6 +2449,7 @@ function ProductGalleryCarousel({
   const [zoomIndex, setZoomIndex] = useState<number | null>(null);
   const zoomOverlayRef = useRef<HTMLDivElement>(null);
   const galleryTrackRef = useRef<HTMLDivElement>(null);
+  const thumbsRef = useRef<HTMLDivElement>(null);
   const galleryScrollFrameRef = useRef<number | null>(null);
   const zoomCloseRef = useRef<HTMLButtonElement>(null);
   const zoomTriggerRef = useRef<HTMLButtonElement | null>(null);
@@ -2548,6 +2568,18 @@ function ProductGalleryCarousel({
     },
     [],
   );
+
+  // The small picture of the slide in view stays in sight; the row scrolls
+  // sideways on a phone. Never `scrollIntoView`: it would move the page.
+  useEffect(() => {
+    const row = thumbsRef.current;
+    const thumb = row?.children[activeIndex];
+    if (!row || !(thumb instanceof HTMLElement)) return;
+    if (row.scrollWidth <= row.clientWidth) return;
+    row.scrollTo({
+      left: thumb.offsetLeft - (row.clientWidth - thumb.offsetWidth) / 2,
+    });
+  }, [activeIndex]);
 
   useEffect(() => {
     if (!zoomOpen) return;
@@ -2718,48 +2750,59 @@ function ProductGalleryCarousel({
 
         {slideCount > 1 ? (
           <div className="product-gallery-navigation">
-            <p
-              className="product-gallery-counter"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-              <span className="sr-only">
-                Slide {activeIndex + 1} of {slideCount}
-              </span>
-              <span aria-hidden="true">
-                {String(activeIndex + 1).padStart(2, '0')}
-                <i>/</i>
-                {String(slideCount).padStart(2, '0')}
-              </span>
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              Slide {activeIndex + 1} of {slideCount}
             </p>
             <div
-              className="product-gallery-dots"
+              className="product-gallery-thumbs"
+              ref={thumbsRef}
               role="group"
               aria-label="Gallery slides"
             >
-              {Array.from({length: slideCount}, (_, index) => (
+              {images.map((image, index) => (
                 <button
-                  className={`product-gallery-dot ${
+                  className={`product-gallery-thumb ${
                     index === activeIndex ? 'is-active' : ''
                   }`}
                   type="button"
-                  key={index}
+                  key={image.url}
                   aria-current={index === activeIndex ? 'true' : undefined}
-                  aria-label={
-                    isArtPrint && index === slideCount - 1
-                      ? 'View print scale diagram'
-                      : `View image ${index + 1}`
-                  }
+                  aria-label={`View image ${index + 1}`}
                   onKeyDown={handleGalleryKeyDown}
                   onClick={() => scrollToSlide(index)}
-                />
+                >
+                  <img
+                    alt=""
+                    decoding="async"
+                    height={76}
+                    loading="lazy"
+                    src={sizedImageUrl(image.url, THUMB_WIDTH)}
+                    width={76}
+                    // After the large picture. (Lowercase: React 18.)
+                    {...{fetchpriority: 'low'}}
+                  />
+                </button>
               ))}
+              {isArtPrint ? (
+                <button
+                  className={`product-gallery-thumb ${
+                    activeIndex === slideCount - 1 ? 'is-active' : ''
+                  }`}
+                  type="button"
+                  aria-current={
+                    activeIndex === slideCount - 1 ? 'true' : undefined
+                  }
+                  aria-label="View print scale diagram"
+                  onKeyDown={handleGalleryKeyDown}
+                  onClick={() => scrollToSlide(slideCount - 1)}
+                >
+                  {/* A print over a sofa: how large it is. */}
+                  <svg viewBox="0 0 40 40" aria-hidden="true">
+                    <path d="M15 7h10v12H15zM8 26h24v6H8zM5 28h3v6H5zM32 28h3v6h-3z" />
+                  </svg>
+                </button>
+              ) : null}
             </div>
-            {isArtPrint ? (
-              <p className="product-gallery-size">
-                Selected size <span>{printSize.label}</span>
-              </p>
-            ) : null}
           </div>
         ) : null}
       </div>

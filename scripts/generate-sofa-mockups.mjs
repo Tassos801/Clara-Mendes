@@ -30,6 +30,12 @@ const catalog = JSON.parse(
 
 const WIDTH = 1080;
 const HEIGHT = 1350;
+// The part of the room that is shown: the sofa's back and the wall above it.
+// Every size uses the same part, so the three sizes stay true to each other.
+const ZOOM = 1.36;
+const VIEW_TOP = 0.075;
+// Closer to the sofa than in the first set, in output pixels.
+const LOWER = 70;
 const CAPSULE_SCENES = Object.freeze({
   'midnight-garden': Object.freeze({artY: 338}),
   'neo-deco': Object.freeze({artY: 302}),
@@ -44,16 +50,11 @@ function svg(content) {
   );
 }
 
+/** A wide soft shade and a close one: paper on the wall, not a sticker. */
 function shadowRect(x, y, width, height) {
-  return `<defs><filter id="shadow"><feGaussianBlur stdDeviation="10"/></filter></defs><rect x="${x + 4}" y="${y + 10}" width="${width}" height="${height}" fill="#000" opacity="0.22" filter="url(#shadow)"/>`;
-}
-
-function heightBracket(x, y, height) {
-  const bracketX = x - 16;
-  return `
-    <line x1="${bracketX}" y1="${y}" x2="${bracketX}" y2="${y + height}" stroke="#F8F4EC" stroke-opacity="0.88" stroke-width="3"/>
-    <line x1="${bracketX - 10}" y1="${y}" x2="${bracketX + 10}" y2="${y}" stroke="#F8F4EC" stroke-opacity="0.88" stroke-width="3"/>
-    <line x1="${bracketX - 10}" y1="${y + height}" x2="${bracketX + 10}" y2="${y + height}" stroke="#F8F4EC" stroke-opacity="0.88" stroke-width="3"/>`;
+  const rect = (dx, dy, opacity, id) =>
+    `<rect x="${x + dx}" y="${y + dy}" width="${width}" height="${height}" fill="#1c140c" opacity="${opacity}" filter="url(#${id})"/>`;
+  return `<defs><filter id="wide" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="13"/></filter><filter id="close"><feGaussianBlur stdDeviation="3"/></filter></defs>${rect(8, 15, 0.24, 'wide')}${rect(2, 4, 0.34, 'close')}`;
 }
 
 function capsuleSlugFor(item) {
@@ -76,23 +77,36 @@ async function buildSofaMockup(item, sizeScene) {
   const outputPath = path.join(outputRoot, ...relativeOutput.split('/'));
   await mkdir(path.dirname(outputPath), {recursive: true});
 
-  const background = await sharp(backgroundPath)
-    .resize(WIDTH, HEIGHT, {fit: 'cover', position: 'centre'})
+  const background = await sharp(
+    await sharp(backgroundPath)
+      .resize(Math.round(WIDTH * ZOOM), Math.round(HEIGHT * ZOOM), {
+        fit: 'cover',
+        kernel: 'lanczos3',
+        position: 'centre',
+      })
+      .toBuffer(),
+  )
+    .extract({
+      height: HEIGHT,
+      left: Math.round((WIDTH * (ZOOM - 1)) / 2),
+      top: Math.round(HEIGHT * ZOOM * VIEW_TOP),
+      width: WIDTH,
+    })
     .toBuffer();
-  // The approved 16 x 20 placement is 180 px wide. Keeping 11.25 pixels per
-  // physical inch makes the three offered sizes honest at 1 : 2 : 2.5 width.
-  const pixelsPerInch = 11.25;
+  // The approved 16 x 20 placement is 180 px wide in the whole room. Keeping
+  // 11.25 pixels per physical inch, times the zoom, makes the three offered
+  // sizes honest at 1 : 2 : 2.5 width.
+  const pixelsPerInch = 11.25 * ZOOM;
   const artWidth = Math.round(sizeScene.widthInches * pixelsPerInch);
   const artHeight = Math.round(sizeScene.heightInches * pixelsPerInch);
   const artX = Math.round((WIDTH - artWidth) / 2);
-  const artCenterY = scene.artY + 225 / 2;
+  const artCenterY =
+    (scene.artY + 225 / 2) * ZOOM - HEIGHT * ZOOM * VIEW_TOP + LOWER;
   const artY = Math.round(artCenterY - artHeight / 2);
   const art = await sharp(artPath)
     .resize(artWidth, artHeight, {fit: 'cover', position: 'centre'})
     .toBuffer();
-  const overlay = svg(
-    `${shadowRect(artX, artY, artWidth, artHeight)}${heightBracket(artX, artY, artHeight)}`,
-  );
+  const overlay = svg(shadowRect(artX, artY, artWidth, artHeight));
 
   await sharp(background)
     .composite([

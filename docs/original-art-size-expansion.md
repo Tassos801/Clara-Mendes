@@ -154,8 +154,8 @@ npm run catalog:art:sofa-mockups
 The generated `*-room-sofa-8x10.jpg`, `*-room-sofa-16x20.jpg`, and
 `*-room-sofa-20x24.jpg` identities make each scene visible only when its size
 is selected. Widths stay at the honest 1:2:2.5 relationship and the 20 × 24
-art uses the same centred 5:6 crop as production. The image keeps only a simple
-height bracket: no label, price, measurement text, logo, or branding. After the
+art uses the same centred 5:6 crop as production. The image shows only the room
+and the print: no measuring line, label, price, logo, or branding. After the
 assets are deployed, preview and apply the guarded media update:
 
 ```powershell
@@ -173,3 +173,9 @@ variant association when required, and leaves the flat artwork featured at
 position `0` for collection cards. The full replacement gallery and exact
 variant associations are read back before the legacy text-overlay image is
 removed, then every product is read back again with ten READY images.
+
+On 2026-12-22 the 45 pictures were drawn again without the height bracket and
+closer to the wall, and replaced on the 15 products with the same alt texts,
+places and size links. The sync recognises a picture by its file name, so it
+does not notice a redrawn one: replacing pictures is a step of its own (add,
+compare with the local file, attach to the size, order, then remove the old).

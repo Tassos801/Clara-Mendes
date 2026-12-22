@@ -4992,3 +4992,39 @@ phone).
   Hokusai's page went from 683 to 346 kB.
 
 Details: `modules/routes-and-pages.md` (The pages behind the shop's pictures).
+
+## [2026-12-22] design | Product pages in the shop's style
+
+The last pages with the old beige and rounded look were the ones that take
+the orders. They now read as one picture, like the shop.
+
+- The photograph, the small pictures and the buying side are divided by the
+  logo's black lines. The price is the yellow plane and the delivery facts
+  the blue one, side by side.
+- On a 1440 × 900 screen Add to cart moved up for every product measured: the
+  Great Wave throw from 951 to 696 px, the Counter-Diagonal hoodie from 1,247
+  to about 830 px. The empty column under the photograph is gone.
+- Small pictures replace the row of dashes, so a shopper sees what the other
+  photographs are.
+- The home set and the details left the narrow panel and stand under the
+  picture, across the page.
+- Buying, analytics, titles, descriptions and structured data are unchanged.
+  The HTML is about 16 kB smaller per page, and `app.css` lost the gallery
+  rules nothing uses any more.
+
+Details: `modules/routes-and-pages.md` (Product Page).
+
+## [2026-12-22] design | More real rooms, and one room with five pieces
+
+- `scripts/build-wall-scenes.mjs` hangs framed prints and canvases in our own
+  empty room photographs, from the file that prints and at true size, and
+  writes the scenes `product.mjs media` uploads.
+- The sofa pictures of the five print collections lose their measuring line
+  and stand closer (`scripts/generate-sofa-mockups.mjs`). The three sizes stay
+  true to each other. The 15 live products have them since the same day.
+- The Circle Rhythm tee, the Counter-Diagonal cap, the Free Abyss tote and the
+  Great Wave phone case have one photo in use, second in their gallery. The
+  tote's small text in that photo comes from the file that prints.
+- The shop page has one photograph with five pieces to open, after the wall.
+
+Details: `modules/routes-and-pages.md` (One room, five pieces).

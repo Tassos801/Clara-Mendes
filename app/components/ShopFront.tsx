@@ -21,6 +21,7 @@ import {
   type ShopCollection,
   type ShopFront,
   type ShopPlace,
+  type ShopRoom,
   type ShopSetOffer,
 } from '~/lib/shopPlaces';
 
@@ -171,6 +172,9 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
         <div key={shelf.key}>
           <PlaceSection shelf={shelf} />
           {index === 0 && front.set ? <SetOffer set={front.set} /> : null}
+          {shelf.key === 'wall' && front.room ? (
+            <OneRoom room={front.room} />
+          ) : null}
         </div>
       ))}
       {front.artists.length > 0 ? (
@@ -538,6 +542,59 @@ function Rail({
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * One photograph of a room where every piece with a picture on it is ours.
+ * Each piece is a link over its place in the photograph, with its name and
+ * price on a tag. On a phone the photograph is wider than the screen and
+ * moves sideways.
+ */
+function OneRoom({room}: {room: ShopRoom}) {
+  const {picture, pieces} = room;
+  return (
+    <section className="sf-room" aria-labelledby="sf-room-title">
+      <div className="sf-room-copy">
+        <h2 id="sf-room-title">
+          One room, <i>{pieces.length === 5 ? 'five' : 'four'} pieces</i>
+        </h2>
+        <p>Everything with a picture on it is in the shop. Choose a piece to see it.</p>
+      </div>
+      <div className="sf-room-view">
+        <div className="sf-room-photo">
+          <img
+            alt={picture.altText ?? ''}
+            decoding="async"
+            height={picture.height ?? undefined}
+            loading="lazy"
+            sizes="(max-width: 720px) 165vw, (max-width: 980px) 94vw, 70vw"
+            src={picture.url}
+            srcSet={`${picture.url.replace(/\.jpg$/, '-800.jpg')} 800w, ${picture.url} ${picture.width}w`}
+            width={picture.width ?? undefined}
+          />
+          {pieces.map(({box, label, path, price, tag, title}) => (
+            <Link
+              aria-label={`${title}, ${price}`}
+              data-tag={tag}
+              key={path}
+              prefetch="intent"
+              style={{
+                height: `${box.height}%`,
+                left: `${box.left}%`,
+                top: `${box.top}%`,
+                width: `${box.width}%`,
+              }}
+              to={path}
+            >
+              <span>
+                {label} <b>{price}</b>
+              </span>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 

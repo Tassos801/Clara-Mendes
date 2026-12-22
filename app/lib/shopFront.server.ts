@@ -22,6 +22,7 @@ import {
   type ShopPlaceKey,
   type ShopSetOffer,
 } from './shopPlaces.ts';
+import {shopRoom} from './shopRoom.ts';
 
 type Money = {amount: string; currencyCode: string};
 type Picture = {
@@ -421,6 +422,7 @@ export function buildShopFront<T extends ShopFrontProduct>(
   return {
     places: shopPlaceShelves(products, {today}),
     set: shopSetOffer(products),
+    room: shopRoom(products),
     artists: [...artists]
       .sort((a, b) => b.products - a.products)
       .slice(0, NAMED_ARTISTS)

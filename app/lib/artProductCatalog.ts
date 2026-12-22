@@ -243,7 +243,7 @@ export type ArtFamilySpec = {
   ownReproduction?: boolean;
   /**
    * How the scene (the gallery's second image) shows the product, added to
-   * its alt text. "in a room" when not given; socks are shown worn.
+   * its alt text. "in a room" when not given; socks are shown worn, cases in a hand.
    */
   sceneAlt?: string;
   seoSuffix: string;
@@ -720,6 +720,7 @@ export const FAMILY_SPECS: Record<ArtProductFamily, ArtFamilySpec> = {
         text: `Made for the model you choose from ${DEVICE_COUNT} iPhone, Google Pixel and Samsung Galaxy models. The artwork is centred on every model; similar model names are not interchangeable, so check the model in your phone settings before ordering.`,
       },
     ],
+    sceneAlt: 'held in a hand',
     seoSuffix:
       'On a matte tough phone case, cropped from a public-domain museum image.',
     shippingReach: 'worldwide',

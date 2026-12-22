@@ -145,6 +145,22 @@ export type ShopSetOffer = {
   total: string;
 };
 
+/** One photograph in which every piece with a picture on it is on sale. */
+export type ShopRoom = {
+  picture: PlacePicture;
+  pieces: Array<{
+    path: string;
+    title: string;
+    /** "Throw", "Mug": what the tag on the photograph says. */
+    label: string;
+    price: string;
+    /** Shares (%) of the photograph. */
+    box: {left: number; top: number; width: number; height: number};
+    /** Where the tag stands: under the piece (from its left or right edge), on it, beside it. */
+    tag: 'under' | 'right' | 'on' | 'beside';
+  }>;
+};
+
 /** A collection as a tile: a look of its own, with a page of its own. */
 export type ShopCollection = {
   title: string;
@@ -168,6 +184,7 @@ export type ShopArtist = {
 export type ShopFront<T> = {
   places: Array<PlaceShelf<T>>;
   set: ShopSetOffer | null;
+  room: ShopRoom | null;
   artists: ShopArtist[];
   artistCount: number;
   collections: ShopCollection[];
