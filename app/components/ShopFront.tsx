@@ -17,6 +17,7 @@ import {
   categoryLabel,
   type PlacePicture,
   type PlaceShelf,
+  type ShopArtist,
   type ShopCollection,
   type ShopFront,
   type ShopPlace,
@@ -29,8 +30,9 @@ const COLLECTIONS_ID = 'by-collection';
 type Shelf = PlaceShelf<ClaraCardProduct>;
 type Front = ShopFront<ClaraCardProduct>;
 
-const placeOf = (shelf: Shelf): ShopPlace =>
-  SHOP_PLACES.find((place) => place.key === shelf.key)!;
+const placeByKey = (key: ShopPlace['key']): ShopPlace =>
+  SHOP_PLACES.find((place) => place.key === key)!;
+const placeOf = (shelf: Shelf): ShopPlace => placeByKey(shelf.key);
 
 /** "On the *sofa*", as every heading and label writes it. */
 function PlaceName({place}: {place: ShopPlace}) {
@@ -184,25 +186,7 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
           <ul>
             {front.artists.map((artist) => (
               <li key={artist.path}>
-                <Link className="sf-picture" prefetch="intent" to={artist.path}>
-                  <img
-                    alt=""
-                    decoding="async"
-                    height={520}
-                    loading="lazy"
-                    src={artist.image}
-                    width={560}
-                  />
-                  <span className="sf-label">
-                    <span className="sr-only">{artist.fullName}, </span>
-                    <span className="sf-label-name" aria-hidden="true">
-                      {artist.name}
-                    </span>
-                    <span className="sf-label-price">
-                      {artist.count} {artist.count === 1 ? 'piece' : 'pieces'}
-                    </span>
-                  </span>
-                </Link>
+                <ArtistTile artist={artist} />
               </li>
             ))}
             <li className="sf-picture-links">
@@ -245,8 +229,33 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
   );
 }
 
+/** A detail of one work with the artist's name on it. */
+export function ArtistTile({artist}: {artist: ShopArtist}) {
+  return (
+    <Link className="sf-picture" prefetch="intent" to={artist.path}>
+      <img
+        alt=""
+        decoding="async"
+        height={520}
+        loading="lazy"
+        src={artist.image}
+        width={560}
+      />
+      <span className="sf-label">
+        <span className="sr-only">{artist.fullName}, </span>
+        <span className="sf-label-name" aria-hidden="true">
+          {artist.name}
+        </span>
+        <span className="sf-label-price">
+          {artist.count} {artist.count === 1 ? 'piece' : 'pieces'}
+        </span>
+      </span>
+    </Link>
+  );
+}
+
 /** A detail of one work, or the hoodie of a clothing line. */
-function CollectionTile({collection}: {collection: ShopCollection}) {
+export function CollectionTile({collection}: {collection: ShopCollection}) {
   const {image, path, size, title} = collection;
   const ours = image.startsWith('/images/shop-front/');
   return (
@@ -267,13 +276,17 @@ function CollectionTile({collection}: {collection: ShopCollection}) {
       />
       <span className="sf-label">
         <span className="sf-label-name">{title}</span>{' '}
-        <span className="sf-label-price">{size}</span>
+        {size ? <span className="sf-label-price">{size}</span> : null}
       </span>
     </Link>
   );
 }
 
-const LEAD_SIZES = '(min-width: 981px) 32vw, (min-width: 721px) 42vw, 64vw';
+/** An artist's row can hold twenty cards; the far ones wait for the swipe. */
+const SHELF_EAGER = 8;
+
+/** The width of a row's large first picture. */
+export const LEAD_SIZES = '(min-width: 981px) 32vw, (min-width: 721px) 42vw, 64vw';
 
 /**
  * The places again, in a small bar at the foot of the screen, from the first
@@ -350,8 +363,21 @@ function PlaceDock({places}: {places: Shelf[]}) {
   );
 }
 
-function PlaceSection({shelf}: {shelf: Shelf}) {
+/**
+ * One place: its name, its categories and its row. The shop closes the row
+ * with a card that leads to the rest; an artist's page has every product in
+ * the row already.
+ */
+export function PlaceSection({
+  complete = false,
+  shelf,
+}: {
+  complete?: boolean;
+  shelf: Shelf;
+}) {
   const place = placeOf(shelf);
+  const also = (shelf.also ?? []).map(placeByKey);
+  const name = [place, ...also].map(({name: words}) => words.join(' ')).join(', ');
   const headingId = `${place.id}-title`;
   return (
     <section
@@ -362,17 +388,22 @@ function PlaceSection({shelf}: {shelf: Shelf}) {
       <header className="sf-place-head">
         <h2 id={headingId}>
           <PlaceName place={place} />
+          {also.map((other) => (
+            <span key={other.key}>
+              , {other.name[0].toLowerCase()} <i>{other.name[1]}</i>
+            </span>
+          ))}
         </h2>
-        <p>{place.line}</p>
+        {complete ? null : <p>{place.line}</p>}
       </header>
       {/* Beside the name on a desktop, under the row on a phone. */}
       <ul
-        aria-label={`${place.name.join(' ')}: categories`}
+        aria-label={`${name}: categories`}
         className="sf-cats"
       >
-        {shelf.categories.map(({category, count, from}) => (
+        {shelf.categories.map(({category, count, from, path}) => (
           <li key={category}>
-            <Link prefetch="intent" to={categoryHref(category)}>
+            <Link prefetch="intent" to={path ?? categoryHref(category)}>
               {categoryLabel(category)}{' '}
               <span className="sf-cat-facts">
                 {/* The star map is one product made for each buyer. */}
@@ -383,34 +414,36 @@ function PlaceSection({shelf}: {shelf: Shelf}) {
           </li>
         ))}
       </ul>
-      <Rail label={place.name.join(' ')}>
+      <Rail label={name}>
         {(onScreen) => (
           <>
             {shelf.products.map((product, index) => (
               <li className={index === 0 ? 'sf-lead' : undefined} key={product.id}>
                 <ClaraProductCard
                   embedStyles={false}
-                  loading={onScreen ? 'eager' : 'lazy'}
+                  loading={onScreen && index < SHELF_EAGER ? 'eager' : 'lazy'}
                   picture={index === 0 ? shelf.lead : undefined}
                   product={product}
                   sizes={index === 0 ? LEAD_SIZES : undefined}
                 />
               </li>
             ))}
-            <li className="sf-more">
-              <p>
-                And <i>the rest</i>
-              </p>
-              {shelf.categories.map(({category, count}) => (
-                <Link key={category} prefetch="intent" to={categoryHref(category)}>
-                  <span>
-                    {count > 1 ? `All ${count} ` : ''}
-                    {categoryLabel(category).toLowerCase()}
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </Link>
-              ))}
-            </li>
+            {complete ? null : (
+              <li className="sf-more">
+                <p>
+                  And <i>the rest</i>
+                </p>
+                {shelf.categories.map(({category, count}) => (
+                  <Link key={category} prefetch="intent" to={categoryHref(category)}>
+                    <span>
+                      {count > 1 ? `All ${count} ` : ''}
+                      {categoryLabel(category).toLowerCase()}
+                    </span>
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                ))}
+              </li>
+            )}
           </>
         )}
       </Rail>

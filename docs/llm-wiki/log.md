@@ -4970,3 +4970,25 @@ almost half of the page on a phone.
   gone: nothing above a list comes or goes any more.
 
 Details: `modules/routes-and-pages.md` (The shop front).
+
+## [2026-12-22] design | Artist and collection pages in the shop's style
+
+The owner liked the shop page and asked how to take it further. The pages
+behind its pictures still had the old look: a small round portrait or a plain
+title, a long text, and the products far below (from about 1,050 px down on a
+phone).
+
+- The 21 artist pages and our five print collections open on a large detail
+  of the work, with the name in the same black frame. The products come right
+  under it and the story moves below them. The first product now shows at
+  about 430 px on a phone, or 575 px where an artist has rows of products.
+- An artist with more than twelve products has them by place, like the shop.
+  The "featured designs" carousel is gone: it repeated the products below it.
+- Other artists and collections are pictures instead of text boxes.
+- The "All products" tile of the lists shows four photographs instead of the
+  old arch, and the shop's wall row starts with a print in a room without a
+  measuring line.
+- Titles, descriptions and structured data are unchanged. The HTML of
+  Hokusai's page went from 683 to 346 kB.
+
+Details: `modules/routes-and-pages.md` (The pages behind the shop's pictures).

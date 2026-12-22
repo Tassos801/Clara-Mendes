@@ -811,9 +811,11 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                     prefetch="intent"
                     to={category.path}
                   >
-                    {data.pictures ? (
+                    {!data.pictures ? null : data.pictures[category.label] ? (
                       <GalleryPortrait picture={data.pictures[category.label]} index={0} />
-                    ) : null}
+                    ) : (
+                      <EverythingPicture pictures={data.pictures} />
+                    )}
                     <span>
                       {data.pictures && category.label === 'Jigsaw Puzzles'
                         ? <><span className="sr-only">Jigsaw </span>Puzzles</>
@@ -1195,6 +1197,35 @@ function listingCountLabel(
 /** Throws, cushions and mugs count towards the set discount. */
 function isHomeSetType(type: string) {
   return (HOME_SET_DISCOUNT.productTypes as readonly string[]).includes(type);
+}
+
+/** One of each kind, for the tile that opens everything. */
+const EVERYTHING = ['Blankets', 'Art Prints', 'Mugs', 'Clothing'];
+
+/**
+ * "All products" as the shop's opening draws it: a few photographs divided by
+ * black lines. They are the pictures of the tiles beside it, already loaded.
+ */
+function EverythingPicture({
+  pictures,
+}: {
+  pictures: ReturnType<typeof catalogPictures>;
+}) {
+  return (
+    <span className="gallery-portrait cv-type-everything" aria-hidden="true">
+      {EVERYTHING.map((type) => pictures[type]).filter(Boolean).map(({image, objectPosition}) => (
+        <img
+          alt=""
+          decoding="async"
+          height={image.height}
+          key={image.src}
+          src={image.src}
+          style={{objectPosition}}
+          width={image.width}
+        />
+      ))}
+    </span>
+  );
 }
 
 function splitTitle(str: string): {italic: string; rest: string} {
@@ -2685,7 +2716,20 @@ const collectionCss = `
   width: 100%;
 }
 
-.cv-shop .cv-type-link .gallery-portrait__window:has(svg) { background: #302c26; }
+.cv-shop .cv-type-link .cv-type-everything {
+  display: grid;
+  gap: 3px;
+  background: var(--sf-line);
+  grid-template: 1.25fr 1fr / 1.4fr 1fr;
+}
+
+.cv-type-everything img {
+  display: block;
+  height: 100%;
+  min-height: 0;
+  object-fit: cover;
+  width: 100%;
+}
 
 .cv-shop .cv-type-link > span:last-child {
   padding: 8px 7px 9px;

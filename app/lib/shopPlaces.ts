@@ -73,6 +73,13 @@ export function placeOfCategory(category: string): ShopPlace | null {
   );
 }
 
+/** Where the shop lists a category: by place, then as the place names them. */
+export function categoryOrder(category: string): number {
+  const order = SHOP_PLACES.flatMap((place) => place.categories);
+  const index = order.indexOf(category);
+  return index < 0 ? order.length : index;
+}
+
 /** What a shopper calls the category where the type's own name is longer. */
 const SHORT_LABELS: Record<string, string> = {
   'Jigsaw Puzzles': 'Puzzles',
@@ -102,6 +109,8 @@ export type PlaceCategory = {
   count: number;
   /** "€24.99", the lowest price a shopper can pay in the category. */
   from: string | null;
+  /** Its list, where that is not the shop's own (categoryHref). */
+  path?: string;
 };
 
 export type PlacePicture = {
@@ -114,6 +123,8 @@ export type PlacePicture = {
 /** One place as the page gets it from the loader. */
 export type PlaceShelf<T> = {
   key: ShopPlaceKey;
+  /** Places with too little for a row of their own, on this one. */
+  also?: ShopPlaceKey[];
   count: number;
   from: string | null;
   categories: PlaceCategory[];
@@ -138,23 +149,26 @@ export type ShopSetOffer = {
 export type ShopCollection = {
   title: string;
   path: string;
-  /** "3 prints", "13 pieces". */
-  size: string;
+  /** "3 prints", "13 pieces", where the page has counted them. */
+  size?: string;
   /** Ours, with a copy at 560 px beside it, or a picture of one product. */
+  image: string;
+};
+
+/** An artist as a tile, with a detail of one work. */
+export type ShopArtist = {
+  /** "Van Gogh": the name that fits on a picture. */
+  name: string;
+  fullName: string;
+  path: string;
+  count: number;
   image: string;
 };
 
 export type ShopFront<T> = {
   places: Array<PlaceShelf<T>>;
   set: ShopSetOffer | null;
-  artists: Array<{
-    /** "Van Gogh": the name that fits on a picture. */
-    name: string;
-    fullName: string;
-    path: string;
-    count: number;
-    image: string;
-  }>;
+  artists: ShopArtist[];
   artistCount: number;
   collections: ShopCollection[];
   /** "Delivering to Cyprus", or that we don't deliver to the buyer's country. */

@@ -285,6 +285,37 @@ better than one mixed list):
 
 Styles: `app/styles/shop-front.css`.
 
+## The pages behind the shop's pictures
+
+An artist's shop (`/artists/:slug`) and a print collection of ours
+(`/collections/quiet-form` and the four others in `capsulePages.ts`) are built
+like the shop page (owner, 2026-12-22):
+
+- `PageHead` (`app/components/PageHead.tsx`): a detail of the first work the
+  page lists, large in black lines, with the name on it on a phone and beside
+  it on a wide screen; how many pieces and from which price; a link to the
+  story below. The pictures are `PAGE_HEADS` (`app/lib/pageHeads.ts`), cut by
+  `scripts/build-page-heads.mjs`. A new artist or collection without one
+  fails `scripts/shopPages.node-test.mjs`; the page shows the product's own
+  picture until then.
+- The products come next. Twelve or fewer (`FEW_PRODUCTS`) stand all in view,
+  the first one large (`FewProducts`). An artist with more gets the shop's
+  rows (`artistShelves`, `app/lib/shopPages.server.ts`): on the sofa, on the
+  table, on the wall. A place with one or two things joins the row before it,
+  and every product keeps its card.
+- A type, a filter or an order turns the rows into one grid. Filters open as
+  a sheet from the right at every width.
+- The story, the whole work and the museum records stand below the products.
+  With one or two products the story stands beside them on a wide screen.
+- The last section is pictures: eight other artists, the same movement first
+  (`otherArtists`), or the other collections (`otherCollections`).
+
+The gallery, edition and clothing-line pages share the route file
+`collections.$handle.tsx` and keep their own look.
+
+Styles: `app/styles/shop-front.css`, then `app/styles/shop-pages.css`;
+`app/styles/artists.css` has the types, the sheet and the museum records.
+
 ## Wall Sets
 
 Seven purchasable gallery walls (`app/lib/wallSets.ts`): the five capsule

@@ -15,8 +15,12 @@ import type {
 } from './collections.all';
 import {
   ClaraProductCard,
+  ProductCardStyles,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {FewProducts} from '~/components/FewProducts';
+import {PageHead} from '~/components/PageHead';
+import {CollectionTile} from '~/components/ShopFront';
 import {StructuredData} from '~/components/StructuredData';
 import {
   WallSetPurchase,
@@ -77,7 +81,15 @@ import {
   getCollectionProductsSortInput,
   getCollectionSortValue,
 } from '~/lib/collectionSort';
+import {pageHeadPicture} from '~/lib/pageHeads';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
+import {
+  buyableOrAll,
+  leadPicture,
+  lowestPrice,
+} from '~/lib/shopFront.server';
+import {otherCollections} from '~/lib/shopPages.server';
+import type {PlacePicture, ShopCollection} from '~/lib/shopPlaces';
 import {getWallSet, type WallSet} from '~/lib/wallSets';
 import {
   breadcrumbSchema,
@@ -94,6 +106,8 @@ import {
   RETURN_WINDOW_DAYS,
   STOREFRONT_ORIGIN,
 } from '~/lib/storefrontBasics';
+import shopStyles from '~/styles/shop-front.css?url';
+import pageStyles from '~/styles/shop-pages.css?url';
 
 type WallSetData = {
   set: WallSet;
@@ -104,7 +118,11 @@ type CapsuleLoaderData = {
   kind: 'capsule';
   page: CapsulePage;
   products: ClaraCardProduct[];
-  otherCapsules: Array<{slug: string; title: string; subtitle: string}>;
+  /** The lowest price of the prints, "€29.99". */
+  from: string | null;
+  /** The first print in a room. */
+  lead: PlacePicture | null;
+  others: ShopCollection[];
   seoUrl: string;
   wallSet: WallSetData;
 };
@@ -131,6 +149,13 @@ type EditionLoaderData = {
 type ShopifyCollectionLoaderData = CollectionViewData & {
   kind?: undefined;
 };
+
+/* Only the pages of our own collections use these; a list keeps its styles in
+   collections.all.tsx, and every rule here asks for a class of theirs. */
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: shopStyles},
+  {rel: 'stylesheet', href: pageStyles},
+];
 
 export const meta: Route.MetaFunction = ({data, matches}) => {
   if (
@@ -219,13 +244,9 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
 
     return {
       kind: 'capsule',
-      otherCapsules: listCapsulePages()
-        .filter((other) => other.slug !== page.slug)
-        .map((other) => ({
-          slug: other.slug,
-          subtitle: other.subtitle,
-          title: other.capsule.title,
-        })),
+      from: lowestPrice(buyableOrAll(products)),
+      lead: products[0] ? leadPicture(products[0]) : null,
+      others: otherCollections(page.slug),
       page,
       products,
       seoUrl: getCanonicalUrl(request, capsulePagePath(page.slug)),
@@ -480,24 +501,18 @@ export default function Collection() {
   return <CollectionView data={data as ShopifyCollectionLoaderData} />;
 }
 
-/** Chapter name per capsule (marks the section for the chapter reveals). */
-const CAPSULE_CHAPTER: Record<string, string> = {
-  'quiet-form': 'linen',
-  'patina-blue': 'ink',
-  'neo-deco': 'umber',
-  'midnight-garden': 'ink',
-  'sunlit-mosaic': 'clay',
-};
+/** Where the story starts, for the link at the top of the page. */
+const STORY_ID = 'about';
 
 function CapsuleLandingView({data}: {data: CapsuleLoaderData}) {
-  const {page, products, otherCapsules, seoUrl} = data;
+  const {from, lead, others, page, products, seoUrl} = data;
+  const {title} = page.capsule;
+  const [first, ...rest] = title.split(' ');
+  const picture = pageHeadPicture(page.slug);
   const shopUrl = new URL('/collections/all', seoUrl).toString();
 
   return (
-    <div
-      className="collection-page capsule-page"
-      data-chapter={CAPSULE_CHAPTER[page.slug] ?? 'linen'}
-    >
+    <div className="cv-shop shop-page">
       <Analytics.CollectionView
         data={{
           collection: {
@@ -524,46 +539,34 @@ function CapsuleLandingView({data}: {data: CapsuleLoaderData}) {
         ]}
       />
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/collections/all">Shop</Link>
-        <span aria-hidden="true">›</span>
-        <span>{page.capsule.title}</span>
-      </nav>
+      <ProductCardStyles />
+      <PageHead
+        line={page.subtitle}
+        name={
+          <>
+            <i>{first}</i> {rest.join(' ')}
+          </>
+        }
+        picture={
+          picture ? {...picture, alt: `Detail of a ${title} print`} : null
+        }
+        pieces={{
+          count: `${products.length} ${products.length === 1 ? 'print' : 'prints'}`,
+          from,
+        }}
+        story={{label: 'The story', section: STORY_ID}}
+        trail={[{label: 'Shop', to: '/collections/all'}, {label: title}]}
+      />
 
-      <header className="capsule-hero">
-        <p className="eyebrow">Our own prints — a capsule of three</p>
-        <h1>{page.capsule.title}</h1>
-        <p className="capsule-subtitle">{page.subtitle}</p>
-      </header>
-
-      <div className="capsule-editorial">
-        {page.editorial.map((paragraph) => (
-          <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-        ))}
-      </div>
-
-      <section
-        className="capsule-products"
-        aria-label={`${page.capsule.title} prints`}
-      >
-        <div className="product-grid compact-grid">
-          {products.map((product, index) => (
-            <ClaraProductCard
-              key={product.id}
-              product={product}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              showStory
-            />
-          ))}
-        </div>
-        {products.length === 0 ? (
-          <p className="capsule-empty">
-            The {page.capsule.title} prints are briefly unavailable.{' '}
-            <Link className="text-link" to="/collections/all">
-              Browse all available prints
-            </Link>
+      <section aria-label={`${title} prints`} className="sp-products">
+        {products.length ? (
+          <FewProducts lead={lead} products={products} showStory />
+        ) : (
+          <p className="sp-empty">
+            The {title} prints are briefly unavailable.{' '}
+            <Link to="/collections/all">Browse all available prints</Link>
           </p>
-        ) : null}
+        )}
       </section>
 
       {data.wallSet ? (
@@ -573,33 +576,42 @@ function CapsuleLandingView({data}: {data: CapsuleLoaderData}) {
         />
       ) : null}
 
-      <section className="capsule-others" aria-label="More capsules">
-        <div className="section-heading-row">
-          <div>
-            <p className="eyebrow">Keep exploring</p>
-            <h2>The other capsules</h2>
-          </div>
-          <Link className="text-link" to="/collections/all">
-            Browse all prints
-          </Link>
-        </div>
-        <div className="capsule-others-grid">
-          {otherCapsules.map((other) => (
-            <Link
-              className="capsule-other-card"
-              key={other.slug}
-              to={capsulePagePath(other.slug)}
-              prefetch="intent"
-            >
-              <p className="eyebrow">Art capsule</p>
-              <h3>{other.title}</h3>
-              <p>{other.subtitle}</p>
-            </Link>
+      <section
+        aria-labelledby="collection-story"
+        className="sp-line"
+        id={STORY_ID}
+      >
+        <h2 id="collection-story">
+          About <i>{title}</i>
+        </h2>
+        <div className="sp-columns">
+          {page.editorial.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
           ))}
         </div>
       </section>
 
-      <style suppressHydrationWarning>{capsulePageCss}</style>
+      <section
+        aria-labelledby="other-collections"
+        className="sf-artists sf-collections"
+      >
+        <h2 id="other-collections">
+          Another <i>collection</i>
+        </h2>
+        <ul>
+          {others.map((other) => (
+            <li key={other.path}>
+              <CollectionTile collection={other} />
+            </li>
+          ))}
+          <li className="sf-picture-links">
+            <Link prefetch="intent" to="/collections/all">
+              <span>The whole shop</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
     </div>
   );
 }
