@@ -41,8 +41,8 @@ clothing), the name in the serif, then the price. Only the first word of an
 artwork or design name is italic (`app/lib/cardTitle.ts`). During a sale
 the card shows a small tag beside the price (`blackFridayCardTag`) with the
 full line as its tooltip. Artwork images keep square corners; only buttons
-and panels are rounded. The homepage and Shop all use arched picture
-frames for product lines (`app/components/GalleryPortrait.tsx`). Card photos show in their own colours: no filter
+and panels are rounded. Shop all shows its product lines as
+square pictures in black frames (`app/components/GalleryPortrait.tsx`). Card photos show in their own colours: no filter
 and no shade over them (removed 2026-11-25); the quick-add button carries
 its own dark glass, so its "+" stays legible on pale and dark photos.
 
@@ -192,9 +192,9 @@ Collection pages support:
 At every width the toolbar scrolls away instead of staying pinned (on a
 phone it covered up to a third of the screen, on a desktop a quarter;
 pinned on desktop until 2026-11-24); Shop all uses a horizontally scrollable row of
-arched category pictures, grouped by the places of the shop front, with arrow
-controls for mouse users when the row overflows. The label and frame mark the active category. On phones the
-collection picker gets its own row, with filters and sorting below.
+framed square category pictures, grouped by the places of the shop front, with arrow
+controls for mouse users when the row overflows. The active category's name is on yellow. On phones the
+collection picker, filters and sorting share one bar of three cells.
 A "Filter & sort" control appears at
 the bottom once the toolbar is out of view and returns to it with filters
 open. Grids stay two columns down to 320 px. Coming back from a product
@@ -249,6 +249,20 @@ sorted by where they go in a home, before the full list:
 - The opening picture (`ShopOpening`, `app/components/ShopFront.tsx`) is five
   photographs divided like the logo. `LEADS` holds a winter and a year-round
   photograph per place; the season is `christmasPicturesSeason`.
+- The first card of a shelf is large (`.sf-lead`): its product in a room,
+  with the name, the price and the yellow "+" in one bar under it. On a phone
+  a place is about one screen, with its categories as cells under the row.
+- `PlaceDock` is the bar with the five places at the foot of the screen. It
+  shows between the opening and the full list, where "Filter & sort" takes
+  the same spot.
+- The eight artists with the most products each show a detail of one work
+  (`ARTIST_DETAILS`, `public/images/shop-front/artists/`). When another
+  artist enters the eight, the test asks for a picture.
+- `HoldPlace` keeps the toolbar where it is when a sort or filter removes the
+  shelves above it. Safari does not always do this on its own; without it
+  the shopper lands thousands of pixels down the sorted list.
+- On a phone a throw takes the width of two cards about every ten cards of
+  the full list (`wideCards`, `app/lib/listingLines.ts`).
 - The planes say the set discount, the return window and whether we deliver
   to the buyer's country. No countdowns, stock warnings or quotes: we have
   nothing true to put in them.

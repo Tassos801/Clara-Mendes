@@ -4,6 +4,7 @@ import test from 'node:test';
 import {HOME_SET_DISCOUNT} from '../app/lib/homeSetPricing.ts';
 import {artworkKey} from '../app/lib/listingLines.ts';
 import {
+  ARTIST_DETAILS,
   SHELF_SIZE,
   buildShopFront,
   shopPlaceShelves,
@@ -145,6 +146,27 @@ test('the front names artists we really sell and where we deliver', () => {
   assert.deepEqual(artists.map(({count}) => count), artists.map(({count}) => count).sort((a, b) => b - a));
 });
 
+test('every artist shown has a picture that exists', () => {
+  const file = (path) => new URL(`../public${path}`, import.meta.url);
+  for (const {fullName, image, name} of buildShopFront([], {country: 'CY', today: '2026-07-01'}).artists) {
+    assert.ok(name && fullName.toLowerCase().includes(name.toLowerCase()), fullName);
+    assert.match(image, /^\/images\/shop-front\/artists\/[a-z-]+\.jpg$/, `${name} has no detail of its own yet`);
+    assert.ok(existsSync(file(image)), image);
+  }
+  for (const slug of ARTIST_DETAILS)
+    assert.ok(existsSync(file(`/images/shop-front/artists/${slug}.jpg`)), slug);
+});
+
+test('the large card of a shelf shows its first product in a room', () => {
+  const images = (...names) => ({nodes: names.map((name) => ({url: `https://cdn.shopify.com/${name}.jpg`, altText: null}))});
+  const print = product('sunlit-mosaic-i-art-print', 'Art Prints', '26.99', {
+    images: images('sunlit-sheet', 'sunlit-room-bedroom', 'sunlit-room-sofa-20x24'),
+  });
+  const [wall] = shopPlaceShelves([print], {today: '2026-07-01'});
+  assert.equal(wall.products[0].id, print.id);
+  assert.match(wall.lead.url, /room-sofa-20x24/);
+});
+
 test('neighbours on a shelf carry different artworks', () => {
   const source = read('app/lib/shopFront.server.ts');
   const picks = source.slice(source.indexOf('const PICKS'), source.indexOf('};', source.indexOf('const PICKS')));
@@ -160,7 +182,9 @@ test('the shop opens on its shelves and keeps them while the list loads', () => 
   assert.match(route, /sort === 'featured' &&\s+!capsule/);
   // The page of the list asked for does not decide whether they are there.
   assert.doesNotMatch(route, /front =[^;]*cursor/);
-  assert.match(route, /<ShopShelves front=\{front\} \/>/);
+  assert.match(route, /<ShopShelves front=\{front\} total=/);
+  // Sorting takes the shelves away: the list must stay where the shopper is.
+  assert.match(route, /<HoldPlace anchor=\{toolbarRef\} watch=\{Boolean\(front\)\} \/>/);
   assert.match(route, /id=\{SHOP_LIST_ID\}/);
   // The styles of a card are on the page once, not once per card.
   assert.equal(route.match(/<ProductCardStyles \/>/g)?.length, 1);

@@ -35,21 +35,21 @@ export const SHOP_PLACES: readonly ShopPlace[] = [
     key: 'table',
     id: 'on-the-table',
     name: ['On the', 'table'],
-    line: 'Coffee with Van Gogh, then a thousand pieces of Monet.',
+    line: 'Coffee with Van Gogh, Monet in a thousand pieces.',
     categories: ['Mugs', 'Jigsaw Puzzles'],
   },
   {
     key: 'wall',
     id: 'on-the-wall',
     name: ['On the', 'wall'],
-    line: 'Our own prints next to Hokusai’s. Loose, framed or on canvas.',
+    line: 'Our own prints, next to Hokusai’s.',
     categories: ['Art Prints', 'Framed Art', 'Canvas Art', 'Personalised Art'],
   },
   {
     key: 'shelf',
     id: 'on-the-shelf',
     name: ['On the', 'shelf'],
-    line: 'Ceramic pots for small plants, and tiny rooms to build between your books.',
+    line: 'Small plants, and tiny rooms between your books.',
     categories: ['Plant Pots', 'Book Nooks'],
   },
   {
@@ -118,6 +118,8 @@ export type PlaceShelf<T> = {
   from: string | null;
   categories: PlaceCategory[];
   picture: PlacePicture | null;
+  /** The first product as it is used at home, for the shelf's large card. */
+  lead: PlacePicture | null;
   products: T[];
 };
 
@@ -135,7 +137,14 @@ export type ShopSetOffer = {
 export type ShopFront<T> = {
   places: Array<PlaceShelf<T>>;
   set: ShopSetOffer | null;
-  artists: Array<{name: string; path: string; count: number}>;
+  artists: Array<{
+    /** "Van Gogh": the name that fits on a picture. */
+    name: string;
+    fullName: string;
+    path: string;
+    count: number;
+    image: string;
+  }>;
   artistCount: number;
   /** "Delivering to Cyprus", or that we don't deliver to the buyer's country. */
   delivery: string;

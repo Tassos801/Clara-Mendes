@@ -98,6 +98,8 @@ export function ClaraProductCard({
   priority = false,
   showStory = false,
   pricing,
+  picture,
+  sizes = CARD_IMAGE_SIZES,
 }: {
   product: ClaraCardProduct;
   /** The artist's name, shown as "By …" above the title (artist shops). */
@@ -110,6 +112,15 @@ export function ClaraProductCard({
   showStory?: boolean;
   /** Precomputed pricing for cards fed from snapshots (recently viewed). */
   pricing?: CardPricing;
+  /** Shown instead of the card's own first picture. */
+  picture?: {
+    url: string;
+    altText?: string | null;
+    width?: number | null;
+    height?: number | null;
+  } | null;
+  /** For a card wider than a grid's. */
+  sizes?: string;
 }) {
   // Curated kits show their branded image set instead of supplier photos.
   const product = withCuratedImages(storefrontProduct);
@@ -120,7 +131,7 @@ export function ClaraProductCard({
     product.cardVariant?.nodes?.[0] ?? product.variants?.nodes?.[0];
   const isClassicFrame = product.handle === CLASSIC_FRAME_HANDLE;
   const firstVariant = candidateVariant;
-  const baseImage = isClassicFrame
+  const ownImage = isClassicFrame
     ? selectAccurateClassicFrameImage([
         firstVariant?.image,
         ...images,
@@ -131,6 +142,7 @@ export function ClaraProductCard({
       (sceneFirstImage(product.productType, images) ??
       product.featuredImage ??
       images[0]);
+  const baseImage = picture ?? ownImage;
   const hoverImage = isClassicFrame
     ? images.find(
         (image) =>
@@ -183,7 +195,7 @@ export function ClaraProductCard({
                   alt={baseImage.altText || title}
                   aspectRatio="4/5"
                   loader={storefrontImageLoader}
-                  sizes={CARD_IMAGE_SIZES}
+                  sizes={sizes}
                   loading={priority ? 'eager' : loading}
                   // Lowercase: React 18 drops fetchPriority.
                   {...(priority ? {fetchpriority: 'high'} : {})}
@@ -196,7 +208,7 @@ export function ClaraProductCard({
                     aria-hidden
                     aspectRatio="4/5"
                     loader={storefrontImageLoader}
-                    sizes={CARD_IMAGE_SIZES}
+                    sizes={sizes}
                     loading="lazy"
                   />
                 ) : null}

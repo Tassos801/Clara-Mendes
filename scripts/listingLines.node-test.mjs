@@ -5,6 +5,7 @@ import {
   artworkKey,
   productLine,
   rotateByLine,
+  wideCards,
 } from '../app/lib/listingLines.ts';
 
 const p = (handle, productType) => ({handle, productType});
@@ -109,4 +110,21 @@ test('a list of one line, or of nothing, is a copy of the input', () => {
   const out = rotateByLine(mugs);
   assert.deepEqual(out, mugs);
   assert.notEqual(out, mugs);
+});
+
+test('a throw goes wide on a phone at most once in ten cards', () => {
+  const room = {nodes: [{url: 'https://cdn.shopify.com/flat.jpg'}, {url: 'https://cdn.shopify.com/cm-x-throw-scene.jpg'}]};
+  const list = Array.from({length: 60}, (_, i) => ({
+    id: `p${i}`,
+    productType: i % 3 === 0 ? 'Blankets' : 'Mugs',
+    images: room,
+  }));
+  const at = [...wideCards(list)].map((id) => Number(id.slice(1)));
+  assert.ok(at.length > 3);
+  assert.ok(at[0] >= 10);
+  for (let i = 1; i < at.length; i += 1) assert.ok(at[i] - at[i - 1] >= 10);
+  assert.ok(at.every((i) => list[i].productType === 'Blankets'));
+  // A longer list keeps the wide cards it had: nothing jumps on loading more.
+  assert.deepEqual([...wideCards(list.slice(0, 30))], [...wideCards(list)].filter((id) => Number(id.slice(1)) < 30));
+  assert.equal(wideCards(list.map((card) => ({...card, images: null}))).size, 0);
 });
