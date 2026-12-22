@@ -39,7 +39,6 @@ test('defines one reusable warm liquid-glass material system', () => {
 test('applies glass to the shared navigation, commerce, and overlay surfaces', () => {
   for (const selector of [
     '.site-header',
-    '.product-gallery-arrow',
     '.product-purchase-panel',
     '.cart-drawer',
     '.mobile-nav-drawer',

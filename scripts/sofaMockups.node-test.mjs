@@ -31,12 +31,12 @@ const currentSeven = Array.from({length: 7}, (_, index) => ({
   id: `media-${index}`,
 }));
 
-test('keeps the reference height bracket but emits no text overlay', () => {
+test('draws neither a measuring line nor text over the room', () => {
   const generator = readFileSync(
     fileURLToPath(new URL('./generate-sofa-mockups.mjs', import.meta.url)),
     'utf8',
   );
-  assert.match(generator, /function heightBracket/);
+  assert.doesNotMatch(generator, /<line\b/i);
   assert.doesNotMatch(generator, /<text\b/i);
 });
 

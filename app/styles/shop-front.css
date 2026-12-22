@@ -4,16 +4,9 @@
 
    The look comes from the logo: black lines dividing a picture into planes,
    three of them red, yellow and blue. Each place on the page takes one of
-   those colours as the tab on its line. */
+   those colours as the tab on its line. The colours are in app.css. */
 
-.cv-shop {
-  --sf-line: #16140f;
-  --sf-red: #ce1415;
-  --sf-blue: #023e95;
-  --sf-yellow: #f9c006;
-  --sf-ground: #f4f0e8;
-  background: var(--sf-ground);
-}
+.cv-shop { background: var(--sf-ground); }
 
 /* The paper ground and the rows run from edge to edge of the screen. */
 main:has(> .cv-shop) { margin: 0; }
@@ -260,6 +253,7 @@ main:has(> .cv-shop) { margin: 0; }
 
 .sf-place-head h2,
 .sf-artists h2,
+.sf-room h2,
 .sf-set h2 {
   margin: 0;
   color: var(--color-ink);
@@ -519,7 +513,6 @@ main:has(> .cv-shop) { margin: 0; }
 }
 
 /* The print is small in the photographs of a whole room. */
-.sf-rail .sf-lead .cm-card-img--base[src*='-room-sofa'] { transform: scale(1.34); transform-origin: 47% 6%; }
 .sf-rail .sf-lead .cm-card-img--base[src*='-living-room'] {
   object-position: 50% 20%;
   transform: scale(1.24);
@@ -621,6 +614,61 @@ main:has(> .cv-shop) { margin: 0; }
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
 }
+
+/* ── One room, five pieces ── */
+.sf-room {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+  gap: 6px;
+  margin: clamp(48px, 5vw, 76px) var(--cv-gutter) 0;
+  padding: 0;
+  background: var(--sf-line);
+  border: 6px solid var(--sf-line);
+}
+
+.sf-room-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 14px;
+  padding: clamp(20px, 2.4vw, 36px);
+  background: var(--sf-yellow);
+}
+
+.sf-room h2 { margin: 0; color: var(--color-ink); font-size: clamp(1.9rem, 3vw, 2.9rem); line-height: 1.06; }
+.sf-room h2 i { white-space: nowrap; }
+.sf-room p { max-width: 30ch; margin: 0; color: var(--color-ink); line-height: 1.45; }
+
+.sf-room-view { min-width: 0; background: var(--color-tile); }
+.sf-room-photo { position: relative; }
+.sf-room-photo > img { display: block; width: 100%; height: auto; }
+
+.sf-room-photo > a { position: absolute; color: var(--color-ink); }
+
+/* The tag stands under its piece, clear of the artwork; on the throw, which
+   ends near the edge, it lies on a corner. */
+.sf-room-photo > a > span {
+  position: absolute;
+  top: calc(100% + 5px);
+  left: 0;
+  padding: 5px 10px 6px 8px;
+  background: var(--sf-ground);
+  font: 400 var(--text-base) / 1.2 var(--serif);
+  white-space: nowrap;
+  transition: background 200ms ease;
+}
+
+.sf-room-photo > a[data-tag='on'] > span { top: auto; bottom: 0; }
+.sf-room-photo > a[data-tag='right'] > span { right: 0; left: auto; }
+.sf-room-photo > a[data-tag='beside'] > span { top: auto; bottom: 0; left: calc(100% + 5px); }
+
+.sf-room-photo b {
+  margin-left: 4px;
+  font: 500 var(--text-sm) / 1 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.sf-room-photo > a:is(:hover, :focus-visible) > span { background: var(--sf-yellow); }
 
 .sf-button {
   display: inline-flex;
@@ -1001,6 +1049,28 @@ main:has(> .cv-shop) { margin: 0; }
   .cv-shop .sf-place--wall { margin-top: 40px; padding: 0 0 24px; }
 
   /* The throw large, the cushion and the mug beside it. */
+  .sf-room {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 40px 14px 0;
+    border-width: 4px;
+    gap: 4px;
+  }
+
+  .sf-room-copy { gap: 6px; padding: 14px 14px 16px; }
+  .sf-room p { max-width: none; font-size: var(--text-sm); }
+
+  /* Wider than the screen: the room moves sideways under the finger. */
+  .sf-room-view {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .sf-room-view::-webkit-scrollbar { display: none; }
+  .sf-room-photo { width: 172%; }
+  .sf-room-photo > a > span { padding: 4px 8px 5px 7px; font-size: var(--text-sm); }
+  .sf-room-photo b { font-size: var(--text-xs, 0.75rem); }
+
   .sf-set { margin: 34px 14px 0; border-width: 4px; gap: 4px; }
 
   .sf-set-pictures {

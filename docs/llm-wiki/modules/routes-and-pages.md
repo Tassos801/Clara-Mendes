@@ -141,8 +141,21 @@ The product route:
 - Supports variant option URLs.
 - Supports add-to-cart and Shop Pay when the selected variant is available.
 
+The look (2026-12-22, `app/styles/product-page.css`, root class `.pdp`): the
+shop's paper, black lines and square corners. One picture holds the
+photograph, the small pictures that lead to the others (a red plane fills the
+rest of their column) and the buying side; the price is its yellow plane, the
+delivery facts its blue one (`.pdp-planes`). The photograph is as tall as the
+screen allows, so Add to cart is on a desktop's first screen for most
+products, and it stays in view while a long buying side scrolls. The home set
+(`HomeSetPurchase`) and the details (`.pdp-details`, "About this piece" and
+"Delivery and returns") stand under it across the page. The Art Tough Phone
+Case page uses the same file. Your Sky keeps the glass panel of `app.css`,
+which is also where the logo's colours are (`--sf-*`).
+Tests: `scripts/productPages.node-test.mjs`.
+
 Phone layout (2026-10-06 mobile pass): a one-line breadcrumb; the
-availability badge plus a short text line instead of three pills; option
+availability and delivery facts as short lines; option
 legends repeat the current choice, and option values show their price when
 the values cost different amounts (`describeOptionValues` in
 `app/lib/variantOptions.ts`); a sold-out value stays selectable, says "Sold
@@ -156,9 +169,8 @@ artworks five across on phones and its "Choose your phone" actions focus
 Phone first screen (2026-12-10): on phones (up to 720 px) the type label,
 the h1, the artist line and the price sit above the gallery
 (`.product-purchase-heading`; the rest of the panel is
-`.product-purchase-body`, the glass card on phones). The price renders in
-two places and CSS shows one per width; desktop is unchanged. Your Sky and
-First Light keep the old layout. The sticky purchase bar shows from page
+`.product-purchase-body`). The price renders in two places and CSS shows one
+per width. Your Sky and First Light keep the old layout. The sticky purchase bar shows from page
 load and hides while the main Add to cart button is on screen (Your Sky
 keeps its own rule). The first gallery picture is eager with
 `fetchpriority="high"` and phone-sized `sizes`. Beside "Dispatched in ..."
@@ -284,6 +296,17 @@ better than one mixed list):
   only the first time, because scroll restoration undoes the second jump.
 
 Styles: `app/styles/shop-front.css`.
+
+### One room, five pieces
+
+After the wall shelf stands one photograph of a living room in which every
+piece with a picture on it is on sale (`OneRoom` in
+`app/components/ShopFront.tsx`, pieces and positions in
+`app/lib/shopRoom.ts`). Each piece is a link over its place, with a name and
+price tag; a piece the buyer can't have loses its tag, and with fewer than
+four the room is not shown. On phones the photograph moves sideways.
+`scripts/build-shop-room.mjs` hangs the real framed print on the wall: a new
+photograph needs new positions. Tests: `scripts/shopRoom.node-test.mjs`.
 
 ## The pages behind the shop's pictures
 

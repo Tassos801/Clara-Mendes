@@ -155,6 +155,7 @@ function loadRoute(name) {
   const exports = {};
   const load = (specifier) => {
     if (specifier.startsWith('~/components/')) return {};
+    if (specifier.endsWith('.css?url')) return '';
     if (specifier === '@shopify/hydrogen') return {getSelectedProductOptions: () => []};
     if (specifier.startsWith('~/lib/')) return localRequire(resolve(`app/${specifier.slice(2)}.ts`));
     return localRequire(specifier);

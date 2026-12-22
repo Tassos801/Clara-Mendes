@@ -36,6 +36,7 @@ import {PRODUCT_VARIANT_FRAGMENT} from '~/lib/productVariantFragment';
 import {recordRecentlyViewed} from '~/lib/recentlyViewed';
 import {breadcrumbSchema, buildSeoMeta, getCanonicalUrl, productSchema} from '~/lib/seo';
 import {useAfterPageLoad} from '~/lib/useAfterPageLoad';
+import productStyles from '~/styles/product-page.css?url';
 import {
   DELIVERY_EU_BUSINESS_DAYS,
   DELIVERY_INTERNATIONAL_BUSINESS_DAYS,
@@ -83,6 +84,10 @@ type CaseOption = {
 };
 
 const PHONE_GROUPS = toughCasePhoneGroups();
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: productStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) =>
   buildSeoMeta({
@@ -287,7 +292,7 @@ export default function ToughCasePage() {
   );
 
   return (
-    <div className="product-page tough-case-page">
+    <div className="product-page pdp tough-case-page">
       <StructuredData
         data={[
           productSchema({
@@ -334,7 +339,7 @@ export default function ToughCasePage() {
       ) : null}
       <nav className="breadcrumb" aria-label="Breadcrumb">
         <Link to="/collections/all">Shop</Link>
-        <span aria-hidden="true">›</span>
+        <span aria-hidden="true">/</span>
         <span>{product.title}</span>
       </nav>
 
@@ -367,28 +372,32 @@ export default function ToughCasePage() {
               {artwork ? `${artwork} — ` : ''}a Clara Mendes artwork printed
               edge to edge on a matte, dual-layer tough case.
             </p>
-            <ProductPrice
-              price={price}
-              compareAtPrice={variant?.compareAtPrice}
-            />
+            <div className="pdp-planes">
+              <div className="product-intro-price">
+                <ProductPrice
+                  price={price}
+                  compareAtPrice={variant?.compareAtPrice}
+                />
+              </div>
+              <div className="product-availability-row" aria-label="Purchase status">
+                <span
+                  className={`product-availability-chip ${
+                    chipAvailable ? 'is-available' : 'is-unavailable'
+                  }`}
+                >
+                  {chipAvailable
+                    ? 'Made to order'
+                    : notShippedHere
+                      ? 'Not shipped here'
+                      : 'Unavailable'}
+                </span>
+                <span>Printed for your exact model</span>
+                <span>{RETURN_WINDOW_DAYS}-day returns</span>
+              </div>
+            </div>
             {chipAvailable ? (
               <BlackFridayProductLine productType={product.productType} />
             ) : null}
-            <div className="product-availability-row" aria-label="Purchase status">
-              <span
-                className={`product-availability-chip ${
-                  chipAvailable ? 'is-available' : 'is-unavailable'
-                }`}
-              >
-                {chipAvailable
-                  ? 'Made to order'
-                  : notShippedHere
-                    ? 'Not shipped here'
-                    : 'Unavailable'}
-              </span>
-              <span>Printed for your exact model</span>
-              <span>{RETURN_WINDOW_DAYS}-day returns</span>
-            </div>
             <ChristmasOrderBy
               line={chipAvailable ? christmasLineFor(product) : null}
               region={christmasRegionFor(marketCountry)}
@@ -472,7 +481,7 @@ export default function ToughCasePage() {
                 </button>
               </div>
             </div>
-            <div ref={atcRef}>
+            <div className="pdp-add" ref={atcRef}>
               {phone || notShippedHere ? (
                 <AddToCartButton
                   analytics={
@@ -533,7 +542,12 @@ export default function ToughCasePage() {
               Support responds within one business day.
             </li>
           </ul>
+        </div>
+      </section>
 
+      <section className="pdp-details" aria-label="Product details">
+        <div className="pdp-details-column">
+          <h2>About this piece</h2>
           <div className="product-details-list">
             <ProductDetail label="Case" defaultOpen>
                 Dual-layer tough case: an impact-resistant polycarbonate shell
@@ -551,6 +565,11 @@ export default function ToughCasePage() {
                 Dye-sublimation print of the original artwork. Screen and print
                 colours can vary slightly.
               </ProductDetail>
+          </div>
+        </div>
+        <div className="pdp-details-column">
+          <h2>Delivery and returns</h2>
+          <div className="product-details-list">
             <ProductDetail label="Shipping">
                 {usDelivery ? (
                   <>
