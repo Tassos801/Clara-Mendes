@@ -315,4 +315,6 @@ Source: `app/routes/search.tsx`, `app/lib/search.ts`,
 - Sitemap children validate `type`/`page` (404 otherwise), link articles under
   `/blogs/karina-of-time/<handle>` (`sitemapLink`), and drop every collection
   the collection route would redirect (`isDemoCollection`), not only the legacy
-  list. Source: `app/lib/sitemap.ts`, `app/routes/sitemap.$type.$page[.xml].tsx`.
+  list. The index leaves out a page or blog section that these rules empty
+  (`removeEmptySitemapSections`). Source: `app/lib/sitemap.ts`,
+  `app/routes/[sitemap.xml].tsx`, `app/routes/sitemap.$type.$page[.xml].tsx`.

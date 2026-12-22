@@ -245,6 +245,37 @@ ${urls}
 }
 
 /**
+ * Leaves a page or blog section out of the index while the exclusions above
+ * empty it: Shopify counts its own entries, so it lists a section whose only
+ * page we remove. A section that cannot be read stays listed.
+ */
+export async function removeEmptySitemapSections(
+  indexXml: string,
+  loadSection: (type: string, page: string) => Promise<string>,
+) {
+  const sections = [
+    ...indexXml.matchAll(
+      /[ \t]*<sitemap><loc>[^<]*\/sitemap\/(pages|blogs)\/(\d+)\.xml<\/loc><\/sitemap>\n?/g,
+    ),
+  ];
+  const empty = await Promise.all(
+    sections.map(async ([, type, page]) => {
+      try {
+        const xml = await loadSection(type, page);
+        return !removeExcludedSitemapEntries(xml).includes('<loc>');
+      } catch (error) {
+        console.error(`Sitemap section ${type}/${page} could not be read`, error);
+        return false;
+      }
+    }),
+  );
+  return sections.reduce(
+    (xml, [entry], index) => (empty[index] ? xml.replace(entry, '') : xml),
+    indexXml,
+  );
+}
+
+/**
  * Appends the custom-routes child sitemap to Shopify's generated sitemap
  * index so bespoke storefront and policy routes are discoverable by crawlers.
  */
