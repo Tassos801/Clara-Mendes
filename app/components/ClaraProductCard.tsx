@@ -93,6 +93,7 @@ export type ClaraCardProduct = ClothingProductLike & {
 export function ClaraProductCard({
   product: storefrontProduct,
   byline,
+  embedStyles = true,
   loading = 'lazy',
   priority = false,
   showStory = false,
@@ -101,6 +102,8 @@ export function ClaraProductCard({
   product: ClaraCardProduct;
   /** The artist's name, shown as "By …" above the title (artist shops). */
   byline?: string;
+  /** False where the page renders <ProductCardStyles /> once itself. */
+  embedStyles?: boolean;
   loading?: 'eager' | 'lazy';
   /** A first-row card: its picture is fetched ahead of the rest. */
   priority?: boolean;
@@ -243,9 +246,14 @@ export function ClaraProductCard({
         </div>
       </Link>
 
-      <style suppressHydrationWarning>{cardCss}</style>
+      {embedStyles ? <ProductCardStyles /> : null}
     </article>
   );
+}
+
+/** The card's styles. A long page renders them once, not in every card. */
+export function ProductCardStyles() {
+  return <style suppressHydrationWarning>{cardCss}</style>;
 }
 
 function QuickAddButton({
@@ -328,6 +336,9 @@ function QuickAddButton({
       showErrors={false}
     >
       +
+      <span className="cm-quick-add-word" aria-hidden="true">
+        Add to cart
+      </span>
     </AddToCartButton>
   );
 }
@@ -558,6 +569,9 @@ const cardCss = `
   background: rgba(38,35,31,0.35) !important;
   cursor: not-allowed;
 }
+
+/* The words are for pages that show the button at rest (the shop). */
+.cm-quick-add-word { display: none; }
 
 @keyframes cmQuickAddSpin {
   to { transform: rotate(360deg); }

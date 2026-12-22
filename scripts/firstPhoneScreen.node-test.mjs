@@ -56,8 +56,8 @@ test('a scene is told by its file name, in every name the uploads use', () => {
   assert.equal(isSceneImage(null), false);
 });
 
-test('blankets, cushions, mugs and socks lead with their scene; nothing else moves', () => {
-  for (const type of ['Blankets', 'Cushions', 'Mugs', 'mugs', 'Socks'])
+test('blankets, cushions, mugs, pots and socks lead with their scene; nothing else moves', () => {
+  for (const type of ['Blankets', 'Cushions', 'Mugs', 'mugs', 'Plant Pots', 'Socks'])
     assert.equal(sceneFirstEnabled(type), true, type);
   for (const type of ['Art Prints', 'Jigsaw Puzzles', 'Phone Cases', 'Hoodies', '', null])
     assert.equal(sceneFirstEnabled(type), false, String(type));
@@ -78,7 +78,7 @@ test('blankets, cushions, mugs and socks lead with their scene; nothing else mov
 });
 
 test('each type has its own switch', () => {
-  assert.deepEqual(Object.keys(SCENE_FIRST_TYPES).sort(), ['Blankets', 'Cushions', 'Mugs', 'Socks']);
+  assert.deepEqual(Object.keys(SCENE_FIRST_TYPES).sort(), ['Blankets', 'Cushions', 'Mugs', 'Plant Pots', 'Socks']);
   const saved = SCENE_FIRST_TYPES.Mugs;
   try {
     SCENE_FIRST_TYPES.Mugs = false;
@@ -196,11 +196,14 @@ test('a category keeps the compact heading and has a descriptive search title', 
   assert.match(listing, /singleTypeListingCopy\(singleType\)\.title/);
   assert.match(listing, /seoUrl: getCanonicalUrl\(\s*request,\s*capsule\s*\? shopCapsulePath\(capsule\.slug\)/);
   assert.match(listing, /categoryPath\(singleType, SHOP_PRODUCT_TYPES\) \?\? '\/collections\/all'/);
-  // On a phone the hero picture is neither painted nor preloaded.
-  assert.match(listing, /link\.media !== HERO_BACKDROP_MEDIA\.mobile/);
+  // The shop's heading has no picture behind it, on a phone or a desktop.
+  assert.doesNotMatch(listing, /heroBackdropMeta/);
+  assert.match(listing, /\.cv-shop \.cv-hero \{[^}]*background: none;/);
   assert.match(listing, /\.cv-root--single-type \.cv-hero \{\s*background: none;/);
-  // Still one h1.
+  // Still one h1: the shop's opening carries it where there is one.
   assert.equal(listing.match(/<h1\b/g)?.length, 1);
+  assert.equal(read('app/components/ShopFront.tsx').match(/<h1\b/g)?.length, 1);
+  assert.match(listing, /\{front \? \(\s*<>\s*<ShopOpening/);
 });
 
 test('the arrival line picks a window the Shipping text already states', () => {

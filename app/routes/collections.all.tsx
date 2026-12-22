@@ -12,9 +12,15 @@ import type {Route} from './+types/collections.all';
 import type {ShopListingProductsQuery} from 'storefrontapi.generated';
 import {
   ClaraProductCard,
+  ProductCardStyles,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
 import {GalleryPortrait} from '~/components/GalleryPortrait';
+import {
+  SHOP_LIST_ID,
+  ShopOpening,
+  ShopShelves,
+} from '~/components/ShopFront';
 import {catalogPictures} from '~/lib/lineRail';
 import {requestToday} from '~/lib/christmasDelivery';
 import {OriginalArtPreview} from '~/components/OriginalArtPreview';
@@ -57,11 +63,16 @@ import {withDeliveryReach} from '~/lib/deliveryReach.server';
 import {buildSeoMeta, collectionSchema, getCanonicalUrl} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 import type {CollectionHero} from '~/lib/collectionHeroes';
+import {HERO_BACKDROP, HERO_BACKDROP_MEDIA} from '~/lib/heroBackdrop';
+import {HOME_SET_DISCOUNT, HOME_SET_RULE_LINE} from '~/lib/homeSetPricing';
+import {buildShopFront} from '~/lib/shopFront.server';
 import {
-  HERO_BACKDROP,
-  HERO_BACKDROP_MEDIA,
-  heroBackdropMeta,
-} from '~/lib/heroBackdrop';
+  SHOP_PLACES,
+  placeOfCategory,
+  shopCategory,
+  type ShopFront,
+} from '~/lib/shopPlaces';
+import shopFrontStyles from '~/styles/shop-front.css?url';
 import {
   ListingCursorError,
   featuredMuseumClause,
@@ -93,6 +104,10 @@ import {
   type ClothingCapsule,
 } from '~/lib/clothing';
 import {clothingFilterUrl} from '~/lib/clothingPresentation';
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: shopFrontStyles},
+];
 
 export type CollectionLink = {
   id: string;
@@ -153,19 +168,21 @@ export type CollectionViewData = {
   products: CollectionProductConnection;
   seoUrl?: string;
   shareImage?: string | null;
+  /** The shop's opening and shelves; only the unfiltered shop has them. */
+  front?: ShopFront<ClaraCardProduct> | null;
   /** Size of the whole listing when it is known (the in-memory Featured order). */
   totalCount?: number;
   /** The one product type the shop listing is filtered to (singleTypeListing.ts). */
   singleType?: string | null;
 };
 
-export const meta: Route.MetaFunction = ({data, matches}) => {
+export const meta: Route.MetaFunction = ({data}) => {
   const heading = data?.heading;
   const isCapsule = Boolean(data?.activeCapsule) && heading;
 
   const singleType = data?.singleType ?? null;
 
-  const seo = buildSeoMeta({
+  return buildSeoMeta({
     description:
       data?.description ?? BRAND.shopAll.description,
     image: new URL(
@@ -182,13 +199,6 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
     // The loader gives reviewed categories and capsules a stable URL.
     url: data?.seoUrl ?? `${STOREFRONT_ORIGIN}/collections/all`,
   });
-  // The shop hero paints the shared interior; preload the file it uses.
-  // A one-type listing has no hero on a phone, so its phone file is not
-  // preloaded (the media queries keep the other two off phones).
-  const preloads = heroBackdropMeta(matches).filter(
-    (link) => !singleType || link.media !== HERO_BACKDROP_MEDIA.mobile,
-  );
-  return data ? [...seo, ...preloads] : seo;
 };
 
 export async function loader({context, request}: Route.LoaderArgs) {
@@ -217,12 +227,13 @@ export async function loader({context, request}: Route.LoaderArgs) {
     .filter(Boolean)
     .join(' ');
 
-  // "Featured" lists the studio's products first, rotated by product line
-  // (app/lib/listingLines.ts), and museum reproductions after them, prints
-  // first (app/lib/museumListingOrder.ts); explicit sorts keep Shopify's
-  // order across the whole shop. A price or stock filter is applied to the
-  // loaded cards, whichever the sort. It loads alongside the clothing read;
-  // the type redirect below still wins, so its outcome is only awaited after.
+  // "Featured" rotates through the product lines (app/lib/listingLines.ts),
+  // each line in its own order: the studio's products, then the museum
+  // reproductions by artwork (app/lib/museumListingOrder.ts). Explicit sorts
+  // keep Shopify's order across the whole shop. A price or stock filter is
+  // applied to the loaded cards, whichever the sort. It loads alongside the
+  // clothing read; the type redirect below still wins, so its outcome is
+  // only awaited after.
   const museumClause = featuredMuseumClause(sort);
   const listingLoad = museumClause || hasCardFacets(facetSelection)
     ? loadWholeListing({
@@ -266,6 +277,25 @@ export async function loader({context, request}: Route.LoaderArgs) {
   const data = await listingLoad;
   ensurePaginatedData(request, data);
 
+  // The unfiltered shop opens on its shelves, whichever page of the list was
+  // asked for: loading more must not take them off the page above.
+  const today = requestToday(request);
+  const front =
+    'listed' in data &&
+    sort === 'featured' &&
+    !capsule &&
+    countActiveFacets(facetSelection) === 0
+      ? buildShopFront(data.listed, {
+          country: context.storefront.i18n.country,
+          today,
+        })
+      : null;
+  const labelled = await labelDelivery(
+    context.storefront,
+    data.products as CollectionProductConnection,
+    front,
+  );
+
   return {
     clothingNavigation: {
       categories: clothingCategories(clothing),
@@ -275,7 +305,8 @@ export async function loader({context, request}: Route.LoaderArgs) {
     },
     activeCapsule: capsule?.slug ?? null,
     activeHandle: 'all',
-    pictures: catalogPictures(requestToday(request)),
+    front: labelled.front,
+    pictures: catalogPictures(today),
     activeId: capsule ? `capsule:${capsule.slug}` : 'all',
     collections: filterDemoCollections(
       data.collections.nodes as CollectionLink[],
@@ -305,10 +336,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
           ? singleTypeListingCopy(singleType).heading
           : BRAND.shopAll.heading,
     shareImage: capsule?.image ?? null,
-    products: await filterProductConnection(
-      context.storefront,
-      data.products as CollectionProductConnection,
-    ),
+    products: labelled.products,
     seoUrl: getCanonicalUrl(
       request,
       capsule
@@ -572,6 +600,31 @@ export function CollectionView({data}: {data: CollectionViewData}) {
     singleType && typeof data.totalCount === 'number'
       ? productCountLine(data.totalCount)
       : null;
+  const front = data.front ?? null;
+  // The shop's tabs stand in the same groups as its shelves.
+  const tabGroups = data.pictures
+    ? [
+        {categories: productCategories.slice(0, 1), place: null},
+        ...SHOP_PLACES.map((place) => ({
+          categories: place.categories.flatMap((name) =>
+            productCategories.filter(
+              ({label}, index) => index > 0 && shopCategory(label) === name,
+            ),
+          ),
+          place,
+        })),
+        {
+          categories: productCategories.filter(
+            ({label}, index) =>
+              index > 0 && !placeOfCategory(shopCategory(label)),
+          ),
+          place: null,
+        },
+      ].filter((group) => group.categories.length > 0)
+    : [{categories: productCategories, place: null}];
+  const currentPlace = singleType
+    ? placeOfCategory(shopCategory(singleType))
+    : null;
 
   return (
     <div
@@ -591,6 +644,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         }}
       />
       <style suppressHydrationWarning>{collectionCss}</style>
+      <ProductCardStyles />
       {data.seoUrl ? (
         <StructuredData
           data={[
@@ -604,57 +658,92 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         />
       ) : null}
 
-      <section
-        className={`cv-hero${data.hero ? ' cv-hero--custom' : ''}`}
-        aria-labelledby="cv-hero-title"
-        style={
-          data.hero
-            ? ({
-                '--cv-hero-color': data.hero.color,
-                '--cv-hero-image': `url(${data.hero.image})`,
-                '--cv-hero-image-mobile': `url(${data.hero.imageMobile})`,
-              } as React.CSSProperties)
-            : undefined
-        }
-      >
-        {data.hero ? (
-          <span role="img" aria-label={data.hero.alt} className="sr-only" />
-        ) : null}
-        <div className="cv-hero-noise" />
-        <div className="cv-hero-vignette" />
+      {front ? (
+        <>
+          <ShopOpening
+            front={front}
+            heading={splitTitle(displayHeading)}
+            total={data.totalCount ?? 0}
+          />
+          <ShopShelves front={front} />
+          <header className="sf-list-head" id={SHOP_LIST_ID}>
+            <h2>
+              Everything, <i>in one list</i>
+            </h2>
+            <p>Every product we make, mixed. Narrow it down or just scroll.</p>
+          </header>
+        </>
+      ) : (
+        <section
+          className={`cv-hero${data.hero ? ' cv-hero--custom' : ''}`}
+          aria-labelledby="cv-hero-title"
+          style={
+            data.hero
+              ? ({
+                  '--cv-hero-color': data.hero.color,
+                  '--cv-hero-image': `url(${data.hero.image})`,
+                  '--cv-hero-image-mobile': `url(${data.hero.imageMobile})`,
+                } as React.CSSProperties)
+              : undefined
+          }
+        >
+          {data.hero ? (
+            <span role="img" aria-label={data.hero.alt} className="sr-only" />
+          ) : null}
+          <div className="cv-hero-noise" />
+          <div className="cv-hero-vignette" />
 
-        {data.clothingOnly ? (
-          <nav className="cv-trail" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <Link to="/clothing">Clothing</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{data.heading}</span>
-          </nav>
-        ) : null}
-        <div className="cv-hero-inner">
-          <p className="cv-eyebrow">
-            {data.hero
-              ? data.hero.eyebrow
-              : data.clothingOnly
-                ? 'Clara Mendes Clothing'
-                : BRAND.shopAll.eyebrow}
-          </p>
-          <h1 id="cv-hero-title" className="cv-title">
-            <i>{splitTitle(displayHeading).italic}</i>
-            {splitTitle(displayHeading).rest
-              ? ' ' + splitTitle(displayHeading).rest
-              : ''}
-          </h1>
-          {data.hero?.subtitle ? (
-            <p className="cv-hero-subtitle">{data.hero.subtitle}</p>
+          {data.pictures ? (
+            <nav className="cv-trail" aria-label="Breadcrumb">
+              <Link to="/collections/all">Shop</Link>
+              {currentPlace ? (
+                <>
+                  <span aria-hidden="true">/</span>
+                  <Link to={`/collections/all#${currentPlace.id}`}>
+                    {currentPlace.name.join(' ')}
+                  </Link>
+                </>
+              ) : null}
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{displayHeading}</span>
+            </nav>
           ) : null}
-          {singleTypeCount ? (
-            <p className="cv-type-count">{singleTypeCount}</p>
+          {data.clothingOnly ? (
+            <nav className="cv-trail" aria-label="Breadcrumb">
+              <Link to="/">Home</Link>
+              <span aria-hidden="true">/</span>
+              <Link to="/clothing">Clothing</Link>
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{data.heading}</span>
+            </nav>
           ) : null}
-        </div>
-        <div className="cv-hero-rule" aria-hidden />
-      </section>
+          <div className="cv-hero-inner">
+            <p className="cv-eyebrow">
+              {data.hero
+                ? data.hero.eyebrow
+                : data.clothingOnly
+                  ? 'Clara Mendes Clothing'
+                  : BRAND.shopAll.eyebrow}
+            </p>
+            <h1 id="cv-hero-title" className="cv-title">
+              <i>{splitTitle(displayHeading).italic}</i>
+              {splitTitle(displayHeading).rest
+                ? ' ' + splitTitle(displayHeading).rest
+                : ''}
+            </h1>
+            {data.hero?.subtitle ? (
+              <p className="cv-hero-subtitle">{data.hero.subtitle}</p>
+            ) : null}
+            {singleTypeCount ? (
+              <p className="cv-type-count">{singleTypeCount}</p>
+            ) : null}
+            {singleType && isHomeSetType(singleType) ? (
+              <p className="cv-type-offer">{HOME_SET_RULE_LINE}</p>
+            ) : null}
+          </div>
+          <div className="cv-hero-rule" aria-hidden />
+        </section>
+      )}
 
       <div
         className="cv-toolbar"
@@ -676,25 +765,44 @@ export function CollectionView({data}: {data: CollectionViewData}) {
             className="cv-type-tabs"
             ref={typeTabsRef}
           >
-            {productCategories.map((category, index) => (
-              <Link
-                aria-current={category.active ? 'page' : undefined}
-                className={`cv-type-link${
-                  category.active ? ' is-active' : ''
-                }`}
-                key={category.label}
-                prefetch="intent"
-                to={category.path}
+            {tabGroups.map((group) => (
+              <div
+                className="cv-type-group"
+                key={group.categories[0].label}
+                style={
+                  {'--tabs': group.categories.length} as React.CSSProperties
+                }
               >
                 {data.pictures ? (
-                  <GalleryPortrait picture={data.pictures[category.label]} index={index} />
+                  <span className="cv-type-place" aria-hidden="true">
+                    {group.place ? (
+                      <>
+                        {group.place.name[0]} <i>{group.place.name[1]}</i>
+                      </>
+                    ) : null}
+                  </span>
                 ) : null}
-                <span>
-                  {data.pictures && category.label === 'Jigsaw Puzzles'
-                    ? <><span className="sr-only">Jigsaw </span>Puzzles</>
-                    : category.label}
-                </span>
-              </Link>
+                {group.categories.map((category) => (
+                  <Link
+                    aria-current={category.active ? 'page' : undefined}
+                    className={`cv-type-link${
+                      category.active ? ' is-active' : ''
+                    }`}
+                    key={category.label}
+                    prefetch="intent"
+                    to={category.path}
+                  >
+                    {data.pictures ? (
+                      <GalleryPortrait picture={data.pictures[category.label]} index={front ? 9 : 0} />
+                    ) : null}
+                    <span>
+                      {data.pictures && category.label === 'Jigsaw Puzzles'
+                        ? <><span className="sr-only">Jigsaw </span>Puzzles</>
+                        : category.label}
+                    </span>
+                  </Link>
+                ))}
+              </div>
             ))}
           </nav>
           {data.pictures && edges.after ? (
@@ -876,6 +984,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
                 </PreviousLink>
                 <AutoLoadGrid
                   products={nodes}
+                  first={!front}
                   inView={inView}
                   hasNextPage={hasNextPage}
                   nextPageUrl={nextPageUrl}
@@ -967,12 +1076,15 @@ export function buildCollectionAnalyticsProducts(products: ClaraCardProduct[]) {
  * "Load more" link scrolls into view (Hydrogen infinite-scroll recipe).
  */
 function AutoLoadGrid({
+  first,
   products,
   inView,
   hasNextPage,
   nextPageUrl,
   state,
 }: {
+  /** The grid is the first thing on the page, so its pictures lead. */
+  first: boolean;
   products: ClaraCardProduct[];
   inView: boolean;
   hasNextPage: boolean;
@@ -1002,9 +1114,10 @@ function AutoLoadGrid({
           {/* The first two cards are a phone's first row: their pictures
               come first. Cards 3-4 finish a desktop's first row. */}
           <ClaraProductCard
+            embedStyles={false}
             product={product}
-            loading={index < 4 ? 'eager' : 'lazy'}
-            priority={index < 2}
+            loading={first && index < 4 ? 'eager' : 'lazy'}
+            priority={first && index < 2}
             showStory
           />
         </div>
@@ -1052,6 +1165,11 @@ function listingCountLabel(
   return `${shown} ${noun(shown)}`;
 }
 
+/** Throws, cushions and mugs count towards the set discount. */
+function isHomeSetType(type: string) {
+  return (HOME_SET_DISCOUNT.productTypes as readonly string[]).includes(type);
+}
+
 function splitTitle(str: string): {italic: string; rest: string} {
   const parts = str.split(' ');
   if (parts.length === 1) return {italic: parts[0], rest: ''};
@@ -1062,9 +1180,9 @@ type ListingStorefront = Route.LoaderArgs['context']['storefront'];
 
 /**
  * The whole listing, in memory, paged by index (app/lib/listingPage.ts).
- * Featured order is the studio's own products rotated by product line
- * (app/lib/listingLines.ts), then museum products in listing order
- * (app/lib/museumListingOrder.ts); an explicit sort keeps Shopify's order.
+ * Featured order rotates through the product lines (app/lib/listingLines.ts),
+ * museum products in catalog order (app/lib/museumListingOrder.ts) after the
+ * studio's own within a line; an explicit sort keeps Shopify's order.
  * The set is small enough to hold (a few hundred cards); a page is one
  * slice, and the count is exact after the price and stock filters.
  */
@@ -1109,7 +1227,14 @@ async function loadWholeListing({
       loadAll(studioSearchQuery(searchQuery, museumClause)),
       loadAll(museumSearchQuery(searchQuery, museumClause)),
     ]);
-    return [...rotateByLine(studio), ...sortMuseumProducts(museum)];
+    // Pots are the one line whose museum pieces lead, as on /pastel-forms.
+    const isPot = (product: ClaraCardProduct) =>
+      product.productType === 'Plant Pots';
+    return rotateByLine([
+      ...studio.filter((product) => !isPot(product)),
+      ...sortMuseumProducts(museum),
+      ...studio.filter(isPot),
+    ]);
   };
 
   const [links, listed] = await Promise.all([
@@ -1134,22 +1259,40 @@ async function loadWholeListing({
   return {
     collections: links.collections,
     currencyCode: listingCurrency(listed),
+    /** Every product, for the shop's shelves; it stays on the server. */
+    listed: items,
     products,
     totalCount: items.length,
   };
 }
 
-/** Released products only, labelled where they don't ship to the buyer. */
-async function filterProductConnection(
+/**
+ * Released products only, labelled where they don't ship to the buyer. The
+ * page of the list and the shelves are checked in one read.
+ */
+async function labelDelivery(
   storefront: ListingStorefront,
   connection: CollectionProductConnection,
-): Promise<CollectionProductConnection> {
-  return {
-    ...connection,
-    nodes: await withDeliveryReach(
-      storefront,
-      filterDemoProducts(connection.nodes),
+  front: ShopFront<ClaraCardProduct> | null,
+) {
+  const nodes = filterDemoProducts(connection.nodes);
+  const byId = new Map(
+    [...nodes, ...(front?.places ?? []).flatMap((place) => place.products)].map(
+      (product) => [product.id, product],
     ),
+  );
+  for (const product of await withDeliveryReach(storefront, [...byId.values()]))
+    byId.set(product.id, product);
+  const labelled = (product: ClaraCardProduct) => byId.get(product.id)!;
+  return {
+    front: front && {
+      ...front,
+      places: front.places.map((place) => ({
+        ...place,
+        products: place.products.map(labelled),
+      })),
+    },
+    products: {...connection, nodes: nodes.map(labelled)},
   };
 }
 
@@ -1459,6 +1602,9 @@ const collectionCss = `
     overflow-x: visible;
   }
 }
+
+/* Only the shop groups its tabs by place; elsewhere they are one row. */
+.cv-type-group { display: contents; }
 
 .cv-type-link {
   align-items: center;
@@ -2350,39 +2496,82 @@ const collectionCss = `
     padding-top: 10px;
   }
 }
-/* Shop all: a compact masthead above a row of framed product lines. */
+/* ── The shop (/collections/all): paper ground, no photo behind the heading,
+   the tabs in the same places as the shelves (styles/shop-front.css). ── */
+.cv-shop {
+  --cv-paper: transparent;
+}
+
 .cv-shop .cv-hero {
   min-height: 0;
-  padding: calc(var(--header-height) + 32px) var(--cv-gutter) 32px;
-  background-position: center 46%;
+  padding: calc(var(--header-height) + 22px) var(--cv-gutter) 18px;
+  background: none;
+  color: var(--cv-ink);
+}
+
+.cv-shop .cv-hero::before,
+.cv-shop .cv-hero-noise,
+.cv-shop .cv-hero-vignette,
+.cv-shop .cv-hero-rule,
+.cv-shop .cv-eyebrow {
+  display: none;
+}
+
+.cv-shop .cv-trail {
+  position: static;
+  margin-bottom: 2px;
+  color: var(--cv-muted);
+  text-shadow: none;
 }
 
 .cv-shop .cv-title {
-  max-width: 24ch;
-  font-size: clamp(2.4rem, 4vw, 4rem);
-  opacity: 1;
   animation: none;
-  text-shadow: 0 2px 12px rgb(25 21 18 / 25%);
+  color: var(--cv-ink);
+  font-size: clamp(2.2rem, 4.4vw, 3.9rem);
+  opacity: 1;
 }
 
-.cv-shop .cv-eyebrow {
-  opacity: 1;
-  animation: none;
-  color: #fff;
-  letter-spacing: 0.18em;
-  margin-bottom: 12px;
+.cv-shop .cv-type-count {
+  color: var(--cv-muted);
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--text-base);
+  letter-spacing: 0;
+  margin: 8px 0 0;
+  text-transform: none;
+}
+
+.cv-shop .cv-type-offer {
+  border-left: 5px solid #ce1415;
+  color: var(--cv-ink);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  margin: 12px 0 0;
+  padding: 2px 0 2px 12px;
+}
+
+.cv-shop.cv-root--counted .cv-count {
+  position: absolute;
+  clip: rect(0, 0, 0, 0);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 .cv-shop .cv-toolbar {
-  background: #f7f4ed;
-  gap: 12px;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  gap: 16px;
+  padding-block: 6px 8px;
 }
 
 .cv-shop .cv-browse-group--category {
   position: relative;
   display: block;
   min-width: 0;
-  border-bottom: 1px solid #dcd5c9;
 }
 
 .cv-shop #cv-category-label {
@@ -2398,21 +2587,38 @@ const collectionCss = `
   position: relative;
   display: flex;
   flex-wrap: nowrap;
-  align-items: flex-start;
+  align-items: stretch;
   width: 100%;
-  gap: 8px;
+  gap: clamp(14px, 1.7vw, 26px);
   overflow-x: auto;
   scroll-snap-type: x proximity;
-  padding: 5px 4px 12px;
+  padding: 2px 2px 10px;
   background: none;
   border: none;
   box-shadow: none;
   border-radius: 0;
 }
 
+.cv-shop .cv-type-group {
+  display: grid;
+  flex: var(--tabs) 0 calc(var(--tabs) * 74px);
+  align-content: start;
+  gap: 12px 4px;
+  grid-template-columns: repeat(var(--tabs), minmax(0, 1fr));
+}
+
+.cv-shop .cv-type-place {
+  border-bottom: 2px solid var(--cv-ink);
+  color: var(--cv-ink);
+  font: 400 var(--text-base)/1.2 var(--serif);
+  grid-column: 1 / -1;
+  min-height: calc(1.2em + 7px);
+  white-space: nowrap;
+}
+
 .cv-shop .cv-type-link {
-  --mount: clamp(64px, 5.4vw, 86px);
-  flex: 1 0 78px;
+  --mount: clamp(62px, 5.2vw, 80px);
+  justify-content: flex-start;
   min-width: 0;
   padding: 0;
   flex-direction: column;
@@ -2422,7 +2628,7 @@ const collectionCss = `
   border: 0;
   border-radius: 2px;
   box-shadow: none;
-  font: 400 clamp(14px, 1.1vw, 17px)/1.16 var(--serif);
+  font: 400 clamp(14px, 1.05vw, 16px)/1.16 var(--serif);
   white-space: normal;
   text-align: center;
   text-wrap: balance;
@@ -2443,7 +2649,7 @@ const collectionCss = `
 
 .cv-step {
   position: absolute;
-  top: 26%;
+  top: 40%;
   z-index: 1;
   width: 42px;
   height: 42px;
@@ -2460,29 +2666,56 @@ const collectionCss = `
 .cv-next { right: -12px; }
 .cv-step:hover { color: #fff; background: var(--cv-ink); }
 
-.cv-shop .cv-count {
-  padding-top: 12px;
-}
+.cv-shop .cv-count { padding-top: 8px; }
+.cv-shop .cv-grid { padding-top: 18px; }
 
-.cv-shop .cv-grid {
-  padding-top: 16px;
+/* One tap puts it in the cart, so the shop says so: the button stands on the
+   picture at rest and names itself when the card is pointed at. */
+@media (hover: hover) and (min-width: 981px) {
+  .cv-shop .cm-quick-add {
+    opacity: 1;
+    transform: none;
+  }
+
+  .cv-shop .cm-quick-add:not(.cm-quick-add--unavailable) {
+    border-radius: 999px;
+    font-size: var(--text-lg);
+    min-width: 40px;
+    height: 40px;
+    padding: 0 12px;
+    width: auto;
+  }
+
+  .cv-shop .cm-quick-add-word {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-width 320ms var(--cv-ease), opacity 240ms ease, margin 320ms var(--cv-ease);
+    white-space: nowrap;
+  }
+
+  .cv-shop .cm-card-media-wrap:is(:hover, :focus-within) .cm-quick-add-word {
+    margin-left: 7px;
+    max-width: 7em;
+    opacity: 1;
+  }
 }
 
 @media (max-width: 720px) {
-  .cv-shop .cv-hero {
-    padding: calc(var(--header-height) + 18px) 16px 18px;
-  }
-
-  .cv-shop .cv-title {
-    font-size: clamp(1.8rem, 8vw, 2.45rem);
-    line-height: 1.05;
-  }
-
-  .cv-shop .cv-eyebrow { display: none; }
-  .cv-shop.cv-root--single-type .cv-hero { padding-bottom: 8px; }
-  .cv-shop .cv-toolbar { gap: 8px; padding-top: 6px; }
-  .cv-shop .cv-type-tabs { padding-inline: 12px; scroll-padding-inline: 12px; }
-  .cv-shop .cv-type-link { flex: 0 0 84px; --mount: 66px; }
+  .cv-shop .cv-hero { padding: calc(var(--header-height) + 6px) 14px 6px; }
+  .cv-shop .cv-title { font-size: clamp(1.9rem, 8.6vw, 2.5rem); line-height: 1.05; }
+  .cv-shop .cv-trail { margin-bottom: -6px; }
+  .cv-shop .cv-type-count { font-size: var(--text-sm); margin-top: 4px; }
+  .cv-shop .cv-type-offer { font-size: var(--text-xs); margin-top: 8px; }
+  .cv-shop .cv-toolbar { gap: 8px; padding: 4px 0 6px; }
+  .cv-shop .cv-type-tabs { gap: 16px; padding-inline: 14px; scroll-padding-inline: 14px; }
+  .cv-shop .cv-type-group { flex: none; gap: 9px 2px; grid-template-columns: repeat(var(--tabs), 80px); }
+  .cv-shop .cv-type-place { font-size: var(--text-sm); }
+  .cv-shop .cv-type-link { --mount: 64px; }
   .cv-shop .cv-grid { padding-top: 10px; }
   .cv-prev { left: 2px; }
   .cv-next { right: 2px; }

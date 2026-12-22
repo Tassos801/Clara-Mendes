@@ -2,72 +2,111 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   LINE_ORDER,
+  artworkKey,
   productLine,
   rotateByLine,
 } from '../app/lib/listingLines.ts';
 
-const p = (id, productType) => ({id, productType});
+const p = (handle, productType) => ({handle, productType});
+const handles = (list) => list.map(({handle}) => handle);
 
 test('product types map to the lines the shop rotates through', () => {
   assert.deepEqual(LINE_ORDER, [
+    'throws',
     'prints',
-    'cases',
-    'clothing',
+    'mugs',
     'nooks',
+    'cushions',
+    'clothing',
     'pots',
-    'cards',
+    'puzzles',
+    'cases',
+    'framed',
+    'socks',
+    'canvas',
     'sky',
+    'cards',
     'other',
   ]);
-  assert.equal(productLine(p(1, 'Art Prints')), 'prints');
-  assert.equal(productLine(p(1, 'Phone Cases')), 'cases');
-  assert.equal(productLine(p(1, 'Studio Top')), 'clothing');
-  assert.equal(productLine(p(1, 'Yoga Leggings')), 'clothing');
-  assert.equal(productLine(p(1, 'Book Nooks')), 'nooks');
-  assert.equal(productLine(p(1, 'Plant Pots')), 'pots');
-  assert.equal(productLine(p(1, 'Cards')), 'cards');
-  assert.equal(productLine(p(1, 'Postcards')), 'cards');
-  assert.equal(productLine(p(1, 'Personalised Art')), 'sky');
-  assert.equal(productLine(p(1, 'Canvas Art')), 'other');
-  assert.equal(productLine(p(1, 'constructor')), 'other');
-  assert.equal(productLine(p(1, null)), 'other');
-  assert.equal(productLine({id: 1}), 'other');
+  for (const [type, line] of [
+    ['Blankets', 'throws'],
+    ['Art Prints', 'prints'],
+    ['Mugs', 'mugs'],
+    ['Book Nooks', 'nooks'],
+    ['Cushions', 'cushions'],
+    ['Studio Top', 'clothing'],
+    ['Yoga Leggings', 'clothing'],
+    ['Plant Pots', 'pots'],
+    ['Jigsaw Puzzles', 'puzzles'],
+    ['Phone Cases', 'cases'],
+    ['Framed Art', 'framed'],
+    ['Socks', 'socks'],
+    ['Canvas Art', 'canvas'],
+    ['Personalised Art', 'sky'],
+    ['Cards', 'cards'],
+    ['Postcards', 'cards'],
+    ['Something new', 'other'],
+    ['constructor', 'other'],
+    [null, 'other'],
+  ])
+    assert.equal(productLine(p('x', type)), line, String(type));
+  assert.equal(productLine({handle: 'x'}), 'other');
 });
 
 test('rotation alternates lines and keeps each line in its given order', () => {
   const input = [
     p('tank', 'Studio Top'),
     p('bra', 'Sports Bra'),
-    p('nook1', 'Book Nooks'),
-    p('nook2', 'Book Nooks'),
-    p('pot1', 'Plant Pots'),
+    p('nook-one', 'Book Nooks'),
+    p('nook-two', 'Book Nooks'),
+    p('pot-one', 'Plant Pots'),
     p('case', 'Phone Cases'),
-    p('print1', 'Art Prints'),
-    p('print2', 'Art Prints'),
-    p('canvas', 'Canvas Art'),
+    p('print-one', 'Art Prints'),
+    p('print-two', 'Art Prints'),
+    p('throw', 'Blankets'),
   ];
-  const out = rotateByLine(input).map((x) => x.id);
+  const out = handles(rotateByLine(input));
   assert.deepEqual(out, [
-    'print1',
-    'case',
+    'throw',
+    'print-one',
+    'nook-one',
     'tank',
-    'nook1',
-    'pot1',
-    'canvas',
-    'print2',
+    'pot-one',
+    'case',
+    'print-two',
+    'nook-two',
     'bra',
-    'nook2',
   ]);
   // Nothing lost, nothing duplicated, input untouched.
-  assert.equal(out.length, input.length);
   assert.equal(new Set(out).size, input.length);
-  assert.equal(input[0].id, 'tank');
+  assert.equal(input[0].handle, 'tank');
 });
 
-test('rotation of an empty or single-line list is a copy of the input', () => {
+test('one artwork on many things does not fill the first screen', () => {
+  assert.equal(artworkKey('the-great-wave-off-kanagawa-blanket'), 'the-great-wave-off-kanagawa');
+  assert.equal(artworkKey('the-great-wave-off-kanagawa-framed-print'), 'the-great-wave-off-kanagawa');
+  assert.equal(artworkKey('to-thine-own-self-quote-blanket'), 'to-thine-own-self');
+  assert.equal(artworkKey('sunlit-mosaic-i-art-print'), 'sunlit-mosaic-i');
+
+  const lines = [
+    ['blanket', 'Blankets'],
+    ['mug', 'Mugs'],
+    ['cushion', 'Cushions'],
+    ['socks', 'Socks'],
+  ];
+  const input = lines.flatMap(([suffix, type]) =>
+    ['wave', 'irises', 'trellis', 'milkmaid'].map((art) => p(`${art}-${suffix}`, type)),
+  );
+  const out = handles(rotateByLine(input));
+  assert.deepEqual(out.slice(0, 4), ['wave-blanket', 'irises-mug', 'trellis-cushion', 'milkmaid-socks']);
+  assert.equal(new Set(out).size, input.length);
+});
+
+test('a list of one line, or of nothing, is a copy of the input', () => {
   assert.deepEqual(rotateByLine([]), []);
-  const prints = [p('a', 'Art Prints'), p('b', 'Art Prints')];
-  const out = rotateByLine(prints);
-  assert.deepEqual(out.map((x) => x.id), ['a', 'b']);
-  assert.notEqual(out, prints);
+  // Same artwork twice in a row: the order of a single line is its own.
+  const mugs = [p('wave-mug', 'Mugs'), p('wave-mug', 'Mugs'), p('irises-mug', 'Mugs')];
+  const out = rotateByLine(mugs);
+  assert.deepEqual(out, mugs);
+  assert.notEqual(out, mugs);
 });

@@ -56,7 +56,7 @@ Sources: `app/styles/app.css`, `app/routes/_index.tsx`,
 | Route                                           | File                                 | Purpose                                                                         |
 | ----------------------------------------------- | ------------------------------------ | ------------------------------------------------------------------------------- |
 | `/`                                             | `app/routes/_index.tsx`              | Home page: hero, line rail, trust band, letters sign-up, structured data; no Storefront query. |
-| `/collections/all`                              | `app/routes/collections.all.tsx`     | Shop-all collection, sorting, pagination, infinite loading, product grid.       |
+| `/collections/all`                              | `app/routes/collections.all.tsx`     | The shop: opening, five shelves, then the full list with sorting, filters and infinite loading (see The shop front). |
 | `/collections/:handle`                          | `app/routes/collections.$handle.tsx` | Specific collection page, redirects demo/off-theme collections to all. Also renders the storefront-only capsule, gallery and edition pages (`app/lib/capsulePages.ts`, `galleryPages.ts`, `editionPages.ts`); `/collections/art-and-words` lists the catalog's released Art & Words products. |
 | `/clothing`                                     | `app/routes/clothing.tsx`            | Clothing destination: eligible garments; category links and sort above 8 pieces, capsule filter from 2 capsules, "Show more" past 12, colourway looks. See [Clothing](clothing.md). |
 | `/gifts`                                        | `app/routes/gifts.tsx`               | Gift edit: curated handles (`app/lib/giftPage.ts`) kept only when live and buyable by the buyer, grouped Under/€30–60/Over in the buyer's currency; Your Sky as a link tile; Christmas order-by dates for EU/US buyers in season. In the sitemap, the footer Shop column and the homepage rail (2nd print). |
@@ -169,7 +169,7 @@ shows no reviews block; `/products/<handle>#write-review` opens the review
 form there (`REVIEW_FORM_HASH`).
 
 Room photo first (`app/lib/sceneFirst.ts`): for the types switched on in
-`SCENE_FIRST_TYPES` (Blankets, Cushions, Mugs, Socks; a sock's scene is its worn photo) the gallery and every
+`SCENE_FIRST_TYPES` (Blankets, Cushions, Mugs, Plant Pots, Socks; a sock's scene is its worn photo) the gallery and every
 product card lead with the room scene when the product has one (file name
 ending `-scene.jpg` or `-scene-<n>.jpg`). Display only: feeds, JSON-LD,
 the share image, the sticky bar and the cart keep the flat design. Turn a
@@ -192,8 +192,8 @@ Collection pages support:
 At every width the toolbar scrolls away instead of staying pinned (on a
 phone it covered up to a third of the screen, on a desktop a quarter;
 pinned on desktop until 2026-11-24); Shop all uses a horizontally scrollable row of
-arched category pictures, with arrow controls for mouse users when the row
-overflows. The label and frame mark the active category. On phones the
+arched category pictures, grouped by the places of the shop front, with arrow
+controls for mouse users when the row overflows. The label and frame mark the active category. On phones the
 collection picker gets its own row, with filters and sorting below.
 A "Filter & sort" control appears at
 the bottom once the toolbar is out of view and returns to it with filters
@@ -220,15 +220,45 @@ including multiword names with a plus sign. Book Nooks points to `/book-nooks`.
 Price, availability, sort and cursor combinations stay out of the sitemap.
 Category links use the first pictured product for social previews, including
 the scene photo for scene-first types. Explicit capsule images take priority.
-On phones it drops the photo hero (not painted, not
-preloaded) and uses a compact toolbar so the first card row starts near the
-top. The first two cards load eager with high priority. The visible type heading stays when price or availability is applied.
+No shop listing has a photo behind its heading (since
+2026-12-22): a trail (Shop / On the table / Mugs), the name, the count, and
+for throws, cushions and mugs the set discount line, so the first card row
+starts near the top. The first two cards load eager with high priority. The visible type heading stays when price or availability is applied.
 Picking a capsule clears an incompatible product type. The price form accepts
 decimals and checks the maximum against the entered minimum.
 
 Sources: `app/routes/collections.all.tsx`,
 `app/routes/collections.$handle.tsx`, `app/lib/collectionSort.ts`,
 `app/components/ClaraProductCard.tsx`.
+
+## The shop front
+
+`/collections/all` with no filter, capsule or sort opens on the products
+sorted by where they go in a home, before the full list:
+
+- `SHOP_PLACES` (`app/lib/shopPlaces.ts`): On the sofa (throws, cushions),
+  On the table (mugs, puzzles), On the wall (prints, framed, canvas, star
+  map), On the shelf (pots, book nooks), On you (clothing, socks, cases). A
+  new product type needs a place there; `scripts/shopFront.node-test.mjs`
+  fails until it has one.
+- `buildShopFront` (`app/lib/shopFront.server.ts`) fills each shelf with
+  eight cards from the products the listing already loads: the `PICKS`
+  chosen by eye, then the next products of the place. What the buyer cannot
+  buy gives up its place. Prices, counts and the set price are computed; no
+  number is typed in.
+- The opening picture (`ShopOpening`, `app/components/ShopFront.tsx`) is five
+  photographs divided like the logo. `LEADS` holds a winter and a year-round
+  photograph per place; the season is `christmasPicturesSeason`.
+- The planes say the set discount, the return window and whether we deliver
+  to the buyer's country. No countdowns, stock warnings or quotes: we have
+  nothing true to put in them.
+- From the fourth card on (seventh on a desktop) a shelf's pictures wait
+  until the shelf is on screen, which keeps the page on a phone as light as
+  it was (1.3 MB of pictures at load).
+- Links to a part of the page use `JumpLink`. A plain `<a href="#x">` works
+  only the first time, because scroll restoration undoes the second jump.
+
+Styles: `app/styles/shop-front.css`.
 
 ## Wall Sets
 
