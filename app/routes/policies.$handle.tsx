@@ -1,6 +1,7 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
+import {JumpLink} from '~/components/JumpLink';
 import {cleanStorefrontPolicy, type PolicyName} from '~/lib/policyContent';
 import {
   POLICY_META_DESCRIPTIONS,
@@ -90,7 +91,7 @@ export default function Policy() {
           <ul>
             {sections.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`}>{section.title}</a>
+                <JumpLink section={section.id}>{section.title}</JumpLink>
               </li>
             ))}
           </ul>
