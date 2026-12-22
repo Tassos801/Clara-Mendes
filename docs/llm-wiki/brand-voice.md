@@ -155,13 +155,17 @@ With the default Featured sort, `loadWholeListing` in
 `app/routes/collections.all.tsx` loads all studio and all museum products into
 memory (20 × 100 cap each), then lists:
 
-1. Studio products rotated by product line (`app/lib/listingLines.ts`):
-   `LINE_ORDER` = prints, cases, clothing, nooks, pots, cards, sky, other; one
-   of each line per round, Shopify order kept within a line.
-   `productLine` maps product types to lines (garment types to clothing,
-   personalised types to sky).
-2. Museum products in `sortMuseumProducts` order
-   (`app/lib/museumListingOrder.ts`).
+- One product of each line per round (`rotateByLine`,
+  `app/lib/listingLines.ts`). `LINE_ORDER` starts throws, prints, mugs,
+  nooks, cushions, clothing, pots, puzzles: the lines with room photos come
+  early. `productLine` maps product types to lines.
+- Within a line, the studio's own products first, then museum products in
+  `sortMuseumProducts` order (`app/lib/museumListingOrder.ts`). Plant pots
+  are the other way round, museum first, as on `/pastel-forms`.
+- A line skips ahead when its next product carries an artwork shown in the
+  last nine cards, so the first screen is not nine Great Waves.
+- Until 2026-12-22 every museum product came after every studio one, which
+  put the throws, cushions and mugs with room photos far down the page.
 
 `pageByIndex` (`app/lib/listingPage.ts`) pages that array with `i.<index>`
 cursors in the shape Hydrogen's `Pagination` expects; an unknown or stale

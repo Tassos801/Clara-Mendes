@@ -1,0 +1,301 @@
+// Relative imports keep this module loadable by the plain-Node test runner.
+import {artistPath, publicArtists} from './artistShops.ts';
+import {PERSONALISED_RELEASE_FLAGS, SKY_PRODUCT_HANDLE} from './catalogFilters.ts';
+import {christmasPicturesSeason} from './christmasDelivery.ts';
+import {deliveringTo} from './deliveryCountry.ts';
+import {nothingBuyable, type ReachProduct} from './deliveryReach.ts';
+import {HOME_SET_ANCHOR, homeSetPrice} from './homeSetPricing.ts';
+import {HOME_SET_FAMILIES, HOME_SET_PIECE_LABELS, listHomeSets} from './homeSets.ts';
+import {rotateByLine} from './listingLines.ts';
+import {deriveCardPricing, formatCardPrice} from './productCardPricing.ts';
+import {sceneFirstImage} from './sceneFirst.ts';
+import {
+  SHOP_PLACES,
+  shopCategory,
+  type PlacePicture,
+  type PlaceShelf,
+  type ShopFront,
+  type ShopPlaceKey,
+  type ShopSetOffer,
+} from './shopPlaces.ts';
+
+type Money = {amount: string; currencyCode: string};
+type Picture = {
+  url: string;
+  altText?: string | null;
+  width?: number | null;
+  height?: number | null;
+};
+
+export type ShopFrontProduct = Omit<ReachProduct, 'sizeVariants' | 'variants'> & {
+  handle: string;
+  title: string;
+  productType?: string | null;
+  featuredImage?: Picture | null;
+  images?: {nodes: Picture[]} | null;
+  priceRange?: {minVariantPrice?: Money | null} | null;
+  sizeVariants?: {
+    nodes: Array<{availableForSale?: boolean; price?: Money | null}>;
+  } | null;
+};
+
+/** Cards on one shelf. The link to the rest stands after the last. */
+export const SHELF_SIZE = 8;
+
+/**
+ * What each shelf shows first: chosen by eye for the photographs, so that
+ * neighbours differ in artwork, colour and kind. A handle that is off sale
+ * or doesn't ship to the buyer gives its place to the next product of the
+ * same place, so this list can go stale without leaving a gap.
+ */
+const PICKS: Record<ShopPlaceKey, readonly string[]> = {
+  sofa: [
+    'the-great-wave-off-kanagawa-blanket',
+    'strawberry-thief-cushion',
+    'the-milkmaid-blanket',
+    'composition-with-red-yellow-and-blue-cushion',
+    'trellis-blanket',
+    'the-night-cafe-cushion',
+    'wheat-field-with-cypresses-blanket',
+    'painting-with-troika-cushion',
+  ],
+  table: [
+    'trellis-mug',
+    'irises-jigsaw-puzzle',
+    'south-wind-clear-sky-red-fuji-mug',
+    'the-night-cafe-jigsaw-puzzle',
+    'the-milkmaid-mug',
+    'wheatstacks-snow-effect-morning-jigsaw-puzzle',
+    'the-great-wave-off-kanagawa-mug',
+    'strawberry-thief-jigsaw-puzzle',
+  ],
+  wall: [
+    'sunlit-mosaic-i-art-print',
+    'sudden-shower-over-shin-ohashi-bridge-and-atake-framed-print',
+    'neo-deco-i-art-print',
+    'the-great-wave-off-kanagawa-canvas',
+    'midnight-garden-ii-art-print',
+    'kinryusan-temple-at-asakusa-framed-print',
+    'patina-blue-ii-art-print',
+    'the-fold-art-print',
+  ],
+  shelf: [
+    'new-zealand-fern-plant-pot',
+    'twilight-library-diy-book-nook-kit',
+    'vase-of-flowers-plant-pot',
+    'sorcerer-s-shop-diy-book-nook-kit',
+    'peony-plant-pot',
+    'underwater-world-diy-book-nook-kit',
+    'hydrangea-plant-pot',
+    'sea-breeze-diy-book-nook-kit',
+  ],
+  you: [
+    'counter-diagonal-heavyweight-hoodie',
+    'composition-with-red-yellow-and-blue-socks',
+    'the-great-wave-off-kanagawa-phone-case',
+    'counter-diagonal-cap',
+    'irises-socks',
+    'circle-rhythm-oversized-tee',
+    'art-tough-phone-case',
+    'free-abyss-tote',
+  ],
+};
+
+/** A product's own photo by handle, or a file of ours. */
+type Lead = {handle: string; image?: number} | PlacePicture;
+
+/**
+ * The picture that stands for each place in the opening: a photo of
+ * something on sale there, in a room. From 1 November to 6 January the
+ * throw and the mug are the ones photographed by candle and fairy lights.
+ */
+const LEADS: Record<ShopPlaceKey, {year: Lead; christmas: Lead}> = {
+  sofa: {
+    year: {handle: 'the-great-wave-off-kanagawa-blanket'},
+    christmas: {handle: 'wheat-field-with-cypresses-blanket'},
+  },
+  table: {
+    year: {handle: 'sunflowers-mug'},
+    christmas: {handle: 'the-night-cafe-mug'},
+  },
+  wall: same({handle: 'the-fold-art-print', image: 1}),
+  shelf: same({handle: 'new-zealand-fern-plant-pot'}),
+  // The Counter-Diagonal hoodie in a room, as in the homepage's Clothing
+  // circle, from the same original.
+  you: same({
+    url: '/images/shop-front/on-you.jpg',
+    altText: 'Counter-Diagonal hoodie, worn, seen from behind',
+    width: 900,
+    height: 711,
+  }),
+};
+
+function same(lead: Lead) {
+  return {year: lead, christmas: lead};
+}
+
+function leadPicture(product: ShopFrontProduct): PlacePicture | null {
+  const images = product.images?.nodes ?? [];
+  return asPicture(
+    sceneFirstImage(product.productType, images) ??
+      images.find((image) => /-scene/.test(image.url)) ??
+      product.featuredImage ??
+      images[0],
+    product.title,
+  );
+}
+
+function asPicture(
+  image: Picture | null | undefined,
+  title: string,
+): PlacePicture | null {
+  return image ? {...image, altText: image.altText || title} : null;
+}
+
+function placePicture(
+  lead: Lead,
+  byHandle: ReadonlyMap<string, ShopFrontProduct>,
+  shelf: readonly ShopFrontProduct[],
+): PlacePicture | null {
+  if ('url' in lead) return lead;
+  const product = byHandle.get(lead.handle);
+  if (!product) return shelf[0] ? leadPicture(shelf[0]) : null;
+  const chosen =
+    lead.image === undefined ? null : product.images?.nodes[lead.image];
+  return asPicture(chosen, product.title) ?? leadPicture(product);
+}
+
+function lowestPrice(products: readonly ShopFrontProduct[]): string | null {
+  let lowest: Money | null = null;
+  for (const product of products) {
+    const {price} = deriveCardPricing(product);
+    if (price && (!lowest || Number(price.amount) < Number(lowest.amount)))
+      lowest = price;
+  }
+  return formatCardPrice(lowest);
+}
+
+const YOUR_SKY_ON_SALE = Boolean(PERSONALISED_RELEASE_FLAGS[SKY_PRODUCT_HANDLE]);
+
+/** What the buyer can buy, or everything where nothing ships to them. */
+function buyableOrAll<T extends ShopFrontProduct>(products: readonly T[]): T[] {
+  const buyable = products.filter((product) => !nothingBuyable(product));
+  return buyable.length ? buyable : [...products];
+}
+
+/** The five places with their shelves, from the products of the listing. */
+export function shopPlaceShelves<T extends ShopFrontProduct>(
+  products: readonly T[],
+  {today, size = SHELF_SIZE}: {today: string; size?: number},
+): Array<PlaceShelf<T>> {
+  const byHandle = new Map(products.map((product) => [product.handle, product]));
+  const season =
+    christmasPicturesSeason(today) === 'open' ? 'christmas' : 'year';
+
+  return SHOP_PLACES.flatMap((place) => {
+    const here = products.filter((product) =>
+      place.categories.includes(shopCategory(product.productType)),
+    );
+    if (!here.length) return [];
+    const pool = buyableOrAll(here);
+    const picks = PICKS[place.key].flatMap(
+      (handle) => pool.find((product) => product.handle === handle) ?? [],
+    );
+    const rest = rotateByLine(pool.filter((product) => !picks.includes(product)));
+    const shelf = [...picks, ...rest].slice(0, size);
+
+    return [
+      {
+        key: place.key,
+        count: here.length,
+        from: lowestPrice(pool),
+        categories: place.categories.flatMap((category) => {
+          const listed = here.filter(
+            (product) => shopCategory(product.productType) === category,
+          );
+          // The star map has a page of its own instead of a card.
+          if (category === 'Personalised Art' && YOUR_SKY_ON_SALE)
+            return [{category, count: listed.length, from: null}];
+          return listed.length
+            ? [
+                {
+                  category,
+                  count: listed.length,
+                  from: lowestPrice(buyableOrAll(listed)),
+                },
+              ]
+            : [];
+        }),
+        picture: placePicture(LEADS[place.key][season], byHandle, shelf),
+        products: shelf,
+      },
+    ];
+  });
+}
+
+/** The first set offered; the next complete one stands in for it. */
+const FIRST_SET = 'irises';
+
+/**
+ * One home set the buyer can buy whole, priced from its three cards. The
+ * cushion counts at its "From" price, the cover alone, so the page says
+ * "From" too.
+ */
+export function shopSetOffer(
+  products: readonly ShopFrontProduct[],
+): ShopSetOffer | null {
+  const byHandle = new Map(products.map((product) => [product.handle, product]));
+  const sets = listHomeSets().filter((set) =>
+    set.handles.every((handle) => {
+      const product = byHandle.get(handle);
+      return product && !nothingBuyable(product);
+    }),
+  );
+  const set = sets.find(({slug}) => slug === FIRST_SET) ?? sets[0];
+  if (!set) return null;
+  const members = set.handles.map((handle) => byHandle.get(handle)!);
+  const price = homeSetPrice(
+    members.map((member) => deriveCardPricing(member).price),
+  );
+  const full = formatCardPrice(price?.full);
+  const total = formatCardPrice(price?.total);
+  if (!full || !total) return null;
+  return {
+    name: set.name,
+    artworkTitle: set.artworkTitle,
+    artistName: set.artistName,
+    path: `/products/${set.handles[0]}#${HOME_SET_ANCHOR}`,
+    setCount: sets.length,
+    pieces: members.map((member, index) => ({
+      piece: HOME_SET_PIECE_LABELS[HOME_SET_FAMILIES[index]],
+      picture: leadPicture(member),
+    })),
+    full,
+    total,
+  };
+}
+
+/** Artists named in the shop: those with the most in it. */
+const NAMED_ARTISTS = 8;
+
+/** Everything `/collections/all` shows above the full list. */
+export function buildShopFront<T extends ShopFrontProduct>(
+  products: readonly T[],
+  {country, today}: {country: string; today: string},
+): ShopFront<T> {
+  const artists = publicArtists();
+  return {
+    places: shopPlaceShelves(products, {today}),
+    set: shopSetOffer(products),
+    artists: [...artists]
+      .sort((a, b) => b.products.length - a.products.length)
+      .slice(0, NAMED_ARTISTS)
+      .map((entry) => ({
+        name: entry.artist.name,
+        path: artistPath(entry.artist),
+        count: entry.products.length,
+      })),
+    artistCount: artists.length,
+    delivery: deliveringTo(country),
+  };
+}

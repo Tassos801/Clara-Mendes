@@ -135,8 +135,12 @@ test('the hero backdrop ships as plain JPEGs with one preload per query', () => 
     assert.match(source, /\$\{HERO_BACKDROP\.mobile\}/, file);
     assert.doesNotMatch(source, /url\(\$\{HERO_BACKDROP/, file);
     assert.doesNotMatch(source, /hero-interior[^'"`)]*\.webp/, file);
-    assert.match(source, /heroBackdropMeta\(matches\)/, file);
   }
+  // Only the pages that paint the picture preload it: the shop itself opens
+  // on its products and has no picture behind the heading.
+  for (const file of ['app/routes/_index.tsx', 'app/routes/collections.$handle.tsx'])
+    assert.match(read(file), /heroBackdropMeta\(matches\)/, file);
+  assert.doesNotMatch(read('app/routes/collections.all.tsx'), /heroBackdropMeta/);
 });
 
 test('rail circles are small plain JPEGs', () => {

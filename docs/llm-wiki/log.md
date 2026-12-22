@@ -4910,3 +4910,23 @@ guide, shipping rates, two on the star map) were never affected.
 `scripts/jumpLinks.node-test.mjs` fails when a plain one is added. Policy
 texts written in the Shopify admin are not covered by it: a `#` link typed
 there still has the fault.
+
+## [2026-12-22] design | The shop sorted by where things go
+
+The owner asked for a more beautiful `/collections/all` with better
+categories and a layout that sells. It was one mixed grid under a dark
+photo, with the best room photos far down.
+
+- Opens on five photographs divided like the logo, each leading to a place:
+  sofa, table, wall, shelf, you. Each place has a shelf of eight and links to
+  its categories. Then a home set, artists by name, and the full list.
+- The full list mixes the product lines, throws first, and does not repeat an
+  artwork within nine cards.
+- The category pictures stand in the same five groups on every filtered
+  list, which has a plain heading with a trail instead of the photo.
+- "+" on a card shows at rest on a desktop and says "Add to cart" on hover.
+- Plant pots lead with the photo of a plant in them, on cards and on their
+  own pages. Feeds are unchanged.
+
+Details: `modules/routes-and-pages.md` (The shop front) and
+`brand-voice.md` (Featured order).
