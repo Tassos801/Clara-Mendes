@@ -1,6 +1,11 @@
 import type {Route} from './+types/[sitemap.xml]';
-import {getSitemapIndex} from '@shopify/hydrogen';
-import {injectCustomSitemapEntry, SITEMAP_INDEX_TYPES} from '~/lib/sitemap';
+import {getSitemap, getSitemapIndex} from '@shopify/hydrogen';
+import {
+  injectCustomSitemapEntry,
+  removeEmptySitemapSections,
+  SITEMAP_INDEX_TYPES,
+  sitemapLink,
+} from '~/lib/sitemap';
 
 export async function loader({
   request,
@@ -12,8 +17,22 @@ export async function loader({
     types: [...SITEMAP_INDEX_TYPES],
   });
 
-  const xml = injectCustomSitemapEntry(
+  const listed = await removeEmptySitemapSections(
     await shopifyIndex.text(),
+    async (type, page) => {
+      const section = await getSitemap({
+        storefront,
+        request,
+        params: {type, page},
+        locales: [],
+        getLink: sitemapLink,
+      });
+      return section.text();
+    },
+  );
+
+  const xml = injectCustomSitemapEntry(
+    listed,
     new URL(request.url).origin,
   );
 

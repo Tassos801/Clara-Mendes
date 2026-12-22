@@ -4856,3 +4856,13 @@ higher.
 Tests for each in `scripts/`. Still open: no way back to the first delivery
 country after choosing another one (the header selector was removed in
 August on the owner's word).
+
+## [2026-12-22] fix | Sitemap index lists no empty section
+
+The opt-out page removed earlier today (#297) was the only Shopify page in
+the sitemap, so `/sitemap/pages/1.xml` became an empty list that the index
+still named. `/sitemap.xml` now reads the page and blog sections and leaves
+out one with nothing in it (`removeEmptySitemapSections`,
+`app/lib/sitemap.ts`). A new Shopify page brings the section back by itself.
+
+#297 was merged and checked on the live shop the same day.

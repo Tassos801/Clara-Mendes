@@ -9,6 +9,7 @@ import {
   buildCustomRoutesSitemapXml,
   CUSTOM_SITEMAP_PATHS,
   injectCustomSitemapEntry,
+  removeEmptySitemapSections,
   removeExcludedSitemapEntries,
 } from '../app/lib/sitemap.ts';
 import {
@@ -310,6 +311,50 @@ assert.equal(
   injected,
   'injection must be idempotent',
 );
+
+// A section whose only entries are excluded is not listed; one that keeps an
+// entry, or cannot be read, is. The other sections are never read here.
+{
+  const child = (path) =>
+    `  <sitemap><loc>https://shopclaramendes.com/sitemap/${path}.xml</loc></sitemap>`;
+  const paths = ['products/1', 'pages/1', 'pages/2', 'collections/1', 'blogs/1'];
+  const full = ['<sitemapindex>', ...paths.map(child), '</sitemapindex>'].join('\n');
+  const optOut = `<urlset>${entry('https://shopclaramendes.com/pages/data-sharing-opt-out')}</urlset>`;
+  const run = async (sections) => {
+    const read = [];
+    const xml = await removeEmptySitemapSections(full, async (type, page) => {
+      read.push(`${type}/${page}`);
+      const section = sections[`${type}/${page}`];
+      if (!section) throw new Error('Shopify did not answer');
+      return section;
+    });
+    return {read, left: paths.filter((path) => xml.includes(child(path))), xml};
+  };
+
+  const {read, left, xml: trimmed} = await run({
+    'pages/1': optOut,
+    'pages/2': `<urlset>${entry('https://shopclaramendes.com/pages/size-guide')}</urlset>`,
+    'blogs/1': `<urlset>${entry('https://shopclaramendes.com/blogs/karina-of-time')}</urlset>`,
+  });
+  assert.deepEqual(read, ['pages/1', 'pages/2', 'blogs/1']);
+  assert.deepEqual(left, ['products/1', 'pages/2', 'collections/1', 'blogs/1']);
+  assert.ok(trimmed.endsWith('</sitemapindex>'));
+
+  const logged = [];
+  const error = console.error;
+  console.error = (message) => logged.push(message);
+  try {
+    assert.deepEqual((await run({'pages/1': optOut})).left, [
+      'products/1',
+      'pages/2',
+      'collections/1',
+      'blogs/1',
+    ]);
+  } finally {
+    console.error = error;
+  }
+  assert.equal(logged.length, 2);
+}
 
 // Collections the collection route would redirect to /collections/all (empty
 // manual collections, legacy handles) must not be advertised either — the
