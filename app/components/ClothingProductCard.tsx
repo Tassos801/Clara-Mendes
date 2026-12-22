@@ -3,6 +3,7 @@ import {Image} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {ClothingProduct} from '~/lib/clothing.server';
 import {clothingLineTitle} from '~/lib/clothing';
+import type {NotShippedTo} from '~/lib/deliveryReach';
 import {deriveCardPricing, formatCardPriceLabel} from '~/lib/productCardPricing';
 import {
   clothingColorOptions,
@@ -29,7 +30,8 @@ export function ClothingProductCard({
   product,
   eager = false,
 }: {
-  product: ClothingProduct;
+  /** `notShippedTo` names the buyer's country when nothing ships there. */
+  product: ClothingProduct & NotShippedTo;
   eager?: boolean;
 }) {
   const [selected, setSelected] = useState(0);
@@ -93,6 +95,11 @@ export function ClothingProductCard({
                 {sizes}
               </span>
             ) : null}
+          </p>
+        ) : null}
+        {product.notShippedTo ? (
+          <p className="clothing-card-reach">
+            Doesn&rsquo;t ship to {product.notShippedTo}
           </p>
         ) : null}
       </div>

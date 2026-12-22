@@ -18,6 +18,9 @@ import {
   VariantOptions,
   type VariantOptionsProduct,
 } from '~/components/VariantOptions';
+import {DeliveryCountryNote} from './DeliveryCountryNote';
+import {nothingShipsHere} from '~/lib/deliveryReach';
+import {DELIVERY_COUNTRIES} from '~/lib/markets';
 import {formatMoney, type MoneyAmount} from '~/lib/money';
 import {selectedOptionsSummary} from '~/lib/variantOptions';
 import {
@@ -84,6 +87,7 @@ const EMPTY_SKY_STATUS: SkyConfiguratorStatus = {
  */
 export function SkyStudio({
   basePath,
+  countryCode,
   deliveryCountry,
   eyebrow,
   heading,
@@ -93,6 +97,7 @@ export function SkyStudio({
   theme,
 }: {
   basePath: string;
+  countryCode: string;
   /** The buyer's country as a phrase: "the United States". */
   deliveryCountry: string;
   eyebrow: string;
@@ -131,6 +136,9 @@ export function SkyStudio({
   const available = Boolean(selectedVariant?.availableForSale && price);
   // A framed print doesn't reach every country the unframed one does.
   const notShippedHere = Boolean(!available && selectedVariant?.outOfReach);
+  // No map ships to the buyer: say so before they design one.
+  const shipsNowhereHere = nothingShipsHere(product.variants.nodes);
+  const choosing = !skyParams && !shipsNowhereHere;
   const unavailableLabel = notShippedHere
     ? `Doesn't ship to ${deliveryCountry}`
     : 'Unavailable';
@@ -397,7 +405,7 @@ export function SkyStudio({
           ) : null}
 
           <div className="product-buy-box">
-            {!skyParams ? (
+            {choosing ? (
               <a
                 className="primary-button full-width"
                 href={pendingAction.href}
@@ -417,6 +425,14 @@ export function SkyStudio({
                 {buttonLabel}
               </AddToCartButton>
             )}
+            {shipsNowhereHere ? (
+              <DeliveryCountryNote
+                choices={DELIVERY_COUNTRIES}
+                countryCode={countryCode}
+                countryPhrase={deliveryCountry}
+                redirectTo={basePath}
+              />
+            ) : null}
           </div>
 
           <ul className="product-assurance-list" aria-label="Order reassurance">
@@ -453,7 +469,7 @@ export function SkyStudio({
             ) : null}
           </div>
         </div>
-        {!skyParams ? (
+        {choosing ? (
           <a
             className="primary-button sticky-atc-button"
             href={pendingAction.href}

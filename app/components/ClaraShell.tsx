@@ -1,5 +1,12 @@
 import {Suspense, useEffect, useState} from 'react';
-import {Await, Link, NavLink, useAsyncValue, useLocation} from 'react-router';
+import {
+  Await,
+  Link,
+  NavLink,
+  useAsyncValue,
+  useLocation,
+  useRouteLoaderData,
+} from 'react-router';
 import {useOptimisticCart} from '@shopify/hydrogen';
 import type {CartApiQueryFragment} from 'storefrontapi.generated';
 import {Aside, useAside} from './Aside';
@@ -8,6 +15,7 @@ import {BrandLogo} from './BrandLogo';
 import {CartConnectionGuard} from './CartConnectionGuard';
 import {CartMain} from './CartMain';
 import {CinematicProvider} from './cinematic/CinematicProvider';
+import {DeliveryCountrySwitch} from './DeliveryCountrySwitch';
 import {NewsletterForm} from './NewsletterForm';
 import {isReleasedProductHandle} from '~/lib/catalogFilters';
 import {TOUGH_CASE_HANDLE} from '~/lib/toughCase';
@@ -19,7 +27,10 @@ import {
   SHOP_LINKS,
   SHOP_PATH,
 } from '~/lib/navLinks';
+import {useCountryChangeNotice} from '~/hooks/useCountryChangeNotice';
 import {cartItemCountLabel} from '~/lib/cartPresentation';
+import {countryReturnPath, deliveringTo} from '~/lib/deliveryCountry';
+import type {loader as rootLoader} from '~/root';
 import {BRAND} from '~/content/brand';
 
 const HAS_BOOK_NOOKS = releasedBookNooks().length > 0;
@@ -39,6 +50,7 @@ export function ClaraShell({
   // The homepage's hero carries its own header inside <main>, so its skip
   // link goes past that header to the headline.
   const {pathname} = useLocation();
+  useCountryChangeNotice();
 
   return (
     <Aside.Provider>
@@ -221,6 +233,10 @@ function CartItemCount() {
 }
 
 function ClaraFooter() {
+  const {pathname, search} = useLocation();
+  const countryCode =
+    useRouteLoaderData<typeof rootLoader>('root')?.deliveryCountry.code;
+
   return (
     <footer className="site-footer">
       <div className="footer-brand">
@@ -307,6 +323,14 @@ function ClaraFooter() {
         <p className="footer-copyright" suppressHydrationWarning>
           © {new Date().getFullYear()} Clara Mendes · Nicosia, Cyprus
         </p>
+        {countryCode ? (
+          <DeliveryCountrySwitch
+            countryCode={countryCode}
+            redirectTo={countryReturnPath(pathname, search)}
+          >
+            {deliveringTo(countryCode)}
+          </DeliveryCountrySwitch>
+        ) : null}
         <nav className="footer-social" aria-label="Social">
           <ul>
             <li>

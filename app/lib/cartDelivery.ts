@@ -9,7 +9,7 @@ import {
   type IsoDate,
 } from './christmasDelivery.ts';
 import {countryPhrase} from './deliveryReach.ts';
-import {marketCountryName} from './markets.ts';
+import {deliversTo, marketCountryName} from './markets.ts';
 
 /**
  * What the cart says about delivery, in the words the product pages use.
@@ -22,11 +22,15 @@ import {marketCountryName} from './markets.ts';
  * country (the one checkout opens with), so a buyer can see the country
  * carried over; without a known country it keeps the plain sentence.
  * "Calculated", not "added": some carts ship free (book nook kits
- * include delivery), so the line must not promise a charge.
+ * include delivery), so the line must not promise a charge. A country we
+ * can name but not send to (the UK) is refused at checkout: say so here.
  */
 export function cartShippingNote(countryCode?: string | null) {
   const code = countryCode?.trim().toUpperCase() ?? '';
-  return code && marketCountryName(code)
+  if (marketCountryName(code) && !deliversTo(code)) {
+    return `We don’t deliver to ${countryPhrase(code)}.`;
+  }
+  return marketCountryName(code)
     ? `Shipping to ${countryPhrase(code)} is calculated at checkout.`
     : 'Shipping is calculated at checkout.';
 }

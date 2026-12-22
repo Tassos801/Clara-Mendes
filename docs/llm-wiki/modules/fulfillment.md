@@ -75,6 +75,15 @@ cards & postcards` profile (€2.90). Shopify only lets a zone include a
   it), matching its EU-27 `shippingDestination`; the owner chose this over
   the requesting country's view on 2026-10-14, since Googlebot crawls as a
   US buyer.
+- The UK is in no market, and Shopify then answers its buyers as it answers
+  Cyprus: on 2026-12-22 it called all 255 products for sale there. So
+  `app/lib/undeliverable.ts`, applied where the Storefront client is made
+  (`context.ts`), turns every `availableForSale` off for such a buyer and
+  marks what was on sale `outOfReach`. Pages then say "Doesn't ship to the
+  United Kingdom" by the rule above; new pages get it for free. Reads that
+  name a deliverable country (feeds, Cyprus re-reads) and the cart are left
+  alone. When the UK gets a market, move it into a market list in
+  `markets.ts` and this switches itself off.
 - Shipping policy: `docs/shopify-policies-drafts.md` is the paste source for
   Shopify Admin > Settings > Policies; the site footer links
   `/policies/shipping-policy`, which renders the admin-hosted content.

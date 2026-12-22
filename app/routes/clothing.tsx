@@ -34,6 +34,7 @@ import {
   inspiredByName,
 } from '~/lib/clothingEditorial';
 import {isOffThemeCollectionHandle} from '~/lib/catalogFilters';
+import {withDeliveryReach} from '~/lib/deliveryReach.server';
 import {RETURN_WINDOW_DAYS} from '~/lib/storefrontBasics';
 import {
   breadcrumbSchema,
@@ -124,6 +125,7 @@ export async function loader({context, request}: Route.LoaderArgs) {
         );
   return {
     ...selection,
+    products: await withDeliveryReach(context.storefront, selection.products),
     // Tabs count inside the chosen line, and line chips inside the chosen
     // tab, so the two filters narrow together.
     categories: clothingCategories(

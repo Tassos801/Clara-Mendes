@@ -153,6 +153,16 @@ export function markOutOfReachVariant<
     : {...variant, outOfReach: true};
 }
 
+/** Nothing of this product can be sent to the buyer, whatever they choose. */
+export function nothingShipsHere(
+  variants: ReadonlyArray<{availableForSale: boolean} & OutOfReach>,
+): boolean {
+  return (
+    variants.some((variant) => variant.outOfReach) &&
+    !variants.some((variant) => variant.availableForSale)
+  );
+}
+
 /**
  * Variants as the default market sees them, for structured data: an
  * out-of-reach variant is on sale there. Its Offer's shipping destinations

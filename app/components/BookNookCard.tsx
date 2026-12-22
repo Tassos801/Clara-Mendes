@@ -11,9 +11,12 @@ import {formatMoney, type MoneyAmount} from '~/lib/money';
 const NOOK_CARD_SIZES = '(max-width: 520px) 50vw, 320px';
 
 export type BookNookStorefrontProduct = {
+  id: string;
   handle: string;
   title: string;
   availableForSale: boolean;
+  /** "the United States": on sale, but not shipped to the buyer. */
+  notShippedTo?: string;
   priceRange: {minVariantPrice: MoneyAmount};
 };
 
@@ -87,10 +90,14 @@ export function BookNookCard({
           <h3>{name}</h3>
           <p className="nook-card__facts">{bookNookFactLine(nook.specs)}</p>
           <p className="nook-card__foot">
-            <span>
+            <span
+              className={product.notShippedTo ? 'nook-card__reach' : undefined}
+            >
               {product.availableForSale
                 ? (level?.label ?? 'DIY kit')
-                : 'Sold out'}
+                : product.notShippedTo
+                  ? `Doesn’t ship to ${product.notShippedTo}`
+                  : 'Sold out'}
             </span>
             <strong>{formatMoney(product.priceRange.minVariantPrice)}</strong>
           </p>

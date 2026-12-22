@@ -5,6 +5,7 @@ import {
   ClaraProductCard,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {DeliveryCountryForm} from '~/components/DeliveryCountryForm';
 import {StructuredData} from '~/components/StructuredData';
 import {buildCollectionAnalyticsProducts} from './collections.all';
 import {artProductByHandle, FAMILY_SPECS} from '~/lib/artProductCatalog';
@@ -23,7 +24,7 @@ import {
   requestToday,
   type ChristmasLine,
 } from '~/lib/christmasDelivery';
-import {nothingBuyable} from '~/lib/deliveryReach';
+import {countryPhrase, nothingBuyable} from '~/lib/deliveryReach';
 import {YOUR_SKY_PAGE} from '~/lib/featurePages';
 import {
   GIFT_HANDLES,
@@ -32,7 +33,11 @@ import {
   groupGifts,
 } from '~/lib/giftPage';
 import {HOME_SETS_PATH} from '~/lib/homeSetPricing';
-import {DEFAULT_MARKET_COUNTRY} from '~/lib/markets';
+import {
+  DEFAULT_MARKET_COUNTRY,
+  DELIVERY_COUNTRIES,
+  deliversTo,
+} from '~/lib/markets';
 import {formatMoney, type MoneyAmount} from '~/lib/money';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import {deriveCardPricing} from '~/lib/productCardPricing';
@@ -139,9 +144,10 @@ export async function loader({context, request}: Route.LoaderArgs) {
           });
     if (line) lines.add(line);
   }
+  const undeliverable = !deliversTo(buyerCountry);
   const season = christmasSeason(today);
   const christmas =
-    season === 'open'
+    season === 'open' && !undeliverable
       ? {
           region,
           notices: christmasNotices(region, today)
@@ -159,11 +165,16 @@ export async function loader({context, request}: Route.LoaderArgs) {
     christmas,
     listed: buyable,
     seoUrl: getCanonicalUrl(request, GIFTS_PATH),
+    // The country we can't deliver to: the page says so and asks for another.
+    undeliverable: undeliverable
+      ? {code: buyerCountry, phrase: countryPhrase(buyerCountry)}
+      : null,
   };
 }
 
 export default function Gifts() {
-  const {bands, christmas, listed, seoUrl} = useLoaderData<typeof loader>();
+  const {bands, christmas, listed, seoUrl, undeliverable} =
+    useLoaderData<typeof loader>();
   const shopUrl = new URL('/collections/all', seoUrl).toString();
   let eager = true;
 
@@ -290,7 +301,20 @@ export default function Gifts() {
         </section>
       ))}
 
-      {bands.length === 0 ? (
+      {undeliverable ? (
+        <div className="gifts-empty delivery-country-note">
+          <p>
+            We don&rsquo;t deliver to {undeliverable.phrase}. Sending a gift to
+            another country? Choose where:
+          </p>
+          <DeliveryCountryForm
+            choices={DELIVERY_COUNTRIES}
+            countryCode={undeliverable.code}
+            origin="switch"
+            redirectTo={GIFTS_PATH}
+          />
+        </div>
+      ) : bands.length === 0 ? (
         <p className="gifts-empty">
           These pieces are briefly unavailable.{' '}
           <Link className="text-link" to="/collections/all">

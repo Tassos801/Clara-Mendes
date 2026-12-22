@@ -188,6 +188,7 @@ export default function YourSkyPage() {
 
       <SkyStudio
         basePath={page.path}
+        countryCode={buyerCountry}
         deliveryCountry={deliveryCountry}
         eyebrow={page.studio.eyebrow}
         heading={page.studio.heading}

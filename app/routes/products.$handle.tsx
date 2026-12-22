@@ -28,7 +28,7 @@ import {AddToCartButton} from '~/components/AddToCartButton';
 import {BlackFridayProductLine} from '~/components/BlackFridayProductLine';
 import {ChristmasOrderBy} from '~/components/ChristmasOrderBy';
 import {christmasRegionForVisitor, requestToday} from '~/lib/christmasDelivery';
-import {MARKET_SESSION_KEY, visitorMarketCountry} from '~/lib/markets';
+import {savedMarketCountry, visitorMarketCountry} from '~/lib/markets';
 import {
   focusPhoneModelPicker,
   PhoneModelPicker,
@@ -197,6 +197,7 @@ import {
 import {summarizeReviews, type ProductReviewsData} from '~/lib/reviewTypes';
 import {
   countryPhrase,
+  nothingShipsHere,
   shippableFirst,
   structuredDataView,
 } from '~/lib/deliveryReach';
@@ -747,7 +748,7 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
   // visitor so they never quote Cyprus to someone in Poland or Japan.
   const visitorCountry = visitorMarketCountry(
     request,
-    context.session.get(MARKET_SESSION_KEY),
+    savedMarketCountry(request, context.session),
   );
   // A garment in several fabric colours shows the chosen colour's images:
   // the first ten images may all be one colour, so read every image here.
@@ -904,7 +905,11 @@ function ProductPage() {
     ? (product.selectedOrFirstAvailableVariant ?? null)
     : (product.selectedOrFirstAvailableVariant ?? product.variants.nodes[0]);
   // A museum case waits for a phone model before it can be added.
-  const caseModelPending = Boolean(museumCase && !museumCase.device);
+  // Unless no model ships to the buyer: then nothing is left to choose.
+  const shipsNowhereHere = nothingShipsHere(product.variants.nodes);
+  const caseModelPending = Boolean(
+    museumCase && !museumCase.device && !shipsNowhereHere,
+  );
   const chooseCaseModel = (model: string | null) => {
     if (!museumCase) return;
     const params = new URLSearchParams(location.search);
@@ -946,15 +951,16 @@ function ProductPage() {
         ? toNatalCartAttributes(natalParams)
         : undefined;
   // Sellable in the default market but not shipped to this buyer's country.
-  const notShippedHere = Boolean(
-    !selectedVariant?.availableForSale && selectedVariant?.outOfReach,
-  );
+  const notShippedHere =
+    shipsNowhereHere ||
+    Boolean(!selectedVariant?.availableForSale && selectedVariant?.outOfReach);
   const purchaseBlocked =
     !selectedVariant?.availableForSale ||
     (isSkyMap && !skyParams) ||
     (isNatal && !natalParams);
   const isPersonalisedPending =
-    (isSkyMap && !skyParams) || (isNatal && !natalParams);
+    !shipsNowhereHere &&
+    ((isSkyMap && !skyParams) || (isNatal && !natalParams));
   const personalisedPendingLabel = isNatal
     ? 'Add the name and birthplace'
     : 'Add your place and date';
@@ -1774,7 +1780,7 @@ function ProductPage() {
                   >
                     {purchaseButtonLabel}
                   </button>
-                ) : isSkyMap && !skyParams ? (
+                ) : isSkyMap && isPersonalisedPending ? (
                   <a
                     className="primary-button full-width"
                     href={skyPendingAction.href}
@@ -2357,7 +2363,7 @@ function ProductPage() {
           >
             {stickyButtonLabel}
           </button>
-        ) : isSkyMap && !skyParams ? (
+        ) : isSkyMap && isPersonalisedPending ? (
           <a
             className="primary-button sticky-atc-button"
             href={skyPendingAction.href}

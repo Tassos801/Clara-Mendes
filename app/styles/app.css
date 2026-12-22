@@ -1536,6 +1536,96 @@ button {
   flex: 0 0 auto;
 }
 
+/* "Delivering to Cyprus  Change", in the footer and the cart. */
+.delivery-country-switch summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 0;
+}
+
+.delivery-country-switch summary::-webkit-details-marker {
+  display: none;
+}
+
+.delivery-country-change {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* minmax(0, …): the longest country name must not widen the cart drawer. */
+.delivery-country-panel {
+  display: grid;
+  gap: 4px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 6px 0 4px;
+}
+
+/* One row at every width; 16px keeps iPhones from zooming in on the list. */
+.delivery-country-switch .delivery-country-form {
+  flex-wrap: nowrap;
+  max-width: 420px;
+}
+
+.delivery-country-switch .delivery-country-form select {
+  flex: 1 1 0;
+  font-size: 1rem;
+  margin: 0;
+  min-height: 44px;
+}
+
+.delivery-country-switch .delivery-country-form .secondary-button {
+  min-height: 44px;
+  padding: 0 18px;
+  width: auto;
+}
+
+.delivery-country-back {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-height: 44px;
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Clear of the floating "Filter & sort" button on product lists. */
+.footer-bottom .delivery-country-panel {
+  scroll-margin-bottom: 96px;
+}
+
+/* On the deep footer: the look of the newsletter field and button. */
+.footer-bottom .delivery-country-form select {
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23fbfaf6' stroke-width='1.5'/%3E%3C/svg%3E")
+      no-repeat right 18px center,
+    rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.32);
+  color: var(--color-paper);
+}
+
+.footer-bottom .delivery-country-form option {
+  background: #fff;
+  color: var(--color-ink);
+}
+
+.footer-bottom .delivery-country-form .secondary-button {
+  background: var(--color-paper);
+  border-color: var(--color-paper);
+}
+
+.footer-bottom .delivery-country-switch :focus-visible {
+  outline-color: var(--color-paper);
+}
+
+@media (pointer: coarse) {
+  .delivery-country-switch summary {
+    padding: 11px 0;
+  }
+}
+
 .shop-pay-accelerator > div {
   width: 100%;
 }
@@ -3091,7 +3181,8 @@ button {
 }
 
 .footer-bottom {
-  align-items: center;
+  /* The side texts stay on the first line when the country picker opens. */
+  align-items: baseline;
   border-top: 1px solid rgba(255, 255, 255, 0.12);
   display: flex;
   flex-wrap: wrap;
@@ -3099,8 +3190,14 @@ button {
   gap: 16px;
   grid-column: 1 / -1;
   justify-content: space-between;
-  opacity: 0.75;
   padding-top: 18px;
+}
+
+/* On the texts, not the row: an open country picker is at full strength. */
+.footer-copyright,
+.footer-social,
+.footer-bottom .delivery-country-switch summary {
+  opacity: 0.75;
 }
 
 /* reset.css gives every p 1rem; keep the bottom row one size. */
@@ -5754,6 +5851,7 @@ html.lenis body {
   display: grid;
   flex: none;
   gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
   padding: 14px 22px calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
@@ -5761,6 +5859,7 @@ html.lenis body {
 .cart-totals {
   display: grid;
   gap: 2px;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .cart-totals .cart-subtotal {

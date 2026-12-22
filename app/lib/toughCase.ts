@@ -159,10 +159,13 @@ export function requestedPhoneModel(
  * report a product that can be bought as out of stock.
  */
 export function toughCaseOfferAvailable(
-  variant: {availableForSale: boolean} | null | undefined,
+  variant: {availableForSale: boolean; outOfReach?: boolean} | null | undefined,
   anyAvailable: boolean,
 ): boolean {
-  return variant ? variant.availableForSale : anyAvailable;
+  // Out of reach is on sale, only not to this buyer (deliveryReach.ts).
+  return variant
+    ? variant.availableForSale || Boolean(variant.outOfReach)
+    : anyAvailable;
 }
 
 const VARIANTS_BY_SKU = new Map<string, ToughCaseVariant>(

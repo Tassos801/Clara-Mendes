@@ -25,7 +25,11 @@ import {MarketingAttributionCapture} from '~/components/MarketingAttribution';
 import {getCartOrNull} from '~/lib/cart';
 import {normalizeGtmContainerId} from '~/lib/googleCommerce';
 import {normalizeMetaPixelIds} from '~/lib/metaPixel';
-import {MARKET_SESSION_KEY, visitorMarketCountry} from '~/lib/markets';
+import {
+  normalizeMarketCountry,
+  savedMarketCountry,
+  visitorMarketCountry,
+} from '~/lib/markets';
 import {NEWSLETTER_WELCOME_SESSION_KEY} from '~/lib/newsletter';
 import {requestToday} from '~/lib/christmasDelivery';
 import {blackFridayNow, isBlackFridayWeek} from '~/lib/blackFriday';
@@ -104,6 +108,11 @@ function takeNewsletterWelcomeCode(session: Route.LoaderArgs['context']['session
 
 export async function loader({context, request}: Route.LoaderArgs) {
   const {env, storefront} = context;
+  // The visitor's own country, not a `?country=` pin (app/lib/markets.ts).
+  const visitorCountry = visitorMarketCountry(
+    request,
+    savedMarketCountry(request, context.session),
+  );
 
   return {
     // The hero backdrop for today's date (Christmas 1 Nov to 6 Jan), read
@@ -129,13 +138,14 @@ export async function loader({context, request}: Route.LoaderArgs) {
       checkoutDomain: env.PUBLIC_CHECKOUT_DOMAIN ?? env.PUBLIC_STORE_DOMAIN,
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
       withPrivacyBanner: true,
-      // The visitor's own country, not a `?country=` pin, so the banner's
-      // region rules follow the person (app/lib/markets.ts).
-      country: visitorMarketCountry(
-        request,
-        context.session.get(MARKET_SESSION_KEY),
-      ),
+      // The banner's region rules follow the person, never a link.
+      country: visitorCountry,
       language: storefront.i18n.language,
+    },
+    deliveryCountry: {
+      code: visitorCountry,
+      // Where the visitor is, for the way back from another choice.
+      here: normalizeMarketCountry(request.headers.get('oxygen-buyer-country')),
     },
     gtmContainerId: normalizeGtmContainerId(env.PUBLIC_GTM_CONTAINER_ID),
     metaPixelIds: normalizeMetaPixelIds(env.PUBLIC_META_PIXEL_ID),

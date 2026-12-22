@@ -1,13 +1,12 @@
-import {useId} from 'react';
 import {useSearchParams} from 'react-router';
 import type {DeliveryCountryChoice} from '~/lib/deliveryReach';
+import {DeliveryCountryForm} from './DeliveryCountryForm';
 
 /**
  * Under a purchase button disabled because the item doesn't ship to the
  * buyer's country (not because it sold out): says so, and lets a buyer
- * sending it elsewhere switch the delivery country. The /locale action
- * moves the cart to that country too and comes back to this page; a plain
- * form post works before hydration.
+ * sending it elsewhere switch the delivery country and come back to this
+ * page; a plain form post works before hydration.
  */
 export function DeliveryCountryNote({
   choices,
@@ -15,12 +14,11 @@ export function DeliveryCountryNote({
   countryPhrase,
   redirectTo,
 }: {
-  choices: DeliveryCountryChoice[] | null;
+  choices: readonly DeliveryCountryChoice[] | null;
   countryCode: string;
   countryPhrase: string;
   redirectTo: string;
 }) {
-  const selectId = useId();
   // Set by the /locale action when it could not switch the country
   // (MARKET_ERROR_PARAM in markets.server.ts).
   const [searchParams] = useSearchParams();
@@ -33,22 +31,12 @@ export function DeliveryCountryNote({
         {choices?.length ? ' Sending it to another country? Choose where:' : ''}
       </p>
       {choices?.length ? (
-        <form action="/locale" className="delivery-country-form" method="post">
-          <input name="redirectTo" type="hidden" value={redirectTo} />
-          <label className="sr-only" htmlFor={selectId}>
-            Delivery country
-          </label>
-          <select defaultValue={countryCode} id={selectId} name="country">
-            {choices.map((choice) => (
-              <option key={choice.code} value={choice.code}>
-                {choice.name}
-              </option>
-            ))}
-          </select>
-          <button className="secondary-button" type="submit">
-            Update
-          </button>
-        </form>
+        <DeliveryCountryForm
+          choices={choices}
+          countryCode={countryCode}
+          origin="note"
+          redirectTo={redirectTo}
+        />
       ) : null}
       {failed ? (
         <p role="alert">

@@ -4866,3 +4866,29 @@ out one with nothing in it (`removeEmptySitemapSections`,
 `app/lib/sitemap.ts`). A new Shopify page brings the section back by itself.
 
 #297 was merged and checked on the live shop the same day.
+
+## [2026-12-22] feature | Delivery country can be switched back
+
+A shopper who chose another country on a product page had no way back. The
+footer now says "Delivering to Cyprus" and the cart "Shipping to Cyprus is
+calculated at checkout.", each with "Change", which opens the list of
+countries and "Back to <country>". The header stays as the owner wants it.
+
+Also fixed: since #297 the cart lasts 30 days, but the chosen country ended
+with the browser, so a returning shopper saw one country in the shop and
+another in the cart. The choice now lasts as long as the cart.
+
+Sources: `DeliveryCountrySwitch.tsx`, `DeliveryCountryForm.tsx`,
+`app/lib/deliveryCountry.ts`, `app/lib/markets.ts`,
+`scripts/deliveryCountry.node-test.mjs`.
+
+## [2026-12-22] storefront | UK visitors are told we don't deliver there
+
+A UK visitor got a working "Add to cart" on every product, for an order
+checkout refuses: the UK is in no market and Shopify answers it as Cyprus.
+Product pages, cards, clothing, book nooks, the star map and the phone case
+now say "Doesn't ship to the United Kingdom", with the country picker on the
+product pages; `/gifts` asks for another country. Prices, structured data
+and feeds are unchanged. `/book-nooks` says "Doesn't ship to …" for any
+buyer a kit can't reach (it said "Sold out"). Rule and exceptions:
+`modules/fulfillment.md`; tests: `scripts/undeliverable.node-test.mjs`.
