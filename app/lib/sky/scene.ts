@@ -288,8 +288,9 @@ export function computeSky({
           ...projectAltAz(sky.moon.alt, sky.moon.az, disc),
           r: MOON_RADIUS * scale,
           phaseFraction: sky.moon.phaseFraction,
-          // Northern hemisphere: a waxing Moon is lit on its right (west).
-          litRight: params.lat >= 0 ? sky.moon.waxing : !sky.moon.waxing,
+          // Every map has north at the top and west on the right, in both
+          // hemispheres, and a waxing Moon is lit from the west.
+          litRight: sky.moon.waxing,
         }
       : null;
 

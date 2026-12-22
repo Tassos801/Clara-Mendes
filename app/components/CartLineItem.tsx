@@ -344,14 +344,12 @@ export function CartLineItem({
  */
 function CartLineQuantity({line, title}: {line: CartLine; title: string}) {
   const lineId = line?.id ?? '';
-  // The quantity and remove forms below submit through keyed fetchers; reading
-  // the same keys here surfaces a refused update (for example a quantity above
-  // the available stock) that would otherwise silently snap back.
+  // The quantity form below submits through a keyed fetcher; reading the same
+  // key here surfaces a refused update (for example a quantity above the
+  // available stock) that would otherwise silently snap back. A refused
+  // removal shows as a notice: this line is off the list by then.
   const updateFetcher = useFetcher({
     key: getLineActionKey(CartForm.ACTIONS.LinesUpdate, [lineId]),
-  });
-  const removeFetcher = useFetcher({
-    key: getLineActionKey(CartForm.ACTIONS.LinesRemove, [lineId]),
   });
 
   if (!line || typeof line?.quantity === 'undefined') return null;
@@ -401,7 +399,6 @@ function CartLineQuantity({line, title}: {line: CartLine; title: string}) {
         inactive={!!isOptimistic}
       />
       <CartFormError data={updateFetcher.data} />
-      <CartFormError data={removeFetcher.data} />
     </div>
   );
 }

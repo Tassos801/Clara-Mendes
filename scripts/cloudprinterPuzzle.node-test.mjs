@@ -649,6 +649,14 @@ test('client: posts JSON with the key in the body; 204, 404 and 410 mean "no suc
     );
     assert.equal(result, null, String(status));
   }
+  // An empty 200 is not "no such order": placing it again would print twice.
+  await assert.rejects(
+    withFetch(
+      () => new Response('', {status: 200}),
+      () => createCloudprinterClient({CLOUDPRINTER_API_KEY: 'cp-key'}).orderInfo('shopify-1'),
+    ),
+    /without an answer/,
+  );
   const {requests, result} = await withFetch(
     (url) => (url.endsWith('/orders/info') ? json(410, null) : json(200, {price: '1.00', vat: '0', currency: 'EUR'})),
     async () => {
@@ -685,6 +693,17 @@ test('a puzzle order is placed once, with the reference from the Shopify order i
   assert.equal(requests[1].body.apikey, 'cp-key');
   assert.deepEqual(requests[1].body.items[0].options, OPTIONS);
   assert.deepEqual(lines, ['orders/paid: #3001 → Cloudprinter placed shopify-9001 (1 item(s))']);
+});
+
+test('a cut-off lookup answer places nothing; Shopify delivers the order again', async () => {
+  const {answer, requests, lines} = await deliverPuzzle(
+    order([puzzleLine()]),
+    ENV,
+    cloudprinterFake({info: () => new Response('', {status: 200})}),
+  );
+  assert.ok(answer.status >= 500, JSON.stringify(answer));
+  assert.deepEqual(cpPaths(requests), ['/orders/info']);
+  assert.equal(lines.some(hasCustomerData), false);
 });
 
 test('idempotency: an existing live order is not placed again; a dead one needs attention', async () => {

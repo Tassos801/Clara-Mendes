@@ -158,6 +158,9 @@ export function parseSkyDraft(
     ) {
       return null;
     }
+    // A title with an emoji keeps its message under the field; it must not
+    // cost the buyer the date and the place as well.
+    const titlePrintable = unprintableCharacters(title).length === 0;
     const validationPlace = place ?? FALLBACK_PLACE;
     const validation = validateSkyParams({
       date: date || '2000-01-01',
@@ -166,7 +169,7 @@ export function parseSkyDraft(
       lon: validationPlace.lon,
       tz: validationPlace.tz,
       place: validationPlace.label,
-      title,
+      title: titlePrintable ? title : '',
       theme,
       layout,
       details,
@@ -184,7 +187,7 @@ export function parseSkyDraft(
         : null,
       date,
       time: validation.params.time,
-      title: validation.params.title,
+      title: titlePrintable ? validation.params.title : title,
       theme,
       layout: validation.params.layout,
       details: validation.params.details,

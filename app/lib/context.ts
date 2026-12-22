@@ -1,7 +1,10 @@
-import {createHydrogenContext} from '@shopify/hydrogen';
+import {cartSetIdDefault, createHydrogenContext} from '@shopify/hydrogen';
 import {AppSession} from '~/lib/session';
 import {CART_MUTATE_FRAGMENT, CART_QUERY_FRAGMENT} from '~/lib/fragments';
 import {getLocaleFromRequest, MARKET_SESSION_KEY} from '~/lib/markets';
+
+/** Shopify drops a cart that nobody has changed for 30 days. */
+const CART_COOKIE_SECONDS = 60 * 60 * 24 * 30;
 
 // Define the additional context object
 const additionalContext = {
@@ -50,6 +53,12 @@ export async function createHydrogenRouterContext(
       session,
       i18n: getLocaleFromRequest(request, session.get(MARKET_SESSION_KEY)),
       cart: {
+        // Without an age the cookie ends with the browser session, so a cart
+        // filled in the Instagram or Facebook browser was empty next time.
+        setId: cartSetIdDefault({
+          maxage: CART_COOKIE_SECONDS,
+          samesite: 'Lax',
+        }),
         queryFragment: CART_QUERY_FRAGMENT,
         mutateFragment: CART_MUTATE_FRAGMENT,
       },

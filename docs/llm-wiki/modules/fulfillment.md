@@ -32,7 +32,13 @@ not the wall-art tracking checklist, for these lines.
   Prodigi's `packingSlip.url`, an A4 PDF served on demand by
   `/api/sky-slip/<token>.pdf` (`app/lib/sky/gift.ts`,
   `app/lib/sky/slip.server.ts`). Prodigi prints it in place of its default
-  slip, so a gift parcel carries the note and no price.
+  slip, so a gift parcel carries the note and no price. The card prints
+  four lines a note; the studio warns above that and names characters the
+  font lacks, which are left out.
+- `orders/paid NEEDS ATTENTION` is also logged when Prodigi answers with
+  anything but Created or AlreadyExists ("OnHold", "CreatedWithIssues").
+  An empty answer to the Cloudprinter order lookup is a 502, so Shopify
+  delivers again; read as "no such order" it would print twice.
 - Prodigi Standard delivery estimates, counted from dispatch: EU 5–10 and
   US 7–15 business days. Only the EU window is promised on the storefront.
 - Live Shopify Markets (checked 2026-09-29 via the Storefront API

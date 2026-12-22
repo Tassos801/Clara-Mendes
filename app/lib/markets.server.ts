@@ -1,3 +1,4 @@
+import {recreateMissingCart} from './cartRecovery.ts';
 import type {MarketCountryCode} from './markets.ts';
 import {
   MARKET_SESSION_KEY,
@@ -12,10 +13,9 @@ import {toLocalPath, withSearchParams} from './redirect.ts';
  */
 export const MARKET_ERROR_PARAM = 'country-error';
 
-/** A local path without the `?country=` pin: the buyer's choice must win. */
-function withoutMarketPin(path: string) {
+function withoutParam(path: string, param: string) {
   const url = new URL(path, 'http://local.invalid');
-  url.searchParams.delete(MARKET_URL_PARAM);
+  url.searchParams.delete(param);
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
@@ -25,11 +25,14 @@ type MarketCartResult = {
     id?: string | null;
   } | null;
   errors?: unknown[];
-  userErrors?: unknown[];
+  userErrors?: Array<{field?: string[] | null}>;
   warnings?: unknown[];
 };
 
 type MarketCart = {
+  create: (input: {
+    buyerIdentity: {countryCode: MarketCountryCode};
+  }) => Promise<MarketCartResult>;
   get: () => Promise<MarketCartResult['cart']>;
   updateBuyerIdentity: (input: {
     countryCode: MarketCountryCode;
@@ -66,9 +69,11 @@ export async function applyMarketSelection({
     };
   }
 
-  const result = await cart.updateBuyerIdentity({
-    countryCode: normalizedCountry,
-  });
+  const buyerIdentity = {countryCode: normalizedCountry};
+  const result = await recreateMissingCart(
+    await cart.updateBuyerIdentity(buyerIdentity),
+    () => cart.create({buyerIdentity}),
+  );
 
   if (result.errors?.length || result.userErrors?.length) {
     return {
@@ -117,7 +122,11 @@ export async function processMarketSelectionRequest({
   session: MarketActionSession;
 }) {
   const formData = await request.formData();
-  const returnTo = toLocalPath(formData.get('redirectTo')) ?? '/';
+  // The flag an earlier failed choice left on the page must not outlive it.
+  const returnTo = withoutParam(
+    toLocalPath(formData.get('redirectTo')) ?? '/',
+    MARKET_ERROR_PARAM,
+  );
   // A failure goes back to the page as it was, flagged.
   const failed = <T extends {status: number; error: string}>(failure: T) => ({
     ...failure,
@@ -145,6 +154,13 @@ export async function processMarketSelectionRequest({
     cart,
     country: requestedCountry,
     session,
+  }).catch((error: unknown) => {
+    console.error('Delivery country change failed.', error);
+    return {
+      ok: false as const,
+      status: 502,
+      error: 'The delivery country could not be saved.',
+    };
   });
 
   if (!selection.ok) return failed(selection);
@@ -158,7 +174,7 @@ export async function processMarketSelectionRequest({
     country: selection.country,
     // A `?country=` pin in the page URL outranks the saved choice
     // (markets.ts), so it is dropped, or the old country would win again.
-    destination: withoutMarketPin(returnTo),
+    destination: withoutParam(returnTo, MARKET_URL_PARAM),
     headers,
     status: 303,
   };

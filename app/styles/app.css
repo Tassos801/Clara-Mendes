@@ -2570,7 +2570,22 @@ button {
 
 /* ── Search page ── */
 .search-page {
-  padding-bottom: clamp(60px, 8vw, 120px);
+  padding: 0 var(--page-gutter) clamp(60px, 8vw, 120px);
+}
+
+/* With a search typed, the page opens on what it found: a small heading and
+   the field, no introduction. */
+.search-page--results .page-hero {
+  padding-bottom: 18px;
+  padding-top: calc(var(--header-height) + clamp(20px, 3vw, 44px));
+}
+
+.search-page--results .page-hero h1 {
+  font-size: clamp(1.7rem, 3vw, 2.4rem);
+}
+
+.search-page--results .search-page-form {
+  margin-bottom: clamp(26px, 3.4vw, 44px);
 }
 
 .search-page-form {
@@ -6718,6 +6733,14 @@ html.lenis body {
   transform: translateX(-50%);
   width: max-content;
   z-index: 70;
+}
+
+/* Over a phone's cart drawer the bottom belongs to "Continue to checkout". */
+@media (max-width: 720px) {
+  body:has(.cart-drawer-backdrop.is-open) .cart-connection-notice {
+    bottom: auto;
+    top: 86px;
+  }
 }
 
 .cart-connection-notice p {

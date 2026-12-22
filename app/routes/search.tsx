@@ -1,4 +1,4 @@
-import {Link, useLoaderData} from 'react-router';
+import {Link, redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/search';
 import {artistPath, searchArtists} from '~/lib/artistShops';
 import {lifeDatesLabel} from '~/lib/artRegistry';
@@ -19,6 +19,7 @@ import type {
   PredictiveSearchQuery,
 } from 'storefrontapi.generated';
 import {filterDemoCollections, isListedProduct} from '~/lib/catalogFilters';
+import {searchFeaturePages} from '~/lib/searchFeatures';
 import {buildSeoMeta, getCanonicalUrl} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 
@@ -61,25 +62,28 @@ export async function loader({request, context}: Route.LoaderArgs) {
     path: artistPath(artist),
   }));
 
-  return {...search, artists, seoUrl};
+  return {...search, artists, features: searchFeaturePages(term), seoUrl};
 }
 
 /**
  * Renders the /search route
  */
 export default function SearchPage() {
-  const {artists, type, term, result, error} = useLoaderData<typeof loader>();
+  const {artists, features, type, term, result, error} =
+    useLoaderData<typeof loader>();
   if (type === 'predictive') return null;
 
   return (
-    <div className="search-page">
+    <div className={`search-page${term ? ' search-page--results' : ''}`}>
       <header className="page-hero compact-hero">
         <p className="eyebrow">Search</p>
         <h1>Find your piece.</h1>
-        <p>
-          Search every print and product in the shop — capsules and museum
-          works, clothing, phone cases, plant pots and book nooks.
-        </p>
+        {term ? null : (
+          <p>
+            Search every print and product in the shop — capsules and museum
+            works, clothing, phone cases, plant pots and book nooks.
+          </p>
+        )}
       </header>
       <SearchForm className="search-page-form">
         {({inputRef}) => (
@@ -109,6 +113,22 @@ export default function SearchPage() {
           {error}
         </p>
       )}
+      {features.length > 0 ? (
+        <section className="search-artists" aria-labelledby="search-made-for-you">
+          <h2 id="search-made-for-you">Made for you</h2>
+          <ul>
+            {features.map((feature) => (
+              <li key={feature.path}>
+                <Link prefetch="intent" to={feature.path}>
+                  <strong>{feature.name}</strong>
+                  <span>{feature.line}</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       {artists.length > 0 ? (
         <section className="search-artists" aria-labelledby="search-artists">
           <h2 id="search-artists">Artists</h2>
@@ -135,7 +155,7 @@ export default function SearchPage() {
             </div>
           )}
         </SearchResults>
-      ) : error || artists.length > 0 ? null : (
+      ) : error || artists.length > 0 || features.length > 0 ? null : (
         <SearchResults.Empty term={term} />
       )}
       <Analytics.SearchView data={{searchTerm: term, searchResults: result}} />
@@ -392,6 +412,13 @@ async function regularSearch({
   // there is nothing to render, so fail into the loader's fallback; with
   // partial data, render what arrived and say so.
   if (!items.articles?.nodes || !items.pages?.nodes || !items.products?.nodes) {
+    // An old or cut-off "Load more" link: its cursor is refused every time,
+    // so start from the first page.
+    if (url.searchParams.has('cursor') || url.searchParams.has('direction')) {
+      url.searchParams.delete('cursor');
+      url.searchParams.delete('direction');
+      throw redirect(`${url.pathname}${url.search}`);
+    }
     throw new Error(
       errors?.length
         ? `Shopify API errors: ${errors.map(({message}) => message).join(', ')}`

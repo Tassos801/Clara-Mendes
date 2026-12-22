@@ -85,11 +85,16 @@ export function consentModeFromShopify({
   };
 }
 
+/** Not an event name: where `isRepeatedView` keeps the current page. */
+const VIEW_PATH = ' path';
+
 /**
  * Hydrogen's view components re-publish on every query-string change
  * (variant picks, sort, filters, infinite-scroll cursors), so only a new
  * pathname — plus `scope`, such as a collection id or search term — counts
- * as a new view. `lastViews` holds the previous view per event name.
+ * as a new view. `lastViews` holds the page it was last asked about and,
+ * for that page, the view per event name: coming back to a product after
+ * another page counts again.
  */
 export function isRepeatedView(
   lastViews: Map<string, string>,
@@ -102,6 +107,10 @@ export function isRepeatedView(
     pathname = new URL(pathname, 'https://view.invalid').pathname;
   } catch {
     // Keep the raw value; it still identifies the view.
+  }
+  if (lastViews.get(VIEW_PATH) !== pathname) {
+    lastViews.clear();
+    lastViews.set(VIEW_PATH, pathname);
   }
   const key = `${pathname}|${scope}`;
   if (lastViews.get(event) === key) return true;

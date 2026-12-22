@@ -101,11 +101,15 @@ writeFileSync(
   }),
 );
 
-// --- Places: [name, ascii, cc, lat, lon, tzIndex, population, alternates] ---
+// --- Places: [name, ascii, cc, lat, lon, tzIndex, population, alternates,
+//              US state code] (the ninth item only on US rows) -------------
 // Alternate names (native spellings such as Lisboa, München, Αθήνα) are kept
 // for cities people search in their own language: Latin-script alternates
 // from 50k inhabitants, any script from 100k. GeoNames lists them roughly
 // alphabetically, so no small cap — "Wien" sits 40th in Vienna's list.
+// The shop is Cypriot: every town in Cyprus and Greece keeps its names, so
+// "Πάφος", "Pafos" and "Λάρνακα" are found too.
+const ALL_NAMES = new Set(['CY', 'GR']);
 const normalize = (t) =>
   t
     .normalize('NFD')
@@ -113,8 +117,10 @@ const normalize = (t) =>
     .toLowerCase()
     .trim();
 const LATIN = /^[a-z0-9 .'’-]+$/;
-function pickAlternates(raw, name, ascii, population) {
-  if (population < 50000 || !raw) return [];
+const GREEK = /^[\u0370-\u03ff .'’-]+$/;
+function pickAlternates(raw, name, ascii, population, country) {
+  const all = ALL_NAMES.has(country);
+  if ((population < 50000 && !all) || !raw) return [];
   const seen = new Set([normalize(name), normalize(ascii)]);
   const out = [];
   for (const candidate of raw.split(',')) {
@@ -122,7 +128,8 @@ function pickAlternates(raw, name, ascii, population) {
     if (alt.length < 2 || alt.length > 40 || /^https?:/.test(alt)) continue;
     const key = normalize(alt);
     if (!key || seen.has(key)) continue;
-    if (!LATIN.test(key) && population < 100000) continue;
+    if (!LATIN.test(key) && population < 100000 && !(all && GREEK.test(key)))
+      continue;
     seen.add(key);
     out.push(alt);
     if (out.length >= 60) break;
@@ -149,7 +156,9 @@ for (const row of readFileSync(txt, 'utf8').split('\n')) {
     r4(+c[5]),
     tzIndex.get(tz),
     population,
-    pickAlternates(c[3], c[1], c[2], population),
+    pickAlternates(c[3], c[1], c[2], population, c[8]),
+    // GeoNames admin1: a two-letter state code in the US, a number elsewhere.
+    ...(c[8] === 'US' && /^[A-Z]{2}$/.test(c[10]) ? [c[10]] : []),
   ]);
 }
 places.sort((a, b) => b[6] - a[6]);

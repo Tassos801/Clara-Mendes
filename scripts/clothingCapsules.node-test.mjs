@@ -349,6 +349,29 @@ test('every card names its line, so two lines never share a title', () => {
   assert.match(card, /<span className="sr-only">, \{line\}<\/span>/);
 });
 
+test('a garment whose larger sizes cost more is priced "From"', () => {
+  const card = readFileSync(resolve('app/components/ClothingProductCard.tsx'), 'utf8');
+  assert.match(card, /formatCardPriceLabel\(\{\s*hasRange: deriveCardPricing\(product\)\.hasRange/);
+  assert.doesNotMatch(card, /Intl\.NumberFormat/);
+});
+
+test('each clothing banner names its flat colour, taken from its own picture', async () => {
+  const {collectionHero} = await import('../app/lib/collectionHeroes.ts');
+  const {default: sharp} = await import('sharp');
+  for (const handle of ['counter-diagonal', 'circle-rhythm', 'free-abyss']) {
+    const hero = collectionHero(handle);
+    const {data} = await sharp(resolve(`public${hero.imageMobile}`))
+      .extract({left: 4, top: 1, width: 1, height: 1})
+      .raw()
+      .toBuffer({resolveWithObject: true});
+    const colour = [1, 3, 5].map((i) => parseInt(hero.color.slice(i, i + 2), 16));
+    // On a phone the words stand on this colour, right above the picture.
+    colour.forEach((value, i) =>
+      assert.ok(Math.abs(value - data[i]) <= 2, `${handle}: ${colour} vs ${[...data]}`),
+    );
+  }
+});
+
 test('retired Quiet Current pages redirect to /clothing, published or not', async () => {
   const {isRetiredClothingHandle, RETIRED_CLOTHING_PRODUCTS} = await import('../app/lib/clothing.ts');
   assert.deepEqual([...RETIRED_CLOTHING_PRODUCTS], [

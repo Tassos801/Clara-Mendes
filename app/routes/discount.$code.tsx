@@ -1,5 +1,6 @@
 import {redirect} from 'react-router';
 import type {Route} from './+types/discount.$code';
+import {recreateMissingCart} from '~/lib/cartRecovery';
 import {toLocalPath, withSearchParams} from '~/lib/redirect';
 
 /**
@@ -34,9 +35,18 @@ export async function loader({request, context, params}: Route.LoaderArgs) {
     return redirect(redirectUrl);
   }
 
-  const result = await cart.updateDiscountCodes([code]);
-  const cartId = result?.cart?.id;
-  const headers = cartId ? cart.setCartId(cartId) : new Headers();
+  // The page behind the link matters more than the code: if Shopify cannot
+  // be reached, the visitor still gets there.
+  let headers = new Headers();
+  try {
+    const result = await recreateMissingCart(
+      await cart.updateDiscountCodes([code]),
+      () => cart.create({discountCodes: [code]}),
+    );
+    if (result?.cart?.id) headers = cart.setCartId(result.cart.id);
+  } catch (error) {
+    console.error('Discount link could not apply its code.', error);
+  }
 
   // Using set-cookie on a 303 redirect will not work if the domain origin have port number (:3000)
   // If there is no cart id and a new cart id is created in the progress, it will not be set in the cookie

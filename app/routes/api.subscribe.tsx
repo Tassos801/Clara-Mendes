@@ -7,7 +7,8 @@ import {
   normalizeEmail,
   welcomeCodeFor,
 } from '~/lib/newsletter';
-import {subscribeEmail} from '~/lib/newsletter.server';
+import {InvalidEmailError, subscribeEmail} from '~/lib/newsletter.server';
+import {toLocalPath} from '~/lib/redirect';
 
 /** POST only; GET is not a page. */
 export async function loader() {
@@ -35,19 +36,14 @@ function throttled(ip: string, now = Date.now()) {
   return last !== undefined && now - last < WINDOW_MS;
 }
 
-/**
- * Site-relative paths only. Parsed as a URL against a placeholder origin so
- * tricks like `/\evil.com` or `/<tab>/evil.com`, which browsers resolve
- * off-site, fall back to `/`.
- */
-function safeRedirect(target: FormDataEntryValue | null) {
-  if (typeof target !== 'string') return '/';
+/** No answer at all (a lift, a captive portal): a message, not the error page. */
+export async function clientAction({serverAction}: Route.ClientActionArgs) {
   try {
-    const url = new URL(target, 'https://x.invalid');
-    if (url.origin !== 'https://x.invalid' || /[\\\s]/.test(target)) return '/';
-    return url.pathname + url.search;
-  } catch {
-    return '/';
+    return await serverAction();
+  } catch (error) {
+    // Redirects travel as thrown responses.
+    if (error instanceof Response) throw error;
+    return data({ok: false, error: 'failed'}, {status: 503});
   }
 }
 
@@ -58,7 +54,8 @@ export async function action({request, context}: Route.ActionArgs) {
   const form = await request.formData();
   const wantsHtml = !request.headers.get('accept')?.includes('application/json')
     && form.get('_fetcher') !== '1';
-  const redirectTo = safeRedirect(form.get('redirectTo'));
+  // The answer is added to the query string, so no fragment may follow it.
+  const redirectTo = (toLocalPath(form.get('redirectTo')) ?? '/').split('#')[0];
   const answer = (
     body: {ok: boolean; status?: string; error?: string; welcomeCode?: string | null},
     status = 200,
@@ -92,6 +89,10 @@ export async function action({request, context}: Route.ActionArgs) {
     }
     return answer({ok: true, status: result.status, welcomeCode});
   } catch (error) {
+    // "anna@gmail.con": trying again would never help, checking it does.
+    if (error instanceof InvalidEmailError) {
+      return answer({ok: false, error: 'invalid'}, 400);
+    }
     const detail = error instanceof Error ? error.message : String(error);
     if (/ACCESS_DENIED|not approved to access/i.test(detail)) {
       console.error(

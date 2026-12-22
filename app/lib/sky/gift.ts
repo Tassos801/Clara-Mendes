@@ -18,7 +18,9 @@ export const GIFT_NOTE_MAX_LINES = 4;
  */
 export function normaliseGiftNote(input: string | null | undefined): string {
   if (!input) return '';
-  const printable = [...input.replace(/\r\n?/g, '\n').replace(/\t/g, ' ')]
+  const printable = [
+    ...input.normalize('NFC').replace(/\r\n?/g, '\n').replace(/\t/g, ' '),
+  ]
     .filter((c) => {
       const code = c.charCodeAt(0);
       return code === 10 || (code >= 32 && code !== 127);
@@ -30,6 +32,14 @@ export function normaliseGiftNote(input: string | null | undefined): string {
     .filter((line) => line !== '')
     .slice(0, GIFT_NOTE_MAX_LINES);
   return [...lines.join('\n')].slice(0, GIFT_NOTE_MAX).join('').trim();
+}
+
+/** Whether the note has more lines than the card prints. */
+export function giftNoteTooManyLines(input: string) {
+  return (
+    input.split(/\r\n?|\n/).filter((line) => line.trim() !== '').length >
+    GIFT_NOTE_MAX_LINES
+  );
 }
 
 /** What the cart action signs and the webhook verifies for one line. */

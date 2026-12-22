@@ -278,7 +278,18 @@ export function createCloudprinterClient(
         orderReferenceBody(apiKey, reference),
         {okStatuses: [...CLOUDPRINTER_ORDER_NOT_FOUND]},
       );
-      return CLOUDPRINTER_ORDER_NOT_FOUND.has(status) || !json ? null : json;
+      if (CLOUDPRINTER_ORDER_NOT_FOUND.has(status)) return null;
+      if (!json) {
+        // An empty or cut-off answer says nothing about the order. Read as
+        // "no such order" it would be printed and charged a second time;
+        // as a gateway error, Shopify delivers the order again.
+        throw new CloudprinterRequestError(
+          `Cloudprinter POST /orders/info → ${status} without an answer`,
+          502,
+          null,
+        );
+      }
+      return json;
     },
     /** Places an order: it is printed and charged unless the key is a sandbox key. */
     addOrder: async (order: CloudprinterOrder) =>

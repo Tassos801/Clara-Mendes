@@ -151,7 +151,7 @@ empty-listing fallback. Tests: `scripts/leadPrints.node-test.mjs`.
 
 ## Shop All "Featured" order
 
-With the default Featured sort, `loadFeaturedListing` in
+With the default Featured sort, `loadWholeListing` in
 `app/routes/collections.all.tsx` loads all studio and all museum products into
 memory (20 × 100 cap each), then lists:
 

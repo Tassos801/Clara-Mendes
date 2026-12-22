@@ -4807,3 +4807,52 @@ puzzle builder did.
 
 Not built: hearing `orders/edited` or `orders/cancelled` and changing the
 lab order by code.
+
+## [2026-12-22] fix | Bug hunt: cart, filters, star map, search, banners
+
+Cart, newsletter and review forms: see "Since the 2026-12-22 bug hunt" in
+[cart and checkout](modules/cart-and-checkout.md).
+
+Listings and product pages:
+- Price and "In stock only" filters read the prices on the cards
+  (`matchesCardFacets` in `app/lib/catalogFacets.ts`). Shopify's own filters
+  compared dollars with the euro price, did nothing on a US buyer's
+  collection, and counted products that don't ship to the buyer as in stock.
+  The filter panel names the currency.
+- Clothing cards say "From" when larger sizes cost more. "Pair with" leads
+  with what ships to the buyer (`shippableFirst`).
+- A phone case link with a phone but no known artwork opens the first
+  artwork instead of a page that cannot be bought.
+- Tab stays inside the filter sheet of an artist page.
+
+Star map:
+- "Paris, France", "Springfield, IL", curly apostrophes, missing hyphens
+  and the Greek names of towns in Cyprus and Greece are found; places that
+  share a name can be told apart.
+- The Moon was lit on the wrong side on every map south of the equator:
+  north is up and west is right on all our maps, so the side does not swap.
+- A long title could print on two lines while the preview showed one.
+- A refresh keeps edits made after opening a share link; an emoji in the
+  title no longer loses the date and place.
+- Loose accents are joined (NFC) before signing. Never do this in
+  `sanitizeText` or when decoding: orders already signed would stop matching.
+- `/your-sky` sends the product-view event.
+
+Search, links and text:
+- "star map" and similar words lead to `/your-sky` (`searchFeatures.ts`).
+- `return_to=/.//other.site` on an unknown address no longer forwards the
+  visitor to another site (`withLocalRedirectParams`, `app/lib/redirect.ts`).
+- `/pages/data-sharing-opt-out` redirects to its working copy on the
+  checkout domain and left the sitemap.
+- `/llms.txt` names today's lowest prices, not the catalog's.
+- `/gifts` drops "Order by" from its heading after the last date.
+- Account pages are `no-store`.
+
+Looks: the clothing banners keep their words off the garments (flat colour
+above the picture on phones), their trail is out from under the header,
+`/search` and `/black-friday` have side margins, and search results start
+higher.
+
+Tests for each in `scripts/`. Still open: no way back to the first delivery
+country after choosing another one (the header selector was removed in
+August on the owner's word).

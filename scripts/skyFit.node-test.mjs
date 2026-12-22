@@ -35,6 +35,26 @@ test('fitTextSize leaves short text alone and shrinks long text proportionally',
   assert.equal(trackedWidth('abc', 10, 2, measure), 15 + 4);
 });
 
+test('a title that shrinks onto one line never splits through rounding', () => {
+  // Print metrics: measured again at the fitted size, some lines come out a
+  // billionth over the target they were fitted to.
+  const print = (text, size) =>
+    [...text].reduce((w, c) => w + ((c.charCodeAt(0) % 13) + 31.7) / 97, 0) * size;
+  let shrunk = 0;
+  for (let length = 20; length < 41; length += 1) {
+    for (let seed = 0; seed < 60; seed += 1) {
+      const title = Array.from({length}, (_, i) =>
+        i % 6 === 5 ? ' ' : String.fromCharCode(97 + ((i * 7 + seed * 3) % 26)),
+      ).join('').trim();
+      const width = print(title, 30);
+      if (width <= 388 || width * 0.6 > 388) continue;
+      shrunk += 1;
+      assert.equal(fitTitle(title, 30, 400, print).lines.length, 1, title);
+    }
+  }
+  assert.ok(shrunk > 200);
+});
+
 /** Inflate every FlateDecode stream in a PDF and return the text operators. */
 function contentStreams(pdf) {
   const bytes = Buffer.from(pdf);

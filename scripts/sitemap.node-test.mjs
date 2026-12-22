@@ -123,7 +123,8 @@ assert.ok(
   filtered.includes('/collections/clara-mendes-art-living'),
   'populated Everyday collection missing from the sitemap',
 );
-assert.ok(filtered.includes('/pages/data-sharing-opt-out'));
+// It redirects to the checkout domain, where its form works.
+assert.ok(!filtered.includes('/pages/data-sharing-opt-out'));
 assert.ok(filtered.includes('/products/quiet-form-i-art-print'));
 
 const categories = [

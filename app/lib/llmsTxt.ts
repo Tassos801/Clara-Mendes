@@ -332,10 +332,13 @@ export function seasonalLines(now: Date): string[] {
 
 export function buildLlmsTxt({
   clothing = null,
+  livePrices,
   now,
   ...sources
 }: Sources & {
   clothing?: ClothingSummary | null;
+  /** Today's lowest EUR price by product handle. */
+  livePrices?: ReadonlyMap<string, string>;
   /** The request time; without it the seasonal section is left out. */
   now?: Date;
 } = {}): string {
@@ -348,7 +351,7 @@ export function buildLlmsTxt({
     studio.reduce((sum, collection) => sum + collection.handles.length, 0);
   const ownCapsules = ORIGINAL_ART_COLLECTIONS.length + studio.length;
   const museum = museumCollections(sources);
-  const families = releasedMuseumFamilies(sources);
+  const families = releasedMuseumFamilies({...sources, livePrices});
   const artists = publicArtists(sources);
   const museumNames = joinAnd(
     artists.map((entry) => surname(entry.artist.name)),

@@ -192,6 +192,9 @@ async function handleProdigiPart(
   return {...answer, hadLines};
 }
 
+/** The outcomes that need nobody: printing goes ahead by itself. */
+const PRODIGI_PLACED = new Set(['created', 'alreadyexists']);
+
 async function prodigiAnswer(
   order: ShopifyOrderWebhook,
   {
@@ -259,6 +262,16 @@ async function prodigiAnswer(
         log,
         order,
         `the order changed in Shopify after it went to Prodigi as ${response.order?.id ?? 'an earlier order'}${stage ? ` (stage ${stage})` : ''}, and Prodigi keeps its first version: ${changes.join('; ')}. Nothing was sent again: make the change in the Prodigi dashboard, or place a new line as its own order by hand`,
+      );
+      return {status: 200, body: 'Needs attention'};
+    }
+    // "CreatedWithIssues" and "OnHold" are accepted orders that will not be
+    // printed until somebody looks at them.
+    if (!PRODIGI_PLACED.has(String(response.outcome ?? '').toLowerCase())) {
+      logNeedsAttention(
+        log,
+        order,
+        `Prodigi took the order as ${response.order?.id ?? 'an order without a number'} but answered "${response.outcome}"; open it in the Prodigi dashboard`,
       );
       return {status: 200, body: 'Needs attention'};
     }

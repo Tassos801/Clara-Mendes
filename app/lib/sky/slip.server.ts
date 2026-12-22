@@ -14,7 +14,7 @@ export const SLIP_PAGE = {width: 595.28, height: 841.89};
 const INK = rgb(38 / 255, 35 / 255, 31 / 255);
 const MUTED = rgb(111 / 255, 106 / 255, 98 / 255);
 const NOTE_WIDTH = 360;
-const NOTE_SIZES = [19, 16.5, 14];
+const NOTE_SIZES = [19, 16.5, 14, 12, 10.5];
 const NOTE_BOX = 420;
 
 /** Greedy word wrap; a single word wider than the line is split by glyph. */
@@ -117,7 +117,7 @@ export async function renderGiftSlipPdf({
     color: MUTED,
   });
 
-  // The note shrinks through three sizes until it fits the centre box;
+  // The note shrinks until it fits the centre box (an order can hold several);
   // anything still longer is clipped at the bottom rather than overflowing.
   const text = supported(italic, note);
   let size = NOTE_SIZES[NOTE_SIZES.length - 1];

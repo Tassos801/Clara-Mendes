@@ -73,10 +73,15 @@ export const CUSTOM_SITEMAP_PATHS: readonly string[] = [
 
 /**
  * Shopify resources excluded from the sitemap: `/pages/contact` permanently
- * redirects to the custom `/contact` route, and the `news` blog is empty
- * until the journal launches (its route is noindexed for the same reason).
+ * redirects to the custom `/contact` route, the US opt-out page to its
+ * working copy on the checkout domain, and the `news` blog is empty until
+ * the journal launches (its route is noindexed for the same reason).
  */
-const EXCLUDED_RESOURCE_PATHS = new Set(['pages/contact', 'blogs/news']);
+const EXCLUDED_RESOURCE_PATHS = new Set([
+  'pages/contact',
+  'pages/data-sharing-opt-out',
+  'blogs/news',
+]);
 
 export function removeExcludedSitemapEntries(
   xml: string,

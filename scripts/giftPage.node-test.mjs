@@ -188,3 +188,13 @@ test('the route filters to buyable products and hides Christmas after the season
   assert.match(route, /requestToday\(request\)/);
   assert.doesNotMatch(route, /setInterval|countdown/i);
 });
+
+test('the Christmas heading promises dates only when there are dates', () => {
+  // 22 Dec 2026: the box read "Order by these dates for Christmas" above
+  // "The order-by dates for Christmas delivery have passed."
+  assert.doesNotMatch(GIFT_PAGE_COPY.christmasHeadingNoDates, /order by|dates/i);
+  assert.match(
+    read('app/routes/gifts.tsx'),
+    /christmas\.notices\.length\s*\?\s*GIFT_PAGE_COPY\.christmasHeading\s*:\s*GIFT_PAGE_COPY\.christmasHeadingNoDates/,
+  );
+});

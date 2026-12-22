@@ -175,6 +175,18 @@ test('each museum product type shows its lowest released price from the catalog'
   assert.match(familyBullet(text, 'throw blankets'), / From €64\.99\./);
 });
 
+test('a price the shop changed is the one in the text', () => {
+  const blankets = ART_PRODUCT_CATALOG.products.filter(
+    (product) => product.family === 'blanket' && isArtProductOnSale(product),
+  );
+  const livePrices = new Map(blankets.map(({handle}) => [handle, '55.99']));
+  livePrices.set(blankets.at(-1).handle, '51.99');
+  const output = buildLlmsTxt({livePrices});
+  assert.match(familyBullet(output, 'throw blankets'), / From €51\.99\./);
+  // A product type the read did not return keeps its catalog price.
+  assert.equal(familyBullet(output, 'socks'), familyBullet(text, 'socks'));
+});
+
 test('the seasonal section follows the sale window and the order-by dates', () => {
   // No request time: no seasonal section (the other tests read this text).
   assert.doesNotMatch(text, /## This season/);

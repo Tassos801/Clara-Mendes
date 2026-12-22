@@ -11,6 +11,7 @@ import {NatalSvg} from '~/lib/natal/svg';
 import {loadSkyCatalog, type SkyCatalog} from '~/lib/sky/catalog';
 import {SKY_MAX_YEAR, SKY_MIN_YEAR, type SkyThemeId} from '~/lib/sky/params';
 import type {PlaceResult} from '~/lib/sky/places.server';
+import {placeDetails} from '~/lib/sky/placeDetails';
 import {platePath, SKY_THEMES} from '~/lib/sky/themes';
 
 const EXAMPLE = {
@@ -248,7 +249,7 @@ export function NatalConfigurator({
           />
           {placesOpen && placeResults.length > 0 ? (
             <ul id={listId} className="sky-place-results" role="listbox">
-              {placeResults.map((result) => (
+              {placeResults.map((result, index) => (
                 <li
                   key={`${result.name}-${result.lat}-${result.lon}`}
                   role="option"
@@ -265,7 +266,7 @@ export function NatalConfigurator({
                     }}
                   >
                     {result.name}
-                    <small>{result.country}</small>
+                    <small>{placeDetails(placeResults)[index]}</small>
                   </button>
                 </li>
               ))}

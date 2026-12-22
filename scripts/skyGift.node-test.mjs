@@ -7,6 +7,7 @@ import {
   GIFT_NOTE_KEY,
   GIFT_SIG_KEY,
   giftNoteCanonical,
+  giftNoteTooManyLines,
   normaliseGiftNote,
   parseSlipCanonical,
   slipCanonical,
@@ -67,6 +68,11 @@ test('a note is trimmed, tamed and capped before it is signed', () => {
   assert.equal(normaliseGiftNote('tab\there\u0007bell\u0000 '), 'tab herebell');
   assert.equal(normaliseGiftNote('1\n2\n3\n4\n5\n6'), '1\n2\n3\n4');
   assert.equal([...normaliseGiftNote('é'.repeat(300))].length, 200);
+  // More lines than the card prints: the studio says so before checkout.
+  assert.equal(giftNoteTooManyLines('1\n\n2\r\n3\n4\n '), false);
+  assert.equal(giftNoteTooManyLines('1\n2\n3\n4\n5'), true);
+  // An accent pasted as its own character prints on its letter.
+  assert.equal(normaliseGiftNote('Zoe\u0308'), 'Zo\u00eb');
   assert.equal(normaliseGiftNote('   \n\n  '), '');
   assert.equal(normaliseGiftNote(undefined), '');
   assert.equal(

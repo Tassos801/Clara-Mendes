@@ -105,7 +105,22 @@ Since the 2026-10-06 mobile pass:
   checkout taps while the device is offline and shows a notice; otherwise
   React Router reloads the page or shows the error page and the shopper
   loses their place. It also modulepreloads the `routes/cart` module once
-  the page is idle so the first add to cart does not wait on code.
+  the page is idle so the first add to cart does not wait on code. Since
+  2026-12-22 it also shows messages sent with `showCartNotice`
+  (`app/lib/cartNotice.ts`): a refused Remove, a card "+" that failed.
+
+Since the 2026-12-22 bug hunt:
+
+- A cart that was paid for or has expired (`app/lib/cartRecovery.ts`):
+  adding an item, a `/discount/<code>` link and a country change open a new
+  cart; other changes answer "This cart has expired."
+- The cart route's `clientAction` turns a dropped connection into a message
+  with status 503. Without it React Router replaces the page with the error
+  page. `/api/subscribe` and `/api/reviews` do the same. Known limit: when
+  the add itself succeeds and the page refresh after it drops, the error
+  page can still appear.
+- The cart cookie lasts 30 days. The session cookie does not: it holds the
+  customer's sign-in tokens.
 
 Since the 2026-11-18 customer-paths pass:
 

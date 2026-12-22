@@ -6,6 +6,7 @@ import {
   ReviewsNotConfiguredError,
   ReviewValidationError,
   submitReview,
+  validateSubmitInput,
 } from '~/lib/reviews.server';
 
 // Minimum gap between two review submissions from the same session.
@@ -65,6 +66,12 @@ function throttled(
   return current.count > max;
 }
 
+/** Takes a hit back when the request came to nothing, so a retry counts. */
+function release(map: Map<string, Window>, key: string) {
+  const current = map.get(key);
+  if (current) current.count = Math.max(0, current.count - 1);
+}
+
 const SLOW_DOWN = 'You just submitted a review. Please wait a moment before sending another.';
 
 const NOT_CONFIGURED_MESSAGE =
@@ -76,6 +83,24 @@ const NOT_CONFIGURED_MESSAGE =
  */
 export async function loader() {
   throw new Response('Method Not Allowed', {status: 405});
+}
+
+/** No answer at all (a lift, a captive portal): a message, not the error page. */
+export async function clientAction({serverAction}: Route.ClientActionArgs) {
+  try {
+    return await serverAction();
+  } catch (error) {
+    // Redirects travel as thrown responses.
+    if (error instanceof Response) throw error;
+    return data(
+      {
+        ok: false,
+        error:
+          'We couldn’t reach the shop. Check your connection, then try again.',
+      },
+      {status: 503},
+    );
+  }
 }
 
 export async function action({request, context}: Route.ActionArgs) {
@@ -132,6 +157,24 @@ async function handleSubmit({
   formData: FormData;
   ip: string;
 }) {
+  const productId = String(formData.get('productId') ?? '').trim();
+  if (!/^gid:\/\/shopify\/Product\/\d+$/.test(productId)) {
+    return data({ok: false, error: 'Invalid product.'}, {status: 400});
+  }
+  const review = {
+    productGid: productId,
+    rating: Number.parseInt(String(formData.get('rating') ?? ''), 10),
+    authorName: String(formData.get('authorName') ?? ''),
+    body: String(formData.get('body') ?? ''),
+    photos: formData
+      .getAll('photos')
+      .filter((entry): entry is File => entry instanceof File && entry.size > 0)
+      .slice(0, MAX_REVIEW_PHOTOS),
+  };
+  // Before the limits below: a review sent back for a short text must not
+  // count, or its corrected version reads "You just submitted a review".
+  validateSubmitInput(review);
+
   // Rate limit: one submission per session per cooldown window.
   const lastSubmittedAt = Number(session.get(RATE_LIMIT_SESSION_KEY) ?? 0);
   const now = Date.now();
@@ -142,10 +185,6 @@ async function handleSubmit({
     return data({ok: false, error: SLOW_DOWN}, {status: 429});
   }
 
-  const productId = String(formData.get('productId') ?? '').trim();
-  if (!/^gid:\/\/shopify\/Product\/\d+$/.test(productId)) {
-    return data({ok: false, error: 'Invalid product.'}, {status: 400});
-  }
   if (throttled(throttles.submitProduct, productId, SUBMIT_PRODUCT_LIMIT, now)) {
     return data(
       {
@@ -156,21 +195,13 @@ async function handleSubmit({
     );
   }
 
-  const rating = Number.parseInt(String(formData.get('rating') ?? ''), 10);
-  const authorName = String(formData.get('authorName') ?? '');
-  const body = String(formData.get('body') ?? '');
-  const photos = formData
-    .getAll('photos')
-    .filter((entry): entry is File => entry instanceof File && entry.size > 0)
-    .slice(0, MAX_REVIEW_PHOTOS);
-
-  await submitReview(env, {
-    productGid: productId,
-    rating,
-    authorName,
-    body,
-    photos,
-  });
+  try {
+    await submitReview(env, review);
+  } catch (error) {
+    release(throttles.submitIp, ip);
+    release(throttles.submitProduct, productId);
+    throw error;
+  }
 
   // Record the timestamp so the server persists it via Set-Cookie.
   session.set(RATE_LIMIT_SESSION_KEY, now);
@@ -194,15 +225,23 @@ async function handleHelpful(
       {status: 429},
     );
   }
-  if (
-    throttled(throttles.helpfulReview, `${ip} ${reviewId}`, HELPFUL_REVIEW_LIMIT, now)
-  ) {
+  const vote = `${ip} ${reviewId}`;
+  if (throttled(throttles.helpfulReview, vote, HELPFUL_REVIEW_LIMIT, now)) {
     return data(
-      {ok: false, error: 'Thanks, your vote is already counted.'},
+      {
+        ok: false,
+        counted: true,
+        error: 'Thanks, your vote is already counted.',
+      },
       {status: 429},
     );
   }
-  const result = await markReviewHelpful(env, reviewId);
+  const result = await markReviewHelpful(env, reviewId).catch(
+    (error: unknown) => {
+      release(throttles.helpfulReview, vote);
+      throw error;
+    },
+  );
   return data({
     ok: true,
     message: 'Thanks for the feedback!',

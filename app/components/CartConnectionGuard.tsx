@@ -3,6 +3,7 @@ import {
   CART_OFFLINE_MESSAGE,
   shouldHoldCartSubmission,
 } from '~/lib/cartFormErrors';
+import {CART_NOTICE_EVENT} from '~/lib/cartNotice';
 
 type ManifestRoute = {imports?: string[]; module?: string};
 type RouterWindow = Window & {
@@ -23,19 +24,26 @@ const NOTICE_MS = 6000;
  * - Once the page is idle, the cart route's code is preloaded, so the first
  *   add to cart does not wait on a module download (and still works if the
  *   signal drops afterwards).
+ * - Shows the message of a cart change whose own control cannot
+ *   (`showCartNotice`).
  */
 export function CartConnectionGuard() {
   const [message, setMessage] = useState<string | null>(null);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
-    const hold = (event: Event) => {
-      event.preventDefault();
-      event.stopPropagation();
-      setMessage(CART_OFFLINE_MESSAGE);
+    const show = (text: string) => {
+      setMessage(text);
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => setMessage(null), NOTICE_MS);
     };
+    const hold = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      show(CART_OFFLINE_MESSAGE);
+    };
+    const onNotice = (event: Event) =>
+      show((event as CustomEvent<string>).detail);
     const onSubmit = (event: Event) => {
       const form =
         event.target instanceof HTMLFormElement ? event.target : null;
@@ -59,10 +67,12 @@ export function CartConnectionGuard() {
     document.addEventListener('submit', onSubmit, true);
     document.addEventListener('click', onClick, true);
     window.addEventListener('online', onOnline);
+    window.addEventListener(CART_NOTICE_EVENT, onNotice);
     return () => {
       document.removeEventListener('submit', onSubmit, true);
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('online', onOnline);
+      window.removeEventListener(CART_NOTICE_EVENT, onNotice);
       window.clearTimeout(timer.current);
     };
   }, []);

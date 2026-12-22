@@ -48,6 +48,9 @@ const CONSENT = `#graphql
     customerEmailMarketingConsentUpdate(input: $input) { customer { id } userErrors { field message } }
   }`;
 
+/** Shopify refused the address itself (a mistyped domain, say). */
+export class InvalidEmailError extends Error {}
+
 function isTaken(errors: UserError[]) {
   return errors.some(
     (e) => (e.field ?? []).includes('email') && /taken|already/i.test(e.message),
@@ -55,7 +58,11 @@ function isTaken(errors: UserError[]) {
 }
 
 function raise(errors: UserError[], label: string): never {
-  throw new Error(`${label}: ${errors.map((e) => e.message).join('; ')}`);
+  throw new Error(describe(errors, label));
+}
+
+function describe(errors: UserError[], label: string) {
+  return `${label}: ${errors.map((e) => e.message).join('; ')}`;
 }
 
 export async function subscribeEmail(
@@ -86,7 +93,12 @@ export async function subscribeEmail(
   });
   const createErrors = created.customerCreate.userErrors ?? [];
   if (!createErrors.length) return {status: 'subscribed'};
-  if (!isTaken(createErrors)) raise(createErrors, 'customerCreate');
+  if (!isTaken(createErrors)) {
+    if (createErrors.every((e) => (e.field ?? []).includes('email'))) {
+      throw new InvalidEmailError(describe(createErrors, 'customerCreate'));
+    }
+    raise(createErrors, 'customerCreate');
+  }
 
   const found = await client<LookupResult>(LOOKUP, {query: `email:${JSON.stringify(email)}`});
   const customer = found.customers.nodes[0];

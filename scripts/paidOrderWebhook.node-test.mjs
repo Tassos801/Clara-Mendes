@@ -101,6 +101,20 @@ test('a real order with a phone case is sent to the lab as before', async () => 
   assert.equal(explicit.requests.length, 1);
 });
 
+test('an order Prodigi took but will not print yet is flagged', async () => {
+  for (const outcome of ['CreatedWithIssues', 'OnHold']) {
+    const {answer, lines} = await deliver(caseOrder(), LIVE, () =>
+      json(200, {outcome, order: {id: 'ord_1'}}),
+    );
+    assert.deepEqual(answer, {status: 200, body: 'Needs attention'});
+    assert.equal(
+      lines.at(-1),
+      `${NEEDS_ATTENTION}Prodigi took the order as ord_1 but answered "${outcome}"; open it in the Prodigi dashboard`,
+    );
+    assert.equal(lines.some(hasCustomerData), false);
+  }
+});
+
 test('a Shopify test order is never sent to the live lab', async () => {
   const {answer, requests, lines} = await deliver(caseOrder({test: true}), LIVE);
   assert.equal(answer.status, 200);

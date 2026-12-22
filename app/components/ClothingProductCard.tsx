@@ -3,6 +3,7 @@ import {Image} from '@shopify/hydrogen';
 import {Link} from 'react-router';
 import type {ClothingProduct} from '~/lib/clothing.server';
 import {clothingLineTitle} from '~/lib/clothing';
+import {deriveCardPricing, formatCardPriceLabel} from '~/lib/productCardPricing';
 import {
   clothingColorOptions,
   clothingDisplayImage,
@@ -35,7 +36,12 @@ export function ClothingProductCard({
   const colors = clothingColorOptions(product);
   const color = colors[selected];
   const image = clothingDisplayImage(product, selected);
-  const price = clothingDisplayPrice(product, selected);
+  // The larger sizes of a garment cost more, so its lowest price reads
+  // "From", as on every other card.
+  const price = formatCardPriceLabel({
+    hasRange: deriveCardPricing(product).hasRange,
+    price: clothingDisplayPrice(product, selected) ?? null,
+  });
   const href = clothingProductUrl(product, selected);
   const title = clothingDisplayTitle(product);
   const line = clothingLineTitle(product);
@@ -79,12 +85,7 @@ export function ClothingProductCard({
         {price || sizes ? (
           <p className="clothing-card-meta">
             {price ? (
-              <span className="clothing-card-price">
-                {new Intl.NumberFormat('en-IE', {
-                  style: 'currency',
-                  currency: price.currencyCode,
-                }).format(Number(price.amount))}
-              </span>
+              <span className="clothing-card-price">{price}</span>
             ) : null}
             {sizes ? (
               <span className="clothing-card-sizes">

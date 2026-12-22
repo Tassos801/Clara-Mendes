@@ -2,8 +2,8 @@ import type {SkyScene} from './scene.ts';
 
 /**
  * Names the Moon's phase from its illuminated fraction. `waxing` is true
- * when the lit side is growing; callers derive it from the scene's
- * `litRight` and the observer's hemisphere.
+ * when the lit side is growing: on our maps that is the right-hand side,
+ * the scene's `litRight`.
  */
 export function moonPhaseName(fraction: number, waxing: boolean): string {
   if (fraction < 0.03) return 'New moon';
@@ -24,13 +24,9 @@ function joinNames(names: string[]): string {
  */
 export function describeSkyScene(
   scene: Pick<SkyScene, 'moon' | 'planets'>,
-  lat: number,
 ): string {
   const moon = scene.moon
-    ? moonPhaseName(
-        scene.moon.phaseFraction,
-        lat >= 0 ? scene.moon.litRight : !scene.moon.litRight,
-      )
+    ? moonPhaseName(scene.moon.phaseFraction, scene.moon.litRight)
     : 'Moon below the horizon';
   const planets = scene.planets.map((planet) => planet.name);
   const sky =

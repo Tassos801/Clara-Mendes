@@ -37,6 +37,7 @@ import {
 } from '~/lib/artRegistry';
 import {filterDemoProducts} from '~/lib/catalogFilters';
 import {withDeliveryReach} from '~/lib/deliveryReach.server';
+import {keepTabInside} from '~/lib/focusTrap';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import {buildSeoMeta} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
@@ -513,6 +514,7 @@ function ArtistListing({
   const [open, setOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLElement>(null);
   const typesRef = useRef<HTMLElement>(null);
 
   // Product type is the chips' choice; the other groups are Refine's.
@@ -585,7 +587,13 @@ function ArtistListing({
     if (!open) return;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
+      if (event.key === 'Escape') {
+        setOpen(false);
+        toggleRef.current?.focus();
+      }
+      if (event.key === 'Tab' && sheetRef.current) {
+        keepTabInside(event, sheetRef.current);
+      }
     };
     document.documentElement.classList.add('artist-refine-open');
     window.addEventListener('keydown', onKey);
@@ -624,6 +632,7 @@ function ArtistListing({
             data-lenis-prevent={open || undefined}
             data-open={open ? 'true' : undefined}
             id="artist-refine"
+            ref={sheetRef}
             role={open ? 'dialog' : undefined}
           >
             <Form

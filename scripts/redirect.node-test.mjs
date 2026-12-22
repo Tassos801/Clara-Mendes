@@ -4,6 +4,7 @@ import test from 'node:test';
 import {
   isLocalPath,
   toLocalPath,
+  withLocalRedirectParams,
   withSearchParams,
 } from '../app/lib/redirect.ts';
 
@@ -35,11 +36,29 @@ test('rejects anything that could leave the origin', () => {
     `/${TAB}/evil.com`,
     `/${LF}/evil.com`,
     `/${CR}/evil.com`,
+    // Dot segments vanish in parsing and leave //evil.com behind.
+    '/.//evil.com',
+    '/a/..//evil.com',
+    '/%2e//evil.com',
+    '/.//x//evil.com',
     'javascript:alert(1)',
     'collections/all',
   ]) {
     assert.equal(isLocalPath(value), false, JSON.stringify(value));
   }
+});
+
+test('an unknown address never forwards the visitor to another site', () => {
+  const ask = (query) =>
+    new URL(
+      withLocalRedirectParams(
+        new Request(`https://shopclaramendes.com/gift-winner?${query}`),
+      ).url,
+    ).search;
+  assert.equal(ask('return_to=/.//evil.com/login&utm_source=x'), '?utm_source=x');
+  assert.equal(ask('redirect=https://evil.com'), '');
+  const local = new Request('https://shopclaramendes.com/old?return_to=/cart');
+  assert.equal(withLocalRedirectParams(local), local);
 });
 
 test('a decoded redirect parameter cannot smuggle a tab past the check', () => {

@@ -1,5 +1,4 @@
 import {
-  data as routerData,
   Form,
   Link,
   Outlet,
@@ -11,6 +10,11 @@ import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetails
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Account | Clara Mendes'}];
 };
+
+/** A shared computer must not show the name and addresses again on Back. */
+export const headers: Route.HeadersFunction = () => ({
+  'Cache-Control': 'no-cache, no-store, must-revalidate',
+});
 
 export function shouldRevalidate() {
   return true;
@@ -28,14 +32,7 @@ export async function loader({context}: Route.LoaderArgs) {
     throw new Response('Customer account not found', {status: 404});
   }
 
-  return routerData(
-    {customer: data.customer},
-    {
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-      },
-    },
-  );
+  return {customer: data.customer};
 }
 
 export default function Account() {

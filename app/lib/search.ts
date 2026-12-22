@@ -100,6 +100,8 @@ export async function runSearch<Type extends SearchType>({
   try {
     return await search();
   } catch (error) {
+    // A redirect is not a failure.
+    if (error instanceof Response) throw error;
     onError(error);
 
     const result =

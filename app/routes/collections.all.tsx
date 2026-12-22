@@ -37,15 +37,20 @@ import {artistPath, publicArtists} from '~/lib/artistShops';
 import {
   buildProductsSearchQuery,
   countActiveFacets,
+  hasCardFacets,
+  listingCurrency,
+  matchesCardFacets,
   normalizeSingleProductTypeSearch,
   parseFacetSelection,
   type CatalogFacetOptions,
+  type CatalogFacetSelection,
 } from '~/lib/catalogFacets';
 import {CatalogFilterPanel} from '~/components/CatalogFilterPanel';
 import {
   COLLECTION_SORT_OPTIONS,
   getCollectionSortValue,
   getProductsSortInput,
+  type CollectionSortValue,
 } from '~/lib/collectionSort';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import {withDeliveryReach} from '~/lib/deliveryReach.server';
@@ -138,6 +143,8 @@ export type CollectionViewData = {
   activeHandle: string;
   activeId: string;
   collections: CollectionLink[];
+  /** The currency of the listed prices, named beside the price filter. */
+  currencyCode?: string | null;
   description?: string | null;
   facets: CatalogFacetOptions;
   heading: string;
@@ -213,15 +220,18 @@ export async function loader({context, request}: Route.LoaderArgs) {
   // "Featured" lists the studio's products first, rotated by product line
   // (app/lib/listingLines.ts), and museum reproductions after them, prints
   // first (app/lib/museumListingOrder.ts); explicit sorts keep Shopify's
-  // order across the whole shop. It loads alongside the clothing read; the
-  // type redirect below still wins, so its outcome is only awaited after.
+  // order across the whole shop. A price or stock filter is applied to the
+  // loaded cards, whichever the sort. It loads alongside the clothing read;
+  // the type redirect below still wins, so its outcome is only awaited after.
   const museumClause = featuredMuseumClause(sort);
-  const listingLoad = museumClause
-    ? loadFeaturedListing({
+  const listingLoad = museumClause || hasCardFacets(facetSelection)
+    ? loadWholeListing({
+        facetSelection,
         museumClause,
         paginationVariables,
         request,
         searchQuery: searchQuery || null,
+        sort,
         storefront: context.storefront,
       })
     : context.storefront.query(ALL_COLLECTION_QUERY, {
@@ -270,6 +280,10 @@ export async function loader({context, request}: Route.LoaderArgs) {
     collections: filterDemoCollections(
       data.collections.nodes as CollectionLink[],
     ),
+    currencyCode:
+      'currencyCode' in data
+        ? data.currencyCode
+        : listingCurrency(data.products.nodes as ClaraCardProduct[]),
     description: capsule
       ? shopCapsuleDescription(capsule)
       : isBookNooks
@@ -577,15 +591,6 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         }}
       />
       <style suppressHydrationWarning>{collectionCss}</style>
-      {data.clothingOnly ? (
-        <nav className="cv-departments" aria-label="Breadcrumb">
-          <Link to="/">Home</Link>
-          <span aria-hidden="true">/</span>
-          <Link to="/clothing">Clothing</Link>
-          <span aria-hidden="true">/</span>
-          <span aria-current="page">{data.heading}</span>
-        </nav>
-      ) : null}
       {data.seoUrl ? (
         <StructuredData
           data={[
@@ -605,6 +610,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         style={
           data.hero
             ? ({
+                '--cv-hero-color': data.hero.color,
                 '--cv-hero-image': `url(${data.hero.image})`,
                 '--cv-hero-image-mobile': `url(${data.hero.imageMobile})`,
               } as React.CSSProperties)
@@ -617,6 +623,15 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         <div className="cv-hero-noise" />
         <div className="cv-hero-vignette" />
 
+        {data.clothingOnly ? (
+          <nav className="cv-trail" aria-label="Breadcrumb">
+            <Link to="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link to="/clothing">Clothing</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{data.heading}</span>
+          </nav>
+        ) : null}
         <div className="cv-hero-inner">
           <p className="cv-eyebrow">
             {data.hero
@@ -805,6 +820,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
       </div>
 
       <CatalogFilterPanel
+        currencyCode={data.currencyCode}
         facets={data.facets}
         id="cv-filter-panel"
         open={filtersOpen}
@@ -1029,6 +1045,7 @@ function listingCountLabel(
   totalCount?: number,
 ) {
   const noun = (count: number) => (count === 1 ? 'product' : 'products');
+  if (totalCount === 0) return 'No products';
   if (typeof totalCount === 'number')
     return `Showing ${shown} of ${totalCount} ${noun(totalCount)}`;
   if (hasNextPage) return `Showing ${shown} ${noun(shown)}, more as you scroll`;
@@ -1044,27 +1061,32 @@ function splitTitle(str: string): {italic: string; rest: string} {
 type ListingStorefront = Route.LoaderArgs['context']['storefront'];
 
 /**
- * The default listing, in memory: the studio's own products rotated by
- * product line (app/lib/listingLines.ts), then museum products in
- * listing order (app/lib/museumListingOrder.ts), paged by index
- * (app/lib/listingPage.ts). Both sets are small enough to hold (a few
- * hundred cards); a page is one slice, and the count is exact.
+ * The whole listing, in memory, paged by index (app/lib/listingPage.ts).
+ * Featured order is the studio's own products rotated by product line
+ * (app/lib/listingLines.ts), then museum products in listing order
+ * (app/lib/museumListingOrder.ts); an explicit sort keeps Shopify's order.
+ * The set is small enough to hold (a few hundred cards); a page is one
+ * slice, and the count is exact after the price and stock filters.
  */
-async function loadFeaturedListing({
+async function loadWholeListing({
+  facetSelection,
   museumClause,
   paginationVariables,
   request,
   searchQuery,
+  sort,
   storefront,
 }: {
-  museumClause: string;
+  facetSelection: CatalogFacetSelection;
+  museumClause: string | null;
   paginationVariables: ListingPaginationVariables;
   request: Request;
   searchQuery: string | null;
+  sort: CollectionSortValue;
   storefront: ListingStorefront;
 }) {
-  const sortInput = getProductsSortInput('featured');
-  const loadAll = async (query: string) => {
+  const sortInput = getProductsSortInput(sort);
+  const loadAll = async (query: string | null) => {
     const products: ClaraCardProduct[] = [];
     let after: string | null = null;
     // A safety cap: 20 pages of 100 is far beyond any release.
@@ -1081,12 +1103,22 @@ async function loadFeaturedListing({
     return filterDemoProducts(products);
   };
 
-  const [links, studio, museum] = await Promise.all([
+  const loadOrdered = async () => {
+    if (!museumClause) return loadAll(searchQuery);
+    const [studio, museum] = await Promise.all([
+      loadAll(studioSearchQuery(searchQuery, museumClause)),
+      loadAll(museumSearchQuery(searchQuery, museumClause)),
+    ]);
+    return [...rotateByLine(studio), ...sortMuseumProducts(museum)];
+  };
+
+  const [links, listed] = await Promise.all([
     storefront.query(SHOP_COLLECTION_LINKS_QUERY),
-    loadAll(studioSearchQuery(searchQuery, museumClause)),
-    loadAll(museumSearchQuery(searchQuery, museumClause)),
+    loadOrdered(),
   ]);
-  const items = [...rotateByLine(studio), ...sortMuseumProducts(museum)];
+  const items = listed.filter((product) =>
+    matchesCardFacets(product, facetSelection),
+  );
 
   let products: ListingConnection<ClaraCardProduct>;
   try {
@@ -1099,7 +1131,12 @@ async function loadFeaturedListing({
     url.searchParams.delete('direction');
     throw redirect(`${url.pathname}${url.search}`);
   }
-  return {collections: links.collections, products, totalCount: items.length};
+  return {
+    collections: links.collections,
+    currencyCode: listingCurrency(listed),
+    products,
+    totalCount: items.length,
+  };
 }
 
 /** Released products only, labelled where they don't ship to the buyer. */
@@ -2095,6 +2132,8 @@ const collectionCss = `
 /* Collection-specific hero (app/lib/collectionHeroes.ts): its own image, a
    left-side shade for the title instead of the interior's multiply wash. */
 .cv-hero.cv-hero--custom {
+  /* Below the header, which would otherwise cover the hood of the hoodie. */
+  margin-top: calc(var(--header-height) - 15px);
   background-image:
     linear-gradient(90deg, rgba(24,22,19,0.42) 0%, rgba(24,22,19,0.24) 38%, rgba(24,22,19,0) 56%),
     var(--cv-hero-image);
@@ -2103,6 +2142,52 @@ const collectionCss = `
 
 .cv-hero.cv-hero--custom::before {
   display: none;
+}
+
+/* The garments start just past the middle of the picture: the words stop
+   before them. */
+.cv-hero.cv-hero--custom .cv-title {
+  font-size: clamp(2.2rem, 5.8vw, 5.4rem);
+}
+
+@media (max-width: 1100px) {
+  .cv-hero.cv-hero--custom .cv-eyebrow { letter-spacing: 0.18em; }
+}
+
+.cv-hero.cv-hero--custom .cv-hero-subtitle {
+  max-width: min(34em, 42vw);
+}
+
+/* Home / Clothing / this page. Before the banner it sat behind the header. */
+.cv-trail {
+  align-items: center;
+  color: rgba(255,255,255,0.86);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: var(--text-xs);
+  gap: 0 10px;
+  left: var(--cv-gutter);
+  position: absolute;
+  right: var(--cv-gutter);
+  text-shadow: 0 1px 10px rgba(10,9,7,0.55);
+  top: calc(var(--header-height) + 8px);
+  z-index: 3;
+}
+
+.cv-hero--custom .cv-trail {
+  top: 14px;
+}
+
+.cv-trail a {
+  align-items: center;
+  color: inherit;
+  display: inline-flex;
+  min-height: 44px;
+}
+
+.cv-trail a:hover {
+  text-decoration: underline;
+  text-underline-offset: 6px;
 }
 
 .cv-hero.cv-hero--custom .cv-hero-vignette {
@@ -2121,11 +2206,42 @@ const collectionCss = `
 }
 
 @media (max-width: 720px) {
+  /* The words stand on the picture's own flat colour, the garments below
+     them: over the hoodie the white text could not be read. */
   .cv-hero.cv-hero--custom {
-    background-image:
-      linear-gradient(180deg, rgba(24,22,19,0.6) 0%, rgba(24,22,19,0.42) 55%, rgba(24,22,19,0.2) 100%),
-      var(--cv-hero-image-mobile);
-    background-position: center;
+    background-color: var(--cv-hero-color);
+    background-image: var(--cv-hero-image-mobile);
+    background-position: center bottom -66px;
+    background-repeat: no-repeat;
+    background-size: 100% auto;
+    margin-top: 0;
+    padding-bottom: 35vw;
+    padding-top: calc(var(--header-height) - 4px);
+  }
+
+  .cv-hero.cv-hero--custom .cv-hero-vignette {
+    display: none;
+  }
+
+  .cv-hero.cv-hero--custom .cv-eyebrow {
+    letter-spacing: 0.08em;
+    margin-bottom: 8px;
+  }
+
+  .cv-hero.cv-hero--custom .cv-title {
+    font-size: clamp(2rem, 9vw, 3rem);
+  }
+
+  .cv-hero.cv-hero--custom .cv-hero-subtitle {
+    max-width: none;
+  }
+
+  .cv-trail,
+  .cv-hero--custom .cv-trail {
+    left: auto;
+    position: relative;
+    right: auto;
+    top: auto;
   }
 
   .cv-hero-subtitle {

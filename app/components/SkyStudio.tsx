@@ -20,7 +20,13 @@ import {
 } from '~/components/VariantOptions';
 import {formatMoney, type MoneyAmount} from '~/lib/money';
 import {selectedOptionsSummary} from '~/lib/variantOptions';
-import {GIFT_NOTE_KEY, GIFT_NOTE_MAX, normaliseGiftNote} from '~/lib/sky/gift';
+import {
+  GIFT_NOTE_KEY,
+  GIFT_NOTE_MAX,
+  GIFT_NOTE_MAX_LINES,
+  giftNoteTooManyLines,
+  normaliseGiftNote,
+} from '~/lib/sky/gift';
 import {
   formatSkyDate,
   SKY_DETAIL_LABELS,
@@ -107,6 +113,7 @@ export function SkyStudio({
   // The slip is set in the same fonts as the map, and leaves out what they
   // can't print (emoji, CJK, …); say so before checkout, not on paper.
   const unprintableInNote = unprintableCharacters(giftNote.replace(/\s/g, ' '));
+  const noteTooLong = giftNoteTooManyLines(giftNote);
 
   const skySize = skySizeFromOptions(selectedVariant?.selectedOptions);
   const skyFinish = skyFinishFromOptions(selectedVariant?.selectedOptions);
@@ -365,6 +372,12 @@ export function SkyStudio({
                     {[...giftNote].length}/{GIFT_NOTE_MAX}
                   </span>
                 </p>
+                {noteTooLong ? (
+                  <p className="sky-gift-note-warning" role="status">
+                    The card holds {GIFT_NOTE_MAX_LINES} lines. Anything after
+                    line {GIFT_NOTE_MAX_LINES} will be left out.
+                  </p>
+                ) : null}
                 {unprintableInNote.length ? (
                   <p
                     className="sky-gift-note-warning"
