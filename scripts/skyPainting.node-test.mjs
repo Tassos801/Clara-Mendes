@@ -5,6 +5,8 @@ import test from 'node:test';
 import {inflateSync} from 'node:zlib';
 import {signSkyCartLines} from '../app/lib/sky/cartLines.server.ts';
 import {buildProdigiOrderFromShopify} from '../app/lib/sky/fulfilment.ts';
+import {Easel} from '../app/lib/sky/paint/canvas.ts';
+import {keepCartPicture, paintCartPicture} from '../app/lib/sky/paint/cartPicture.ts';
 import {composePainting, positionsFor} from '../app/lib/sky/paint/composition.ts';
 import {describePainting} from '../app/lib/sky/paint/describe.ts';
 import {paint} from '../app/lib/sky/paint/painter.ts';
@@ -253,4 +255,74 @@ test('the print file has the sheet, the words and every stroke', async () => {
     assert.ok(strokes > 20000, `${size}: ${strokes} strokes in the file`);
     assert.ok(Buffer.from(await render()).equals(pdf), `${size}: the same file twice`);
   }
+});
+
+/** A page without pixels: canvases that take every stroke, frames by hand. */
+function fakePage(t) {
+  const context = new Proxy({}, {get: () => () => {}, set: () => true});
+  const canvas = (width = 0, height = 0) => ({
+    width,
+    height,
+    getContext: () => context,
+  });
+  let waiting = [];
+  let frames = 0;
+  const before = {window: globalThis.window, document: globalThis.document};
+  globalThis.window = {
+    requestAnimationFrame: (run) => waiting.push(run),
+    cancelAnimationFrame: () => {},
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+  };
+  globalThis.document = {createElement: () => canvas()};
+  t.after(() => Object.assign(globalThis, before));
+  // The clock stands still: only the pace decides how long a painting takes.
+  t.mock.method(performance, 'now', () => 1000);
+  return {
+    canvas,
+    framesUntil(finished) {
+      while (!finished() && frames < 2000) {
+        const run = waiting;
+        waiting = [];
+        frames += 1;
+        for (const step of run) step();
+      }
+      return frames;
+    },
+  };
+}
+
+test('a sky is painted slowly where it is watched, at once where it is not', (t) => {
+  for (const [instant, least, most] of [
+    [false, 60, 400],
+    [true, 1, 4],
+  ]) {
+    const page = fakePage(t);
+    let done = false;
+    const picture = painting();
+    const easel = new Easel(page.canvas(576, 720), () => (done = true));
+    easel.paint(picture, {sky: 'a', picture: 'a'}, {instant});
+    const frames = page.framesUntil(() => done);
+    assert.ok(done && frames >= least && frames <= most, `${instant}: ${frames}`);
+    t.mock.restoreAll();
+  }
+});
+
+test('the cart shows at once what the studio has just painted', (t) => {
+  const page = fakePage(t);
+  const params = valid({date: '2020-08-01'});
+  keepCartPicture(params, painting({date: '2020-08-01'}), page.canvas(1152, 1440));
+  const answers = [];
+  // What the cart line says: the words don't matter for the small picture.
+  paintCartPicture(
+    page.canvas(176, 220),
+    toCartAttributes(valid({date: '2020-08-01', title: 'Another title'})),
+    (painted) => answers.push(painted),
+  );
+  assert.deepEqual(answers, [true]);
+  // A line that is no painting keeps the shop's own picture.
+  paintCartPicture(page.canvas(176, 220), [{key: 'Size', value: '8x10'}], (painted) =>
+    answers.push(painted),
+  );
+  assert.deepEqual(answers, [true, false]);
 });

@@ -94,10 +94,11 @@
   .ph .sf-plane--yellow > span + span::after { inset: -6px -10px; }
 }
 
-/* There the price goes under the count, and the circle between them. */
-@media screen and (max-width: 374px) {
+/* The narrowest put the price under the count, depending on both and on the
+   browser's font: on every phone the circle fits between two lines. */
+@media screen and (max-width: 480px) {
   .ph .sf-plane--yellow { gap: 5px 15px; }
-  .ph .sf-plane--yellow > span + span::after { inset: -3px -9px -4px; }
+  .ph .sf-plane--yellow > span + span::after { inset: -4px -10px; }
 }
 
 /* ── The sheet of paper a picture is drawn on (app/lib/ink/picture.ts) ── */

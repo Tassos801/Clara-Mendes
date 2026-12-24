@@ -342,10 +342,10 @@ the local worker answers in 0.7 s).
 - The cart on a local copy needs any `SKY_SIGNING_SECRET`; a made-up one in the
   gitignored `output/dev/vite.local.config.ts` is enough.
 
-After going live, with the owner's yes (live store):
+Live since 2026-12-24 (#306). After going live:
 
-1. Shopify Admin: replace the product's pictures and description; checkout,
-   order emails and Google Shopping still show the round map.
-2. Open one deployed print link of each size and look at the file.
+1. Done 2026-12-24, with the owner's yes: the product's pictures, their alt
+   texts and the description in Shopify Admin. Checkout shows the painting.
+2. Open: open one deployed print link of each size and look at the file.
 3. The first real order is the first paper proof: ask for a photo or order a
    sample.

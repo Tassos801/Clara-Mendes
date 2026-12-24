@@ -66,6 +66,10 @@ export type PaintingKeys = {
  */
 const SLOWEST = 0.004;
 const FASTEST = 0.013;
+/** Work per frame, in ms, that still leaves the page time to move. */
+const FRAME_MS = 12;
+/** For a picture nobody sees being painted: whatever fits in a frame. */
+const UNWATCHED = 'unwatched';
 
 /** The next frame, or soon after when the page is hidden and has none. */
 function nextFrame(run: () => void) {
@@ -129,7 +133,7 @@ export class Easel {
       if (kept) this.copy(kept, context);
       this.run(
         paint(painting, surface, {bristles, part: 'land'}),
-        instant || kept ? 0.2 : 0.06,
+        instant ? UNWATCHED : kept ? 0.2 : 0.06,
         () => {
           if (instant) {
             const visible = this.context(this.canvas, painting);
@@ -144,7 +148,8 @@ export class Easel {
       return;
     }
     underpaint(painting, surface);
-    this.run(paint(painting, surface, {bristles, part: 'sky'}), null, () => {
+    const pace = instant ? UNWATCHED : null;
+    this.run(paint(painting, surface, {bristles, part: 'sky'}), pace, () => {
       const sky = this.finishedSky?.canvas ?? this.blank();
       sky.width = target.width;
       sky.height = target.height;
@@ -162,9 +167,10 @@ export class Easel {
   /** Runs strokes over as many frames as they need; null follows the pace. */
   private run(
     strokes: Generator<number, void, void>,
-    perFrame: number | null,
+    perFrame: number | typeof UNWATCHED | null,
     then: () => void,
   ) {
+    const unwatched = perFrame === UNWATCHED;
     let done = 0;
     let before = 0;
     const step = () => {
@@ -178,7 +184,7 @@ export class Easel {
         this.pace = Math.min(FASTEST, Math.max(SLOWEST, this.pace));
       }
       before = now;
-      const until = done + (perFrame ?? this.pace);
+      const until = unwatched ? Infinity : done + (perFrame ?? this.pace);
       while (done < until) {
         const next = strokes.next();
         if (next.done) {
@@ -187,7 +193,11 @@ export class Easel {
         }
         done = Math.max(done, next.value);
         // Working out the wind reports no progress; don't hold a frame for it.
-        if (next.value === 0 && performance.now() - now > 12) break;
+        if (
+          (unwatched || next.value === 0) &&
+          performance.now() - now > FRAME_MS
+        )
+          break;
       }
       this.stop = nextFrame(step);
     };

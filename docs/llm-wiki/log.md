@@ -5179,3 +5179,21 @@ engine of Safari on an iPhone (no simulator is installed on this Mac).
   Sky says "Your Sky, painted for you" instead of "Star maps".
 - WebKit broke the ringed price ("from $28.00") onto two lines; it stays on one.
 - On an upright tablet the painting was cut off at the right of its frame.
+
+## [2026-12-24] fix | Two small faults on phones, found on the live shop
+
+#306 went live on 2026-12-24. Looking at the live shop showed two faults, and
+the owner asked to fix both.
+
+- The ring round a page's lowest price touched the count above it ("39 pieces")
+  on screens of 375 to 389 px. Which phones put the price under the count
+  depends on both and on the font, so on every phone the ring now stays in the
+  gap between the lines.
+- The buyer's own sky came late in the cart. It was painted at the pace meant
+  for people watching the studio. The studio now leaves its finished picture to
+  the cart (there as the cart opens), and after a reload the small picture is
+  painted in 0.2 s (it was 1.2 s; 0.7 s on a phone slowed four times, it was
+  1.4 s). Until then the square has the colours of a sky.
+- Your Sky's pictures, alt texts and description in Shopify Admin were replaced
+  the same day, with the owner's yes. Still open: opening a painted print file
+  on the live server, and a paper proof.
