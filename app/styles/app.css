@@ -4778,8 +4778,9 @@ html.lenis body {
   overflow: hidden;
 }
 
-.cart-line-inner .cart-line-sky.is-waiting {
-  background: #234a92;
+/* The colours of the sky until it is painted, and under it as it appears. */
+.cart-line .cart-line-inner .cart-line-image.cart-line-sky {
+  background: linear-gradient(#234a92, #a9c4d8);
 }
 
 .cart-line-sky :is(canvas, img) {

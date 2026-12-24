@@ -511,10 +511,17 @@ test('a phone sees the work itself, and nothing hides the end of a page', () => 
   )[0];
   assert.doesNotMatch(choice, /(?:background|border)[a-z-]*:/);
   // Safari broke "from $28.00" in two inside its ring.
+  const ink = read('app/styles/ink.css');
   assert.match(
-    read('app/styles/ink.css'),
+    ink,
     /\.ph \.sf-plane--yellow > span \+ span \{[^}]*white-space: nowrap;/,
   );
+  // Which phones put the price under the count depends on both and on the
+  // font, so on all of them the ring stays within the gap between the lines.
+  const [, gap, ring] = ink.match(
+    /max-width: 480px\) \{\s*\.ph \.sf-plane--yellow \{ gap: (\d+)px 15px; \}\s*\.ph \.sf-plane--yellow > span \+ span::after \{ inset: -(\d+)px -10px; \}/,
+  );
+  assert.ok(Number(ring) < Number(gap), `${ring} < ${gap}`);
   // The pictures cut for phones are there, in both widths.
   for (const file of [
     'your-sky/framed-print-phone',

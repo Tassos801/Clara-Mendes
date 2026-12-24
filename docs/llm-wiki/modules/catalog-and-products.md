@@ -239,8 +239,11 @@ route and Node share:
   device keeps; `underpaint.ts` is the flat picture shown while a slider moves;
   `shrink.ts` makes small copies without grain; `pdf.server.ts` writes the
   vector print file (4–5 MB, about 0.6 s).
-- `cartPicture.ts` paints the buyer's own sky beside its cart line once the
-  cart is on screen (`SkyCartPicture`). Shopify has one picture for all skies.
+- `cartPicture.ts` shows the buyer's own sky beside its cart line
+  (`SkyCartPicture`): the small copy the studio leaves when a painting is
+  finished (`keepCartPicture`), or one painted as fast as the page allows
+  (`instant` in `Easel`; the slow pace is only for a painting people watch).
+  Shopify has one picture for all skies.
 
 **The studio** (`SkyConfigurator`, `SkyPainting`, `SkyTimeSlider`,
 `SkyTurnSlider`, `SkyStudio`): the picture and its two sliders stay in view on

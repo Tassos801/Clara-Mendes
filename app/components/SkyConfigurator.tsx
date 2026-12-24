@@ -28,6 +28,7 @@ import {
   type SkyPreviewStatus,
   type SkyRequiredField,
 } from '~/lib/sky/configuratorState';
+import {keepCartPicture} from '~/lib/sky/paint/cartPicture';
 import {composePainting, positionsFor} from '~/lib/sky/paint/composition';
 import {describePainting} from '~/lib/sky/paint/describe';
 import {bestFacing, SUN_VISIBLE_ALTITUDE} from '~/lib/sky/paint/view';
@@ -737,6 +738,14 @@ export function SkyConfigurator({
       fallback();
     }
   }
+
+  // What is painted here is what the cart will show beside its line.
+  const sheet = painted?.canvas ?? null;
+  useEffect(() => {
+    if (readyParams && painting && sheet) {
+      keepCartPicture(readyParams, painting, sheet);
+    }
+  }, [painting, readyParams, sheet]);
 
   const status = useMemo<SkyConfiguratorStatus>(
     () => ({nextRequired, params: readyParams, preview}),
