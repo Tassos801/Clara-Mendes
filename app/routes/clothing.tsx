@@ -8,7 +8,7 @@ import {
 } from 'react-router';
 import type {Route} from './+types/clothing';
 import {ClothingProductCard} from '~/components/ClothingProductCard';
-import {JumpLink} from '~/components/JumpLink';
+import {ItalicEnd, PageHead, WordsHead} from '~/components/PageHead';
 import {StructuredData} from '~/components/StructuredData';
 import {
   loadCapsuleSummaries,
@@ -36,6 +36,7 @@ import {
 } from '~/lib/clothingEditorial';
 import {isOffThemeCollectionHandle} from '~/lib/catalogFilters';
 import {withDeliveryReach} from '~/lib/deliveryReach.server';
+import {buyableOrAll, lowestPrice} from '~/lib/shopFront.server';
 import {RETURN_WINDOW_DAYS} from '~/lib/storefrontBasics';
 import {
   breadcrumbSchema,
@@ -65,10 +66,6 @@ function clothingDescription(
       : ''
   }, on ${garments ?? 'clothing'}. Made to order.`;
 }
-
-/** A 1x1 transparent GIF. */
-const BLANK_PIXEL =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
 export const meta: Route.MetaFunction = ({data}) =>
   buildSeoMeta({
@@ -142,12 +139,8 @@ export async function loader({context, request}: Route.LoaderArgs) {
     lines,
     catalogTotal: products.length,
     description: clothingDescription(lines, clothingGarmentPhrase(products)),
-    hero: {
-      ...hero,
-      looksImage: leadStory?.looksImage ?? null,
-      // The lead line's emblem only while it is the only line.
-      accent: lines.length === 1 ? (leadStory?.accent ?? null) : null,
-    },
+    from: lowestPrice(buyableOrAll(products)),
+    hero: {...hero, looksImage: leadStory?.looksImage ?? null},
     madeToOrder,
     seoUrl: getCanonicalUrl(request, '/clothing'),
   };
@@ -161,6 +154,8 @@ export default function Clothing() {
     clothingFilterUrl(params, key, value);
   const {hero} = data;
   const looksImage = hero.looksImage;
+  const name = <ItalicEnd>{hero.title}</ItalicEnd>;
+  const trail = [{label: 'Home', to: '/'}, {label: 'Clothing'}];
   // On phones the line chips and tabs scroll sideways: bring the chosen ones
   // into view (a deep link to "Activewear" opens past the screen edge)
   // without moving the page.
@@ -198,70 +193,56 @@ export default function Clothing() {
         ]}
       />
 
-      <section
-        className={`clothing-hero${looksImage ? '' : ' clothing-hero--text'}`}
-        aria-labelledby="clothing-title"
-      >
-        <div className="clothing-hero-copy">
-          <nav className="clothing-breadcrumb" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">Clothing</span>
-          </nav>
-          {hero.eyebrow ? (
-            <p className="clothing-eyebrow">{hero.eyebrow}</p>
-          ) : null}
-          <h1 id="clothing-title">{hero.title}</h1>
-          <p className="clothing-hero-text">{hero.text}</p>
-          {data.catalogTotal ? (
-            <JumpLink
-              className="primary-button clothing-hero-cta"
-              section="pieces"
-            >
-              {hero.cta}
-            </JumpLink>
-          ) : null}
-          {hero.accent ? (
-            <img
-              className={hero.accent.className}
-              src={hero.accent.src}
-              width={hero.accent.width}
-              height={hero.accent.height}
-              alt=""
-            />
-          ) : null}
-        </div>
-        {looksImage ? (
-          <figure className="clothing-hero-media">
-            <picture>
-              {/* Phones hide the figure (clothing.css), so they fetch a
-                  blank pixel instead. */}
-              <source media="(max-width: 699px)" srcSet={BLANK_PIXEL} />
-              <img
-                src={looksImage.src}
-                alt={looksImage.alt}
-                width={looksImage.width}
-                height={looksImage.height}
-                // React 18 drops camelCase fetchPriority; the lowercase
-                // attribute reaches the HTML (as on /your-sky).
-                {...{fetchpriority: 'high'}}
-              />
-            </picture>
+      {looksImage ? (
+        <PageHead
+          name={name}
+          picture={{
+            alt: looksImage.alt,
+            focus: '45% 50%',
+            height: looksImage.height,
+            src: looksImage.src,
+            width: looksImage.width,
+          }}
+          pieces={{
+            count: `${data.catalogTotal} ${data.catalogTotal === 1 ? 'piece' : 'pieces'}`,
+            from: data.from,
+          }}
+          story={
+            data.lines.length
+              ? {label: 'The lines', section: 'clothing-lines'}
+              : {label: 'The whole shop', to: '/collections/all'}
+          }
+          trail={trail}
+        >
+          <div className="clothing-words">
+            <p>{hero.text}</p>
             {looksImage.caption ? (
-              <figcaption>{looksImage.caption}</figcaption>
+              <p className="clothing-words__caption">{looksImage.caption}</p>
             ) : null}
-          </figure>
-        ) : null}
-      </section>
+          </div>
+        </PageHead>
+      ) : (
+        <WordsHead
+          blue={{label: 'The whole shop', to: '/collections/all'}}
+          drawing="kandinsky"
+          name={name}
+          trail={trail}
+          yellow={hero.eyebrow || undefined}
+        >
+          <p>{hero.text}</p>
+        </WordsHead>
+      )}
 
       <section
         id="pieces"
-        className="clothing-shop"
+        className="sp-line clothing-shop"
         aria-labelledby="clothing-pieces-title"
       >
-        <div className="clothing-shop-heading">
+        <div className="sp-line-head clothing-shop-heading">
           <h2 id="clothing-pieces-title">
-            {selectedLine ? selectedLine.title : 'All clothing'}
+            <ItalicEnd>
+              {selectedLine ? selectedLine.title : 'All clothing'}
+            </ItalicEnd>
           </h2>
           <p className="clothing-shop-count">
             {data.total} {data.total === 1 ? 'piece' : 'pieces'}
@@ -390,7 +371,7 @@ export default function Clothing() {
                 : 'New pieces will appear here when they are ready.'}
             </p>
             <Link
-              className="clothing-text-link"
+              className="text-link"
               to={data.catalogTotal ? '/clothing#pieces' : '/collections/all'}
             >
               {data.catalogTotal ? 'See all clothing' : 'Explore the shop'}
@@ -401,10 +382,15 @@ export default function Clothing() {
 
       {data.lines.length ? (
         <section
-          className="clothing-lines"
+          className="sp-line clothing-lines"
+          id="clothing-lines"
           aria-labelledby="clothing-lines-title"
         >
-          <h2 id="clothing-lines-title">The lines</h2>
+          <div className="sp-line-head">
+            <h2 id="clothing-lines-title">
+              The <i>lines</i>
+            </h2>
+          </div>
           <ul className="clothing-lines-list">
             {data.lines.map((line) => (
               <li className="clothing-line-tile" key={line.handle}>
@@ -441,10 +427,7 @@ export default function Clothing() {
                     <p className="clothing-line-tile-credit">{line.credit}</p>
                   ) : null}
                   <p className="clothing-line-tile-links">
-                    <Link
-                      to={href('capsule', line.handle)}
-                      preventScrollReset
-                    >
+                    <Link to={href('capsule', line.handle)} preventScrollReset>
                       Shop {line.count} {line.count === 1 ? 'piece' : 'pieces'}
                     </Link>
                     <Link to={`/collections/${line.handle}`} prefetch="intent">
@@ -455,19 +438,21 @@ export default function Clothing() {
               </li>
             ))}
           </ul>
-          <p className="clothing-note">
-            Line images are digital mockups.
-          </p>
+          <p className="clothing-note">Line images are digital mockups.</p>
         </section>
       ) : null}
 
       {data.catalogTotal ? (
         <section
-          className="clothing-help"
+          className="sp-line clothing-help"
           aria-labelledby="clothing-help-title"
         >
-          <h2 id="clothing-help-title">Before you order</h2>
-          <dl>
+          <div className="sp-line-head">
+            <h2 id="clothing-help-title">
+              Before you <i>order</i>
+            </h2>
+          </div>
+          <dl className="sp-facts">
             <div>
               <dt>Size and fit</dt>
               <dd>Each product page lists its sizes and a size guide.</dd>
@@ -492,8 +477,8 @@ export default function Clothing() {
               <dt>Returns</dt>
               <dd>
                 Within {RETURN_WINDOW_DAYS} days of delivery, for unused items
-                in their original packaging. Return postage is yours unless
-                the item is faulty, damaged or wrong.{' '}
+                in their original packaging. Return postage is yours unless the
+                item is faulty, damaged or wrong.{' '}
                 <Link to="/policies/refund-policy">Returns policy</Link>
               </dd>
             </div>
@@ -506,12 +491,24 @@ export default function Clothing() {
 
 export function ErrorBoundary() {
   return (
-    <div className="clothing-page clothing-empty clothing-error">
-      <h1>The clothing page did not load.</h1>
-      <p>Please try again in a moment.</p>
-      <a className="clothing-text-link" href="/clothing">
-        Try again
-      </a>
+    <div className="clothing-page">
+      <WordsHead
+        blue={{label: 'The whole shop', to: '/collections/all'}}
+        name={
+          <>
+            The clothing page did <i>not load</i>.
+          </>
+        }
+      >
+        <div className="clothing-words">
+          <p>Please try again in a moment.</p>
+          <p>
+            <a className="primary-button" href="/clothing">
+              Try again
+            </a>
+          </p>
+        </div>
+      </WordsHead>
     </div>
   );
 }

@@ -38,7 +38,7 @@ test('Your Sky keeps its EU wording and adds a US one', () => {
   assert.ok(shipping, 'Your Sky shipping item has a US body');
   assert.equal(
     shipping.body,
-    'Each map is printed for you after checkout, dispatched in 2–4 business days and delivered across the EU in 5–10, elsewhere in 7–20. Framed maps ship outside the EU to selected countries; checkout confirms yours.',
+    'Each sky is printed for you after checkout, dispatched in 2–4 business days and delivered across the EU in 5–10, elsewhere in 7–20. Framed prints ship outside the EU to selected countries; checkout confirms yours.',
   );
   assert.match(shipping.usBody, /within the US in 7–15\./);
   assert.match(shipping.usBody, /dispatched in 2–4 business days/);

@@ -275,7 +275,7 @@ test('the Sets page lists the sets and is linked from the shop menu, the footer,
   assert.equal(labels.indexOf('Sets'), labels.indexOf('Gifts') + 1);
   assert.ok(CUSTOM_SITEMAP_PATHS.includes(HOME_SETS_PATH));
   assert.match(read('app/components/ClaraShell.tsx'), /<Link to="\/sets">Sets<\/Link>/);
-  assert.match(read('app/routes/gifts.tsx'), /to=\{HOME_SETS_PATH\}/);
+  assert.match(read('app/routes/gifts.tsx'), /to: HOME_SETS_PATH\b/);
 });
 
 test('the Sets page tells a failed read apart from "no set ships here"', () => {

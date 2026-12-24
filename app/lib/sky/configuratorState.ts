@@ -1,17 +1,20 @@
 import {
   canonicalSkyParams,
-  parseSkyDetails,
-  SKY_DEFAULT_TIME,
-  SKY_LAYOUT_IDS,
-  SKY_THEME_IDS,
-  SKY_TITLE_MAX,
-  validateSkyParams,
-  type SkyDetail,
-  type SkyLayoutId,
-  type SkyParams,
-  type SkyThemeId,
-  unprintableCharacters,
+  isPainted,
   parseCanonicalSkyParams,
+  parseSkyDetails,
+  parseSkyMarks,
+  SKY_DEFAULT_TIME,
+  SKY_LAND_IDS,
+  SKY_PEOPLE_IDS,
+  SKY_TITLE_MAX,
+  unprintableCharacters,
+  validatePaintedParams,
+  type PaintedParams,
+  type SkyLand,
+  type SkyMark,
+  type SkyParams,
+  type SkyPeople,
 } from './params.ts';
 import type {PlaceResult} from './places.server.ts';
 import type {SkySizeKey} from './products.ts';
@@ -33,19 +36,64 @@ export function buildSkyShareUrl(
   return `${origin}${path}?${query.toString()}`;
 }
 
-/** The sky carried by a share link, or null when the search has none. */
-export function parseSkySearch(search: string): SkyParams | null {
+/** What the customer chooses besides the moment and the words. */
+export type SkyPicture = {
+  land: SkyLand;
+  people: SkyPeople;
+  /** Null: we look towards the brightest part of the sky for them. */
+  facing: number | null;
+  marks: SkyMark[];
+};
+
+export const DEFAULT_SKY_PICTURE: SkyPicture = {
+  land: 'water',
+  people: 'none',
+  facing: null,
+  marks: ['lines'],
+};
+
+export type SharedSky = SkyPicture &
+  Pick<PaintedParams, 'date' | 'time' | 'lat' | 'lon' | 'tz' | 'place' | 'title'>;
+
+/**
+ * The sky carried by a share link, or null when the search has none. A link
+ * to one of the round charts we no longer sell opens as a painting of the
+ * same moment.
+ */
+export function parseSkySearch(search: string): SharedSky | null {
   const query = new URLSearchParams(search.startsWith('?') ? search.slice(1) : search);
   if (!query.has('date') || !query.has('lat') || !query.has('lon') || !query.has('tz')) {
     return null;
   }
   const result = parseCanonicalSkyParams(query.toString());
-  return result.ok ? result.params : null;
+  if (!result.ok) return null;
+  const {date, time, lat, lon, tz, place, title} = result.params;
+  const moment = {date, time, lat, lon, tz, place, title};
+  if (isPainted(result.params)) {
+    const {land, people, facing, marks} = result.params;
+    return {...moment, land, people, facing, marks};
+  }
+  return {
+    ...moment,
+    ...DEFAULT_SKY_PICTURE,
+    marks: marksFromChart(result.params.details),
+  };
 }
+
+/** The one detail of a round chart that a painting has as well. */
+function marksFromChart(details: string[]): SkyMark[] {
+  return details.includes('time') ? ['lines', 'time'] : ['lines'];
+}
+
 /** Window event an occasion card dispatches to prefill the configurator. */
 export const SKY_PRESET_EVENT = 'cm:sky-preset';
 
-export type SkyPreset = {title: string; time: string};
+export type SkyPreset = {
+  title: string;
+  time: string;
+  land?: SkyLand;
+  people?: SkyPeople;
+};
 
 /**
  * Validates an occasion preset before it touches the form: a printable
@@ -54,7 +102,7 @@ export type SkyPreset = {title: string; time: string};
  */
 export function normaliseSkyPreset(input: unknown): SkyPreset | null {
   if (!input || typeof input !== 'object') return null;
-  const candidate = input as {title?: unknown; time?: unknown};
+  const candidate = input as Record<keyof SkyPreset, unknown>;
   if (typeof candidate.title !== 'string') return null;
   const title = candidate.title.trim();
   if (!title || title.length > SKY_TITLE_MAX) return null;
@@ -63,7 +111,9 @@ export function normaliseSkyPreset(input: unknown): SkyPreset | null {
   if (typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
     return null;
   }
-  return {title, time};
+  const land = SKY_LAND_IDS.find((id) => id === candidate.land);
+  const people = SKY_PEOPLE_IDS.find((id) => id === candidate.people);
+  return {title, time, ...(land ? {land} : {}), ...(people ? {people} : {})};
 }
 export const SKY_DRAFT_STORAGE_KEY = 'cm:your-sky:draft:v1';
 
@@ -72,10 +122,7 @@ export type SkyDraft = {
   date: string;
   time: string;
   title: string;
-  theme: SkyThemeId;
-  layout: SkyLayoutId;
-  details: SkyDetail[];
-};
+} & SkyPicture;
 
 export type SkyRequiredField = 'place' | 'date' | null;
 export type SkyPreviewStatus = 'example' | 'updating' | 'ready' | 'error';
@@ -110,26 +157,25 @@ export function nextSkyPlaceIndex(
 }
 
 export function serializeSkyDraft(draft: SkyDraft) {
-  return JSON.stringify({v: 2, ...draft});
+  return JSON.stringify({v: 3, ...draft});
 }
 
-export function parseSkyDraft(
-  raw: string | null,
-  fallbackTheme: SkyThemeId,
-): SkyDraft | null {
+/** Drafts of a round chart (v1, v2) keep their moment and their words. */
+export function parseSkyDraft(raw: string | null): SkyDraft | null {
   if (!raw) return null;
   try {
     const value = JSON.parse(raw) as Record<string, unknown>;
-    if (value.v !== 1 && value.v !== 2) return null;
-    const theme = String(value.theme ?? fallbackTheme) as SkyThemeId;
-    if (!SKY_THEME_IDS.includes(theme)) return null;
-    // v1 drafts predate layouts and details.
-    const layout = (
-      value.v === 2 ? String(value.layout ?? 'classic') : 'classic'
-    ) as SkyLayoutId;
-    if (!SKY_LAYOUT_IDS.includes(layout)) return null;
-    const details = value.v === 2 ? parseSkyDetails(value.details ?? []) : [];
-    if (!details) return null;
+    if (value.v !== 1 && value.v !== 2 && value.v !== 3) return null;
+    const painted = value.v === 3;
+    const land = (painted ? value.land : DEFAULT_SKY_PICTURE.land) as SkyLand;
+    const people = (
+      painted ? value.people : DEFAULT_SKY_PICTURE.people
+    ) as SkyPeople;
+    const facing = painted ? (value.facing ?? null) : null;
+    const marks = painted
+      ? parseSkyMarks(value.marks ?? [])
+      : marksFromChart(parseSkyDetails(value.details ?? []) ?? []);
+    if (!marks || (facing !== null && typeof facing !== 'number')) return null;
     const date = String(value.date ?? '');
     const time = String(value.time ?? SKY_DEFAULT_TIME);
     const title = String(value.title ?? '');
@@ -162,7 +208,7 @@ export function parseSkyDraft(
     // cost the buyer the date and the place as well.
     const titlePrintable = unprintableCharacters(title).length === 0;
     const validationPlace = place ?? FALLBACK_PLACE;
-    const validation = validateSkyParams({
+    const validation = validatePaintedParams({
       date: date || '2000-01-01',
       time,
       lat: validationPlace.lat,
@@ -170,9 +216,10 @@ export function parseSkyDraft(
       tz: validationPlace.tz,
       place: validationPlace.label,
       title: titlePrintable ? title : '',
-      theme,
-      layout,
-      details,
+      land,
+      people,
+      facing: facing ?? 0,
+      marks,
     });
     if (!validation.ok) return null;
     return {
@@ -188,35 +235,45 @@ export function parseSkyDraft(
       date,
       time: validation.params.time,
       title: titlePrintable ? validation.params.title : title,
-      theme,
-      layout: validation.params.layout,
-      details: validation.params.details,
+      land: validation.params.land,
+      people: validation.params.people,
+      facing: facing === null ? null : validation.params.facing,
+      marks: validation.params.marks,
     };
   } catch {
     return null;
   }
 }
 
-export function createSkyRenderKey(params: SkyParams, size: SkySizeKey) {
-  return `${canonicalSkyParams(params)}&size=${size}`;
+/**
+ * What the easel has to paint again. The words are set over the picture, so
+ * typing a title never touches it; the land and the figures leave the sky
+ * alone.
+ */
+export function skyPaintingKeys(p: PaintedParams, size: SkySizeKey) {
+  const lines = p.marks.includes('lines') ? 'lines' : 'bare';
+  const sky = [size, p.date, p.time, p.lat, p.lon, p.tz, p.facing, lines].join('|');
+  return {sky, picture: [sky, p.land, p.people].join('|')};
 }
 
 export function getSkyPreviewStatus({
   failed,
   hasRequired,
-  renderKey,
-  sceneKey,
+  wanted,
+  painted,
 }: {
   failed: boolean;
   hasRequired: boolean;
-  renderKey: string | null;
-  sceneKey: string | null;
+  /** Picture key of the current input, or null when it isn't valid. */
+  wanted: string | null;
+  /** Picture key of what is finished on the easel. */
+  painted: string | null;
 }): SkyPreviewStatus {
   if (failed) return 'error';
   if (!hasRequired) return 'example';
   // Both fields are present but the parameters do not validate (a typed
   // year outside the supported range, say): nothing will ever render, so
   // say so instead of promising an update.
-  if (!renderKey) return 'error';
-  return renderKey === sceneKey ? 'ready' : 'updating';
+  if (!wanted) return 'error';
+  return wanted === painted ? 'ready' : 'updating';
 }

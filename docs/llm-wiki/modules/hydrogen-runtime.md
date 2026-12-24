@@ -109,12 +109,13 @@ must get a new file name (browsers keep the old one for a year):
   picks for Hydrogen's `<Image>`; `npm run curated:images -- --copies`
   rewrites them;
 - everything else (journal plates, artist-index sheets, gallery-page hero
-  mockups, Our Story portrait and backdrop, Your Sky hero/occasions/swatches,
-  Pastel Forms, the clothing accent) as `name.w<width>.jpg|png` copies
+  mockups, Our Story portrait and backdrop, Pastel Forms, the clothing accent) as `name.w<width>.jpg|png` copies
   beside the source (`publicImageCopy` in `app/lib/publicImages.ts`), listed
   with their widths in `scripts/lib/storefront-images.mjs`.
   `npm run storefront:images` writes them, `-- --check` verifies them. A new
-  page image goes on that list, and the page points at the copy.
+  page image goes on that list, and the page points at the copy. Your Sky's
+  pictures are painted as JPEGs in their widths by
+  `scripts/generate-your-sky-images.mjs` and are not on it.
 
 The WebP sources stay: scripts, Merchant Center feeds, social posts and
 `og:image` tags still use them. `scripts/siteSpeed.node-test.mjs` checks

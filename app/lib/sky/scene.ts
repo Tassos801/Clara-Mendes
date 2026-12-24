@@ -6,7 +6,7 @@ import {skyPositions, type HorizontalPoint} from './astro.ts';
 import type {SkyCatalog} from './catalog.ts';
 import {placeLabels, type LabelBox, type SceneLabel} from './labels.ts';
 import {skyPageLayout, southCardinalY, type SkyPageLayout} from './layouts.ts';
-import {formatCoordinates, type SkyParams} from './params.ts';
+import {formatCoordinates, type ChartParams} from './params.ts';
 import {SKY_SIZES, type SkySizeKey} from './products.ts';
 import {projectAltAz, type Disc} from './projection.ts';
 import {
@@ -98,7 +98,7 @@ const MONTHS = [
 
 export const SKY_CREDIT = 'CLARA MENDES · YOUR SKY';
 
-export function skySubtitleParts(p: SkyParams) {
+export function skySubtitleParts(p: ChartParams) {
   const [y, m, d] = p.date.split('-').map(Number);
   const time = p.details.includes('time') ? ` · ${p.time}` : '';
   return {
@@ -107,13 +107,13 @@ export function skySubtitleParts(p: SkyParams) {
   };
 }
 
-export function skySubtitle(p: SkyParams) {
+export function skySubtitle(p: ChartParams) {
   const parts = skySubtitleParts(p);
   return `${parts.place} · ${parts.rest}`;
 }
 
 /** The scene's text: everything a title or place-label edit can change. */
-export function skySceneText(p: SkyParams) {
+export function skySceneText(p: ChartParams) {
   return {
     title: p.title,
     subtitle: skySubtitle(p),
@@ -215,7 +215,7 @@ export function computeSky({
   size,
   catalog,
 }: {
-  params: SkyParams;
+  params: ChartParams;
   size: SkySizeKey;
   catalog: SkyCatalog;
 }): SkyScene {

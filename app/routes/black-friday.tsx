@@ -7,6 +7,7 @@ import {
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
 import {JumpLink} from '~/components/JumpLink';
+import {WordsHead} from '~/components/PageHead';
 import {buildCollectionAnalyticsProducts} from './collections.all';
 import {
   BLACK_FRIDAY_COPY,
@@ -33,11 +34,16 @@ import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import {buildSeoMeta, getCanonicalUrl} from '~/lib/seo';
 import {SHOP_PATH} from '~/lib/navLinks';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
 
 /** Cards per group; "See all" opens the shop filtered to the group's types. */
 const GROUP_LIMIT = 8;
 /** Per type in a group of several types, which are then taken in turn. */
 const MIXED_TYPE_LIMIT = 4;
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) =>
   buildSeoMeta({
@@ -47,6 +53,12 @@ export const meta: Route.MetaFunction = ({data}) =>
     title: BLACK_FRIDAY_COPY.seoTitle,
     url: data?.seoUrl ?? `${STOREFRONT_ORIGIN}${BLACK_FRIDAY_PATH}`,
   });
+
+const TRAIL = [
+  {label: 'Home', to: '/'},
+  {label: 'Shop', to: SHOP_PATH},
+  {label: BLACK_FRIDAY_COPY.title},
+];
 
 type GroupsResult = {
   [alias: `g${number}_${number}`]: {nodes: ClaraCardProduct[]} | null;
@@ -123,21 +135,18 @@ export default function BlackFriday() {
   if (status !== 'open') {
     return (
       <div className="black-friday-page">
-        <header className="black-friday-hero">
-          <p className="eyebrow">Clara Mendes</p>
-          <h1>{BLACK_FRIDAY_COPY.title}</h1>
-          <p className="black-friday-lead">
+        <WordsHead
+          blue={{label: 'Browse the shop', to: SHOP_PATH}}
+          drawing="hokusai"
+          name={BLACK_FRIDAY_COPY.title}
+          trail={TRAIL}
+        >
+          <p>
             {status === 'before'
               ? BLACK_FRIDAY_COPY.before
               : BLACK_FRIDAY_COPY.ended}
           </p>
-          <p className="black-friday-onward">
-            <Link className="text-link" to={SHOP_PATH}>
-              Browse the shop
-            </Link>
-          </p>
-        </header>
-        <style suppressHydrationWarning>{css}</style>
+        </WordsHead>
       </div>
     );
   }
@@ -170,9 +179,13 @@ export default function BlackFriday() {
         customData={{products: buildCollectionAnalyticsProducts(listed)}}
       />
 
-      <header className="black-friday-hero">
-        <p className="eyebrow">{BLACK_FRIDAY_COPY.dates}</p>
-        <h1>{BLACK_FRIDAY_COPY.title}</h1>
+      <WordsHead
+        blue={{label: 'Browse the shop', to: SHOP_PATH}}
+        drawing="hokusai"
+        name={BLACK_FRIDAY_COPY.title}
+        trail={TRAIL}
+        yellow={BLACK_FRIDAY_COPY.dates}
+      >
         <dl className="black-friday-offer">
           <div>
             <dt>20% off</dt>
@@ -183,31 +196,35 @@ export default function BlackFriday() {
             <dd>{BLACK_FRIDAY_COPY.ten}</dd>
           </div>
         </dl>
-        <p className="black-friday-excluded">{BLACK_FRIDAY_COPY.excluded}</p>
-        <p className="black-friday-lead">{BLACK_FRIDAY_COPY.cart}</p>
-        {groups.length > 1 ? (
-          <nav className="black-friday-jump" aria-label="Offer groups">
+      </WordsHead>
+      {groups.length > 1 ? (
+        <nav className="black-friday-jump" aria-label="Offer groups">
+          <ul className="sp-chips">
             {groups.map((group) => (
-              <JumpLink key={group.key} section={`bf-${group.key}`}>
-                {group.heading}
-              </JumpLink>
+              <li key={group.key}>
+                <JumpLink section={`bf-${group.key}`}>{group.heading}</JumpLink>
+              </li>
             ))}
-          </nav>
-        ) : null}
-      </header>
+          </ul>
+        </nav>
+      ) : null}
+      <p className="black-friday-small">
+        {BLACK_FRIDAY_COPY.cart} {BLACK_FRIDAY_COPY.excluded}
+      </p>
 
       {groups.map((group, index) => (
         <Fragment key={group.key}>
           <section
-            className="black-friday-group"
+            className="sp-line black-friday-group"
             id={`bf-${group.key}`}
             aria-labelledby={`bf-${group.key}-heading`}
           >
-            <div className="black-friday-group-head">
-              <h2 id={`bf-${group.key}-heading`}>
-                {group.heading} <span>{group.percent}% off</span>
-              </h2>
-              <p className="black-friday-group-links">
+            <div className="sp-line-head">
+              <h2 id={`bf-${group.key}-heading`}>{group.heading}</h2>
+              <p>
+                {group.percent}% off{group.note ? `. ${group.note}` : ''}
+              </p>
+              <div className="sp-line-links">
                 {group.allLinks.map((link) => (
                   <Link
                     className="text-link"
@@ -218,11 +235,8 @@ export default function BlackFriday() {
                     {link.label}
                   </Link>
                 ))}
-              </p>
+              </div>
             </div>
-            {group.note ? (
-              <p className="black-friday-group-note">{group.note}</p>
-            ) : null}
             <div className="product-grid compact-grid">
               {group.products.map((product) => {
                 const loading = eager ? 'eager' : 'lazy';
@@ -252,172 +266,9 @@ export default function BlackFriday() {
         </p>
       ) : null}
       {groups.length === 0 ? christmasBox : null}
-
-      <style suppressHydrationWarning>{css}</style>
     </div>
   );
 }
-
-const css = `
-.black-friday-page {
-  padding: calc(var(--header-height) + 22px) var(--page-gutter) clamp(52px, 7vw, 96px);
-}
-.black-friday-hero {
-  max-width: 760px;
-  padding: clamp(26px, 4vw, 52px) 0 clamp(10px, 2vw, 22px);
-}
-.black-friday-hero h1 {
-  font-family: var(--serif);
-  font-size: clamp(2.6rem, 5.4vw, 4.2rem);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  margin: 10px 0 0;
-}
-.black-friday-offer {
-  display: grid;
-  gap: 14px;
-  margin: 24px 0 0;
-}
-.black-friday-offer div {
-  display: grid;
-  gap: 4px 18px;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
-}
-.black-friday-offer dt {
-  font-family: var(--serif);
-  font-size: var(--text-xl);
-  line-height: 1.2;
-}
-.black-friday-offer dd {
-  font-size: var(--text-base);
-  line-height: 1.6;
-  margin: 0;
-}
-.black-friday-excluded {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  margin: 16px 0 0;
-}
-.black-friday-lead {
-  border-top: 1px solid rgba(38, 35, 31, 0.14);
-  font-size: var(--text-base);
-  line-height: 1.7;
-  margin: 18px 0 0;
-  padding-top: 18px;
-}
-.black-friday-onward {
-  margin: 22px 0 0;
-}
-.black-friday-jump {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 20px;
-}
-.black-friday-jump a {
-  align-items: center;
-  border: 1px solid rgba(38, 35, 31, 0.2);
-  border-radius: 999px;
-  display: inline-flex;
-  font-size: var(--text-sm);
-  min-height: 44px;
-  padding: 0 14px;
-}
-.black-friday-jump a:hover {
-  border-color: var(--color-ink);
-}
-.black-friday-christmas {
-  border: 1px solid rgba(38, 35, 31, 0.14);
-  margin: clamp(24px, 3.5vw, 40px) 0 0;
-  padding: 22px 24px;
-}
-.black-friday-christmas h2 {
-  font-family: var(--serif);
-  font-size: 1.45rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  margin: 0;
-}
-.black-friday-christmas dl {
-  display: grid;
-  gap: 10px 28px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  margin: 16px 0 0;
-}
-.black-friday-christmas dl div {
-  display: grid;
-  gap: 2px;
-}
-.black-friday-christmas dt {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-.black-friday-christmas dd {
-  font-size: var(--text-base);
-  margin: 0;
-}
-.black-friday-christmas p {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: 1.6;
-  margin: 14px 0 0;
-}
-.black-friday-group {
-  margin: clamp(40px, 6vw, 72px) 0 0;
-  scroll-margin-top: calc(var(--header-height) + 16px);
-}
-.black-friday-group-head {
-  align-items: baseline;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px 18px;
-  justify-content: space-between;
-  margin: 0 0 18px;
-}
-.black-friday-group-head h2 {
-  font-family: var(--serif);
-  font-size: clamp(1.7rem, 3vw, 2.3rem);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  margin: 0;
-}
-.black-friday-group-head .text-link {
-  align-items: center;
-  display: inline-flex;
-  min-height: 44px;
-}
-.black-friday-group-head h2 span {
-  color: var(--color-muted);
-  font-family: var(--sans);
-  font-size: var(--text-sm);
-  letter-spacing: 0.04em;
-  margin-left: 6px;
-  white-space: nowrap;
-}
-.black-friday-group-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 18px;
-  margin: 0;
-}
-.black-friday-group-note {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  margin: -10px 0 16px;
-}
-@media (max-width: 880px) {
-  .black-friday-christmas {
-    padding: 18px;
-  }
-  .black-friday-offer div {
-    grid-template-columns: 1fr;
-  }
-}
-`;
 
 /**
  * One aliased `products(query:)` field per product type of each offer group

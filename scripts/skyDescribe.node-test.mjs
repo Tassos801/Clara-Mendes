@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {skyPositions} from '../app/lib/sky/astro.ts';
-import {describeSkyScene, moonPhaseName} from '../app/lib/sky/describe.ts';
+import {moonPhaseName} from '../app/lib/sky/describe.ts';
 import {validateSkyParams} from '../app/lib/sky/params.ts';
 import {projectAltAz} from '../app/lib/sky/projection.ts';
 import {computeSky} from '../app/lib/sky/scene.ts';
@@ -18,25 +18,6 @@ test('moon phases are named from the lit fraction and direction', () => {
   assert.equal(moonPhaseName(0.8, true), 'Waxing gibbous moon');
   assert.equal(moonPhaseName(0.8, false), 'Waning gibbous moon');
   assert.equal(moonPhaseName(0.99, false), 'Full moon');
-});
-
-test('the scene line reads moon, then planets, joined naturally', () => {
-  const moon = {x: 0, y: 0, r: 1, phaseFraction: 0.8, litRight: true};
-  const planet = (name) => ({x: 0, y: 0, r: 1, name});
-  assert.equal(
-    describeSkyScene({moon, planets: [planet('Jupiter'), planet('Saturn')]}),
-    'Waxing gibbous moon · Jupiter and Saturn above the horizon',
-  );
-  assert.equal(
-    describeSkyScene(
-      {moon, planets: [planet('Venus'), planet('Mars'), planet('Jupiter')]},
-    ),
-    'Waxing gibbous moon · Venus, Mars and Jupiter above the horizon',
-  );
-  assert.equal(
-    describeSkyScene({moon: null, planets: []}),
-    'Moon below the horizon · no planets in view',
-  );
 });
 
 test('the Moon is lit on the side the Sun is on, in both hemispheres', () => {

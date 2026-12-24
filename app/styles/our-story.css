@@ -1,0 +1,191 @@
+/* ── /our-story ──
+   The lamp in black lines (components/PageHead.tsx), the letter beside its
+   writer, then what we make in cells divided like the logo. */
+.our-story-root { padding-bottom: clamp(48px, 5vw, 80px); }
+
+.os-intro { display: grid; gap: 12px; }
+
+/* ── The letter ── */
+.os-letter {
+  display: grid;
+  grid-template-areas:
+    'portrait copy'
+    'who      copy';
+  grid-template-columns: minmax(0, 4.4fr) minmax(0, 6fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: var(--line);
+  margin: clamp(32px, 3.6vw, 56px) var(--cv-gutter) 0;
+  padding: 0;
+  background: var(--sf-line);
+  border: var(--line) solid var(--sf-line);
+  scroll-margin-top: calc(var(--header-height) + 14px);
+}
+
+.os-letter-portrait { grid-area: portrait; margin: 0; background: var(--color-tile); }
+
+.os-letter-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.os-letter-who {
+  grid-area: who;
+  margin: 0;
+  padding: 16px 20px 18px;
+  background: var(--sf-yellow);
+  color: var(--sf-line);
+  font-weight: 600;
+}
+
+.os-letter-copy {
+  grid-area: copy;
+  display: grid;
+  align-content: center;
+  gap: 16px;
+  padding: clamp(24px, 4vw, 64px);
+  background: var(--color-paper);
+}
+
+.os-letter-copy h2 { margin: 0 0 6px; }
+
+.os-letter-copy p {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-ink);
+  line-height: 1.65;
+}
+
+.os-letter-copy .os-letter-sign { margin-top: 6px; font: italic 400 1.4rem / 1.2 var(--serif); }
+
+.our-story-root h2 {
+  color: var(--color-ink);
+  font: 400 clamp(1.9rem, 3vw, 2.7rem) / 1.08 var(--serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+/* ── What we make, in cells ── */
+.os-capsules { --tab: var(--sf-red); }
+.os-range { --tab: var(--sf-blue); }
+.os-made { --tab: var(--sf-yellow); }
+
+.os-capsules .sp-line-head,
+.os-range .sp-line-head { display: grid; gap: 10px; }
+.our-story-root .sp-line-head p { max-width: 68ch; margin: 0; line-height: 1.6; }
+
+.os-cells {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--line);
+  margin: 24px 0 0;
+  padding: 0;
+  background: var(--sf-line);
+  border: var(--line) solid var(--sf-line);
+  list-style: none;
+}
+
+.os-cells li { display: grid; min-width: 0; margin: 0; }
+
+.os-cells a {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 0 16px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.os-cells a > span { padding: 0 16px; }
+
+.os-cells .os-cell-picture {
+  margin-bottom: 8px;
+  padding: 0;
+  border-bottom: var(--line) solid var(--sf-line);
+}
+
+.os-cells img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.os-cell-name { font: 400 1.4rem / 1.15 var(--serif); letter-spacing: -0.02em; }
+.os-cell-note { color: var(--color-muted); font-size: var(--text-sm); line-height: 1.5; }
+
+.os-cells a:hover .os-cell-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.os-cells a:focus-visible { outline-offset: -4px; }
+
+.os-cells .os-cell-plane a {
+  justify-content: space-between;
+  padding: 18px 16px;
+  background: var(--sf-blue);
+  color: #fff;
+  font-weight: 600;
+}
+
+.os-cells .os-cell-plane a > span { padding: 0; }
+.os-cells .os-cell-plane a > span:last-child { align-self: flex-end; font-size: 1.4rem; }
+.os-cells .os-cell-plane a:hover > span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.os-cells .os-cell-plane a:focus-visible { outline-color: #fff; outline-offset: -7px; }
+
+/* ── The end ── */
+.os-close {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 2.6fr) minmax(0, 1.7fr);
+  gap: var(--line);
+  margin: clamp(44px, 5vw, 72px) var(--cv-gutter) 0;
+  padding: 0;
+  background: var(--sf-line);
+  border: var(--line) solid var(--sf-line);
+}
+
+.os-close h2 { margin: 0; padding: clamp(24px, 3.6vw, 52px) clamp(20px, 2.4vw, 36px); background: var(--sf-yellow); }
+
+.os-close a {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px;
+  background: var(--sf-line);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.os-close .os-close-contact { background: var(--sf-red); }
+.os-close a:hover > span:first-child { text-decoration: underline; text-underline-offset: 4px; }
+.os-close a:focus-visible { outline: 3px solid #fff; outline-offset: -7px; }
+
+@media (max-width: 1100px) {
+  .os-close { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .os-close h2 { grid-column: 1 / -1; }
+}
+
+@media (max-width: 720px) {
+  .os-letter {
+    grid-template-areas: 'portrait' 'who' 'copy';
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .os-letter-portrait img { aspect-ratio: 1 / 1; }
+  .os-letter-who { padding: 12px 14px; }
+  .os-letter-copy { padding: 22px 16px 24px; }
+  .os-cells { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .os-cells a { padding: 0 0 12px; }
+  .os-cells a > span { padding: 0 11px; }
+  .os-cell-name { font-size: 1.2rem; }
+  .os-close a { min-height: 72px; padding: 12px 14px; }
+}

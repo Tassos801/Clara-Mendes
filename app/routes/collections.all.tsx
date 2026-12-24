@@ -16,10 +16,12 @@ import {
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
 import {GalleryPortrait} from '~/components/GalleryPortrait';
+import {InkArrow} from '~/components/InkMark';
 import {ShopOpening, ShopShelves} from '~/components/ShopFront';
 import {catalogPictures} from '~/lib/lineRail';
 import {requestToday} from '~/lib/christmasDelivery';
 import {OriginalArtPreview} from '~/components/OriginalArtPreview';
+import {PageHead, WordsHead} from '~/components/PageHead';
 import {StructuredData} from '~/components/StructuredData';
 import {
   buildCapsuleTagQuery,
@@ -59,7 +61,6 @@ import {withDeliveryReach} from '~/lib/deliveryReach.server';
 import {buildSeoMeta, collectionSchema, getCanonicalUrl} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
 import type {CollectionHero} from '~/lib/collectionHeroes';
-import {HERO_BACKDROP, HERO_BACKDROP_MEDIA} from '~/lib/heroBackdrop';
 import {HOME_SET_DISCOUNT, HOME_SET_RULE_LINE} from '~/lib/homeSetPricing';
 import {buildShopFront} from '~/lib/shopFront.server';
 import {keepInList, opensShopFront} from '~/lib/shopListView';
@@ -160,7 +161,7 @@ export type CollectionViewData = {
   description?: string | null;
   facets: CatalogFacetOptions;
   heading: string;
-  /** Collection-specific hero replacing the shared interior backdrop. */
+  /** The line of clothing's own picture and words, at the top of its page. */
   hero?: CollectionHero | null;
   products: CollectionProductConnection;
   seoUrl?: string;
@@ -650,8 +651,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
     );
   };
 
-  // One product type and nothing else: on a phone the photo hero gives way
-  // to the type's name and count, so the products start on the first screen.
+  // One product type and nothing else: the page names the type and counts it.
   const singleType = data.singleType ??
     (data.pictures && !activeCapsule && activeProductType ? activeProductType : null);
   const displayHeading = singleType || data.heading;
@@ -688,32 +688,16 @@ export function CollectionView({data}: {data: CollectionViewData}) {
 
   return (
     <div
-      className={`collection-page cv-root${data.pictures ? ' cv-shop' : ''}${
+      className={`collection-page cv-root cv-shop${
+        data.pictures ? '' : ' cv-shop--named'
+      }${
         singleType || isWholeList ? ' cv-root--single-type' : ''
       }${headingCount ? ' cv-root--counted' : ''}`}
     >
       <ListingHead data={data} handle={activeCapsule ?? data.activeHandle} />
 
-      <section
-        className={`cv-hero${data.hero ? ' cv-hero--custom' : ''}`}
-        aria-labelledby="cv-hero-title"
-        style={
-          data.hero
-            ? ({
-                '--cv-hero-color': data.hero.color,
-                '--cv-hero-image': `url(${data.hero.image})`,
-                '--cv-hero-image-mobile': `url(${data.hero.imageMobile})`,
-              } as React.CSSProperties)
-            : undefined
-        }
-      >
-        {data.hero ? (
-          <span role="img" aria-label={data.hero.alt} className="sr-only" />
-        ) : null}
-        <div className="cv-hero-noise" />
-        <div className="cv-hero-vignette" />
-
-        {data.pictures ? (
+      {data.pictures ? (
+        <section className="cv-hero" aria-labelledby="cv-hero-title">
           <nav className="cv-trail" aria-label="Breadcrumb">
             <Link to="/collections/all">Shop</Link>
             {currentPlace ? (
@@ -727,42 +711,24 @@ export function CollectionView({data}: {data: CollectionViewData}) {
             <span aria-hidden="true">/</span>
             <span aria-current="page">{displayHeading}</span>
           </nav>
-        ) : null}
-        {data.clothingOnly ? (
-          <nav className="cv-trail" aria-label="Breadcrumb">
-            <Link to="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <Link to="/clothing">Clothing</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{data.heading}</span>
-          </nav>
-        ) : null}
-        <div className="cv-hero-inner">
-          <p className="cv-eyebrow">
-            {data.hero
-              ? data.hero.eyebrow
-              : data.clothingOnly
-                ? 'Clara Mendes Clothing'
-                : BRAND.shopAll.eyebrow}
-          </p>
-          <h1 id="cv-hero-title" className="cv-title">
-            <i>{splitTitle(displayHeading).italic}</i>
-            {splitTitle(displayHeading).rest
-              ? ' ' + splitTitle(displayHeading).rest
-              : ''}
-          </h1>
-          {data.hero?.subtitle ? (
-            <p className="cv-hero-subtitle">{data.hero.subtitle}</p>
-          ) : null}
-          {headingCount ? (
-            <p className="cv-type-count">{headingCount}</p>
-          ) : null}
-          {singleType && isHomeSetType(singleType) ? (
-            <p className="cv-type-offer">{HOME_SET_RULE_LINE}</p>
-          ) : null}
-        </div>
-        <div className="cv-hero-rule" aria-hidden />
-      </section>
+          <div className="cv-hero-inner">
+            <h1 id="cv-hero-title" className="cv-title">
+              <i>{splitTitle(displayHeading).italic}</i>
+              {splitTitle(displayHeading).rest
+                ? ' ' + splitTitle(displayHeading).rest
+                : ''}
+            </h1>
+            {headingCount ? (
+              <p className="cv-type-count">{headingCount}</p>
+            ) : null}
+            {singleType && isHomeSetType(singleType) ? (
+              <p className="cv-type-offer">{HOME_SET_RULE_LINE}</p>
+            ) : null}
+          </div>
+        </section>
+      ) : (
+        <NamedCollectionHead data={data} />
+      )}
 
       <div
         className="cv-toolbar"
@@ -770,13 +736,19 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         ref={toolbarRef}
         role="region"
       >
-        <div className="cv-browse-group cv-browse-group--category">
+        <div
+          className="cv-browse-group cv-browse-group--category"
+          // A collection of one kind has nothing to choose between.
+          hidden={
+            !data.pictures && tabGroups.flatMap((g) => g.categories).length < 2
+          }
+        >
           <span className="cv-browse-label" id="cv-category-label">
             Product
           </span>
           {data.pictures && edges.before ? (
             <button type="button" className="cv-step cv-prev" aria-label="Previous categories" onClick={() => stepGallery(-1)}>
-              <span aria-hidden="true">←</span>
+              <InkArrow to="left" />
             </button>
           ) : null}
           <nav
@@ -828,7 +800,7 @@ export function CollectionView({data}: {data: CollectionViewData}) {
           </nav>
           {data.pictures && edges.after ? (
             <button type="button" className="cv-step cv-next" aria-label="More categories" onClick={() => stepGallery(1)}>
-              <span aria-hidden="true">→</span>
+              <InkArrow />
             </button>
           ) : null}
           <select
@@ -1065,6 +1037,64 @@ export function CollectionView({data}: {data: CollectionViewData}) {
         )}
       </Pagination>
     </div>
+  );
+}
+
+/**
+ * The top of a collection that has a page of its own: a clothing line behind
+ * its picture, any other one with its name beside the planes.
+ */
+function NamedCollectionHead({data}: {data: CollectionViewData}) {
+  const {clothingOnly, heading, hero} = data;
+  const {nodes, pageInfo} = data.products;
+  const {italic, rest} = splitTitle(heading);
+  const name = (
+    <>
+      <i>{italic}</i>
+      {rest ? ` ${rest}` : ''}
+    </>
+  );
+  const noun = clothingOnly ? 'piece' : 'product';
+  const count =
+    nodes.length && !pageInfo.hasNextPage && !pageInfo.hasPreviousPage
+      ? `${nodes.length} ${noun}${nodes.length === 1 ? '' : 's'}`
+      : 'Made to order';
+  const back = clothingOnly
+    ? {label: 'All clothing', to: '/clothing'}
+    : {label: 'The whole shop', to: '/collections/all'};
+  const trail = [
+    clothingOnly
+      ? {label: 'Clothing', to: '/clothing'}
+      : {label: 'Shop', to: '/collections/all'},
+    {label: heading},
+  ];
+  return hero ? (
+    <PageHead
+      name={name}
+      picture={{
+        alt: hero.alt,
+        focus: '92% 50%',
+        height: 1000,
+        phone: hero.imageMobile,
+        src: hero.image,
+        width: 2560,
+      }}
+      pieces={{count}}
+      story={back}
+      trail={trail}
+    >
+      <p>{hero.subtitle ?? hero.eyebrow}</p>
+    </PageHead>
+  ) : (
+    <WordsHead
+      blue={back}
+      drawing="kandinsky"
+      name={name}
+      trail={trail}
+      yellow={count}
+    >
+      <p>{data.description || BRAND.shopAll.eyebrow}</p>
+    </WordsHead>
   );
 }
 
@@ -1484,67 +1514,7 @@ const collectionCss = `
   padding-right: 0 !important;
 }
 
-/* ── Hero (compact on mobile) ── */
-.cv-hero {
-  position: relative;
-  overflow: hidden;
-  background-color: var(--cv-bg-base);
-  background-image:
-    linear-gradient(180deg, rgba(30,28,24,0.35) 0%, rgba(107,101,91,0.05) 45%, rgba(107,101,91,0) 100%),
-    ${HERO_BACKDROP.desktop};
-  background-size: cover;
-  background-position: center 40%;
-  color: #fff;
-  padding: calc(var(--header-height) + clamp(88px, 10vw, 150px))
-           var(--cv-gutter)
-           clamp(70px, 9vw, 130px);
-  min-height: 62vh;
-  isolation: isolate;
-}
-
-.cv-hero::before {
-  content: '';
-  position: absolute; inset: 0;
-  background: rgba(107, 101, 91, 0.58);
-  z-index: 0;
-  mix-blend-mode: multiply;
-}
-
-.cv-hero-noise {
-  position: absolute; inset: 0;
-  z-index: 1;
-  opacity: 0.09;
-  pointer-events: none;
-  mix-blend-mode: overlay;
-  background-image: url(data:image/svg+xml,%3Csvg%20viewBox=%220%200%20200%20200%22%20xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cfilter%20id=%22nf%22%3E%3CfeTurbulence%20type=%22fractalNoise%22%20baseFrequency=%220.8%22%20numOctaves=%223%22%20stitchTiles=%22stitch%22/%3E%3C/filter%3E%3Crect%20width=%22100%25%22%20height=%22100%25%22%20filter=%22url(%23nf)%22/%3E%3C/svg%3E);
-}
-
-.cv-hero-vignette {
-  position: absolute; inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  background: radial-gradient(ellipse 120% 100% at 50% 40%, transparent 45%, rgba(20,18,14,0.55) 100%);
-}
-
-.cv-hero-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 940px;
-}
-
-.cv-eyebrow {
-  text-shadow: 0 1px 10px rgba(10,9,7,0.55);
-  font-family: var(--sans);
-  font-size: var(--text-xs);
-  font-weight: 500;
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  color: rgba(255,255,255,0.72);
-  margin: 0 0 28px;
-  opacity: 0;
-  animation: cvFade 1.8s var(--cv-ease) forwards 0.2s;
-}
-
+/* ── The name of what is listed ── */
 .cv-title {
   font-family: var(--serif);
   font-size: clamp(3rem, 7.5vw, 6.2rem);
@@ -1552,28 +1522,13 @@ const collectionCss = `
   letter-spacing: -0.03em;
   line-height: 1.02;
   margin: 0;
-  color: #fff;
+  color: var(--cv-ink);
   text-wrap: balance;
-  opacity: 0;
-  animation: cvFade 2.4s var(--cv-ease) forwards 0.5s;
 }
 
 .cv-title i {
   font-style: italic;
   font-weight: 400;
-}
-
-.cv-hero-rule {
-  position: absolute;
-  bottom: 0;
-  left: var(--cv-gutter);
-  right: var(--cv-gutter);
-  z-index: 2;
-  height: 1px;
-  background: rgba(255,255,255,0.18);
-  transform-origin: left;
-  transform: scaleX(0);
-  animation: cvScaleX 1.8s var(--cv-ease) forwards 1.8s;
 }
 
 /* ── Sticky toolbar (categories + sort) ── */
@@ -2028,19 +1983,9 @@ const collectionCss = `
   max-width: min(58ch, calc(100vw - 70px));
 }
 
-@keyframes cvFade {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
 @keyframes cvRise {
   from { opacity: 0; transform: translateY(18px); }
   to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes cvScaleX {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
 }
 
 @media (max-width: 1100px) {
@@ -2076,15 +2021,6 @@ const collectionCss = `
 
 @media (max-width: 780px) {
   .cv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .cv-hero { min-height: 50vh; }
-}
-
-@media ${HERO_BACKDROP_MEDIA.large} {
-  .cv-hero {
-    background-image:
-      linear-gradient(180deg, rgba(30,28,24,0.35) 0%, rgba(107,101,91,0.05) 45%, rgba(107,101,91,0) 100%),
-      ${HERO_BACKDROP.large};
-  }
 }
 
 /* Shortcut back to the toolbar once it has scrolled away (below). */
@@ -2092,26 +2028,9 @@ const collectionCss = `
   display: none;
 }
 
-/* ── Mobile: compact hero, scrolling category chips, toolbar that scrolls
+/* ── Mobile: scrolling category chips, toolbar that scrolls
    away (a sticky one covered a third of a phone screen), 2-col grid ── */
 @media (max-width: 720px) {
-  /* A darker shade behind the words: on a phone the eyebrow otherwise
-     sits on the Christmas tree lights. */
-  .cv-hero {
-    background-image:
-      linear-gradient(180deg, rgba(20,18,14,0.62) 0%, rgba(20,18,14,0.4) 55%, rgba(20,18,14,0.18) 100%),
-      ${HERO_BACKDROP.mobile};
-    min-height: auto;
-    padding: calc(var(--header-height) + 28px) 18px 26px;
-  }
-
-  .cv-eyebrow {
-    color: rgba(255,255,255,0.92);
-    letter-spacing: 0.2em;
-    margin-bottom: 12px;
-  }
-  .cv-title { font-size: clamp(2rem, 9vw, 3rem); margin: 0; }
-
   .cv-toolbar {
     position: relative;
     top: auto;
@@ -2342,53 +2261,13 @@ const collectionCss = `
   }
 }
 
-/* Collection-specific hero (app/lib/collectionHeroes.ts): its own image, a
-   left-side shade for the title instead of the interior's multiply wash. */
-.cv-hero.cv-hero--custom {
-  /* Below the header, which would otherwise cover the hood of the hoodie. */
-  margin-top: calc(var(--header-height) - 15px);
-  background-image:
-    linear-gradient(90deg, rgba(24,22,19,0.42) 0%, rgba(24,22,19,0.24) 38%, rgba(24,22,19,0) 56%),
-    var(--cv-hero-image);
-  background-position: center;
-}
-
-.cv-hero.cv-hero--custom::before {
-  display: none;
-}
-
-/* The garments start just past the middle of the picture: the words stop
-   before them. */
-.cv-hero.cv-hero--custom .cv-title {
-  font-size: clamp(2.2rem, 5.8vw, 5.4rem);
-}
-
-@media (max-width: 1100px) {
-  .cv-hero.cv-hero--custom .cv-eyebrow { letter-spacing: 0.18em; }
-}
-
-.cv-hero.cv-hero--custom .cv-hero-subtitle {
-  max-width: min(34em, 42vw);
-}
-
-/* Home / Clothing / this page. Before the banner it sat behind the header. */
+/* Shop / On the table / this page. */
 .cv-trail {
   align-items: center;
-  color: rgba(255,255,255,0.86);
   display: flex;
   flex-wrap: wrap;
   font-size: var(--text-xs);
   gap: 0 10px;
-  left: var(--cv-gutter);
-  position: absolute;
-  right: var(--cv-gutter);
-  text-shadow: 0 1px 10px rgba(10,9,7,0.55);
-  top: calc(var(--header-height) + 8px);
-  z-index: 3;
-}
-
-.cv-hero--custom .cv-trail {
-  top: 14px;
 }
 
 .cv-trail a {
@@ -2403,69 +2282,8 @@ const collectionCss = `
   text-underline-offset: 6px;
 }
 
-.cv-hero.cv-hero--custom .cv-hero-vignette {
-  opacity: 0.45;
-}
-
-.cv-hero-subtitle {
-  animation: cvFade 2.4s var(--cv-ease) forwards 0.8s;
-  color: rgba(255,255,255,0.88);
-  font-size: clamp(0.98rem, 1.25vw, 1.12rem);
-  line-height: 1.6;
-  margin: 24px 0 0;
-  max-width: 34em;
-  opacity: 0;
-  text-wrap: pretty;
-}
-
-@media (max-width: 720px) {
-  /* The words stand on the picture's own flat colour, the garments below
-     them: over the hoodie the white text could not be read. */
-  .cv-hero.cv-hero--custom {
-    background-color: var(--cv-hero-color);
-    background-image: var(--cv-hero-image-mobile);
-    background-position: center bottom -66px;
-    background-repeat: no-repeat;
-    background-size: 100% auto;
-    margin-top: 0;
-    padding-bottom: 35vw;
-    padding-top: calc(var(--header-height) - 4px);
-  }
-
-  .cv-hero.cv-hero--custom .cv-hero-vignette {
-    display: none;
-  }
-
-  .cv-hero.cv-hero--custom .cv-eyebrow {
-    letter-spacing: 0.08em;
-    margin-bottom: 8px;
-  }
-
-  .cv-hero.cv-hero--custom .cv-title {
-    font-size: clamp(2rem, 9vw, 3rem);
-  }
-
-  .cv-hero.cv-hero--custom .cv-hero-subtitle {
-    max-width: none;
-  }
-
-  .cv-trail,
-  .cv-hero--custom .cv-trail {
-    left: auto;
-    position: relative;
-    right: auto;
-    top: auto;
-  }
-
-  .cv-hero-subtitle {
-    font-size: var(--text-sm);
-    margin-top: 10px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .cv-eyebrow, .cv-title, .cv-tagline, .cv-coords, .cv-hero-subtitle,
-  .cv-hero-rule, .cv-browse-controls, .cv-card-wrap {
+  .cv-browse-controls, .cv-card-wrap {
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
@@ -2481,10 +2299,8 @@ const collectionCss = `
   }
 }
 /* ── One product type (singleTypeListing.ts) ──
-   Wider screens keep the photo hero; only the heading names the type. On a
-   phone the hero becomes a plain heading with the count, its picture is
-   never fetched, and the collection, filter and sort controls share one
-   row, so the first products show on the first screen. */
+   A plain heading with the count. On a phone the collection, filter and sort
+   controls share one row, so the first products show on the first screen. */
 .cv-type-count {
   display: none;
 }
@@ -2497,19 +2313,8 @@ const collectionCss = `
     padding: calc(var(--header-height) + 12px) 16px 2px;
   }
 
-  .cv-root--single-type .cv-hero::before,
-  .cv-root--single-type .cv-hero-noise,
-  .cv-root--single-type .cv-hero-vignette,
-  .cv-root--single-type .cv-hero-rule,
-  .cv-root--single-type .cv-eyebrow {
-    display: none;
-  }
-
   .cv-root--single-type .cv-title {
-    animation: none;
-    color: var(--cv-ink);
     font-size: clamp(2rem, 9vw, 2.6rem);
-    opacity: 1;
   }
 
   .cv-root--single-type .cv-type-count {
@@ -2576,14 +2381,6 @@ const collectionCss = `
   color: var(--cv-ink);
 }
 
-.cv-shop .cv-hero::before,
-.cv-shop .cv-hero-noise,
-.cv-shop .cv-hero-vignette,
-.cv-shop .cv-hero-rule,
-.cv-shop .cv-eyebrow {
-  display: none;
-}
-
 .cv-shop .cv-trail {
   position: static;
   margin-bottom: 2px;
@@ -2592,10 +2389,7 @@ const collectionCss = `
 }
 
 .cv-shop .cv-title {
-  animation: none;
-  color: var(--cv-ink);
   font-size: clamp(2.2rem, 4.4vw, 3.9rem);
-  opacity: 1;
 }
 
 .cv-shop .cv-type-count {
@@ -2604,7 +2398,7 @@ const collectionCss = `
   font-family: var(--sans);
   font-size: var(--text-base);
   letter-spacing: 0;
-  margin: 8px 0 0;
+  margin: 16px 0 0;
   text-transform: none;
 }
 
@@ -2740,6 +2534,24 @@ const collectionCss = `
 .cv-shop .cv-type-link.is-active > span:last-child { background: var(--sf-yellow); color: var(--sf-line); }
 .cv-shop .cv-type-link:focus-visible { outline: 3px solid var(--sf-blue); outline-offset: -3px; }
 
+/* A collection with a page of its own: its kinds as cells with a name only. */
+.cv-shop--named .cv-toolbar { padding-top: 26px; }
+.cv-shop--named .cv-browse-group[hidden] { display: none; }
+.cv-shop--named .cv-type-group { display: contents; }
+.cv-shop--named .cv-type-tabs { display: flex; flex-wrap: wrap; gap: 8px; overflow: visible; padding: 0; }
+.cv-shop--named .cv-type-link {
+  align-items: center;
+  border: var(--rule);
+  box-shadow: none;
+  font: 600 var(--text-sm)/1.2 var(--sans);
+  min-height: 44px;
+  justify-content: center;
+}
+.cv-shop--named .cv-type-link > span:last-child { padding: 0 16px; }
+.cv-shop--named .cv-type-link:is(:hover, .is-active) > span:last-child { background: none; }
+.cv-shop--named .cv-type-link:hover { background: var(--color-paper); }
+.cv-shop--named .cv-type-link.is-active { background: var(--sf-yellow); }
+
 .cv-step {
   position: absolute;
   top: 42px;
@@ -2826,6 +2638,43 @@ const collectionCss = `
 .cv-shop .cv-facet-apply { letter-spacing: 0; text-transform: none; }
 .cv-shop .cv-facet-apply:hover { background-color: var(--cv-ink); }
 
+.cv-shop :is(.cv-facet-title, .cv-facet-clear) {
+  color: var(--cv-ink);
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cv-shop :is(.cv-facet-check, .cv-facet-input, .cv-facet-apply) { font-size: var(--text-sm); }
+
+.cv-shop .cv-facet-chip {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: none;
+  border: var(--rule);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--cv-ink);
+  font-size: var(--text-sm);
+}
+
+.cv-shop .cv-facet-chip.is-active { background: var(--sf-yellow); color: var(--sf-line); }
+
+.cv-shop :is(.cv-count, .cv-load) {
+  font-size: var(--text-sm);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.cv-shop .cv-load {
+  min-height: 48px;
+  padding: 0 22px;
+  border: var(--rule);
+}
+
+.cv-shop .cv-load:hover { background: var(--sf-line); color: #fff; }
+.cv-shop .cv-load--prev { margin-top: 22px; }
+
 .cv-shop .cv-facets {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -2846,10 +2695,9 @@ const collectionCss = `
   }
 
   .cv-shop .cm-quick-add:not(.cm-quick-add--unavailable) {
-    border-radius: 999px;
     font-size: var(--text-lg);
-    min-width: 40px;
-    height: 40px;
+    min-width: 42px;
+    height: 42px;
     padding: 0 12px;
     width: auto;
   }
@@ -2877,7 +2725,7 @@ const collectionCss = `
   .cv-shop .cv-hero { padding: calc(var(--header-height) + 6px) 14px 6px; }
   .cv-shop .cv-title { font-size: clamp(1.9rem, 8.6vw, 2.5rem); line-height: 1.05; }
   .cv-shop .cv-trail { margin-bottom: -6px; }
-  .cv-shop .cv-type-count { font-size: var(--text-sm); margin-top: 4px; }
+  .cv-shop .cv-type-count { font-size: var(--text-sm); margin-top: 12px; }
   .cv-shop .cv-type-offer { font-size: var(--text-xs); margin-top: 8px; }
   .cv-shop .cv-toolbar { gap: 8px; padding: 4px 0 6px; }
   .cv-shop .cv-type-tabs { gap: 18px; padding-inline: 18px; scroll-padding-inline: 18px; }
@@ -2910,6 +2758,11 @@ const collectionCss = `
 
   .cv-prev { left: 2px; }
   .cv-next { right: 2px; }
+
+  .cv-shop--named { --cv-gutter: 14px; }
+  .cv-shop--named .cv-toolbar { padding-top: 18px; }
+  .cv-shop--named .cv-type-tabs { flex-wrap: nowrap; gap: 8px; overflow-x: auto; padding-inline: 14px; }
+  .cv-shop--named .cv-type-link { flex: none; }
 }
 
 /* Keep the sort direction visible even with an active filter count. */

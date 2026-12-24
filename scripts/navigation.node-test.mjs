@@ -49,10 +49,13 @@ test('the site header opens the Shop lines under Shop and shows search', () => {
   assert.match(css, /\.mobile-search-button\s*\{\s*display:\s*flex;/);
 });
 
-test('Our Story renders the same short list', () => {
+test('Our Story uses the header every other page has', () => {
+  // It had a header of its own until the shop's style reached it
+  // (2026-12-23); the homepage is the only page left with one.
   const story = read('app/routes/our-story.tsx');
-  assert.match(story, /PRIMARY_LINKS\.map/);
-  assert.doesNotMatch(story, /NAV_LINKS/);
+  assert.doesNotMatch(story, /<header|PRIMARY_LINKS|NAV_LINKS/);
+  const shell = read('app/components/ClaraShell.tsx');
+  assert.doesNotMatch(shell, /our-story'/);
 });
 
 test('the footer keeps one short brand line', () => {

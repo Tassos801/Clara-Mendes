@@ -1,18 +1,18 @@
 import assert from 'node:assert/strict';
-import {existsSync, readFileSync} from 'node:fs';
+import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import test from 'node:test';
 import {fileURLToPath} from 'node:url';
 import {
-  createSkyRenderKey,
   getSkyPreviewStatus,
   nextSkyPlaceIndex,
   nextSkyRequiredField,
   parseSkyDraft,
   serializeSkyDraft,
   SKY_DRAFT_STORAGE_KEY,
+  skyPaintingKeys,
 } from '../app/lib/sky/configuratorState.ts';
-import {validateSkyParams} from '../app/lib/sky/params.ts';
+import {validatePaintedParams} from '../app/lib/sky/params.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const configuratorSource = readFileSync(
@@ -40,65 +40,70 @@ const complete = {
   date: '2019-06-14',
   time: '22:00',
   title: 'Our first night',
-  theme: 'midnight-garden',
-  layout: 'compass',
-  details: ['names', 'time'],
+  land: 'hills',
+  people: 'two',
+  facing: 215,
+  marks: ['lines', 'time'],
 };
 
 test('draft codec preserves valid incomplete state and rejects unsafe state', () => {
   assert.equal(SKY_DRAFT_STORAGE_KEY, 'cm:your-sky:draft:v1');
   const incomplete = {...complete, date: ''};
   assert.deepEqual(
-    parseSkyDraft(serializeSkyDraft(incomplete), 'linen'),
+    parseSkyDraft(serializeSkyDraft(incomplete)),
     incomplete,
   );
-  assert.equal(parseSkyDraft('{bad json', 'linen'), null);
+  assert.equal(parseSkyDraft('{bad json'), null);
   assert.equal(
-    parseSkyDraft(JSON.stringify({...complete, theme: 'neon'}), 'linen'),
+    parseSkyDraft(JSON.stringify({v: 3, ...complete, land: 'moon'})),
     null,
   );
   assert.equal(
-    parseSkyDraft(JSON.stringify({...complete, date: '1850-01-01'}), 'linen'),
+    parseSkyDraft(JSON.stringify({v: 3, ...complete, date: '1850-01-01'})),
     null,
   );
 });
 
 test('an emoji in the title does not cost the buyer the date and the place', () => {
   const draft = {...complete, title: 'Us two 😊'};
-  assert.deepEqual(parseSkyDraft(serializeSkyDraft(draft), 'linen'), draft);
+  assert.deepEqual(parseSkyDraft(serializeSkyDraft(draft)), draft);
 });
 
-test('a v1 draft restores as Classic with no details', () => {
-  const v1 = {
+test('a draft of a round map keeps its moment and its words', () => {
+  const moment = {
     place,
     date: complete.date,
     time: complete.time,
     title: complete.title,
-    theme: complete.theme,
   };
-  assert.deepEqual(parseSkyDraft(JSON.stringify({v: 1, ...v1}), 'linen'), {
-    ...v1,
-    layout: 'classic',
-    details: [],
-  });
+  const picture = {land: 'water', people: 'none', facing: null};
+  assert.deepEqual(
+    parseSkyDraft(JSON.stringify({v: 1, ...moment, theme: 'linen'})),
+    {...moment, ...picture, marks: ['lines']},
+  );
+  assert.deepEqual(
+    parseSkyDraft(
+      JSON.stringify({
+        v: 2,
+        ...moment,
+        theme: 'linen',
+        layout: 'compass',
+        details: ['names', 'time'],
+      }),
+    ),
+    {...moment, ...picture, marks: ['lines', 'time']},
+  );
 });
 
-test('draft details are canonical and unknown layouts or details are refused', () => {
-  const shuffled = JSON.stringify({
-    v: 2,
-    ...complete,
-    details: ['time', 'names', 'time'],
-  });
-  assert.deepEqual(parseSkyDraft(shuffled, 'linen').details, ['names', 'time']);
-  assert.equal(
-    parseSkyDraft(JSON.stringify({v: 2, ...complete, layout: 'spiral'}), 'linen'),
-    null,
-  );
-  assert.equal(
-    parseSkyDraft(JSON.stringify({v: 2, ...complete, details: ['stars']}), 'linen'),
-    null,
-  );
-  assert.equal(JSON.parse(serializeSkyDraft(complete)).v, 2);
+test('draft marks are canonical and unknown choices are refused', () => {
+  const draft = (change) =>
+    parseSkyDraft(JSON.stringify({v: 3, ...complete, ...change}));
+  assert.deepEqual(draft({marks: ['time', 'lines', 'time']}).marks, ['lines', 'time']);
+  assert.equal(draft({facing: null}).facing, null, 'the automatic view stays automatic');
+  assert.equal(draft({people: 'crowd'}), null);
+  assert.equal(draft({marks: ['stars']}), null);
+  assert.equal(draft({facing: 'south'}), null);
+  assert.equal(JSON.parse(serializeSkyDraft(complete)).v, 3);
 });
 
 test('next required field is deterministic', () => {
@@ -115,8 +120,8 @@ test('the first place-list arrow selects the first result, then wraps', () => {
   assert.equal(nextSkyPlaceIndex(0, 'ArrowDown', 0), -1);
 });
 
-test('preview is ready only for the exact current rendered input', () => {
-  const validation = validateSkyParams({
+test('preview is ready only when the picture on the easel is the one asked for', () => {
+  const {params} = validatePaintedParams({
     date: complete.date,
     time: complete.time,
     lat: place.lat,
@@ -124,49 +129,39 @@ test('preview is ready only for the exact current rendered input', () => {
     tz: place.tz,
     place: place.label,
     title: complete.title,
-    theme: complete.theme,
+    land: complete.land,
+    people: complete.people,
+    facing: complete.facing,
+    marks: complete.marks,
   });
-  assert.equal(validation.ok, true);
-  const key = createSkyRenderKey(validation.params, '20x24');
-  assert.equal(
+  const {picture, sky} = skyPaintingKeys(params, '20x24');
+  const status = (change) =>
     getSkyPreviewStatus({
       failed: false,
       hasRequired: true,
-      renderKey: key,
-      sceneKey: key,
-    }),
-    'ready',
-  );
-  assert.equal(
-    getSkyPreviewStatus({
-      failed: false,
-      hasRequired: true,
-      renderKey: key,
-      sceneKey: null,
-    }),
-    'updating',
-  );
-  assert.equal(
-    getSkyPreviewStatus({
-      failed: false,
-      hasRequired: false,
-      renderKey: null,
-      sceneKey: key,
-    }),
-    'example',
-  );
-  assert.equal(
-    getSkyPreviewStatus({
-      failed: true,
-      hasRequired: true,
-      renderKey: key,
-      sceneKey: null,
-    }),
-    'error',
-  );
+      wanted: picture,
+      painted: picture,
+      ...change,
+    });
+  assert.equal(status(), 'ready');
+  assert.equal(status({painted: null}), 'updating');
+  assert.equal(status({hasRequired: false, wanted: null}), 'example');
+  assert.equal(status({failed: true}), 'error');
+
+  // Words are set over the picture: typing never repaints. The land and the
+  // figures leave the sky as it is; the hour and the view do not.
+  const keys = (change) => skyPaintingKeys({...params, ...change}, '20x24');
+  assert.deepEqual(keys({title: 'Other', marks: ['lines']}), {picture, sky});
+  assert.equal(keys({land: 'water'}).sky, sky);
+  assert.notEqual(keys({land: 'water'}).picture, picture);
+  assert.equal(keys({people: 'none'}).sky, sky);
+  assert.notEqual(keys({facing: 216}).sky, sky);
+  assert.notEqual(keys({time: '22:05'}).sky, sky);
+  assert.notEqual(keys({marks: []}).sky, sky);
+  assert.notEqual(skyPaintingKeys(params, '8x10').sky, sky);
 });
 
-test('configurator exposes accessible recovery and all existing styles', () => {
+test('configurator exposes accessible recovery and every choice', () => {
   for (const token of [
     'aria-activedescendant',
     'ArrowDown',
@@ -175,14 +170,15 @@ test('configurator exposes accessible recovery and all existing styles', () => {
     'Try again',
     'SKY_DRAFT_STORAGE_KEY',
     'Reset',
-    'SKY_THEME_IDS',
     'Ready to print',
-    'SKY_LAYOUT_IDS',
-    'SKY_DETAIL_IDS',
+    'SKY_LAND_IDS',
+    'SKY_PEOPLE_IDS',
+    'SKY_MARK_IDS',
     'role="switch"',
     'SkyTimeSlider',
-    'SkyLivePreview',
-    'swatch-',
+    'SkyTurnSlider',
+    'SkyPainting',
+    'reducedMotion',
   ]) {
     assert.ok(configuratorSource.includes(token), `missing ${token}`);
   }
@@ -199,7 +195,7 @@ test('Your Sky PDP has one guided review and exact completion actions', () => {
     'Check your preview',
     'We print exactly this artwork',
     'skyFinishFromOptions',
-    'SKY_THEME_LABELS',
+    'SkyReviewRows',
   ]) {
     assert.ok(productSource.includes(token), `missing ${token}`);
   }
@@ -239,16 +235,19 @@ test('Your Sky uses one responsive grid with theme and frame treatments', () => 
     '.sky-review',
     '.sky-preview-status',
     '.sky-place-status',
-    '.sky-layout-options',
+    '.sky-land-options',
+    '.sky-people-options',
     '.sky-switch',
     '.sky-time-track',
-    '.sky-live-sketch',
+    '.sky-painting',
   ]) {
     assert.ok(appCss.includes(token), `missing ${token}`);
   }
+  // A phone asks first and paints right under the answers: with the picture
+  // first, the sky changed out of sight.
   assert.match(
     appCss,
-    /@media \(max-width: 767px\)[\s\S]*?"intro"[\s\S]*?"preview"[\s\S]*?"form"[\s\S]*?"themes"[\s\S]*?"options"[\s\S]*?"review"[\s\S]*?"buy"/,
+    /@media \(max-width: 767px\)[\s\S]*?"intro"[\s\S]*?"form"[\s\S]*?"preview"[\s\S]*?"themes"[\s\S]*?"options"[\s\S]*?"review"[\s\S]*?"buy"/,
   );
   assert.match(
     appCss,
@@ -269,6 +268,11 @@ test('Your Sky uses one responsive grid with theme and frame treatments', () => 
     'collapsing preview left',
   );
   assert.match(phone, /\.sky-preview-strip \{[\s\S]*?position: fixed;/);
+  // On an upright tablet the height asked for a print wider than its frame.
+  assert.match(
+    appCss,
+    /\.sky-preview-frame \{[^}]*grid-template-columns: minmax\(0, 1fr\);/,
+  );
   assert.match(
     phone,
     /\.product-detail-layout--sky \.sky-field input \{\s*scroll-margin-top: calc\(var\(--header-height\) \+ 96px\);/,
@@ -277,14 +281,14 @@ test('Your Sky uses one responsive grid with theme and frame treatments', () => 
 });
 
 // A complete pair whose parameters do not validate (for example a typed year
-// outside the supported range) has no render key and can never become
+// outside the supported range) has nothing to paint and can never become
 // ready; the status says so instead of promising an update.
 assert.equal(
   getSkyPreviewStatus({
     failed: false,
     hasRequired: true,
-    renderKey: null,
-    sceneKey: null,
+    wanted: null,
+    painted: null,
   }),
   'error',
 );
@@ -293,21 +297,7 @@ assert.equal(
 // draft must survive it rather than being thrown away on the next visit.
 {
   const shared = {...complete, place: {...complete.place, countryCode: ''}};
-  const restored = parseSkyDraft(serializeSkyDraft(shared), 'linen');
+  const restored = parseSkyDraft(serializeSkyDraft(shared));
   assert.ok(restored, 'share-link draft discarded');
   assert.equal(restored.place.countryCode, '');
 }
-
-test('a 320 px swatch exists for every layout in every colour', () => {
-  for (const layout of ['classic', 'compass', 'full', 'minimal']) {
-    for (const theme of ['linen', 'midnight-garden', 'quiet-form']) {
-      assert.ok(
-        existsSync(
-          path.join(ROOT, `public/images/your-sky/swatch-${layout}-${theme}.webp`),
-        ),
-        `missing swatch-${layout}-${theme}.webp`,
-      );
-    }
-  }
-  assert.ok(!existsSync(path.join(ROOT, 'public/images/your-sky/style-linen.webp')));
-});

@@ -6,6 +6,7 @@ import {
   Scripts,
   ScrollRestoration,
   useLoaderData,
+  useLocation,
   useRouteError,
   useRouteLoaderData,
 } from 'react-router';
@@ -22,6 +23,7 @@ import {CustomerPrivacyApiFallback} from '~/components/CustomerPrivacyApiFallbac
 import {GoogleCommerceAnalytics} from '~/components/GoogleCommerceAnalytics';
 import {MetaPixelAnalytics} from '~/components/MetaPixelAnalytics';
 import {MarketingAttributionCapture} from '~/components/MarketingAttribution';
+import {WordsHead} from '~/components/PageHead';
 import {getCartOrNull} from '~/lib/cart';
 import {normalizeGtmContainerId} from '~/lib/googleCommerce';
 import {normalizeMetaPixelIds} from '~/lib/metaPixel';
@@ -34,9 +36,13 @@ import {NEWSLETTER_WELCOME_SESSION_KEY} from '~/lib/newsletter';
 import {requestToday} from '~/lib/christmasDelivery';
 import {blackFridayNow, isBlackFridayWeek} from '~/lib/blackFriday';
 import {heroBackdropFor, heroBackdropVars} from '~/lib/heroBackdrop';
+import {INK_BOOT_SCRIPT} from '~/lib/ink/view';
 import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import clothingStyles from '~/styles/clothing.css?url';
+import siteStyles from '~/styles/site-style.css?url';
+import inkMarkStyles from '~/styles/ink-marks.css?url';
+import inkStyles from '~/styles/ink.css?url';
 import {
   APP_NAME,
   APP_THEME_COLOR,
@@ -72,9 +78,17 @@ export const meta: Route.MetaFunction = ({error}) =>
 
 export function Layout({children}: {children?: React.ReactNode}) {
   const nonce = useNonce();
+  // The shop's style (app/styles/site-style.css) is every page's but the
+  // homepage's. An attribute, not a class: scripts put their own on <html>.
+  const {pathname} = useLocation();
 
   return (
-    <html lang="en">
+    // The script below adds an attribute of its own before React starts.
+    <html
+      data-look={pathname === '/' ? undefined : 'shop'}
+      lang="en"
+      suppressHydrationWarning
+    >
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
@@ -84,9 +98,18 @@ export function Layout({children}: {children?: React.ReactNode}) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        {/* Before the stylesheets: a script after them waits for them. */}
+        <script
+          dangerouslySetInnerHTML={{__html: INK_BOOT_SCRIPT}}
+          nonce={nonce}
+          suppressHydrationWarning
+        />
         <link rel="stylesheet" href={resetStyles}></link>
         <link rel="stylesheet" href={appStyles}></link>
         <link rel="stylesheet" href={clothingStyles}></link>
+        <link rel="stylesheet" href={siteStyles}></link>
+        <link rel="stylesheet" href={inkMarkStyles}></link>
+        <link rel="stylesheet" href={inkStyles}></link>
         <Meta />
         <Links nonce="" />
       </head>
@@ -99,7 +122,9 @@ export function Layout({children}: {children?: React.ReactNode}) {
   );
 }
 
-function takeNewsletterWelcomeCode(session: Route.LoaderArgs['context']['session']) {
+function takeNewsletterWelcomeCode(
+  session: Route.LoaderArgs['context']['session'],
+) {
   const code = session.get(NEWSLETTER_WELCOME_SESSION_KEY);
   if (code === undefined) return null;
   session.unset(NEWSLETTER_WELCOME_SESSION_KEY);
@@ -200,27 +225,44 @@ export function ErrorBoundary() {
 
   const page = (
     <div className="error-page">
-      <p className="eyebrow">Clara Mendes</p>
-      <h1>{notFound ? 'Page not found' : 'Something shifted out of place'}</h1>
-      <p>
-        {notFound
-          ? 'The link may be out of date, or the item is no longer available. Everything on sale now is in the shop.'
-          : 'This page did not load. Please try again in a moment, or carry on from the shop.'}
-      </p>
-      {devDetail ? <p className="small-muted">{devDetail}</p> : null}
-      <div className="error-page__links">
-        <a className="text-link" href="/collections/all">
-          Back to the shop
-        </a>
-        {notFound ? (
-          <a className="text-link" href="/search">
-            Search
+      <WordsHead
+        drawing="monet"
+        name={
+          notFound ? (
+            <>
+              Page not <i>found</i>
+            </>
+          ) : (
+            <>
+              Something shifted <i>out of place</i>
+            </>
+          )
+        }
+        trail={[
+          {label: 'Home', to: '/'},
+          {label: notFound ? 'Page not found' : 'Error'},
+        ]}
+      >
+        <p>
+          {notFound
+            ? 'The link may be out of date, or the item is no longer available. Everything on sale now is in the shop.'
+            : 'This page did not load. Please try again in a moment, or carry on from the shop.'}
+        </p>
+        {devDetail ? <p className="small-muted">{devDetail}</p> : null}
+        <div className="error-page__links">
+          <a className="primary-button" href="/collections/all">
+            Back to the shop
           </a>
-        ) : null}
-        <a className="text-link" href="/contact">
-          Contact us
-        </a>
-      </div>
+          {notFound ? (
+            <a className="secondary-button" href="/search">
+              Search
+            </a>
+          ) : null}
+          <a className="secondary-button" href="/contact">
+            Contact us
+          </a>
+        </div>
+      </WordsHead>
     </div>
   );
 

@@ -13,7 +13,6 @@ const appCss = readSource('app/styles/app.css');
 const cardSource = readSource('app/components/ClaraProductCard.tsx');
 const collectionSource = readSource('app/routes/collections.all.tsx');
 const homeSource = readSource('app/routes/_index.tsx');
-const storySource = readSource('app/routes/our-story.tsx');
 
 function expectGlassRule(source, selector) {
   const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -50,7 +49,6 @@ test('applies glass to the shared navigation, commerce, and overlay surfaces', (
 
 test('extends the material to route-specific hero and merchandising controls', () => {
   expectGlassRule(homeSource, '.hm-header-top');
-  expectGlassRule(storySource, '.os-header-top');
   expectGlassRule(collectionSource, '.cv-toolbar');
   expectGlassRule(collectionSource, '.cv-facets');
   // The type chip left the image for a label under it (cosmetic pass,

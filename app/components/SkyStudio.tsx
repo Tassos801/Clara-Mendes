@@ -9,11 +9,13 @@ import {
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
 import {BlackFridayProductLine} from '~/components/BlackFridayProductLine';
+import {ItalicEnd} from '~/components/PageHead';
 import {ProductPrice} from '~/components/ProductPrice';
 import {
   SkyConfigurator,
   type SkyConfiguratorStatus,
 } from '~/components/SkyConfigurator';
+import {SkyReviewRows} from '~/components/SkyReviewRows';
 import {
   VariantOptions,
   type VariantOptionsProduct,
@@ -30,21 +32,8 @@ import {
   giftNoteTooManyLines,
   normaliseGiftNote,
 } from '~/lib/sky/gift';
-import {
-  formatSkyDate,
-  SKY_DETAIL_LABELS,
-  SKY_LAYOUT_LABELS,
-  SKY_THEME_LABELS,
-  toCartAttributes,
-  type SkyThemeId,
-  unprintableCharacters,
-} from '~/lib/sky/params';
-import {
-  SKY_FINISH_LABELS,
-  SKY_SIZES,
-  skyFinishFromOptions,
-  skySizeFromOptions,
-} from '~/lib/sky/products';
+import {toCartAttributes, unprintableCharacters} from '~/lib/sky/params';
+import {skyFinishFromOptions, skySizeFromOptions} from '~/lib/sky/products';
 import {DISPATCH_WINDOW_BUSINESS_DAYS} from '~/lib/storefrontBasics';
 
 export type StudioVariant = {
@@ -78,7 +67,7 @@ const EMPTY_SKY_STATUS: SkyConfiguratorStatus = {
 
 /**
  * The buying half of the Your Sky page: the guided configurator (preview,
- * personalise, style) and the purchase panel (size and finish, review, buy)
+ * personalise, picture) and the purchase panel (size and finish, review, buy)
  * in the same composition the product page uses, on the page's own stage.
  * Personalisation is released exactly as on the product page — only once
  * the rendered preview matches the input — and the cart line carries the
@@ -94,7 +83,6 @@ export function SkyStudio({
   note,
   product,
   selectedVariant,
-  theme,
 }: {
   basePath: string;
   countryCode: string;
@@ -105,7 +93,6 @@ export function SkyStudio({
   note: string;
   product: StudioProduct;
   selectedVariant: StudioVariant | null;
-  theme: SkyThemeId;
 }) {
   const {open} = useAside();
   const openCart = useCallback(() => open('cart'), [open]);
@@ -115,7 +102,7 @@ export function SkyStudio({
   const introRef = useRef<HTMLDivElement>(null);
   const [showSticky, setShowSticky] = useState(false);
   const [giftNote, setGiftNote] = useState('');
-  // The slip is set in the same fonts as the map, and leaves out what they
+  // The slip is set in the same fonts as the print, and leaves out what they
   // can't print (emoji, CJK, …); say so before checkout, not on paper.
   const unprintableInNote = unprintableCharacters(giftNote.replace(/\s/g, ' '));
   const noteTooLong = giftNoteTooManyLines(giftNote);
@@ -136,7 +123,7 @@ export function SkyStudio({
   const available = Boolean(selectedVariant?.availableForSale && price);
   // A framed print doesn't reach every country the unframed one does.
   const notShippedHere = Boolean(!available && selectedVariant?.outOfReach);
-  // No map ships to the buyer: say so before they design one.
+  // No print ships to the buyer: say so before they design one.
   const shipsNowhereHere = nothingShipsHere(product.variants.nodes);
   const choosing = !skyParams && !shipsNowhereHere;
   const unavailableLabel = notShippedHere
@@ -235,24 +222,53 @@ export function SkyStudio({
       id="design"
       aria-labelledby="your-sky-studio-heading"
     >
-      <div className="your-sky-studio-stage product-detail-layout product-detail-layout--sky">
+      <div className="product-detail-layout product-detail-layout--sky">
         <SkyConfigurator
           finish={skyFinish}
-          initialTheme={theme}
           onStatus={setSkyStatus}
           size={skySize}
         />
         <div className="product-purchase-panel">
           <div className="product-purchase-intro" ref={introRef}>
             <p className="eyebrow">{eyebrow}</p>
-            <h2 id="your-sky-studio-heading">{heading}</h2>
+            <h2 id="your-sky-studio-heading">
+              <ItalicEnd>{heading}</ItalicEnd>
+            </h2>
             <p className="product-lede">{note}</p>
-            {selectedVariant ? (
-              <ProductPrice
-                price={selectedVariant.price}
-                compareAtPrice={selectedVariant.compareAtPrice}
-              />
-            ) : null}
+            <div className="pdp-planes">
+              {selectedVariant ? (
+                <div className="product-intro-price">
+                  <ProductPrice
+                    price={selectedVariant.price}
+                    compareAtPrice={selectedVariant.compareAtPrice}
+                  />
+                </div>
+              ) : null}
+              <div
+                className="product-availability-row"
+                aria-label="Purchase status"
+              >
+                <span
+                  className={`product-availability-chip ${
+                    selectedVariant?.availableForSale
+                      ? 'is-available'
+                      : 'is-unavailable'
+                  }`}
+                >
+                  {selectedVariant?.availableForSale
+                    ? 'Made to order'
+                    : notShippedHere
+                      ? 'Not shipped here'
+                      : 'Unavailable'}
+                </span>
+                <span>
+                  Dispatched in {DISPATCH_WINDOW_BUSINESS_DAYS} business days
+                </span>
+                {/* Personalised orders are non-returnable under the refund
+                    policy; only its damaged/defective promise applies. */}
+                <span>Free replacement or refund if damaged</span>
+              </div>
+            </div>
             {selectedVariant?.availableForSale ? (
               <BlackFridayProductLine
                 handle={product.handle}
@@ -260,30 +276,6 @@ export function SkyStudio({
                 variantTitle={selectedVariant.title}
               />
             ) : null}
-            <div
-              className="product-availability-row"
-              aria-label="Purchase status"
-            >
-              <span
-                className={`product-availability-chip ${
-                  selectedVariant?.availableForSale
-                    ? 'is-available'
-                    : 'is-unavailable'
-                }`}
-              >
-                {selectedVariant?.availableForSale
-                  ? 'Made to order'
-                  : notShippedHere
-                    ? 'Not shipped here'
-                    : 'Unavailable'}
-              </span>
-              <span>
-                Dispatched in {DISPATCH_WINDOW_BUSINESS_DAYS} business days
-              </span>
-              {/* Personalised orders are non-returnable under the refund
-                  policy; only its damaged/defective promise applies. */}
-              <span>Free replacement or refund if damaged</span>
-            </div>
           </div>
 
           <section
@@ -308,54 +300,12 @@ export function SkyStudio({
               <p className="sky-stage-heading" id="your-sky-review-heading">
                 <span>4</span> Review and buy
               </p>
-              <dl>
-                <div>
-                  <dt>Style</dt>
-                  <dd>{SKY_THEME_LABELS[skyParams.theme]}</dd>
-                </div>
-                <div>
-                  <dt>Layout</dt>
-                  <dd>{SKY_LAYOUT_LABELS[skyParams.layout]}</dd>
-                </div>
-                {skyParams.details.length ? (
-                  <div>
-                    <dt>Details</dt>
-                    <dd>
-                      {skyParams.details
-                        .map((d) => SKY_DETAIL_LABELS[d])
-                        .join(' · ')}
-                    </dd>
-                  </div>
-                ) : null}
-                {skyParams.title ? (
-                  <div>
-                    <dt>Title</dt>
-                    <dd>{skyParams.title}</dd>
-                  </div>
-                ) : null}
-                <div>
-                  <dt>Place</dt>
-                  <dd>{skyParams.place}</dd>
-                </div>
-                <div>
-                  <dt>Date</dt>
-                  <dd>{formatSkyDate(skyParams)}</dd>
-                </div>
-                <div>
-                  <dt>Size</dt>
-                  <dd>{SKY_SIZES[skySize].label}</dd>
-                </div>
-                <div>
-                  <dt>Finish</dt>
-                  <dd>{SKY_FINISH_LABELS[skyFinish]}</dd>
-                </div>
-                {price ? (
-                  <div>
-                    <dt>Price</dt>
-                    <dd>{price}</dd>
-                  </div>
-                ) : null}
-              </dl>
+              <SkyReviewRows
+                finish={skyFinish}
+                params={skyParams}
+                price={price}
+                size={skySize}
+              />
               <div className="sky-gift-note">
                 <label htmlFor="sky-gift-note">
                   Gift note <em>(optional)</em>
@@ -442,7 +392,7 @@ export function SkyStudio({
             </li>
             <li>
               <span aria-hidden />
-              Your place, date, style and title travel with the order and are
+              Your place, date, picture and title travel with the order and are
               checked before printing.
             </li>
           </ul>
@@ -458,7 +408,8 @@ export function SkyStudio({
       >
         <div className="sticky-atc-info">
           <div>
-            <p className="sticky-atc-title">{product.title}</p>
+            {/* "Your Sky — a personalised star map" does not fit a phone. */}
+            <p className="sticky-atc-title">{product.title.split(' — ')[0]}</p>
             {price ? (
               <p className="sticky-atc-price">
                 {stickyOptions ? (

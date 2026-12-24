@@ -272,10 +272,8 @@ const homeSetCss = `
   color: inherit;
   width: 100%;
   min-height: 48px;
-  padding: 8px 12px;
-  border: 1.5px solid var(--color-ink);
-  border-radius: 0;
-  background: transparent;
+  /* The border and the arrow: .pdp select in product-page.css. */
+  padding: 8px 44px 8px 12px;
 }
 
 .home-set-choice select:focus-visible {

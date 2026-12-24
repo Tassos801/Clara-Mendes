@@ -11,8 +11,11 @@ import {
   ClaraProductCard,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {PageHead} from '~/components/PageHead';
 import {productArtistFullName} from '~/lib/artistShops';
+import {formatMoney, type MoneyAmount} from '~/lib/money';
 import {PLANT_POTS_QUERY, museumPotsInOrder} from '~/lib/plantPots';
+import {sceneFirstImage} from '~/lib/sceneFirst';
 import {PRODUCT_CARD_FRAGMENT} from '~/lib/productCardFragment';
 import styles from '~/styles/pastel-forms.css?url';
 
@@ -55,6 +58,11 @@ export async function loader({context}: Route.LoaderArgs) {
   };
 }
 
+/** A Shopify picture at one width. */
+function sized(url: string, width: number) {
+  return `${url}${url.includes('?') ? '&' : '?'}width=${width}`;
+}
+
 const POT_DELIVERY =
   'Pot-only orders: €6.99 shipping across the EU and €11.99 to most other countries (not the US). Sent from the UK by untracked post. Import taxes, duties and carrier fees may be payable on delivery and are not included. Checkout may use the local-currency equivalent.';
 
@@ -64,25 +72,77 @@ export default function PastelForms() {
   const product = products.find((item) => item?.handle === selected.handle);
   // The museum pots lead; the Pastel Forms mockups follow below them.
   const museumFirst = museumPots.length > 0;
+  // The first pot with a plant in it, as its card shows it.
+  const first = museumPots[0]?.product;
+  const lead =
+    sceneFirstImage(first?.productType, first?.images?.nodes ?? []) ??
+    first?.featuredImage;
+  const pots = [...museumPots.map((pot) => pot.product), ...products];
+  const count = pots.length || catalog.designs.length;
+  const cheapest = pots
+    .flatMap((pot) => pot.priceRange?.minVariantPrice ?? [])
+    .reduce<MoneyAmount | null>(
+      (lowest, price) =>
+        !lowest || Number(price.amount) < Number(lowest.amount)
+          ? price
+          : lowest,
+      null,
+    );
   return (
     <div className="pastel-forms">
-      <header className="pastel-forms__heading">
-        <p className="eyebrow">Clara Mendes / Ceramic plant pots</p>
-        <h1>Plant pots</h1>
+      <PageHead
+        name={
+          <>
+            Plant <i>pots</i>
+          </>
+        }
+        picture={
+          lead
+            ? {
+                alt: lead.altText || museumPots[0].product.title,
+                focus: '50% 62%',
+                height: lead.height ?? 1250,
+                sizes: '(max-width: 980px) 100vw, 56vw',
+                src: sized(lead.url, 1200),
+                srcSet: [640, 900, 1200, 1600]
+                  .map((width) => `${sized(lead.url, width)} ${width}w`)
+                  .join(', '),
+                width: lead.width ?? 1000,
+              }
+            : {
+                alt: 'Design mockups of the four Pastel Forms ceramic plant pots',
+                height: 1024,
+                src: '/images/pastel-plant-pots/series.w1536.jpg',
+                width: 1536,
+              }
+        }
+        pieces={{
+          count: `${count} ${count === 1 ? 'pot' : 'pots'}`,
+          from: cheapest ? formatMoney(cheapest) : null,
+        }}
+        story={
+          museumFirst
+            ? {label: 'Four in soft colour', section: 'pastel-forms'}
+            : {label: 'Everything we make', to: '/collections/all'}
+        }
+        trail={[{label: 'Shop', to: '/collections/all'}, {label: 'Plant Pots'}]}
+      >
         <p>
           {museumFirst
             ? 'Museum masterpieces wrapped around a small glossy pot, printed to order.'
             : 'Small pots. Soft colour. A little room to grow.'}
         </p>
-      </header>
+      </PageHead>
       {museumFirst ? (
         <section
-          className="pastel-forms__museum"
+          className="sp-line pastel-forms__museum"
           id="museum-pots"
           aria-labelledby="museum-pots-title"
         >
-          <div className="section-heading-row">
-            <h2 id="museum-pots-title">Museum pots</h2>
+          <div className="sp-line-head">
+            <h2 id="museum-pots-title">
+              Museum <i>pots</i>
+            </h2>
             <p>
               Glossy ceramic, 9 cm × 10.2 cm, with a drainage hole. Plant and
               saucer not included.
@@ -103,12 +163,14 @@ export default function PastelForms() {
         </section>
       ) : null}
       <section
-        className="pastel-forms__pastel"
+        className="sp-line pastel-forms__pastel"
         id="pastel-forms"
         aria-labelledby="pastel-forms-title"
       >
-        <div className="section-heading-row">
-          <h2 id="pastel-forms-title">Pastel Forms</h2>
+        <div className="sp-line-head">
+          <h2 id="pastel-forms-title">
+            Pastel <i>Forms</i>
+          </h2>
           <p>Four of our own designs in soft colour.</p>
         </div>
         <div className="pastel-forms__product">
@@ -119,7 +181,8 @@ export default function PastelForms() {
               width={1200}
               height={1200}
               loading={museumFirst ? 'lazy' : 'eager'}
-              fetchPriority={museumFirst ? undefined : 'high'}
+              // Lowercase: React 18 drops fetchPriority.
+              {...(museumFirst ? {} : {fetchpriority: 'high'})}
             />
             <figcaption>
               Design mockup. Final printed colours may vary.
@@ -200,22 +263,21 @@ export default function PastelForms() {
             )}
           </div>
         </div>
-        <div className="pastel-forms__series">
-          <div className="section-heading-row">
-            <h3 id="pastel-series-title">Four quiet characters</h3>
-            <p>Blush, sage, blue and butter.</p>
-          </div>
+        <figure className="pastel-forms__series">
           <img
             src="/images/pastel-plant-pots/series.w1536.jpg"
             srcSet="/images/pastel-plant-pots/series.w960.jpg 960w, /images/pastel-plant-pots/series.w1536.jpg 1536w"
-            sizes="(max-width: 700px) calc(100vw - 72px), 1160px"
+            sizes="(max-width: 720px) 100vw, 72vw"
             alt="Design mockups of the four Pastel Forms ceramic plant pots"
             width={1536}
             height={1024}
             loading="lazy"
           />
-          <p className="pastel-forms__caption">Pastel Forms / The series</p>
-        </div>
+          <figcaption>
+            <h3>Four quiet characters</h3>
+            <p>Blush, sage, blue and butter.</p>
+          </figcaption>
+        </figure>
       </section>
     </div>
   );

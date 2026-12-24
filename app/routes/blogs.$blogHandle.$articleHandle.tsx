@@ -1,10 +1,17 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/blogs.$blogHandle.$articleHandle';
 import {Image} from '@shopify/hydrogen';
+import {InkArrow} from '~/components/InkMark';
+import {ItalicEnd, WordsHead} from '~/components/PageHead';
 import {StructuredData} from '~/components/StructuredData';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {breadcrumbSchema, buildSeoMeta, SITE_NAME} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
+import styles from '~/styles/journal.css?url';
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: styles},
+];
 
 export const meta: Route.MetaFunction = ({data, params}) => {
   return buildSeoMeta({
@@ -90,8 +97,7 @@ export default function Article() {
   const articleUrl = `${STOREFRONT_ORIGIN}/blogs/${blogHandle}/${article.handle}`;
 
   return (
-    <div className="kot-article-root" data-chapter="linen">
-      <style suppressHydrationWarning>{articleCss}</style>
+    <div className="kot-article-root">
       <StructuredData
         data={[
           {
@@ -109,7 +115,10 @@ export default function Article() {
           },
           breadcrumbSchema({
             items: [
-              {name: blogTitle, url: `${STOREFRONT_ORIGIN}/blogs/${blogHandle}`},
+              {
+                name: blogTitle,
+                url: `${STOREFRONT_ORIGIN}/blogs/${blogHandle}`,
+              },
               {name: title, url: articleUrl},
             ],
           }),
@@ -117,22 +126,24 @@ export default function Article() {
       />
 
       <article className="kot-article">
-        <header className="kot-article-header" data-reveal>
-          <p className="kot-article-eyebrow">
-            <Link to={`/blogs/${blogHandle}`} prefetch="intent">
-              {blogTitle}
-            </Link>
-          </p>
-          <h1>{title}</h1>
-          <p className="kot-article-byline">
-            <time dateTime={article.publishedAt}>{publishedDate}</time>
-          </p>
-          <div className="kot-article-keel" aria-hidden />
-        </header>
+        <WordsHead
+          blue={{label: 'All issues', to: `/blogs/${blogHandle}`}}
+          drawing="anna-atkins"
+          name={<ItalicEnd>{title}</ItalicEnd>}
+          trail={[
+            {label: blogTitle, to: `/blogs/${blogHandle}`},
+            {label: title},
+          ]}
+          yellow={<time dateTime={article.publishedAt}>{publishedDate}</time>}
+        />
 
         {image && (
-          <figure className="kot-article-cover" data-reveal>
-            <Image data={image} sizes="(min-width: 900px) 840px, 94vw" loading="eager" />
+          <figure className="kot-article-cover">
+            <Image
+              data={image}
+              sizes="(min-width: 900px) 840px, 94vw"
+              loading="eager"
+            />
           </figure>
         )}
 
@@ -143,151 +154,18 @@ export default function Article() {
           className="kot-article-body"
         />
 
-        <footer className="kot-article-foot">
-          <Link to={`/blogs/${blogHandle}`} prefetch="intent">
-            ← All issues
-          </Link>
-        </footer>
+        <Link
+          className="sf-plane sf-plane--blue kot-shop"
+          prefetch="intent"
+          to={`/blogs/${blogHandle}`}
+        >
+          <span>All issues</span>
+          <InkArrow />
+        </Link>
       </article>
     </div>
   );
 }
-
-const articleCss = `
-.kot-article-root {
-  --kot-ink: #26231f;
-  --kot-muted: var(--color-muted);
-  --kot-hairline: rgba(38, 35, 31, 0.16);
-  --kot-serif: var(--serif);
-  --kot-mono: 'Courier Prime', 'Courier New', ui-monospace, monospace;
-  color: var(--kot-ink);
-}
-
-.kot-article {
-  margin: 0 auto;
-  max-width: 840px;
-  padding: clamp(56px, 9vh, 104px) clamp(20px, 5vw, 70px) clamp(72px, 10vh, 120px);
-}
-
-.kot-article-header {
-  text-align: center;
-}
-
-.kot-article-eyebrow {
-  font-family: var(--kot-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.3em;
-  margin: 0 0 20px;
-  text-transform: uppercase;
-}
-
-.kot-article-eyebrow a {
-  color: var(--kot-muted);
-  text-decoration: none;
-}
-
-.kot-article-eyebrow a:hover {
-  color: var(--kot-ink);
-}
-
-.kot-article h1 {
-  font-family: var(--kot-serif);
-  font-size: clamp(2rem, 4.6vw, 3.3rem);
-  font-weight: 400;
-  line-height: 1.1;
-  margin: 0 0 18px;
-  text-wrap: balance;
-}
-
-.kot-article-byline {
-  color: var(--kot-muted);
-  font-family: var(--kot-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.16em;
-  margin: 0;
-  text-transform: uppercase;
-}
-
-.kot-article-keel {
-  background: var(--kot-hairline);
-  height: 48px;
-  margin: 30px auto 0;
-  width: 1px;
-}
-
-.kot-article-cover {
-  margin: clamp(28px, 5vh, 48px) 0 0;
-}
-
-.kot-article-cover img {
-  background: #fff;
-  box-shadow: 0 18px 44px rgba(38, 35, 31, 0.14);
-  display: block;
-  height: auto;
-  padding: 8px;
-  width: 100%;
-}
-
-.kot-article-body {
-  font-size: var(--text-base);
-  line-height: 1.85;
-  margin: clamp(32px, 6vh, 56px) auto 0;
-  max-width: 65ch;
-}
-
-.kot-article-body h2,
-.kot-article-body h3 {
-  font-family: var(--kot-serif);
-  font-weight: 400;
-  line-height: 1.2;
-  margin: 2.2em 0 0.6em;
-}
-
-.kot-article-body h2 { font-size: 1.7rem; }
-.kot-article-body h3 { font-size: var(--text-xl); }
-
-.kot-article-body p { margin: 0 0 1.4em; }
-
-.kot-article-body a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.kot-article-body img {
-  height: auto;
-  max-width: 100%;
-}
-
-.kot-article-body blockquote {
-  border-left: 1px solid var(--kot-hairline);
-  color: var(--kot-muted);
-  font-family: var(--kot-serif);
-  font-style: italic;
-  margin: 1.8em 0;
-  padding-left: 22px;
-}
-
-.kot-article-foot {
-  border-top: 1px solid var(--kot-hairline);
-  margin-top: clamp(48px, 7vh, 72px);
-  padding-top: 26px;
-  text-align: center;
-}
-
-.kot-article-foot a {
-  color: var(--kot-muted);
-  font-family: var(--kot-mono);
-  font-size: var(--text-xs);
-  letter-spacing: 0.2em;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.kot-article-foot a:hover {
-  color: var(--kot-ink);
-}
-`;
 
 // NOTE: https://shopify.dev/docs/api/storefront/latest/objects/blog#field-blog-articlebyhandle
 const ARTICLE_QUERY = `#graphql

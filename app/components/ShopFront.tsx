@@ -5,6 +5,7 @@ import {
   ClaraProductCard,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {InkArrow} from '~/components/InkMark';
 import {JumpLink} from '~/components/JumpLink';
 import {HOME_SET_RULE_LINE, HOME_SETS_PATH} from '~/lib/homeSetPricing';
 import {GIFTS_PATH} from '~/lib/giftPage';
@@ -111,6 +112,7 @@ export function ShopOpening({
         {front.places.map((shelf, index) => (
           <JumpLink
             className={`sf-tile sf-tile--${shelf.key}`}
+            data-ink-picture=""
             key={shelf.key}
             section={placeOf(shelf).id}
           >
@@ -139,7 +141,7 @@ export function ShopOpening({
 
         <JumpLink className="sf-plane sf-plane--yellow" section={ARTISTS_ID}>
           <span>By artist</span>
-          <span aria-hidden="true">↓</span>
+          <InkArrow to="down" />
         </JumpLink>
         {front.set ? (
           <Link className="sf-plane sf-plane--red" to={HOME_SETS_PATH}>
@@ -196,11 +198,11 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
             <li className="sf-picture-links">
               <Link prefetch="intent" to="/artists">
                 <span>All {front.artistCount} artists</span>
-                <span aria-hidden="true">→</span>
+                <InkArrow />
               </Link>
               <Link prefetch="intent" to={GIFTS_PATH}>
                 <span>Gifts by price</span>
-                <span aria-hidden="true">→</span>
+                <InkArrow />
               </Link>
             </li>
           </ul>
@@ -224,7 +226,7 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
           <li className="sf-picture-links">
             <Link prefetch="intent" to={SHOP_LIST_PATH}>
               <span>See all {total} in one list</span>
-              <span aria-hidden="true">→</span>
+              <InkArrow />
             </Link>
           </li>
         </ul>
@@ -236,7 +238,12 @@ export function ShopShelves({front, total}: {front: Front; total: number}) {
 /** A detail of one work with the artist's name on it. */
 export function ArtistTile({artist}: {artist: ShopArtist}) {
   return (
-    <Link className="sf-picture" prefetch="intent" to={artist.path}>
+    <Link
+      className="sf-picture"
+      data-ink-picture=""
+      prefetch="intent"
+      to={artist.path}
+    >
       <img
         alt=""
         decoding="async"
@@ -263,7 +270,7 @@ export function CollectionTile({collection}: {collection: ShopCollection}) {
   const {image, path, size, title} = collection;
   const ours = image.startsWith('/images/shop-front/');
   return (
-    <Link className="sf-picture" prefetch="intent" to={path}>
+    <Link className="sf-picture" data-ink-picture="" prefetch="intent" to={path}>
       <img
         alt=""
         decoding="async"
@@ -410,9 +417,12 @@ export function PlaceSection({
             <Link prefetch="intent" to={path ?? categoryHref(category)}>
               {categoryLabel(category)}{' '}
               <span className="sf-cat-facts">
-                {/* The star map is one product made for each buyer. */}
                 {count > 1 ? <span className="sf-count">{count}</span> : null}{' '}
                 {from ? <span className="sf-cat-from">from {from}</span> : null}
+                {/* Your Sky is one product, painted for each buyer. */}
+                {category === 'Personalised Art' ? (
+                  <span className="sf-cat-from">painted for you</span>
+                ) : null}
               </span>
             </Link>
           </li>
@@ -443,7 +453,7 @@ export function PlaceSection({
                       {count > 1 ? `All ${count} ` : ''}
                       {categoryLabel(category).toLowerCase()}
                     </span>
-                    <span aria-hidden="true">→</span>
+                    <InkArrow />
                   </Link>
                 ))}
               </li>
@@ -530,7 +540,7 @@ function Rail({
           onClick={() => step(-1)}
           type="button"
         >
-          <span aria-hidden="true">←</span>
+          <InkArrow to="left" />
         </button>
         <button
           aria-label={`${label}: more`}
@@ -538,7 +548,7 @@ function Rail({
           onClick={() => step(1)}
           type="button"
         >
-          <span aria-hidden="true">→</span>
+          <InkArrow />
         </button>
       </div>
     </div>

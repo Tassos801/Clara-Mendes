@@ -21,6 +21,7 @@ import {
 } from '../app/lib/curatedProducts.ts';
 import {YOUR_SKY_PAGE} from '../app/lib/featurePages.ts';
 import {listGalleryPages} from '../app/lib/galleryPages.ts';
+import {SKY_LAND_IDS, SKY_PEOPLE_IDS} from '../app/lib/sky/params.ts';
 import {
   CHRISTMAS_BACKDROP,
   HERO_BACKDROP_MEDIA,
@@ -127,20 +128,18 @@ test('the hero backdrop ships as plain JPEGs with one preload per query', () => 
   assert.equal(preloadFromRoot[2].href, CHRISTMAS_BACKDROP.large);
   assert.equal(preloadFromRoot[2].tagName, 'link');
 
-  // Both heroes paint from the shared variables under the shared queries.
-  for (const file of ['app/routes/_index.tsx', 'app/routes/collections.all.tsx']) {
-    const source = read(file);
-    assert.match(source, /background-image:[^;]*\$\{HERO_BACKDROP\.desktop\}/, file);
-    assert.match(source, /@media \$\{HERO_BACKDROP_MEDIA\.large\}/, file);
-    assert.match(source, /\$\{HERO_BACKDROP\.mobile\}/, file);
-    assert.doesNotMatch(source, /url\(\$\{HERO_BACKDROP/, file);
-    assert.doesNotMatch(source, /hero-interior[^'"`)]*\.webp/, file);
-  }
-  // Only the pages that paint the picture preload it: the shop itself opens
-  // on its products and has no picture behind the heading.
-  for (const file of ['app/routes/_index.tsx', 'app/routes/collections.$handle.tsx'])
-    assert.match(read(file), /heroBackdropMeta\(matches\)/, file);
-  assert.doesNotMatch(read('app/routes/collections.all.tsx'), /heroBackdropMeta/);
+  // The homepage paints from the shared variables under the shared queries.
+  const home = read('app/routes/_index.tsx');
+  assert.match(home, /background-image:[^;]*\$\{HERO_BACKDROP\.desktop\}/);
+  assert.match(home, /@media \$\{HERO_BACKDROP_MEDIA\.large\}/);
+  assert.match(home, /\$\{HERO_BACKDROP\.mobile\}/);
+  assert.doesNotMatch(home, /url\(\$\{HERO_BACKDROP/);
+  assert.doesNotMatch(home, /hero-interior[^'"`)]*\.webp/);
+  assert.match(home, /heroBackdropMeta\(matches\)/);
+  // It is the only page with a photograph behind its heading, so no other
+  // page fetches it first.
+  for (const file of ['app/routes/collections.all.tsx', 'app/routes/collections.$handle.tsx'])
+    assert.doesNotMatch(read(file), /heroBackdropMeta|HERO_BACKDROP/, file);
 });
 
 test('rail circles are small plain JPEGs', () => {
@@ -236,12 +235,23 @@ test('pages show the plain copies, not the WebP or ICC-tagged originals', () => 
   }
   shown('/images/backdrops/our-story-light.w2560.jpg', 'our story');
 
-  // Your Sky: hero, occasions and the twelve swatches.
-  shown(YOUR_SKY_PAGE.hero.image.src, 'Your Sky hero');
-  for (const occasion of YOUR_SKY_PAGE.occasions) shown(occasion.image, occasion.title);
+  // Your Sky, painted as plain JPEGs (generate-your-sky-images.mjs): hero,
+  // occasions, brushwork, hours and the choices.
+  assertPlainJpeg(YOUR_SKY_PAGE.hero.image.src);
+  for (const {image} of [
+    ...YOUR_SKY_PAGE.occasions,
+    YOUR_SKY_PAGE.closer,
+    ...YOUR_SKY_PAGE.hours.skies,
+  ]) {
+    assertPlainJpeg(image.src);
+    for (const src of srcSetPaths(image.srcSet)) assertPlainJpeg(src);
+  }
   const sky = read('app/components/SkyConfigurator.tsx');
-  assert.match(sky, /swatch-\$\{layout\}-\$\{id\}\.w240\.jpg/);
-  assert.match(sky, /swatch-\$\{id\}-\$\{theme\}\.w240\.jpg/);
+  assert.match(sky, /pick-\$\{id\}/);
+  for (const id of SKY_LAND_IDS) assertPlainJpeg(`/images/your-sky/pick-${id}.w480.jpg`);
+  for (const id of SKY_PEOPLE_IDS) assertPlainJpeg(`/images/your-sky/pick-${id}.w300.jpg`);
+  assertPlainJpeg('/images/your-sky/example.w1016.jpg');
+  assertPlainJpeg('/images/your-sky/small.w176.jpg');
   assert.doesNotMatch(sky, /\.webp/);
 
   // Pastel Forms: each pot and the series (phones take the 960 px copy).
@@ -266,7 +276,7 @@ test('pages show the plain copies, not the WebP or ICC-tagged originals', () => 
   }
   assert.match(
     read('app/routes/collections.$handle.tsx'),
-    /srcSet=\{page\.hero\.srcSet\}/,
+    /srcSet: page\.hero\.srcSet,/,
   );
 
   // Clothing: the hero accent and the colourway ferns are transparent, so
@@ -285,15 +295,10 @@ test('pages show the plain copies, not the WebP or ICC-tagged originals', () => 
     assert.match(lookAccent(colour), /\.png$/);
   }
   assert.doesNotMatch(read('app/lib/clothingEditorial.ts'), /\.webp/);
-  // Phones hide the looks image, so they fetch a blank pixel instead.
-  assert.match(
-    read('app/routes/clothing.tsx'),
-    /<source media="\(max-width: 699px\)" srcSet=\{BLANK_PIXEL\} \/>/,
-  );
-  assert.match(
-    read('app/styles/clothing.css'),
-    /@media \(max-width: 699px\) \{[^@]*\.clothing-hero-media \{\s*display: none;/,
-  );
+  // The looks image opens /clothing on every screen, as the page's one
+  // picture that is fetched first (components/PageHead.tsx).
+  assert.match(read('app/routes/clothing.tsx'), /src: looksImage\.src,/);
+  assert.match(read('app/components/PageHead.tsx'), /\{\.\.\.\{fetchpriority: 'high'\}\}/);
 
   // Artists index: every museum sheet.
   const sheets = artistProducts().filter((product) => /\.sheet-small\./.test(product.sheet.src));

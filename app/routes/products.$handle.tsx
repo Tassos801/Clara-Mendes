@@ -86,6 +86,7 @@ import {
 } from '~/lib/classicFrame';
 import {NatalConfigurator} from '~/components/NatalConfigurator';
 import pastelPots from '../../data/pastel-plant-pots.json';
+import {SkyReviewRows} from '~/components/SkyReviewRows';
 import {
   SkyConfigurator,
   type SkyConfiguratorStatus,
@@ -93,12 +94,9 @@ import {
 import {toNatalCartAttributes, type NatalParams} from '~/lib/natal/params';
 import {NATAL_PRODUCT_HANDLE} from '~/lib/natal/products';
 import {
-  formatSkyDate,
-  SKY_THEME_LABELS,
   toCartAttributes,
 } from '~/lib/sky/params';
 import {
-  SKY_FINISH_LABELS,
   SKY_SIZES,
   skyFinishFromOptions,
   skySizeFromOptions,
@@ -1449,7 +1447,6 @@ function ProductPage() {
         ) : isSkyMap ? (
           <SkyConfigurator
             finish={skyFinish}
-            initialTheme={skyTheme}
             onStatus={setSkyStatus}
             size={skySize}
           />
@@ -1686,40 +1683,12 @@ function ProductPage() {
                 <p className="sky-stage-heading" id="sky-review-heading">
                   <span>3</span> Review and buy
                 </p>
-                <dl>
-                  <div>
-                    <dt>Style</dt>
-                    <dd>{SKY_THEME_LABELS[skyParams.theme]}</dd>
-                  </div>
-                  {skyParams.title ? (
-                    <div>
-                      <dt>Title</dt>
-                      <dd>{skyParams.title}</dd>
-                    </div>
-                  ) : null}
-                  <div>
-                    <dt>Place</dt>
-                    <dd>{skyParams.place}</dd>
-                  </div>
-                  <div>
-                    <dt>Date</dt>
-                    <dd>{formatSkyDate(skyParams)}</dd>
-                  </div>
-                  <div>
-                    <dt>Size</dt>
-                    <dd>{SKY_SIZES[skySize].label}</dd>
-                  </div>
-                  <div>
-                    <dt>Finish</dt>
-                    <dd>{SKY_FINISH_LABELS[skyFinish]}</dd>
-                  </div>
-                  {selectedVariantPrice ? (
-                    <div>
-                      <dt>Price</dt>
-                      <dd>{selectedVariantPrice}</dd>
-                    </div>
-                  ) : null}
-                </dl>
+                <SkyReviewRows
+                  finish={skyFinish}
+                  params={skyParams}
+                  price={selectedVariantPrice}
+                  size={skySize}
+                />
                 <p>
                   We print exactly this artwork. Screen colour and natural wood
                   grain can vary slightly.

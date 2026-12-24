@@ -5028,3 +5028,154 @@ Details: `modules/routes-and-pages.md` (Product Page).
 - The shop page has one photograph with five pieces to open, after the wall.
 
 Details: `modules/routes-and-pages.md` (One room, five pieces).
+
+## [2026-12-23] design | The shop's style on every page but the landing page
+
+The owner asked for the branding of the last five pulls (#301–#305) to reach
+the whole site, except the landing page, which stays as it is.
+
+- The header, menus, cart, footer, newsletter field, country picker and
+  cookie banner are drawn with the logo's black lines, colour planes and
+  square corners on every page but `/`.
+- Artists, Gifts, Sets, Our Story, Book Nooks, Plant Pots, Clothing, Your
+  Sky, the journal, Contact, the policies, Search, Cart, Account, the error
+  page and the remaining collection pages open like the shop's pages: a name
+  in the serif, a yellow plane with how many and from which price, a blue
+  plane that is a link.
+- Our Story lost its own header and its blurred photograph. It uses the
+  header of the other pages.
+- Prices, delivery facts, buying, analytics, page titles, descriptions and
+  structured data are unchanged. So is the text, except small labels: the
+  cart's heading is "Your cart" (it was "Your current edit"), the blue planes
+  name their link, and a few small lines over headings are gone.
+- The landing page was compared before and after: the same height and pixels,
+  and no computed style differs with its menu or its cart drawer open.
+
+Details: `modules/routes-and-pages.md` (The shop's style on every page).
+
+## [2026-12-24] design | Pages draw themselves with a brush and ink
+
+The owner asked for more animated elements "in the style of drawing" and chose
+them in an interview. Every page but the landing page is now drawn the first
+time it is opened in a visit.
+
+- The black lines and frames are drawn, the colour planes fill in, headings
+  are underlined and the price gets a circle. Pictures appear as an ink
+  outline and are then painted. Lines and frames follow the scroll, both ways.
+- Our Story has one long brush line from its first picture to its last block.
+- Pages without a picture have a work from the shop in ink on their yellow
+  plane. The header's logo is drawn once in a visit; its colours are the same.
+- Product pages, cart and account only get the small marks. A red tick is
+  drawn beside "Your cart" when something was added.
+- On a second view, with reduced motion or without JavaScript the pages are
+  finished from the start.
+- The outlines are found in the browser; no picture needs preparing. Measured
+  on a phone slowed four times: every frame on time while scrolling.
+- The landing page does not change: no computed style differs with the new
+  stylesheets on or off.
+
+Details: `modules/routes-and-pages.md` (Pages that draw themselves).
+
+## [2026-12-24] fix | The drawn pages are quicker, and a hunt for flaws
+
+The owner asked for the drawing to be quicker and then for a search for flaws.
+
+- Quicker: on a phone slowed four times at 10 Mbit/s the pictures at the top
+  are finished after 2.9 s on the shop page (it was 4.5 s), 2.2 s on Gifts
+  (3.6 s) and 1.8 s on Our Story. The shop page downloads 16 kB for it (it was
+  220 kB). Whoever waits longer than 3 s for the app gets the page finished.
+- Our Story's first picture comes in three widths, and a wall set's three
+  prints in the width they are shown at. A phone loaded 396 kB and 680 kB for
+  them. Our Story loads in 2.8 s on slow internet (it was 4.6 s).
+- On a tablet the quick-add button could not be seen but took the tap. It is
+  always there where nothing can point at a picture.
+- Your Sky on a tablet: the steps stand in the order 1, 2, 3 (3 came first).
+- Arrows and the cart's tick are drawn; they were there all at once.
+- With large text the planes at the top of the shop page grow with their
+  words, and the bar of places can be scrolled.
+- Going back to the shop from a kind of piece does not draw it again.
+- Smaller: paper behind the pictures of Sets while they load; a phone case's
+  caption under its picture; the sale page four in a row; the categories of an
+  artist stop clear of the header; the names of an order's status; whole
+  pictures on paper; arrows in high contrast; a heading over the products of a
+  collection and of Book Nooks for screen readers; the links of a wall set
+  are read out as links.
+- Checked: 418 pages answer and every link down a page has its target; 24
+  pages at 320, 1024 and 1920 px and more at 390, 768 and 1440 px without
+  sideways scrolling or errors; axe finds nothing serious but the covers at
+  the back of the journal's ring, which are pale on purpose.
+
+## [2026-12-24] product | Your Sky becomes a painting
+
+The owner: Your Sky hasn't sold because "it's not valuable and it's not
+beautiful". From a board of directions the owner chose one to sell, a painted
+view with water or hills and figures to choose, and retired the round maps.
+
+- New engine `app/lib/sky/paint/`; params, cart lines, print tokens, drafts and
+  share links v3. Old orders, tokens and carts still print as they were.
+- The studio has two columns, a slider for the way the picture looks, live
+  painting, and the print on a wall. The cart shows the buyer's own sky.
+- `/your-sky` has new words and pictures, a close view of the brushwork, one
+  place at four hours, and honest answers ("Is it painted by hand?" No).
+- The menu tiles, the gifts card, search, `llms.txt`, Our Story and the empty
+  cart say or show the painting. The landing page changed only in its Your Sky
+  tile.
+- Drawn pages: white words on a plane of colour stay dark until the colour is
+  behind them (Your Sky, Our Story, Artists, Gifts, shop).
+- Removed: `sketch.ts`, `sceneMemo.ts`, `svg.tsx`, `SkyLivePreview`, the review
+  and fingerprint scripts, the swatches and the old pictures.
+- Found on the way, on every product with two choices: on a slow connection a
+  second tap undid the first (20 × 24, then Black, gave 8 × 10 in black). The
+  links now build on the choice still loading (`selectionOnTheWay` in
+  `app/lib/variantOptions.ts`); what is marked, priced and added is unchanged.
+- Open: the product's pictures and description in Shopify Admin, a paper proof.
+
+Details: `modules/catalog-and-products.md` (Your Sky: the painted view) and
+`docs/your-sky-release.md` (Painted view).
+
+## [2026-12-24] design | The shop on a phone
+
+The owner asked that the new store "looks incredible in mobile". Every page but
+the landing page and Your Sky was looked at on phones of 320 to 430 px.
+
+- Artists is one black frame with a cell for each artist: the detail that opens
+  their page (`pageHeadTile`) at the left, the words beside it, the letter as a
+  small plane in the picture's corner. The page is 5,060 px long on a 390 px
+  phone (it was 13,650). The note about each artist is left to their own page.
+  Without a detail (clothing, a new artist) the first hung work fills the cell.
+- The cookie banner is 156 px high instead of 205; Accept and Decline keep one
+  size and one style. Its text is Shopify's and is set in the Admin.
+- Gifts opens on the blanket over an armchair on a phone (`phone` in
+  `PageHead`), and a last gift alone in its row lies on its side.
+- The footer's three lists start at the same height and its links are 42 px
+  high. The menu's lines start where the page's words do.
+- An empty cart ends in the logo's colours. A wall set's sizes stand in one row.
+  The line over "On the wall" crosses the screen. Card names get a third line.
+- A card that says it does not ship here has no grey square on its picture.
+  "Sold out" is only said by the square, so there it stays.
+
+Checked: 24 pages at 360 and 390 px, some of them at 320 and 430 px, without
+sideways scrolling or errors; Artists, Gifts and Neo Deco also on wide screens.
+
+## [2026-12-24] design | A second look at the shop on a phone
+
+The owner asked that every change of the branch "look incredible mobile". Every
+page was photographed again at 320, 390 and 430 px, and once more in WebKit, the
+engine of Safari on an iPhone (no simulator is installed on this Mac).
+
+- Your Sky: a phone shows the framed print large at the top, asks for the place
+  and the date before the painting, sets date and time side by side, and has a
+  taller close view. Its buy bar says "Your Sky".
+- Our Story opens on two of our own prints on the wall (`phone` cut) instead of
+  an empty one.
+- Art prints: the room photograph stands half as near again on a phone, for all
+  sizes alike; "View detail" still shows the whole room.
+- The buy bar covered the last line of the footer at the end of a page (the
+  social links). The footer now ends above it.
+- Short pages (cart, contact, search, policies, not found, the sale) end with
+  the same space before the footer as the others; product pages and Gifts had
+  twice as much.
+- The list in "Complete the set" has the shop's arrow. The shop's cell for Your
+  Sky says "Your Sky, painted for you" instead of "Star maps".
+- WebKit broke the ringed price ("from $28.00") onto two lines; it stays on one.
+- On an upright tablet the painting was cut off at the right of its frame.

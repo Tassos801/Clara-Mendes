@@ -4,6 +4,7 @@ import {
   BookNookCard,
   type BookNookStorefrontProduct,
 } from '~/components/BookNookCard';
+import {PageHead} from '~/components/PageHead';
 import {
   BOOK_NOOK_PRODUCT_TYPE,
   BOOK_NOOKS_PATH,
@@ -113,72 +114,85 @@ export default function BookNooks() {
 
   return (
     <div className="nook-page">
-      <section className="nook-hero" aria-labelledby="nook-hero-title">
-        <div className="nook-hero__copy">
-          <p className="eyebrow">Clara Mendes / Book nooks</p>
-          <h1 id="nook-hero-title">
+      <PageHead
+        name={
+          <>
             Small worlds <i>for your shelf</i>
-          </h1>
-          <p className="nook-hero__sub">
+          </>
+        }
+        picture={
+          hero.image
+            ? {
+                alt: hero.image.altText ?? hero.name,
+                focus: '50% 62%',
+                height: hero.image.height ?? 1500,
+                sizes: '(max-width: 980px) 100vw, 56vw',
+                src: hero.image.url,
+                srcSet: curatedImageSrcSet(hero.image.url),
+                width: hero.image.width ?? 1200,
+              }
+            : null
+        }
+        pieces={{
+          count: `${total} ${total === 1 ? 'world' : 'worlds'}${hasPriceRange ? '' : `, ${fromPrice} each`}`,
+          from: hasPriceRange ? fromPrice : null,
+        }}
+        story={{label: 'How one comes together', section: 'nook-ritual'}}
+        trail={
+          theme
+            ? [
+                {label: 'Shop', to: '/collections/all'},
+                {label: 'Book Nooks', to: BOOK_NOOKS_PATH},
+                {label: theme.title},
+              ]
+            : [{label: 'Shop', to: '/collections/all'}, {label: 'Book Nooks'}]
+        }
+      >
+        <div className="nook-words">
+          <p>
             Miniature rooms you build by hand and slide between your books — a
             quiet project for slow evenings, and a small light that stays.
           </p>
-          <p className="nook-hero__meta">
-            <span>
-              {total} {total === 1 ? 'world' : 'worlds'} on the shelf
-            </span>
-            <span>
-              {hasPriceRange ? 'From ' : ''}
-              {fromPrice}
-            </span>
-            {delivery ? <span>Delivery included {delivery}</span> : null}
-          </p>
+          {delivery ? (
+            <p className="nook-words__delivery">
+              Delivery included {delivery}.
+            </p>
+          ) : null}
         </div>
-        {hero.image ? (
-          <Link
-            className="nook-hero__figure"
-            prefetch="intent"
-            to={`/products/${hero.handle}`}
-            aria-label={`View ${hero.name}`}
-          >
-            <img
-              alt={hero.image.altText ?? hero.name}
-              loading="eager"
-              height={hero.image.height ?? undefined}
-              sizes="(max-width: 860px) 340px, 420px"
-              src={hero.image.url}
-              srcSet={curatedImageSrcSet(hero.image.url)}
-              width={hero.image.width ?? undefined}
-            />
-            <span className="nook-hero__caption">{hero.name}</span>
-          </Link>
-        ) : null}
-      </section>
+      </PageHead>
 
       <nav className="nook-themes" aria-label="Book nook themes">
-        <Link
-          aria-current={theme ? undefined : 'page'}
-          preventScrollReset
-          to={BOOK_NOOKS_PATH}
-        >
-          All <span>{total}</span>
-        </Link>
-        {themes.map((entry) => (
-          <Link
-            aria-current={theme?.slug === entry.slug ? 'page' : undefined}
-            key={entry.slug}
-            preventScrollReset
-            to={bookNookThemePath(entry.slug)}
-          >
-            {entry.title} <span>{entry.count}</span>
-          </Link>
-        ))}
+        <ul className="sp-chips">
+          <li>
+            <Link
+              aria-current={theme ? undefined : 'page'}
+              preventScrollReset
+              to={BOOK_NOOKS_PATH}
+            >
+              All <span>{total}</span>
+            </Link>
+          </li>
+          {themes.map((entry) => (
+            <li key={entry.slug}>
+              <Link
+                aria-current={theme?.slug === entry.slug ? 'page' : undefined}
+                preventScrollReset
+                to={bookNookThemePath(entry.slug)}
+              >
+                {entry.title} <span>{entry.count}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </nav>
 
       <section
         className="nook-collection"
         aria-label={theme ? `${theme.title} book nooks` : 'All book nooks'}
       >
+        <h2 className="sr-only">
+          {theme ? `${theme.title} book nooks` : 'All book nooks'}
+        </h2>
         {theme ? <p className="nook-collection__note">{theme.note}</p> : null}
         {shelf.length ? (
           <div className="nook-grid">
@@ -211,12 +225,19 @@ export default function BookNooks() {
         )}
       </section>
 
-      <section className="nook-ritual" aria-labelledby="nook-ritual-title">
-        <h2 id="nook-ritual-title">How a book nook comes together</h2>
+      <section
+        className="sp-line nook-ritual"
+        id="nook-ritual"
+        aria-labelledby="nook-ritual-title"
+      >
+        <div className="sp-line-head">
+          <h2 id="nook-ritual-title">
+            How a book nook <i>comes together</i>
+          </h2>
+        </div>
         <ol>
-          {RITUAL.map((step, index) => (
+          {RITUAL.map((step) => (
             <li key={step.title}>
-              <span aria-hidden>{String(index + 1).padStart(2, '0')}</span>
               <h3>{step.title}</h3>
               <p>{step.copy}</p>
             </li>
@@ -224,18 +245,21 @@ export default function BookNooks() {
         </ol>
       </section>
 
-      <aside className="nook-delivery" aria-label="Book nook delivery">
+      <aside className="sp-line nook-delivery" aria-label="Book nook delivery">
+        <div className="sp-line-head">
+          <h2>
+            How it <i>arrives</i>
+          </h2>
+          <Link className="text-link" to="/policies/shipping-policy">
+            Shipping policy
+          </Link>
+        </div>
         <p>
           Kits ship from our fulfilment partner, separately from anything else
           in your order.
-          {delivery
-            ? ` Delivery is included ${delivery}.`
-            : ''}{' '}
-          Each listing shows its own processing and delivery estimates.
+          {delivery ? ` Delivery is included ${delivery}.` : ''} Each listing
+          shows its own processing and delivery estimates.
         </p>
-        <Link className="text-link" to="/policies/shipping-policy">
-          Shipping policy
-        </Link>
       </aside>
     </div>
   );

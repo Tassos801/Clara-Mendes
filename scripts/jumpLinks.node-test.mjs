@@ -55,18 +55,21 @@ test('a jump link keeps the address, scrolls by the router and moves the keyboar
 
 test('each page with jump links has the sections they name', () => {
   const pages = {
-    'app/routes/clothing.tsx': ['pieces'],
+    'app/routes/clothing.tsx': ['clothing-lines'],
     'app/routes/our-story.tsx': ['os-letter'],
     'app/routes/blogs.$blogHandle._index.tsx': ['kot-issues'],
   };
   for (const [file, ids] of Object.entries(pages)) {
     const source = read(file);
     for (const id of ids) {
-      assert.match(source, new RegExp(`section="${id}"`), file);
+      // A link of its own, or the blue plane of the page's top (PageHead).
+      assert.match(source, new RegExp(`section(="|: ')${id}["']`), file);
       assert.match(source, new RegExp(`id="${id}"`), file);
     }
   }
   assert.match(read('app/routes/your-sky.tsx'), /section="design"/);
+  // The clothing filters, the sort and "View more" return to the pieces.
+  assert.match(read('app/routes/clothing.tsx'), /id="pieces"/);
   assert.match(read('app/routes/gifts.tsx'), /section=\{`gifts-\$\{band\.key\}`\}/);
   assert.match(read('app/routes/black-friday.tsx'), /section=\{`bf-\$\{group\.key\}`\}/);
   assert.match(read('app/routes/policies.$handle.tsx'), /section=\{section\.id\}/);

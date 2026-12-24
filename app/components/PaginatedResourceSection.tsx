@@ -1,3 +1,4 @@
+import {InkArrow} from '~/components/InkMark';
 import * as React from 'react';
 import {Pagination} from '@shopify/hydrogen';
 
@@ -49,7 +50,7 @@ export function PaginatedResourceSection<NodesType>({
                 'Loading...'
               ) : (
                 <span>
-                  Load more <span aria-hidden="true">↓</span>
+                  Load more <InkArrow to="down" />
                 </span>
               )}
             </NextLink>

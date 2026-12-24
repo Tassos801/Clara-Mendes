@@ -4,9 +4,12 @@ import {
   buildSkyShareUrl,
   parseSkySearch,
 } from '../app/lib/sky/configuratorState.ts';
-import {canonicalSkyParams, validateSkyParams} from '../app/lib/sky/params.ts';
+import {
+  validatePaintedParams,
+  validateSkyParams,
+} from '../app/lib/sky/params.ts';
 
-const params = validateSkyParams({
+const moment = {
   date: '2019-06-14',
   time: '22:00',
   lat: 48.8566,
@@ -14,8 +17,9 @@ const params = validateSkyParams({
   tz: 'Europe/Paris',
   place: 'Paris, France',
   title: 'The night we met',
-  theme: 'midnight-garden',
-}).params;
+};
+const picture = {land: 'hills', people: 'family', facing: 170, marks: ['time']};
+const {params} = validatePaintedParams({...moment, ...picture});
 
 test('a share link carries the sky and keeps the chosen size and finish', () => {
   const url = buildSkyShareUrl(
@@ -29,15 +33,13 @@ test('a share link carries the sky and keeps the chosen size and finish', () => 
   assert.equal(parsed.searchParams.get('Size'), '8 × 10 in');
   assert.equal(parsed.searchParams.get('Finish'), 'Natural frame');
   assert.equal(parsed.searchParams.get('place'), 'Paris, France');
-  assert.equal(parsed.searchParams.get('theme'), 'midnight-garden');
+  assert.equal(parsed.searchParams.get('land'), 'hills');
   assert.equal(parsed.searchParams.get('title'), 'The night we met');
 });
 
-test('a share link round-trips to the same canonical sky', () => {
+test('a share link opens as the same picture', () => {
   const url = buildSkyShareUrl('https://x.test', '/your-sky', params, '');
-  const restored = parseSkySearch(new URL(url).search);
-  assert.ok(restored);
-  assert.equal(canonicalSkyParams(restored), canonicalSkyParams(params));
+  assert.deepEqual(parseSkySearch(new URL(url).search), {...moment, ...picture});
 });
 
 test('searches without a complete sky give nothing back', () => {
@@ -46,21 +48,19 @@ test('searches without a complete sky give nothing back', () => {
   assert.equal(parseSkySearch('?date=2019-06-14&place=Paris'), null);
 });
 
-test('a share link carries layout and details', () => {
-  const layered = validateSkyParams({
-    date: '2019-06-14',
-    time: '22:00',
-    lat: 48.8566,
-    lon: 2.3522,
-    tz: 'Europe/Paris',
-    place: 'Paris, France',
-    title: '',
-    theme: 'linen',
+test('a link to one of the round maps opens as a painting of the same moment', () => {
+  const chart = validateSkyParams({
+    ...moment,
+    theme: 'midnight-garden',
     layout: 'minimal',
     details: 'grid,time',
   }).params;
-  const url = buildSkyShareUrl('https://shop.example', '/your-sky', layered, '');
-  const back = parseSkySearch(new URL(url).search);
-  assert.equal(back.layout, 'minimal');
-  assert.deepEqual(back.details, ['grid', 'time']);
+  const url = buildSkyShareUrl('https://shop.example', '/your-sky', chart, '');
+  assert.deepEqual(parseSkySearch(new URL(url).search), {
+    ...moment,
+    land: 'water',
+    people: 'none',
+    facing: null,
+    marks: ['lines', 'time'],
+  });
 });

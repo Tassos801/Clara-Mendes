@@ -1,7 +1,14 @@
 import {useLoaderData, Link} from 'react-router';
 import type {Route} from './+types/policies._index';
 import type {PoliciesQuery, PolicyItemFragment} from 'storefrontapi.generated';
+import {InkArrow} from '~/components/InkMark';
+import {WordsHead} from '~/components/PageHead';
 import {buildSeoMeta, getCanonicalUrl} from '~/lib/seo';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) => {
   return buildSeoMeta({
@@ -49,24 +56,26 @@ export default function Policies() {
 
   return (
     <div className="policies-page">
-      <header className="page-hero compact-hero">
-        <p className="eyebrow">Transparency</p>
-        <h1>
-          The <i>fine print</i>, kept quiet.
-        </h1>
+      <WordsHead
+        blue={{label: 'Ask us instead', to: '/contact'}}
+        drawing="neo-deco"
+        name={
+          <>
+            The <i>fine print</i>, kept quiet.
+          </>
+        }
+        trail={[{label: 'Home', to: '/'}, {label: 'Policies'}]}
+      >
         <p>
           The agreements and practices that shape every order — written plainly,
           so nothing gets in the way of the object.
         </p>
-      </header>
+      </WordsHead>
 
       <ul className="policies-list" aria-label="Shop policies">
-        {policies.map((policy, index) => (
+        {policies.map((policy) => (
           <li key={policy.id} className="policies-list-item">
             <Link to={`/policies/${policy.handle}`} className="policy-link">
-              <span className="policy-index">
-                {String(index + 1).padStart(2, '0')}
-              </span>
               <span className="policy-body">
                 <span className="policy-title">{policy.title}</span>
                 {POLICY_DESCRIPTIONS[policy.handle] ? (
@@ -76,7 +85,7 @@ export default function Policies() {
                 ) : null}
               </span>
               <span className="policy-arrow" aria-hidden="true">
-                →
+                <InkArrow />
               </span>
             </Link>
           </li>

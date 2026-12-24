@@ -15,6 +15,7 @@ import {
 import {Link, useFetcher} from 'react-router';
 import {CartFormError} from './CartFormError';
 import {ProductPrice} from './ProductPrice';
+import {SkyCartPicture} from './SkyCartPicture';
 import {useAside} from './Aside';
 import {GIFT_NOTE_KEY} from '~/lib/sky/gift';
 import {storefrontImageLoader} from '~/lib/imageLoader';
@@ -75,6 +76,13 @@ export function CartLineItem({
   const giftNote = line.attributes?.find(
     (attribute) => attribute.key === GIFT_NOTE_KEY,
   )?.value;
+  // A painted sky is shown as they made it (star maps from before keep the
+  // product's picture).
+  const paintedSky = line.attributes?.some(
+    ({key, value}) => key === '_v' && value === '3',
+  )
+    ? line.attributes
+    : null;
   const lineItemUrl = useVariantUrl(product.handle, selectedOptions);
   const {close} = useAside();
   const lineItemChildren = childrenMap[id];
@@ -220,7 +228,9 @@ export function CartLineItem({
         style={{transform: `translateX(${swipeOffset}px)`}}
       >
         <div className="cart-line-inner">
-          {image ? (
+          {paintedSky ? (
+            <SkyCartPicture attributes={paintedSky} />
+          ) : image ? (
             <Image
               alt=""
               aspectRatio="4/5"

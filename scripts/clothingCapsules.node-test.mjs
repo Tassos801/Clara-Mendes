@@ -171,16 +171,14 @@ test('the real /clothing loader lists a new capsule with its generic block', asy
   assert.deepEqual(queried.sort(), ['rhythm', 'sea-line', 'suprema']);
   assert.equal(data.lines[0].credit, 'Inspired by Theo van Doesburg');
   assert.equal(data.lines[1].credit, null);
-  // Several lines: the hero names them all, with no single line's emblem.
+  // Several lines: the hero names them all.
   assert.equal(data.hero.eyebrow, 'Four lines · Made to order');
   assert.match(data.hero.text, /^Counter-Diagonal, Rhythm, Suprema and Sea Line: four designs of our own\./);
-  assert.equal(data.hero.accent, null);
 
   // One line alone leads with its own (here generic) hero.
   const alone = await load([supremaTee, supremaHoodie]);
   assert.equal(alone.hero.eyebrow, 'New · Suprema');
   assert.equal(alone.hero.text, 'Hoodies and tees from the Suprema collection. Made for you after you order.');
-  assert.equal(alone.hero.accent, null);
   assert.equal(alone.hero.looksImage, null);
   assert.equal(alone.description, 'Clara Mendes Clothing: Suprema, our own design, on hoodies and tees. Made to order.');
 });
@@ -428,7 +426,7 @@ test('/artists lists the clothing artists apart, as "Clothing inspired by", neve
     assert.match(artist.meta[0], /^\d{4}–\d{4}$/, artist.name);
   }
   const page = readFileSync(resolve('app/routes/artists._index.tsx'), 'utf8');
-  assert.match(page, /Clothing inspired by\s*<\/h2>/);
+  assert.match(page, /Clothing <i>inspired by<\/i>\s*<\/h2>/);
   assert.match(page, /<h2 className="artists-group-title">Museum works<\/h2>/);
   // Each clothing row opens its line's collection.
   assert.match(page, /path: `\/collections\/\$\{entry\.capsule\}`/);

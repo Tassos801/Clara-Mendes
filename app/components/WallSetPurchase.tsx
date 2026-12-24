@@ -5,6 +5,7 @@ import {Link} from 'react-router';
 import {AddToCartButton} from '~/components/AddToCartButton';
 import {useAside} from '~/components/Aside';
 import {StructuredData} from '~/components/StructuredData';
+import {storefrontImageLoader} from '~/lib/imageLoader';
 import {
   PRINT_SIZE_SPECS,
   type PrintSizeKey,
@@ -19,6 +20,12 @@ import {
   type WallSet,
   type WallSetVariant,
 } from '~/lib/wallSets';
+
+/** Three prints side by side: a third of a phone, a fifth of a wide screen. */
+const PICTURE_WIDTHS = [240, 360, 540, 800, 1120];
+
+const pictureAt = (src: string, width: number) =>
+  storefrontImageLoader({src, width});
 
 export type WallSetPurchaseProduct = {
   id: string;
@@ -111,12 +118,11 @@ export function WallSetPurchase({
         </div>
       </div>
 
-      <div className="wall-set-row" role="list">
+      <div className="wall-set-row">
         {products.map((product, index) => (
           <Link
             className="wall-set-print"
             key={product.id}
-            role="listitem"
             to={`/products/${product.handle}`}
             prefetch="intent"
           >
@@ -124,7 +130,12 @@ export function WallSetPurchase({
               <img
                 alt={product.featuredImage.altText ?? product.title}
                 loading="lazy"
-                src={product.featuredImage.url}
+                sizes="(max-width: 980px) 33vw, 22vw"
+                src={pictureAt(product.featuredImage.url, 800)}
+                srcSet={PICTURE_WIDTHS.map(
+                  (width) =>
+                    `${pictureAt(product.featuredImage?.url ?? '', width)} ${width}w`,
+                ).join(', ')}
                 width="640"
                 height="800"
               />

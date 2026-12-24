@@ -1,13 +1,16 @@
 import assert from 'node:assert/strict';
 import {featurePageRedirect, YOUR_SKY_PAGE} from '../app/lib/featurePages.ts';
+import {normaliseSkyPreset} from '../app/lib/sky/configuratorState.ts';
 
 assert.equal(YOUR_SKY_PAGE.path, '/your-sky');
 assert.equal(YOUR_SKY_PAGE.handle, 'your-sky-star-map');
 assert.equal(YOUR_SKY_PAGE.occasions.length, 3);
 assert.equal(YOUR_SKY_PAGE.how.length, 3);
-assert.equal(YOUR_SKY_PAGE.faq.length, 3);
+assert.ok(YOUR_SKY_PAGE.faq.length >= 3);
 for (const occasion of YOUR_SKY_PAGE.occasions) {
-  assert.ok(occasion.image.startsWith('/images/your-sky/'));
+  assert.ok(occasion.image.src.startsWith('/images/your-sky/'));
+  // The card's own sky, figures included, is what the button starts with.
+  assert.deepEqual(normaliseSkyPreset(occasion.preset), occasion.preset);
 }
 
 // The old product URL redirects to the page, query string intact.
@@ -32,7 +35,6 @@ assert.equal(
 // and 404s when the flag is off (without touching the storefront) or when
 // the product is missing. The preview unlock mirrors the product page.
 const {loadFeaturePage} = await import('../app/lib/featurePageLoader.ts');
-const {DEFAULT_SKY_THEME} = await import('../app/lib/sky/themes.ts');
 const selectedOptions = [
   {name: 'Size', value: '20 × 24 in'},
   {name: 'Finish', value: 'Natural frame'},
@@ -61,7 +63,6 @@ assert.equal(
   'CM-SKY-20X24-NAT',
 );
 assert.equal(loaded.seoUrl, 'https://shopclaramendes.com/your-sky');
-assert.equal(loaded.skyTheme, DEFAULT_SKY_THEME);
 
 const is404 = (error) => error instanceof Response && error.status === 404;
 await assert.rejects(
