@@ -1,3 +1,4 @@
+import {InkArrow} from '~/components/InkMark';
 import {Link} from 'react-router';
 import {Image, Pagination} from '@shopify/hydrogen';
 import {
@@ -46,12 +47,14 @@ function SearchResultsArticles({
   }
 
   return (
-    <section className="search-result" aria-labelledby="search-articles">
-      <div className="section-heading-row">
-        <div>
-          <p className="eyebrow">Journal</p>
-          <h2 id="search-articles">Articles</h2>
-        </div>
+    <section
+      className="sp-line search-result"
+      aria-labelledby="search-articles"
+    >
+      <div className="sp-line-head">
+        <h2 id="search-articles">
+          From the <i>journal</i>
+        </h2>
       </div>
       <div className="search-link-rows">
         {articles?.nodes?.map((article) => {
@@ -71,7 +74,9 @@ function SearchResultsArticles({
               to={articleUrl}
             >
               <span>{article.title}</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">
+                <InkArrow />
+              </span>
             </Link>
           );
         })}
@@ -86,12 +91,9 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
   }
 
   return (
-    <section className="search-result" aria-labelledby="search-pages">
-      <div className="section-heading-row">
-        <div>
-          <p className="eyebrow">Information</p>
-          <h2 id="search-pages">Pages</h2>
-        </div>
+    <section className="sp-line search-result" aria-labelledby="search-pages">
+      <div className="sp-line-head">
+        <h2 id="search-pages">Pages</h2>
       </div>
       <div className="search-link-rows">
         {pages?.nodes?.map((page) => {
@@ -109,7 +111,9 @@ function SearchResultsPages({term, pages}: PartialSearchResult<'pages'>) {
               to={pageUrl}
             >
               <span>{page.title}</span>
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true">
+                <InkArrow />
+              </span>
             </Link>
           );
         })}
@@ -127,12 +131,13 @@ function SearchResultsProducts({
   }
 
   return (
-    <section className="search-result" aria-labelledby="search-products">
-      <div className="section-heading-row">
-        <div>
-          <p className="eyebrow">Results for &ldquo;{term}&rdquo;</p>
-          <h2 id="search-products">Pieces</h2>
-        </div>
+    <section
+      className="sp-line search-result"
+      aria-labelledby="search-products"
+    >
+      <div className="sp-line-head">
+        <h2 id="search-products">Pieces</h2>
+        <p>Results for &ldquo;{term}&rdquo;</p>
       </div>
       <Pagination connection={products}>
         {({nodes, isLoading, NextLink, PreviousLink}) => (
@@ -207,15 +212,14 @@ function SearchResultsProducts({
 
 function SearchResultsEmpty({term}: {term?: string}) {
   return (
-    <section className="empty-state compact search-empty">
-      <p className="eyebrow">Search</p>
+    <section className="sp-line search-empty">
       <h2>
         {term
           ? `Nothing in the shop for “${term}” yet.`
           : 'What are you looking for?'}
       </h2>
       <p>Try an artwork, an artist or a kind of piece:</p>
-      <ul className="search-empty-links">
+      <ul className="sp-chips">
         {SEARCH_SUGGESTIONS.map((suggestion) => (
           <li key={suggestion.to}>
             <Link prefetch="intent" to={suggestion.to}>

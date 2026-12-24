@@ -1,7 +1,8 @@
-import {Analytics, CartForm} from '@shopify/hydrogen';
+import {Analytics, CartForm, useOptimisticCart} from '@shopify/hydrogen';
 import {data, useLoaderData} from 'react-router';
 import type {Route} from './+types/cart';
 import {CartMain} from '~/components/CartMain';
+import {WordsHead} from '~/components/PageHead';
 import {getCartOrNull} from '~/lib/cart';
 import {
   CART_CONNECTION_MESSAGE,
@@ -19,6 +20,7 @@ import {
   removeUnfulfilledLines,
 } from '~/lib/cartLineWarnings';
 import {showCartNotice} from '~/lib/cartNotice';
+import {cartItemCountLabel} from '~/lib/cartPresentation';
 import {
   cartCreateLines,
   isMissingCartResult,
@@ -26,6 +28,11 @@ import {
 } from '~/lib/cartRecovery';
 import {toLocalPath} from '~/lib/redirect';
 import {signSkyCartLines} from '~/lib/sky/cartLines.server';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Cart | Clara Mendes'}];
@@ -269,15 +276,23 @@ async function updateCartAttribution({
 
 export default function Cart() {
   const {cart} = useLoaderData<typeof loader>();
+  const count = useOptimisticCart(cart)?.totalQuantity ?? 0;
 
   return (
     <div className="cart-page">
       <Analytics.CartView />
-      <header className="page-hero compact-hero">
-        <p className="eyebrow">Cart</p>
-        <h1>Your current edit</h1>
+      <WordsHead
+        blue={{label: 'Keep looking', to: '/collections/all'}}
+        name={
+          <>
+            Your <i>cart</i>
+          </>
+        }
+        trail={[{label: 'Home', to: '/'}, {label: 'Cart'}]}
+        yellow={count > 0 ? cartItemCountLabel(count) : undefined}
+      >
         <p>Review your pieces, apply codes, and continue to secure checkout.</p>
-      </header>
+      </WordsHead>
 
       <CartMain cart={cart} layout="page" />
     </div>

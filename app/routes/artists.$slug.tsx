@@ -14,6 +14,7 @@ import {
   ProductCardStyles,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
+import {InkArrow} from '~/components/InkMark';
 import {PageHead} from '~/components/PageHead';
 import {ArtistTile, PlaceSection} from '~/components/ShopFront';
 import {FewProducts} from '~/components/FewProducts';
@@ -300,11 +301,11 @@ export default function ArtistShop() {
             <li className="sf-picture-links">
               <Link prefetch="intent" to="/artists">
                 <span>All {artistCount} artists</span>
-                <span aria-hidden="true">→</span>
+                <InkArrow />
               </Link>
               <Link prefetch="intent" to="/collections/all">
                 <span>The whole shop</span>
-                <span aria-hidden="true">→</span>
+                <InkArrow />
               </Link>
             </li>
           </ul>

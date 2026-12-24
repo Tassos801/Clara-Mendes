@@ -1,0 +1,193 @@
+/* The journal, Karina of Time: its list of issues and each issue
+   (routes/blogs.*). */
+
+:is(.kot-root, .kot-article-root, .blog) { padding-bottom: clamp(56px, 6vw, 96px); }
+
+.kot-words { display: grid; gap: 8px; }
+.kot-words p { margin: 0; }
+.kot-words span[lang] { font-family: var(--serif); font-style: italic; }
+
+/* ── The covers, on a slowly turning ring ── */
+.kot-ring-band { overflow: hidden; padding: clamp(18px, 2.4vw, 34px) 0 0; }
+.kot-ring-stage { display: grid; align-items: center; height: 420px; }
+
+.kot-ring {
+  display: flex;
+  gap: 18px;
+  margin: 0;
+  padding: 16px var(--cv-gutter) 24px;
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.kot-ring::-webkit-scrollbar { display: none; }
+
+.kot-cover {
+  flex: 0 0 auto;
+  width: clamp(158px, 24vw, 230px);
+  margin: 0;
+  scroll-snap-align: center;
+}
+
+.kot-cover a { display: block; color: var(--color-ink); text-decoration: none; }
+.kot-cover-frame { display: block; background: var(--color-paper); border: 5px solid var(--sf-line); }
+.kot-cover-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+
+.kot-cover-label {
+  display: block;
+  margin-top: 10px;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kot-cover a:hover .kot-cover-label { text-decoration: underline; text-underline-offset: 4px; }
+
+/* The ring, where movement is welcome (class added by the script). */
+.kot-ring-stage.is-ring { perspective: 1600px; perspective-origin: 50% 42%; }
+
+.kot-ring-stage.is-ring .kot-ring {
+  position: relative;
+  display: block;
+  height: 100%;
+  padding: 0;
+  overflow: visible;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.kot-ring-stage.is-ring .kot-cover {
+  position: absolute;
+  inset: 0;
+  width: clamp(150px, 17vw, 230px);
+  height: fit-content;
+  margin: auto;
+}
+
+/* ── The issues, one row each ── */
+[data-look='shop'] .kot-ledger { --tab: var(--sf-red); margin-top: clamp(34px, 4vw, 56px); }
+
+.kot-ledger-list {
+  display: grid;
+  gap: var(--line);
+  margin: 24px 0 0;
+  padding: 0;
+  background: var(--sf-line);
+  border: var(--line) solid var(--sf-line);
+  list-style: none;
+}
+
+.kot-ledger-list li { margin: 0; }
+
+.kot-ledger-row {
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) auto;
+  gap: var(--line);
+  background: var(--sf-line);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.kot-ledger-list + .kot-ledger-row,
+.kot-ledger-row--press { margin-top: 24px; border: var(--line) solid var(--sf-line); }
+
+.kot-ledger-issue {
+  display: grid;
+  align-content: center;
+  padding: 14px 18px;
+  background: var(--sf-yellow);
+  font-weight: 600;
+}
+
+.kot-ledger-main { display: grid; gap: 6px; padding: 20px 22px 22px; background: var(--color-paper); }
+.kot-ledger-title { font: 400 clamp(1.4rem, 2vw, 1.8rem) / 1.15 var(--serif); letter-spacing: -0.02em; }
+.kot-ledger-excerpt { max-width: 72ch; color: var(--color-muted); line-height: 1.55; }
+
+.kot-ledger-date {
+  display: grid;
+  align-content: center;
+  min-width: 132px;
+  padding: 14px 18px;
+  background: var(--color-paper);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+a.kot-ledger-row:hover .kot-ledger-title {
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+a.kot-ledger-row:focus-visible { outline-offset: 0; }
+
+/* ── The way on ── */
+.kot-shop {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 78px;
+  margin: clamp(34px, 4vw, 56px) var(--cv-gutter) 0;
+  padding: 12px 20px;
+  border: var(--line) solid var(--sf-line);
+  font-size: var(--text-base);
+  font-weight: 600;
+}
+
+/* ── An issue ── */
+.kot-article-cover { margin: clamp(26px, 3vw, 44px) auto 0; padding-inline: var(--cv-gutter); max-width: calc(860px + 2 * var(--cv-gutter)); }
+
+.kot-article-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--line) solid var(--sf-line);
+}
+
+.kot-article-body {
+  max-width: calc(68ch + 2 * var(--cv-gutter));
+  margin: clamp(28px, 3.4vw, 48px) auto 0;
+  padding-inline: var(--cv-gutter);
+  font-size: var(--text-base);
+  line-height: 1.75;
+}
+
+.kot-article-body :is(h2, h3) { margin: 2em 0 0.5em; font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; line-height: 1.2; }
+.kot-article-body h2 { font-size: 1.8rem; }
+.kot-article-body h3 { font-size: var(--text-xl); }
+.kot-article-body :is(p, ul, ol) { margin: 0 0 1.3em; }
+.kot-article-body a { color: inherit; font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.kot-article-body img { max-width: 100%; height: auto; }
+
+.kot-article-body blockquote {
+  margin: 1.8em 0;
+  padding: 2px 0 2px 22px;
+  border-left: 7px solid var(--sf-red);
+  font: italic 400 1.35rem / 1.4 var(--serif);
+}
+
+/* ── Any other blog ── */
+.blog .blog-grid { margin: clamp(26px, 3vw, 44px) var(--cv-gutter) 0; }
+.blog-article h3 { margin: 12px 0 2px; font: 400 1.3rem / 1.2 var(--serif); }
+.blog-article a { color: var(--color-ink); text-decoration: none; }
+
+/* Phones: cards sized to leave air around the front cover; the ring's far
+   side passes the edges of the screen. */
+@media (max-width: 820px) {
+  .kot-ring-stage.is-ring { height: 310px; }
+  .kot-ring-stage:not(.is-ring) { height: auto; }
+  .kot-ring-stage.is-ring .kot-cover { width: clamp(132px, 37vw, 165px); }
+}
+
+@media (max-width: 720px) {
+  .kot-ledger-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .kot-ledger-issue,
+  .kot-ledger-date { min-width: 0; padding: 9px 14px; font-size: var(--text-sm); }
+  .kot-ledger-main { grid-column: 1 / -1; grid-row: 1; padding: 14px 14px 16px; }
+  .kot-shop { min-height: 62px; padding: 10px 14px; }
+}

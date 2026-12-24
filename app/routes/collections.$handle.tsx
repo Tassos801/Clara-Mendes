@@ -1,3 +1,4 @@
+import type {CSSProperties} from 'react';
 import {Link, redirect, useLoaderData} from 'react-router';
 import {Analytics, getPaginationVariables} from '@shopify/hydrogen';
 import {ensurePaginatedData} from '~/lib/pagination';
@@ -7,19 +8,18 @@ import {
   CollectionView,
   SHOP_PRODUCT_TYPES,
 } from './collections.all';
-import {heroBackdropMeta} from '~/lib/heroBackdrop';
 import type {
   CollectionLink,
   CollectionProductConnection,
   CollectionViewData,
 } from './collections.all';
 import {
-  ClaraProductCard,
   ProductCardStyles,
   type ClaraCardProduct,
 } from '~/components/ClaraProductCard';
 import {FewProducts} from '~/components/FewProducts';
-import {PageHead} from '~/components/PageHead';
+import {InkArrow} from '~/components/InkMark';
+import {ItalicEnd, PageHead, WordsHead} from '~/components/PageHead';
 import {CollectionTile} from '~/components/ShopFront';
 import {StructuredData} from '~/components/StructuredData';
 import {
@@ -129,6 +129,8 @@ type CapsuleLoaderData = {
 
 type GalleryLoaderData = {
   kind: 'gallery';
+  from: string | null;
+  lead: PlacePicture | null;
   page: GalleryPage;
   products: ClaraCardProduct[];
   relatedEdits: Array<{slug: string; title: string; subtitle: string}>;
@@ -141,6 +143,8 @@ type GalleryLoaderData = {
 
 type EditionLoaderData = {
   kind: 'edition';
+  from: string | null;
+  lead: PlacePicture | null;
   page: EditionPage;
   products: ClaraCardProduct[];
   seoUrl: string;
@@ -157,7 +161,7 @@ export const links: Route.LinksFunction = () => [
   {rel: 'stylesheet', href: pageStyles},
 ];
 
-export const meta: Route.MetaFunction = ({data, matches}) => {
+export const meta: Route.MetaFunction = ({data}) => {
   if (
     data &&
     'kind' in data &&
@@ -174,14 +178,12 @@ export const meta: Route.MetaFunction = ({data, matches}) => {
   }
 
   const collection = data as ShopifyCollectionLoaderData | undefined;
-  const seo = buildSeoMeta({
+  return buildSeoMeta({
     description:
       collection?.description ?? BRAND.shopAll.collectionFallback,
     title: collection?.heading ?? 'Collection',
     url: collection?.seoUrl ?? `${STOREFRONT_ORIGIN}/collections/all`,
   });
-  // Collections without their own hero paint the shared interior.
-  return collection && !collection.hero ? [...seo, ...heroBackdropMeta(matches)] : seo;
 };
 
 /**
@@ -279,6 +281,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
 
     return {
       kind: 'gallery',
+      from: lowestPrice(buyableOrAll(products)),
+      lead: products[0] ? leadPicture(products[0]) : null,
       capsuleCards: listCapsulePages()
         .filter((capsule) => galleryPage.capsules.includes(capsule.slug))
         .map((capsule) => ({
@@ -319,6 +323,8 @@ export async function loader({context, params, request}: Route.LoaderArgs) {
     );
     return {
       kind: 'edition',
+      from: lowestPrice(buyableOrAll(products)),
+      lead: products[0] ? leadPicture(products[0]) : null,
       page: editionPage,
       products,
       seoUrl: getCanonicalUrl(request, editionPagePath(editionPage.slug)),
@@ -559,6 +565,7 @@ function CapsuleLandingView({data}: {data: CapsuleLoaderData}) {
       />
 
       <section aria-label={`${title} prints`} className="sp-products">
+        <h2 className="sr-only">{title} prints</h2>
         {products.length ? (
           <FewProducts lead={lead} products={products} showStory />
         ) : (
@@ -607,7 +614,7 @@ function CapsuleLandingView({data}: {data: CapsuleLoaderData}) {
           <li className="sf-picture-links">
             <Link prefetch="intent" to="/collections/all">
               <span>The whole shop</span>
-              <span aria-hidden="true">→</span>
+              <InkArrow />
             </Link>
           </li>
         </ul>
@@ -617,11 +624,11 @@ function CapsuleLandingView({data}: {data: CapsuleLoaderData}) {
 }
 
 function GalleryLandingView({data}: {data: GalleryLoaderData}) {
-  const {page, products, relatedEdits, capsuleCards, seoUrl} = data;
+  const {capsuleCards, from, lead, page, products, relatedEdits, seoUrl} = data;
   const shopUrl = new URL('/collections/all', seoUrl).toString();
 
   return (
-    <div className="collection-page capsule-page" data-chapter={page.chapter}>
+    <div className="cv-shop shop-page">
       <Analytics.CollectionView
         data={{
           collection: {
@@ -648,100 +655,38 @@ function GalleryLandingView({data}: {data: GalleryLoaderData}) {
         ]}
       />
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/collections/all">Shop</Link>
-        <span aria-hidden="true">›</span>
-        <span>{page.title}</span>
-      </nav>
+      <ProductCardStyles />
+      <PageHead
+        line={page.subtitle}
+        name={<ItalicEnd>{page.title}</ItalicEnd>}
+        picture={{
+          alt: page.hero.alt,
+          height: 1200,
+          sizes: '(max-width: 980px) 100vw, 56vw',
+          src: page.hero.src,
+          srcSet: page.hero.srcSet,
+          width: 1600,
+        }}
+        pieces={{
+          count: `${products.length} ${products.length === 1 ? 'print' : 'prints'}`,
+          from,
+        }}
+        story={{label: 'About these prints', section: STORY_ID}}
+        trail={[{label: 'Shop', to: '/collections/all'}, {label: page.title}]}
+      >
+        <p>{page.editorial[0]}</p>
+      </PageHead>
 
-      <header className="gallery-hero">
-        <div className="gallery-hero-copy">
-          <p className="eyebrow">{page.eyebrow}</p>
-          <h1>{page.title}</h1>
-          <p className="capsule-subtitle">{page.subtitle}</p>
-          <p className="gallery-lead">{page.editorial[0]}</p>
-        </div>
-        <figure className="gallery-hero-media">
-          <img
-            alt={page.hero.alt}
-            fetchPriority="high"
-            height="1200"
-            sizes={
-              page.hero.srcSet
-                ? '(max-width: 880px) calc(100vw - 64px), 670px'
-                : undefined
-            }
-            src={page.hero.src}
-            srcSet={page.hero.srcSet}
-            width="1600"
-          />
-        </figure>
-      </header>
-
-      <div className="gallery-editorial">
-        <div className="gallery-editorial-copy">
-          <p>{page.editorial[1]}</p>
-          <p>{page.editorial[2]}</p>
-        </div>
-        <aside className="gallery-facts" aria-label="Print essentials">
-          <p className="eyebrow">Every print</p>
-          <dl>
-            <div>
-              <dt>Paper</dt>
-              <dd>200gsm archival matte</dd>
-            </div>
-            <div>
-              <dt>Inks</dt>
-              <dd>Giclée pigment</dd>
-            </div>
-            <div>
-              <dt>Sizes</dt>
-              <dd>8 × 10 · 16 × 20 · 20 × 24 in</dd>
-            </div>
-            <div>
-              <dt>Dispatch</dt>
-              <dd>{DISPATCH_WINDOW_BUSINESS_DAYS} business days</dd>
-            </div>
-            <div>
-              <dt>Delivery</dt>
-              <dd>
-                {data.usDelivery ? (
-                  <>US {DELIVERY_US_BUSINESS_DAYS} days after dispatch</>
-                ) : (
-                  <>
-                EU {DELIVERY_EU_BUSINESS_DAYS} · worldwide{' '}
-                {DELIVERY_INTERNATIONAL_BUSINESS_DAYS} days after dispatch
-                  </>
-                )}
-              </dd>
-            </div>
-            <div>
-              <dt>Returns</dt>
-              <dd>{RETURN_WINDOW_DAYS} days</dd>
-            </div>
-          </dl>
-        </aside>
-      </div>
-
-      <section className="capsule-products" aria-label={`${page.title} prints`}>
-        <div className="product-grid compact-grid">
-          {products.map((product, index) => (
-            <ClaraProductCard
-              key={product.id}
-              product={product}
-              loading={index === 0 ? 'eager' : 'lazy'}
-              showStory
-            />
-          ))}
-        </div>
-        {products.length === 0 ? (
-          <p className="capsule-empty">
+      <section aria-label={`${page.title} prints`} className="sp-products">
+        <h2 className="sr-only">{page.title} prints</h2>
+        {products.length ? (
+          <FewProducts lead={lead} products={products} showStory />
+        ) : (
+          <p className="sp-empty">
             These prints are briefly unavailable.{' '}
-            <Link className="text-link" to="/collections/all">
-              Browse all available prints
-            </Link>
+            <Link to="/collections/all">Browse all available prints</Link>
           </p>
-        ) : null}
+        )}
       </section>
 
       {data.wallSet ? (
@@ -751,70 +696,120 @@ function GalleryLandingView({data}: {data: GalleryLoaderData}) {
         />
       ) : null}
 
+      <section
+        aria-labelledby="edit-story"
+        className="sp-line"
+        id={STORY_ID}
+        style={{'--tab': 'var(--sf-yellow)'} as CSSProperties}
+      >
+        <h2 id="edit-story">
+          About <i>these prints</i>
+        </h2>
+        <div className="sp-columns">
+          <p>{page.editorial[1]}</p>
+          <p>{page.editorial[2]}</p>
+        </div>
+        <dl className="sp-facts" aria-label="Print essentials">
+          <div>
+            <dt>Paper</dt>
+            <dd>200gsm archival matte</dd>
+          </div>
+          <div>
+            <dt>Inks</dt>
+            <dd>Giclée pigment</dd>
+          </div>
+          <div>
+            <dt>Sizes</dt>
+            <dd>8 × 10 · 16 × 20 · 20 × 24 in</dd>
+          </div>
+          <div>
+            <dt>Dispatch</dt>
+            <dd>{DISPATCH_WINDOW_BUSINESS_DAYS} business days</dd>
+          </div>
+          <div>
+            <dt>Delivery</dt>
+            <dd>
+              {data.usDelivery ? (
+                <>US {DELIVERY_US_BUSINESS_DAYS} days after dispatch</>
+              ) : (
+                <>
+                  EU {DELIVERY_EU_BUSINESS_DAYS} · worldwide{' '}
+                  {DELIVERY_INTERNATIONAL_BUSINESS_DAYS} days after dispatch
+                </>
+              )}
+            </dd>
+          </div>
+          <div>
+            <dt>Returns</dt>
+            <dd>{RETURN_WINDOW_DAYS} days</dd>
+          </div>
+        </dl>
+      </section>
+
       {capsuleCards.length > 0 ? (
-        <section className="capsule-others" aria-label="Capsules in this edit">
-          <div className="section-heading-row">
-            <div>
-              <p className="eyebrow">The capsules behind this edit</p>
-              <h2>Explore the full trios</h2>
-            </div>
-            <Link className="text-link" to="/collections/all">
-              Browse all prints
-            </Link>
-          </div>
-          <div className="capsule-others-grid">
+        <section
+          aria-labelledby="edit-collections"
+          className="sf-artists sf-collections"
+        >
+          <h2 id="edit-collections">
+            The collections <i>behind them</i>
+          </h2>
+          <ul>
             {capsuleCards.map((capsule) => (
-              <Link
-                className="capsule-other-card"
-                key={capsule.slug}
-                to={capsulePagePath(capsule.slug)}
-                prefetch="intent"
-              >
-                <p className="eyebrow">Art capsule</p>
-                <h3>{capsule.title}</h3>
-                <p>{capsule.subtitle}</p>
-              </Link>
+              <li key={capsule.slug}>
+                <CollectionTile
+                  collection={{
+                    image: `/images/shop-front/collections/${capsule.slug}.jpg`,
+                    path: capsulePagePath(capsule.slug),
+                    title: capsule.title,
+                  }}
+                />
+              </li>
             ))}
-          </div>
+            <li className="sf-picture-links">
+              <Link prefetch="intent" to="/collections/all">
+                <span>The whole shop</span>
+                <InkArrow />
+              </Link>
+            </li>
+          </ul>
         </section>
       ) : null}
 
       {relatedEdits.length > 0 ? (
-        <section className="capsule-others" aria-label="Related edits">
-          <div className="section-heading-row">
-            <div>
-              <p className="eyebrow">Keep browsing</p>
-              <h2>Related edits</h2>
-            </div>
-          </div>
-          <div className="capsule-others-grid">
+        <section
+          aria-labelledby="edit-related"
+          className="sp-line"
+          style={{'--tab': 'var(--sf-red)'} as CSSProperties}
+        >
+          <h2 id="edit-related">
+            More to <i>look at</i>
+          </h2>
+          <ul className="sp-cells">
             {relatedEdits.map((edit) => (
-              <Link
-                className="capsule-other-card"
-                key={edit.slug}
-                to={galleryPagePath(edit.slug)}
-                prefetch="intent"
-              >
-                <p className="eyebrow">Curated edit</p>
-                <h3>{edit.title}</h3>
-                <p>{edit.subtitle}</p>
-              </Link>
+              <li key={edit.slug}>
+                <Link prefetch="intent" to={galleryPagePath(edit.slug)}>
+                  <span className="sp-cell-name">{edit.title}</span>
+                  <span className="sp-cell-note">{edit.subtitle}</span>
+                  <span className="sp-cell-arrow" aria-hidden="true">
+                    <InkArrow />
+                  </span>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       ) : null}
-
-      <style suppressHydrationWarning>{capsulePageCss + galleryPageCss}</style>
     </div>
   );
 }
 
 function EditionLandingView({data}: {data: EditionLoaderData}) {
-  const {page, products, seoUrl} = data;
+  const {from, lead, page, products, seoUrl} = data;
   const shopUrl = new URL('/collections/all', seoUrl).toString();
 
   return (
-    <div className="collection-page capsule-page" data-chapter="linen">
+    <div className="cv-shop shop-page">
       <Analytics.CollectionView
         data={{collection: {handle: page.slug, id: `edition:${page.slug}`}}}
         customData={{products: buildCollectionAnalyticsProducts(products)}}
@@ -836,246 +831,50 @@ function EditionLandingView({data}: {data: EditionLoaderData}) {
         ]}
       />
 
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/collections/all">Shop</Link>
-        <span aria-hidden="true">›</span>
-        <span>{page.title}</span>
-      </nav>
+      <ProductCardStyles />
+      <WordsHead
+        blue={{label: 'About them', section: STORY_ID}}
+        drawing="sakai-hoitsu"
+        name={<ItalicEnd>{page.title}</ItalicEnd>}
+        trail={[{label: 'Shop', to: '/collections/all'}, {label: page.title}]}
+        yellow={
+          products.length
+            ? `${products.length} ${products.length === 1 ? 'piece' : 'pieces'}${from ? `, from ${from}` : ''}`
+            : undefined
+        }
+      >
+        <p>{page.subtitle}</p>
+      </WordsHead>
 
-      <header className="capsule-hero">
-        <p className="eyebrow">{page.eyebrow}</p>
-        <h1>{page.title}</h1>
-        <p className="capsule-subtitle">{page.subtitle}</p>
-      </header>
-
-      <div className="capsule-editorial">
-        {page.editorial.map((paragraph) => (
-          <p key={paragraph.slice(0, 24)}>{paragraph}</p>
-        ))}
-      </div>
-
-      <section className="capsule-products" aria-label={page.title}>
-        <div className="product-grid compact-grid">
-          {products.map((product, index) => (
-            <ClaraProductCard
-              key={product.id}
-              product={product}
-              loading={index === 0 ? 'eager' : 'lazy'}
-            />
-          ))}
-        </div>
-        {products.length === 0 ? (
-          <p className="capsule-empty">
+      <section aria-label={page.title} className="sp-products">
+        <h2 className="sr-only">The pieces</h2>
+        {products.length ? (
+          <FewProducts lead={lead} products={products} />
+        ) : (
+          <p className="sp-empty">
             These pieces are briefly unavailable.{' '}
-            <Link className="text-link" to="/collections/all">
-              Browse the shop
-            </Link>
+            <Link to="/collections/all">Browse the shop</Link>
           </p>
-        ) : null}
+        )}
       </section>
 
-      <style suppressHydrationWarning>{capsulePageCss}</style>
+      <section
+        aria-labelledby="edition-story"
+        className="sp-line"
+        id={STORY_ID}
+      >
+        <h2 id="edition-story">
+          About <i>{page.title}</i>
+        </h2>
+        <div className="sp-columns">
+          {page.editorial.map((paragraph) => (
+            <p key={paragraph.slice(0, 24)}>{paragraph}</p>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
-
-const capsulePageCss = `
-.capsule-page {
-  padding-top: calc(var(--header-height) + 22px);
-}
-
-.capsule-hero {
-  max-width: 760px;
-  padding: clamp(26px, 4vw, 48px) 0 0;
-}
-
-.capsule-hero h1 {
-  font-family: var(--serif);
-  font-size: clamp(2.6rem, 6vw, 4.4rem);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1;
-  margin: 0 0 14px;
-}
-
-.capsule-subtitle {
-  color: var(--color-muted);
-  font-size: var(--text-base);
-  line-height: 1.6;
-  margin: 0;
-}
-
-.capsule-editorial {
-  display: grid;
-  gap: 16px;
-  margin: clamp(24px, 3.5vw, 40px) 0 clamp(34px, 5vw, 58px);
-  max-width: 640px;
-}
-
-.capsule-editorial p {
-  color: var(--color-ink);
-  font-size: var(--text-base);
-  line-height: 1.75;
-  margin: 0;
-}
-
-.capsule-empty {
-  color: var(--color-muted);
-  margin: 18px 0 0;
-}
-
-.capsule-others {
-  margin: clamp(48px, 7vw, 90px) 0 clamp(52px, 7vw, 96px);
-}
-
-.capsule-others-grid {
-  display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  margin-top: 22px;
-}
-
-.capsule-other-card {
-  border: 1px solid rgba(38, 35, 31, 0.14);
-  display: grid;
-  gap: 8px;
-  padding: 20px;
-  transition: border-color 180ms ease, transform 180ms ease;
-}
-
-.capsule-other-card:hover {
-  border-color: var(--color-ink);
-  transform: translateY(-2px);
-}
-
-.capsule-other-card h3 {
-  font-family: var(--serif);
-  font-size: 1.45rem;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  margin: 0;
-}
-
-.capsule-other-card p:not(.eyebrow) {
-  color: var(--color-muted);
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  margin: 0;
-}
-`;
-
-const galleryPageCss = `
-.gallery-hero {
-  align-items: center;
-  display: grid;
-  gap: clamp(28px, 4.5vw, 64px);
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  padding: clamp(26px, 4vw, 52px) 0 clamp(10px, 2vw, 22px);
-}
-
-.gallery-hero-copy h1 {
-  font-family: var(--serif);
-  font-size: clamp(2.6rem, 5.4vw, 4.2rem);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 1.02;
-  margin: 10px 0 0;
-}
-
-.gallery-hero-copy .capsule-subtitle {
-  color: var(--color-muted);
-  font-size: var(--text-base);
-  margin: 14px 0 0;
-}
-
-.gallery-lead {
-  border-top: 1px solid rgba(38, 35, 31, 0.14);
-  font-size: var(--text-base);
-  line-height: 1.7;
-  margin: 22px 0 0;
-  padding-top: 22px;
-}
-
-.gallery-hero-media {
-  margin: 0;
-}
-
-.gallery-hero-media img {
-  aspect-ratio: 4 / 3;
-  border: 1px solid rgba(38, 35, 31, 0.14);
-  border-radius: 10px;
-  display: block;
-  height: auto;
-  object-fit: cover;
-  width: 100%;
-}
-
-.gallery-editorial {
-  border-top: 1px solid rgba(38, 35, 31, 0.12);
-  display: grid;
-  gap: clamp(26px, 4vw, 58px);
-  grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-  margin-top: clamp(22px, 3vw, 40px);
-  padding-top: clamp(22px, 3vw, 40px);
-}
-
-.gallery-editorial-copy {
-  max-width: 640px;
-}
-
-.gallery-editorial-copy p {
-  line-height: 1.75;
-  margin: 0 0 1.1em;
-}
-
-.gallery-editorial-copy p:last-child {
-  margin-bottom: 0;
-}
-
-.gallery-facts {
-  align-self: start;
-  border: 1px solid rgba(38, 35, 31, 0.14);
-  padding: 22px 24px;
-}
-
-.gallery-facts dl {
-  display: grid;
-  gap: 12px;
-  margin: 14px 0 0;
-}
-
-.gallery-facts dl div {
-  display: grid;
-  gap: 2px;
-}
-
-.gallery-facts dt {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.gallery-facts dd {
-  font-size: var(--text-sm);
-  margin: 0;
-}
-
-@media (max-width: 880px) {
-  .gallery-hero,
-  .gallery-editorial {
-    grid-template-columns: 1fr;
-  }
-
-  .gallery-hero {
-    gap: 24px;
-  }
-
-  .gallery-hero-media {
-    order: -1;
-  }
-}
-`;
 
 const CAPSULE_PAGE_QUERY = `#graphql
   query CapsulePage(

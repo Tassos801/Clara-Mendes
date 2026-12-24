@@ -125,7 +125,7 @@ function CartEmpty({
       <p className="cart-empty-title">Nothing here yet.</p>
       <p className="cart-empty-copy">
         {hasYourSky
-          ? 'Start with an art print, a phone case or a plant pot — or a star map of your own.'
+          ? 'Start with an art print, a phone case or a plant pot — or your own night sky, painted.'
           : 'Start with an art print, a phone case or a plant pot.'}
       </p>
       <div className="cart-empty-actions">

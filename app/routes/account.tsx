@@ -1,11 +1,12 @@
-import {
-  Form,
-  Link,
-  Outlet,
-  useLoaderData,
-} from 'react-router';
+import {Form, Outlet, useLoaderData} from 'react-router';
 import type {Route} from './+types/account';
+import {WordsHead} from '~/components/PageHead';
 import {CUSTOMER_DETAILS_QUERY} from '~/graphql/customer-account/CustomerDetailsQuery';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = () => {
   return [{title: 'Account | Clara Mendes'}];
@@ -44,13 +45,25 @@ export default function Account() {
 
   return (
     <div className="account-page">
-      <header className="page-hero compact-hero">
-        <p className="eyebrow">Account</p>
-        <h1>{name ? `Welcome, ${name}` : 'Your account'}</h1>
-        <p>Review customer details and return to your current edit.</p>
-      </header>
+      <WordsHead
+        blue={{label: 'Continue shopping', to: '/collections/all'}}
+        name={
+          name ? (
+            <>
+              Welcome, <i>{name}</i>
+            </>
+          ) : (
+            <>
+              Your <i>account</i>
+            </>
+          )
+        }
+        trail={[{label: 'Home', to: '/'}, {label: 'Account'}]}
+      >
+        <p>Your details and saved addresses.</p>
+      </WordsHead>
 
-      <section className="account-summary" aria-label="Account summary">
+      <section className="sp-line account-summary" aria-label="Account summary">
         <div>
           <h2>Saved addresses</h2>
           {addresses.length > 0 ? (
@@ -71,9 +84,6 @@ export default function Account() {
         </div>
 
         <div className="account-actions">
-          <Link className="primary-button" to="/collections/all">
-            Continue shopping
-          </Link>
           <Form method="post" action="/account/logout">
             <button className="text-button" type="submit">
               Sign out

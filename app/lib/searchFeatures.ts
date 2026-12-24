@@ -36,7 +36,7 @@ export function searchFeaturePages(term: string): SearchFeature[] {
   return asked
     ? [
         {
-          line: 'A personalised star map, printed to order',
+          line: 'A personalised star map, painted and printed to order',
           name: YOUR_SKY_PAGE.navLabel,
           path: YOUR_SKY_PAGE.path,
         },

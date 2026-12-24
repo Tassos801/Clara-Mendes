@@ -38,10 +38,10 @@ fifteen subpaths, integer coordinates, the files share one trace).
 
 | Surface | Lockup | Size and colour | Code |
 | --- | --- | --- | --- |
-| Header (glass pill) | one-line | 36 px tall; 30 px ≤ 720 px (header 68); 26 px ≤ 480 px (header 60); 24 px ≤ 340 px; ink via `currentColor` | `ClaraHeader` → `<BrandLogo variant="horizontal">` |
-| Homepage and Our Story hero headers (over the photo) | one-line | 34 px tall (30/28/26/24 px down the breakpoints), paper via `currentColor` | `.hm-brand` in `app/routes/_index.tsx`, `.os-brand` in `app/routes/our-story.tsx` |
+| Header (a bar over a black line; the landing page has its own, below) | one-line | 36 px tall; 30 px ≤ 720 px (header 68); 26 px ≤ 480 px (header 60); 24 px ≤ 340 px; ink via `currentColor` | `ClaraHeader` → `<BrandLogo variant="horizontal">` |
+| Homepage hero header (over the photo) | one-line | 34 px tall (30/28/26/24 px down the breakpoints), paper via `currentColor` | `.hm-brand` in `app/routes/_index.tsx` |
 | Mobile drawer header | stacked | 72 px tall, ink; the SVG is drawn on the first open and kept, never in the server HTML, so closed drawers add no path data | `ClaraMobileNav` |
-| Footer | stacked | 82 px tall (≈ 132 px wide), paper (`currentColor` from `--color-paper`); blocks unchanged; paper focus ring | `ClaraFooter` |
+| Footer | stacked | 82 px tall (≈ 132 px wide); ink on the shop's paper ground, paper on the landing page's deep footer (`currentColor`); blocks unchanged | `ClaraFooter` |
 | Favicon | mark | oat tile `rx 6`, mark 28 px tall centred (26 turned the bars grey at 16 px); `favicon.ico` 16/32/48 | `app/assets/favicon.svg`, written by `scripts/build-app-icons.mjs` |
 | App icons (192/512/maskable/Apple 180) | mark | oat background, 64 % tall (maskable 56 %) | `scripts/build-app-icons.mjs` → `public/icons/` |
 | Share card (`og:image` default) | stacked | 1200 × 630, paper, lockup 560 px wide, ink `#26231F` | `scripts/build-share-card.mjs` → `public/images/share/og-default.jpg` |
@@ -57,7 +57,9 @@ the one-line version gives ≈ 15 px. The official stacked lockup is what the
 drawer, footer and share card show.
 
 House rules: the black parts take the surrounding text colour (ink on light,
-paper on the deep footer); the blocks never change colour; the mark stays on
+paper on the deep footer); the blocks never change colour; the header's logo is
+drawn once in a visit and sits askew while pointed at, on every page but `/`
+(`app/styles/ink.css`, 2026-12-24); the mark stays on
 the right; nothing in `public/` is WebP (Oxygen re-encodes it). The skill
 `clara-brand-assets` (user-level) holds the procedure for new assets and for a
 new logo file.

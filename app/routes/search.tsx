@@ -3,6 +3,8 @@ import type {Route} from './+types/search';
 import {artistPath, searchArtists} from '~/lib/artistShops';
 import {lifeDatesLabel} from '~/lib/artRegistry';
 import {getPaginationVariables, Analytics} from '@shopify/hydrogen';
+import {InkArrow} from '~/components/InkMark';
+import {WordsHead} from '~/components/PageHead';
 import {SearchForm} from '~/components/SearchForm';
 import {SearchResults} from '~/components/SearchResults';
 import {
@@ -22,6 +24,11 @@ import {filterDemoCollections, isListedProduct} from '~/lib/catalogFilters';
 import {searchFeaturePages} from '~/lib/searchFeatures';
 import {buildSeoMeta, getCanonicalUrl} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) => {
   return buildSeoMeta({
@@ -75,46 +82,56 @@ export default function SearchPage() {
 
   return (
     <div className={`search-page${term ? ' search-page--results' : ''}`}>
-      <header className="page-hero compact-hero">
-        <p className="eyebrow">Search</p>
-        <h1>Find your piece.</h1>
+      <WordsHead
+        blue={{label: 'Everything we make', to: '/collections/all'}}
+        drawing="hokusai"
+        name={
+          <>
+            Find your <i>piece</i>.
+          </>
+        }
+        trail={[{label: 'Home', to: '/'}, {label: 'Search'}]}
+      >
         {term ? null : (
           <p>
             Search every print and product in the shop — capsules and museum
             works, clothing, phone cases, plant pots and book nooks.
           </p>
         )}
-      </header>
-      <SearchForm className="search-page-form">
-        {({inputRef}) => (
-          <>
-            <label className="sr-only" htmlFor="search-page-input">
-              Search the shop
-            </label>
-            <input
-              className="search-page-input"
-              defaultValue={term}
-              id="search-page-input"
-              // Uncontrolled: remount on a new term so Back/Forward shows it.
-              key={term}
-              name="q"
-              placeholder="Try “Quiet Form”, “print”, “blue”…"
-              ref={inputRef}
-              type="search"
-            />
-            <button className="primary-button" type="submit">
-              Search
-            </button>
-          </>
-        )}
-      </SearchForm>
+        <SearchForm className="search-page-form">
+          {({inputRef}) => (
+            <>
+              <label className="sr-only" htmlFor="search-page-input">
+                Search the shop
+              </label>
+              <input
+                className="search-page-input"
+                defaultValue={term}
+                id="search-page-input"
+                // Uncontrolled: remount on a new term so Back/Forward shows it.
+                key={term}
+                name="q"
+                placeholder="Try “Quiet Form”, “print”, “blue”…"
+                ref={inputRef}
+                type="search"
+              />
+              <button className="primary-button" type="submit">
+                Search
+              </button>
+            </>
+          )}
+        </SearchForm>
+      </WordsHead>
       {error && (
         <p className="search-page-error" role="alert">
           {error}
         </p>
       )}
       {features.length > 0 ? (
-        <section className="search-artists" aria-labelledby="search-made-for-you">
+        <section
+          className="sp-line search-artists"
+          aria-labelledby="search-made-for-you"
+        >
           <h2 id="search-made-for-you">Made for you</h2>
           <ul>
             {features.map((feature) => (
@@ -122,7 +139,9 @@ export default function SearchPage() {
                 <Link prefetch="intent" to={feature.path}>
                   <strong>{feature.name}</strong>
                   <span>{feature.line}</span>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">
+                    <InkArrow />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -130,7 +149,10 @@ export default function SearchPage() {
         </section>
       ) : null}
       {artists.length > 0 ? (
-        <section className="search-artists" aria-labelledby="search-artists">
+        <section
+          className="sp-line search-artists"
+          aria-labelledby="search-artists"
+        >
           <h2 id="search-artists">Artists</h2>
           <ul>
             {artists.map((artist) => (
@@ -138,7 +160,9 @@ export default function SearchPage() {
                 <Link prefetch="intent" to={artist.path}>
                   <strong>{artist.name}</strong>
                   {artist.dates ? <span>{artist.dates}</span> : null}
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">
+                    <InkArrow />
+                  </span>
                 </Link>
               </li>
             ))}

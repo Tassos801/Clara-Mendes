@@ -35,109 +35,6 @@
 .cv-shop .sp-products { padding: 0; }
 .sp-empty { margin: 40px var(--cv-gutter) 0; }
 
-/* ── The top ── */
-.ph { padding: calc(var(--header-height) + 20px) var(--cv-gutter) 0; }
-
-.ph-trail ol {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0 0 14px;
-  padding: 0;
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  list-style: none;
-}
-
-.ph-trail li + li::before { content: '/'; margin-right: 6px; }
-.ph-trail a { color: inherit; text-decoration: none; }
-.ph-trail a:is(:hover, :focus-visible) {
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.ph-grid {
-  --line: 6px;
-  display: grid;
-  gap: var(--line);
-  height: clamp(330px, 32vw, 470px);
-  background: var(--sf-line);
-  border-block: var(--line) solid var(--sf-line);
-  grid-template-areas:
-    'text   picture'
-    'yellow picture'
-    'blue   picture';
-  grid-template-columns: minmax(0, 3.4fr) minmax(0, 7fr);
-  grid-template-rows: minmax(0, 1fr) 60px 60px;
-}
-
-.ph-picture {
-  grid-area: picture;
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  background: var(--color-tile);
-}
-
-.ph-picture img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 42%;
-}
-
-.ph-text {
-  /* Covers the grid's black at the edge, a hairline at some zoom levels. */
-  box-shadow: -1px 0 0 var(--sf-ground);
-  grid-area: text;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 14px;
-  min-width: 0;
-  padding: 18px 24px 18px 0;
-  background: var(--sf-ground);
-}
-
-.ph-text h1 {
-  margin: 0;
-  color: var(--color-ink);
-  font: 400 clamp(2.4rem, 4.1vw, 3.9rem) / 1.02 var(--serif);
-  letter-spacing: -0.03em;
-  overflow-wrap: break-word;
-  text-wrap: balance;
-}
-
-.ph-text p {
-  margin: 0;
-  color: var(--color-muted);
-  font-size: var(--text-base);
-  line-height: 1.45;
-  text-wrap: pretty;
-}
-
-.ph .sf-plane--yellow {
-  flex-wrap: wrap;
-  align-content: center;
-  gap: 0 10px;
-  font-variant-numeric: tabular-nums;
-}
-
-.ph .sf-plane--blue {
-  grid-area: blue;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 0 20px;
-  font-size: var(--text-base);
-  font-weight: 600;
-}
-
 /* ── A dozen products or fewer, all in view ── */
 .sp-few {
   --gap: clamp(14px, 1.7vw, 26px);
@@ -199,8 +96,7 @@
   background: var(--color-paper);
 }
 
-.sp-story-copy h2,
-.sp-line h2 {
+.sp-story-copy h2 {
   margin: 0;
   color: var(--color-ink);
   font: 400 clamp(1.9rem, 3vw, 2.7rem) / 1.05 var(--serif);
@@ -232,42 +128,6 @@
      the large picture above. */
   .sp-beside:has(.sp-few--2) .sp-story { grid-template-columns: minmax(0, 1fr); }
   .sp-beside:has(.sp-few--2) .sp-story-work { display: none; }
-}
-
-/* ── A black line with its tab, over a section without a frame ── */
-.cv-shop .sp-line {
-  --bar: 5px;
-  position: relative;
-  margin: clamp(46px, 5.2vw, 78px) var(--cv-gutter) 0;
-  padding: 34px 0 0;
-  border-top: var(--bar) solid var(--sf-line);
-  scroll-margin-top: calc(var(--header-height) + 6px);
-}
-
-.sp-line::before {
-  content: '';
-  position: absolute;
-  top: calc(var(--bar) * -1);
-  left: 0;
-  box-sizing: content-box;
-  width: 74px;
-  height: 14px;
-  background: var(--tab, var(--sf-yellow));
-  border-right: var(--bar) solid var(--sf-line);
-  border-bottom: var(--bar) solid var(--sf-line);
-}
-
-/* Two paragraphs, side by side where they fit. */
-.sp-columns {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px clamp(28px, 4vw, 64px);
-  margin-top: 18px;
-}
-
-.sp-columns p {
-  margin: 0;
-  line-height: 1.65;
 }
 
 /* ── The three prints as one wall (components/WallSetPurchase.tsx), framed
@@ -387,45 +247,6 @@
 
 /* ── Tablets and phones ── */
 @media (max-width: 980px) {
-  .ph { padding-top: calc(var(--header-height) + 12px); }
-  .ph-trail ol { margin-bottom: 9px; }
-
-  /* The picture across the screen, the name on it, the planes under it. */
-  .ph-grid {
-    --line: 4px;
-    height: auto;
-    grid-template-areas:
-      'picture picture'
-      'yellow  blue';
-    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
-    grid-template-rows: auto 50px;
-  }
-
-  .ph-picture { aspect-ratio: 3 / 2; max-height: 56vh; width: 100%; }
-
-  .ph-text {
-    grid-area: picture;
-    box-shadow: none;
-    align-self: end;
-    justify-self: start;
-    z-index: 1;
-    gap: 3px;
-    max-width: calc(100% - 28px);
-    padding: 8px 14px 8px 11px;
-    border-top: var(--line) solid var(--sf-line);
-    border-right: var(--line) solid var(--sf-line);
-  }
-
-  .ph-text h1 { font-size: clamp(1.6rem, 7.4vw, 2.9rem); }
-  .ph-text p { font-size: var(--text-xs); }
-
-  .ph .sf-plane {
-    padding: 0 11px;
-    font-size: var(--text-sm);
-  }
-
-  .ph .sf-plane--yellow { justify-content: flex-start; gap: 0 7px; white-space: normal; }
-
   .sp-few,
   .sp-few--3,
   .sp-few--4 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -447,10 +268,6 @@
   }
 
   .shop-page .wall-set :is(.section-heading-row, .wall-set-controls) { grid-area: auto; }
-}
-
-@media (min-width: 721px) and (max-width: 980px) {
-  .ph-picture { aspect-ratio: 2 / 1; }
 }
 
 @media (max-width: 720px) {
@@ -478,7 +295,22 @@
 
   .shop-page .wall-set { --line: 4px; margin-top: 34px; }
   .shop-page .wall-set-print-name { padding: 4px 8px 5px 6px; font-size: var(--text-xs); }
-  .sp-columns { grid-template-columns: minmax(0, 1fr); margin-top: 12px; }
+
+  /* The sizes side by side, one row for all of them. */
+  .shop-page .wall-set legend { padding: 0; }
+  .shop-page .wall-set-size-options {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    width: 100%;
+  }
+  .shop-page .wall-set-size {
+    width: 100%;
+    padding: 7px 4px;
+    font-size: clamp(0.8rem, 3.8vw, 1rem);
+    text-align: center;
+  }
+  .shop-page .wall-set-size-cm { font-size: clamp(0.68rem, 3vw, 0.8rem); }
 
   .cv-shop .sp-story {
     --line: 4px;
@@ -489,9 +321,6 @@
   .sp-story-work { padding: 22px 22px 78px; }
   .sp-story-work img { max-height: 300px; }
   .sp-story-copy { gap: 12px; padding: 18px 15px 20px; }
-
-  .cv-shop .sp-line { --bar: 4px; margin-top: 40px; padding-top: 26px; }
-  .sp-line::before { width: 56px; height: 11px; }
 }
 
 /* ── A type or an order chosen: the same cards in a plain grid. The button
@@ -502,4 +331,11 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* The narrowest phones: both measures of a size stay on their own line. */
+@media (max-width: 360px) {
+  .shop-page .wall-set :is(.section-heading-row, .wall-set-controls) { padding-inline: 12px; }
+  .shop-page .wall-set-size { padding-inline: 1px; }
+  .shop-page .wall-set-size-cm { white-space: nowrap; letter-spacing: -0.02em; }
 }

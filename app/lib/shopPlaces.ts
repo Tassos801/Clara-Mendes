@@ -83,7 +83,7 @@ export function categoryOrder(category: string): number {
 /** What a shopper calls the category where the type's own name is longer. */
 const SHORT_LABELS: Record<string, string> = {
   'Jigsaw Puzzles': 'Puzzles',
-  'Personalised Art': 'Star maps',
+  'Personalised Art': 'Your Sky',
 };
 
 export function categoryLabel(category: string): string {

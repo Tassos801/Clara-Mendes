@@ -1,6 +1,8 @@
 import type {CSSProperties} from 'react';
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/artists._index';
+import {InkArrow} from '~/components/InkMark';
+import {PageHead} from '~/components/PageHead';
 import {StructuredData} from '~/components/StructuredData';
 import {
   artistFamilies,
@@ -18,6 +20,7 @@ import {loadClothingProducts} from '~/lib/clothing.server';
 import {CLOTHING_ARTISTS} from '~/lib/clothingArtists';
 import {capsuleStoryData} from '~/lib/clothingEditorial';
 import {formatMoney, type MoneyAmount} from '~/lib/money';
+import {pageHeadPicture, pageHeadTile} from '~/lib/pageHeads';
 import {deriveCardPricing} from '~/lib/productCardPricing';
 import {breadcrumbSchema, buildSeoMeta} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
@@ -50,6 +53,12 @@ export const meta: Route.MetaFunction = ({data}) => {
   });
 };
 
+/** The clothing rows, for the blue plane at the top. */
+const CLOTHING_SECTION = 'artists-clothing';
+
+/** The picture at the top: Van Gogh's irises, or the first artist's. */
+const HEAD_ARTIST = '/artists/van-gogh';
+
 /** Letter headings only help once the list is long enough to scan. */
 const LETTER_GROUPS_FROM = 9;
 
@@ -62,9 +71,7 @@ export async function loader({context}: Route.LoaderArgs) {
 
   // Shopify returns only Active products published to this channel; the
   // release gate then decides which of those may be listed.
-  const query = artistProductsQuery(
-    artists.flatMap((entry) => entry.products),
-  );
+  const query = artistProductsQuery(artists.flatMap((entry) => entry.products));
   const [nodes, clothingProducts] = await Promise.all([
     collectPages((after) =>
       context.storefront
@@ -102,10 +109,12 @@ export async function loader({context}: Route.LoaderArgs) {
         ),
         leadImage:
           live.get(
-            (listed.find(
-              (product) =>
-                product.artworkId === artist.representativeArtworkId,
-            ) ?? listed[0]).handle,
+            (
+              listed.find(
+                (product) =>
+                  product.artworkId === artist.representativeArtworkId,
+              ) ?? listed[0]
+            ).handle,
           )?.featuredImage?.url ?? null,
         letter: artist.sortName.charAt(0).toUpperCase(),
       },
@@ -164,6 +173,16 @@ export default function Artists() {
           artists: artists.filter((artist) => artist.letter === letter),
         }))
       : [{letter: null, artists}];
+  const lead =
+    artists.find((artist) => artist.path === HEAD_ARTIST) ?? artists[0];
+  const picture = lead ? pageHeadPicture(lead.path.split('/').at(-1)!) : null;
+  const cheapest = artists.reduce<MoneyAmount | null>(
+    (lowest, {fromPrice}) =>
+      !lowest || Number(fromPrice.amount) < Number(lowest.amount)
+        ? fromPrice
+        : lowest,
+    null,
+  );
 
   return (
     <div className="artists-page">
@@ -201,18 +220,33 @@ export default function Artists() {
         ]}
       />
 
-      <header className="artists-intro">
-        <p className="eyebrow">Clara Mendes / Artists</p>
-        <h1>Artists</h1>
+      <PageHead
+        name={<i>Artists</i>}
+        picture={
+          lead && picture
+            ? {...picture, alt: `A detail of a work by ${lead.name}`}
+            : null
+        }
+        pieces={{
+          count: `${artists.length} ${artists.length === 1 ? 'artist' : 'artists'}`,
+          from: cheapest ? formatMoney(cheapest) : null,
+        }}
+        story={
+          clothing.length
+            ? {label: 'Clothing inspired by', section: CLOTHING_SECTION}
+            : {label: 'Everything we make', to: '/collections/all'}
+        }
+        trail={[{label: 'Home', to: '/'}, {label: 'Artists'}]}
+      >
         <p>
-          Museum works: public-domain works from museum open-access
-          collections, printed to order. Pick an artist to see everything we
-          make from their work and where each original is held.
+          Museum works: public-domain works from museum open-access collections,
+          printed to order. Pick an artist to see everything we make from their
+          work and where each original is held.
           {clothing.length
             ? ' Clothing: our own designs, inspired by modern artists; never copies of their works.'
             : ''}
         </p>
-      </header>
+      </PageHead>
 
       {clothing.length && artists.length ? (
         <h2 className="artists-group-title">Museum works</h2>
@@ -263,39 +297,46 @@ export default function Artists() {
                       {familiesLine(artist.families)}
                     </p>
                     <span className="artist-row__cta" aria-hidden="true">
-                      Shop {artist.shortName} <span>→</span>
+                      <span>Shop {artist.shortName}</span> <InkArrow />
                     </span>
                   </div>
+                  <PhonePicture path={artist.path} />
                   <div
                     className="artist-row__wall"
                     style={wallStyle(artist.works.slice(0, WALL_WORKS))}
                   >
-                    {artist.works.slice(0, WALL_WORKS).map((work, workIndex) => (
-                      <figure
-                        className="artist-row__work"
-                        key={work.src}
-                        // Grow in proportion to the shape, so a row of mixed
-                        // landscape and portrait sheets shares one height.
-                        style={{flexGrow: work.width / work.height}}
-                      >
-                        <img
-                          alt={`${work.title} by ${artist.name}`}
-                          decoding="async"
-                          height={work.height}
-                          // Narrow phones hide the third work; lazy keeps it
-                          // from loading there.
-                          loading={
-                            groupIndex === 0 && index === 0 && workIndex < 2
-                              ? 'eager'
-                              : 'lazy'
-                          }
-                          src={work.src}
-                          style={{aspectRatio: `${work.width} / ${work.height}`}}
-                          width={work.width}
-                        />
-                        <figcaption>{work.title}</figcaption>
-                      </figure>
-                    ))}
+                    {artist.works
+                      .slice(0, WALL_WORKS)
+                      .map((work, workIndex) => (
+                        <figure
+                          className="artist-row__work"
+                          key={work.src}
+                          // Grow in proportion to the shape, so a row of mixed
+                          // landscape and portrait sheets shares one height.
+                          style={{flexGrow: work.width / work.height}}
+                        >
+                          <span data-ink-picture="">
+                            <img
+                              alt={`${work.title} by ${artist.name}`}
+                              decoding="async"
+                              height={work.height}
+                              // Narrow phones hide the third work; lazy keeps it
+                              // from loading there.
+                              loading={
+                                groupIndex === 0 && index === 0 && workIndex < 2
+                                  ? 'eager'
+                                  : 'lazy'
+                              }
+                              src={work.src}
+                              style={{
+                                aspectRatio: `${work.width} / ${work.height}`,
+                              }}
+                              width={work.width}
+                            />
+                          </span>
+                          <figcaption>{work.title}</figcaption>
+                        </figure>
+                      ))}
                   </div>
                 </li>
               ))}
@@ -306,11 +347,12 @@ export default function Artists() {
 
       {clothing.length ? (
         <section
-          className="artists-letter artists-clothing"
+          className="artists-clothing"
+          id={CLOTHING_SECTION}
           aria-labelledby="artists-clothing-title"
         >
           <h2 className="artists-group-title" id="artists-clothing-title">
-            Clothing inspired by
+            Clothing <i>inspired by</i>
           </h2>
           <ul className="artists-list">
             {clothing.map((row) => (
@@ -337,7 +379,7 @@ export default function Artists() {
                     Clothing inspired by {row.name}: the {row.line} line
                   </p>
                   <span className="artist-row__cta" aria-hidden="true">
-                    Shop {row.line} <span>→</span>
+                    <span>Shop {row.line}</span> <InkArrow />
                   </span>
                 </div>
                 {row.image ? (
@@ -385,6 +427,28 @@ export default function Artists() {
  * artists.css: every work then stands at most --wall-max-height tall. The
  * "-2" values are for narrow phones, which show the first two works.
  */
+/**
+ * On a phone the row's picture is the detail that opens the artist's page,
+ * filling its cell; the hung works take its place on wider screens
+ * (artists.css). Lazy, so the one that is not shown is not loaded. Without a
+ * cut of its own an artist keeps the first hung work.
+ */
+function PhonePicture({path}: {path: string}) {
+  const src = pageHeadTile(path.split('/').at(-1)!);
+  return src ? (
+    <span className="artist-row__detail" data-ink-picture="">
+      <img
+        alt=""
+        decoding="async"
+        height={373}
+        loading="lazy"
+        src={src}
+        width={560}
+      />
+    </span>
+  ) : null;
+}
+
 function wallStyle(works: ArtistIndexWork[]) {
   const ratio = (count: number) =>
     works

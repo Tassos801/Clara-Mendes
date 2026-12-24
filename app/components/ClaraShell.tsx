@@ -1,4 +1,4 @@
-import {Suspense, useEffect, useState} from 'react';
+import {Suspense, useEffect, useRef, useState} from 'react';
 import {
   Await,
   Link,
@@ -15,6 +15,8 @@ import {BrandLogo} from './BrandLogo';
 import {CartConnectionGuard} from './CartConnectionGuard';
 import {CartMain} from './CartMain';
 import {CinematicProvider} from './cinematic/CinematicProvider';
+import {InkTick} from './InkMark';
+import {InkPage} from './InkPage';
 import {DeliveryCountrySwitch} from './DeliveryCountrySwitch';
 import {NewsletterForm} from './NewsletterForm';
 import {JumpLink} from './JumpLink';
@@ -71,6 +73,7 @@ export function ClaraShell({
         <ClaraCartDrawer cart={cart} />
         <ClaraMobileNav />
         <CartConnectionGuard />
+        <InkPage />
       </CinematicProvider>
     </Aside.Provider>
   );
@@ -448,6 +451,31 @@ function ClaraMobileNav() {
   );
 }
 
+/** A tick is for what was added a moment ago, not for an earlier visit's cart. */
+const JUST_ADDED_MS = 4000;
+
+/** Drawn beside "Your cart" each time something has just been put in it. */
+function AddedTick({isOpen}: {isOpen: boolean}) {
+  const cart = useAsyncValue() as CartApiQueryFragment | null;
+  const count = cart?.totalQuantity ?? 0;
+  const before = useRef(count);
+  const addedAt = useRef(-Infinity);
+  const [ticks, setTicks] = useState(0);
+
+  useEffect(() => {
+    if (count > before.current) addedAt.current = performance.now();
+    before.current = count;
+    if (!isOpen) {
+      setTicks(0);
+    } else if (performance.now() - addedAt.current < JUST_ADDED_MS) {
+      addedAt.current = -Infinity;
+      setTicks((drawn) => drawn + 1);
+    }
+  }, [count, isOpen]);
+
+  return ticks > 0 ? <InkTick key={ticks} /> : null;
+}
+
 function ClaraCartDrawer({cart}: {cart: Promise<CartApiQueryFragment | null>}) {
   const {type, close} = useAside();
   const isOpen = type === 'cart';
@@ -480,6 +508,7 @@ function ClaraCartDrawer({cart}: {cart: Promise<CartApiQueryFragment | null>}) {
               <Suspense fallback={null}>
                 <Await resolve={cart}>
                   <CartItemCount />
+                  <AddedTick isOpen={isOpen} />
                 </Await>
               </Suspense>
             </span>

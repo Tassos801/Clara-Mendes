@@ -1,8 +1,9 @@
-import {Link, useLocation} from 'react-router';
+import {Link, useLocation, useNavigation} from 'react-router';
 import {isColourOptionName} from '~/lib/garmentColours';
 import {formatMoney} from '~/lib/money';
 import {
   describeOptionValues,
+  selectionOnTheWay,
   type OptionVariant,
   type PickerOption,
 } from '~/lib/variantOptions';
@@ -44,12 +45,18 @@ export function VariantOptions({
   swatch?: (value: string) => string | null;
 }) {
   const location = useLocation();
+  const coming = useNavigation().location;
   const path = basePath ?? `/products/${product.handle}`;
   const selectedMap = new Map(
     selectedVariant?.selectedOptions.map((option) => [
       option.name,
       option.value,
     ]) ?? [],
+  );
+  const nextMap = selectionOnTheWay(
+    selectedMap,
+    product.options,
+    coming?.pathname === location.pathname ? coming.search : null,
   );
   // A picker with one value (e.g. "Finish: Unframed" on a print-catalog
   // print) offers no choice; the value still reaches the URL through the
@@ -72,6 +79,7 @@ export function VariantOptions({
       {visibleOptions.map((option) => {
         const {showPrices, values} = describeOptionValues({
           option,
+          nextMap,
           selectedMap,
           variants: product.variants.nodes,
         });

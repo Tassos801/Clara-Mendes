@@ -334,10 +334,90 @@ like the shop page (owner, 2026-12-22):
   (`otherArtists`), or the other collections (`otherCollections`).
 
 The gallery, edition and clothing-line pages share the route file
-`collections.$handle.tsx` and keep their own look.
+`collections.$handle.tsx` and open the same way (2026-12-23).
 
 Styles: `app/styles/shop-front.css`, then `app/styles/shop-pages.css`;
 `app/styles/artists.css` has the types, the sheet and the museum records.
+
+## The shop's style on every page
+
+Every page but the landing page (`/`) wears the style the shop page took from
+the logo (owner, 2026-12-23): warm paper, thick black lines that divide the
+page, planes of red, yellow and blue that say something, square corners,
+serif headings with one part in italics.
+
+- `Layout` in `app/root.tsx` sets `data-look="shop"` on `<html>` for every
+  path except `/`. `app/styles/site-style.css` holds the shared rules
+  (header, menus, cart, footer, buttons, fields, cookie banner, product
+  cards). Each selector there starts with `[data-look='shop']` or names a
+  part only these pages have (`.ph`, `.sf-plane`, `.sp-…`), so the landing
+  page keeps its own header, menu, cart drawer and footer.
+  `scripts/siteStyle.node-test.mjs` fails on an unscoped selector.
+- The top of a page is `PageHead` (a picture beside the name) or `WordsHead`
+  (no picture), both in `app/components/PageHead.tsx`. `phone` gives small
+  screens another cut, up to 980 px or to `phoneUpTo`. The yellow plane says
+  how many and from which price; the blue one is a link.
+- `ItalicEnd` puts the last word of a heading in italics when the text comes
+  from data.
+- Shared parts in `site-style.css`: `sp-line` with `--tab` (a section's black
+  line and its coloured tab), `sp-facts` (facts under thin lines), `sp-cells`
+  (framed cells that are links), `sp-chips` and `sp-columns`.
+- Each page's own rules: `plain-pages.css` (contact, policies, Shopify pages,
+  search, cart, account, Black Friday), `sets-gifts.css`, `our-story.css`,
+  `book-nooks.css`, `pastel-forms.css`, `clothing.css`, `artists.css`,
+  `your-sky.css` and `journal.css`.
+
+- On a phone (up to 720 px) an artist on `/artists` is a cell: the 560 px detail
+  of `pageHeadTile` and the words beside it. Wider screens hide that picture
+  (`.artist-row__detail`, with three classes to outrank `ink.css`) and hang the
+  works instead.
+
+A new page needs one of the two tops and nothing else to look right. Do not
+restyle `/` through these files: it is left as it is on purpose.
+
+## Pages that draw themselves
+
+Every page but `/` is drawn with a brush and ink the first time it is opened
+in a visit (owner, 2026-12-24, after an interview). The owner chose: black
+lines, then colour planes; pictures as an outline first and then painted;
+small marks (underlines, arrows, a circle round the price); lines that follow
+the scroll; a long line on Our Story; everything finished on a second view;
+trembling only while something is pointed at or tapped.
+
+- `<html data-ink>` says what waits: `draw` (all of it), `marks` (where people
+  buy: product pages, cart, account; photographs, prices and buttons are there
+  at once), `done` (seen in this visit), or no attribute (landing page, less
+  motion asked for, no script). `inkModeFor` in `app/lib/ink/view.ts` decides;
+  `INK_BOOT_SCRIPT` repeats it in `<head>` before the first paint and shows
+  the page finished if the app has not come after 3 seconds (`PATIENCE_MS`).
+  A page is remembered by `inkPageName`: its path, and its `type` or `view` if
+  it has one, so a kind of piece is a page of its own and a filter is not.
+- `app/styles/ink.css` starts with the finished page. What waits stands inside
+  `@media screen and (prefers-reduced-motion: no-preference)` under
+  `[data-ink='draw']`. The words are never hidden, so search engines and
+  readers get all of them.
+- `app/lib/ink/page.ts` takes the waiting away: `data-inked` on what is
+  finished, `--drawn` (0 to 1) on a line or frame that follows the scroll. A
+  new framed block goes into `INK_FRAMES` there and into both lists in
+  `ink.css`.
+- A picture is drawn when its element has `data-ink-picture`. `trace.ts` finds
+  the outline in the browser from the picture that is shown, so there is
+  nothing to prepare for a new one; `picture.ts` draws and paints it on a
+  canvas over the photograph. It takes the photograph the page has loaded
+  already, so nothing is downloaded twice, and it traces in spells of 8 ms.
+  Do not put it on a product to buy.
+- A mark opens from `inset(-2px 100% -2px -2px)` to `inset(-2px)`, never to
+  `none`: between those two a browser has no way in between, and the mark
+  would be there all at once.
+- On paper (`@media print`) every picture is whole; in high contrast
+  (`forced-colors`) the arrows take the colour of a link.
+- `WordsHead` takes `drawing="hokusai"`: that work in ink on the yellow plane
+  (from 1101 px), for a page with no picture.
+- `InkArrow` and `InkTick` (`app/components/InkMark.tsx`) replace typed
+  arrows. The tick is drawn beside "Your cart" when something was added.
+- `app/styles/ink-marks.css` is written by `scripts/build-ink-marks.mjs`.
+- `data-ink-thread` on Our Story's root is the long line (`thread.ts`). It
+  runs in the margins and gaps, never through text.
 
 ## Wall Sets
 

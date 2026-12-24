@@ -41,13 +41,6 @@ const GALLERY_MOCKUPS = [
 ].map((name) => `/images/product-art-mockups/${name}-room-detail-20x24.webp`);
 export const GALLERY_HERO_WIDTHS = [1000, 1600];
 
-const SKY_SWATCHES = ['classic', 'compass', 'full', 'minimal'].flatMap(
-  (layout) =>
-    ['linen', 'midnight-garden', 'quiet-form'].map(
-      (theme) => `/images/your-sky/swatch-${layout}-${theme}.webp`,
-    ),
-);
-
 const PASTEL_POTS = ['blush-arc', 'sage-stem', 'blue-drift', 'butter-sun'].map(
   (id) => `/images/pastel-plant-pots/${id}.webp`,
 );
@@ -76,13 +69,7 @@ export const STOREFRONT_IMAGE_SOURCES = [
   // backdrop, an ICC-tagged JPEG also behind the Your Sky wall preview.
   {src: '/images/our-story/tassos-dimitriou.webp', widths: [640]},
   {src: '/images/backdrops/our-story-light.jpg', widths: [2560]},
-  // Your Sky: hero (640 CSS px), occasions (390), swatches (93).
-  {src: '/images/your-sky/hero-print.webp', widths: [1280]},
-  ...['met', 'born', 'yes'].map((key) => ({
-    src: `/images/your-sky/occasion-${key}.webp`,
-    widths: [800],
-  })),
-  ...SKY_SWATCHES.map((src) => ({src, widths: [240], quality: 82})),
+  // Your Sky's pictures are painted by generate-your-sky-images.mjs.
   // Pastel Forms: the pot (602 CSS px) and the series (1160 desktop, 318
   // on phones).
   ...PASTEL_POTS.map((src) => ({src, widths: [1200]})),

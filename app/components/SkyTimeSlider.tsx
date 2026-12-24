@@ -17,10 +17,10 @@ const SCRUB_KEYS = new Set([
 ]);
 
 /**
- * Time-of-night slider under the map: local minutes in 5-minute steps,
+ * Time-of-night slider under the picture: local minutes in 5-minute steps,
  * shaded by the Sun's altitude for the chosen date and place. `onScrub`
  * reports when the customer is actively moving it (pointer down or a key
- * held), so the preview can sketch at frame rate.
+ * held), so the preview follows at frame rate.
  */
 export function SkyTimeSlider({
   minutes,
@@ -56,7 +56,7 @@ export function SkyTimeSlider({
   return (
     <div className="sky-time">
       <div className="sky-time-head">
-        <label htmlFor="sky-time-slider">Time of night</label>
+        <label htmlFor="sky-time-slider">Hour</label>
         <output aria-hidden="true" htmlFor="sky-time-slider">
           {minutesToTime(value)}
           {word ? ` · ${word[0].toUpperCase()}${word.slice(1)}` : ''}
@@ -68,7 +68,10 @@ export function SkyTimeSlider({
             aria-hidden="true"
             className="sky-time-tick"
             key={tick}
-            style={{'--at': sliderPercent(tick) / 100} as CSSProperties}
+            // Rounded: the server and the browser differ in the last decimals.
+            style={
+              {'--at': (sliderPercent(tick) / 100).toFixed(4)} as CSSProperties
+            }
           />
         ))}
         <input
@@ -97,12 +100,9 @@ export function SkyTimeSlider({
       </div>
       {timeline ? (
         <p className="sky-time-caption" id="sky-time-caption">
-          {twilightCaption(timeline)}
-        </p>
-      ) : null}
-      {timeline && phaseAt(timeline, value) === 'day' ? (
-        <p className="sky-time-note">
-          Daylight: the stars are shown as they stood above the horizon.
+          {phaseAt(timeline, value) === 'day'
+            ? 'By day, only the brightest stars are painted.'
+            : twilightCaption(timeline)}
         </p>
       ) : null}
     </div>

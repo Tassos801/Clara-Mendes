@@ -1,8 +1,10 @@
 import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/pages.$handle';
+import {WordsHead} from '~/components/PageHead';
 import {redirectIfHandleIsLocalized} from '~/lib/redirect';
 import {buildSeoMeta} from '~/lib/seo';
 import {STOREFRONT_ORIGIN} from '~/lib/storefrontBasics';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
 
 /**
  * Shopify pages that duplicate dedicated storefront routes. Requests are
@@ -17,6 +19,10 @@ const PAGE_REDIRECTS: Record<string, string> = {
   'data-sharing-opt-out':
     'https://checkout.shopclaramendes.com/pages/data-sharing-opt-out',
 };
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) => {
   const page = data?.page;
@@ -94,13 +100,20 @@ export default function Page() {
   const {page} = useLoaderData<typeof loader>();
 
   return (
-    <div className="page">
-      <header>
-        <h1>{page.title}</h1>
-      </header>
+    <div className="policies-page">
+      <WordsHead
+        drawing="sakai-hoitsu"
+        name={page.title}
+        trail={[{label: 'Home', to: '/'}, {label: page.title}]}
+      />
       {/* Admin-authored HTML: hand-pasted <img> tags must use Shopify-hosted
           URLs — other hosts are blocked by the img-src allowlist in app/lib/csp.ts. */}
-      <main dangerouslySetInnerHTML={{__html: page.body}} />
+      <div className="policy-sheet">
+        <div
+          className="policy-body-content"
+          dangerouslySetInnerHTML={{__html: page.body}}
+        />
+      </div>
     </div>
   );
 }

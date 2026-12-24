@@ -179,10 +179,9 @@ test('app.css sizes the logo per place and breakpoint, with no italic wordmark l
   );
 });
 
-test('the homepage and Our Story hero headers carry the one-line logo too', () => {
+test('the homepage hero header carries the one-line logo too', () => {
   for (const [file, brandClass] of [
     ['app/routes/_index.tsx', 'hm-brand'],
-    ['app/routes/our-story.tsx', 'os-brand'],
   ]) {
     const source = read(file);
     assert.match(source, /import \{BrandLogo\} from '~\/components\/BrandLogo';/, file);

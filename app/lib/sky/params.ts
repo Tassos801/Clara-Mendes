@@ -1,9 +1,10 @@
 /**
- * The personalisation a customer enters for a star map. These parameters
+ * The personalisation a customer enters for their sky. These parameters
  * travel as cart line attributes, get signed server-side, and fully
  * determine the rendered artwork — the print file is regenerated from them.
  */
 import {FONT_COVERAGE_RANGES} from './fontCoverage.ts';
+import {compassWord} from './paint/view.ts';
 
 export type SkyThemeId = 'linen' | 'midnight-garden' | 'quiet-form';
 export const SKY_THEME_IDS: SkyThemeId[] = [
@@ -37,11 +38,16 @@ export const SKY_DETAIL_LABELS: Record<SkyDetail, string> = {
 };
 
 /**
- * Details from a list or a comma string, deduplicated and sorted into
+ * Choices from a list or a comma string, deduplicated and sorted into
  * canonical order. `''`, `'none'` and missing mean no details; an unknown
  * entry makes the whole value invalid (null).
  */
-export function parseSkyDetails(value: unknown): SkyDetail[] | null {
+export const parseSkyDetails = (value: unknown) =>
+  parseChoices(value, SKY_DETAIL_IDS);
+export const parseSkyMarks = (value: unknown) =>
+  parseChoices(value, SKY_MARK_IDS);
+
+function parseChoices<T extends string>(value: unknown, ids: T[]): T[] | null {
   if (value == null) return [];
   let items: string[];
   if (Array.isArray(value)) {
@@ -55,15 +61,41 @@ export function parseSkyDetails(value: unknown): SkyDetail[] | null {
   for (const raw of items) {
     const item = raw.trim();
     if (!item) continue;
-    if (!(SKY_DETAIL_IDS as string[]).includes(item)) return null;
+    if (!(ids as string[]).includes(item)) return null;
     chosen.add(item);
   }
-  return SKY_DETAIL_IDS.filter((id) => chosen.has(id));
+  return ids.filter((id) => chosen.has(id));
 }
 
-export type SkyParams = {
-  /** 1 = legacy (no layout/details in the signed form); 2 = current. */
-  v: 1 | 2;
+/** What lies under a painted sky. */
+export type SkyLand = 'water' | 'hills';
+export const SKY_LAND_IDS: SkyLand[] = ['water', 'hills'];
+export const SKY_LAND_LABELS: Record<SkyLand, string> = {
+  water: 'Over water',
+  hills: 'Over hills',
+};
+
+/** Who stands in the picture, seen from behind. */
+export type SkyPeople = 'none' | 'one' | 'two' | 'family';
+export const SKY_PEOPLE_IDS: SkyPeople[] = ['none', 'one', 'two', 'family'];
+export const SKY_PEOPLE_LABELS: Record<SkyPeople, string> = {
+  none: 'Nobody',
+  one: 'One person',
+  two: 'Two people',
+  family: 'A family',
+};
+
+/** Optional marks on a painted sky, in their canonical (signed) order. */
+export type SkyMark = 'lines' | 'time';
+// Signed order — never reorder; append new ids at the end.
+export const SKY_MARK_IDS: SkyMark[] = ['lines', 'time'];
+export const SKY_MARK_LABELS: Record<SkyMark, string> = {
+  lines: 'Constellations',
+  time: 'Time',
+};
+
+/** What every version shares: a place, a minute and the words under it. */
+type SkyMoment = {
   /** YYYY-MM-DD, local calendar date at the place. */
   date: string;
   /** HH:MM, local wall-clock time at the place. */
@@ -78,6 +110,15 @@ export type SkyParams = {
   place: string;
   /** Customer title line, may be empty. */
   title: string;
+};
+
+/**
+ * A round star chart: v1 (no layout/details in the signed form) and v2. No
+ * longer sold since the painted sky, but orders, carts and print links made
+ * before it still verify and print.
+ */
+export type ChartParams = SkyMoment & {
+  v: 1 | 2;
   theme: SkyThemeId;
   /** Always 'classic' for v1. */
   layout: SkyLayoutId;
@@ -85,12 +126,30 @@ export type SkyParams = {
   details: SkyDetail[];
 };
 
+/** The painted sky, v3: the only version the page makes. */
+export type PaintedParams = SkyMoment & {
+  v: 3;
+  land: SkyLand;
+  /** Compass bearing they look towards, whole degrees 0–359. */
+  facing: number;
+  people: SkyPeople;
+  /** Canonical order. */
+  marks: SkyMark[];
+};
+
+export type SkyParams = ChartParams | PaintedParams;
+
+export const isPainted = (p: SkyParams): p is PaintedParams => p.v === 3;
+
 export type SkyParamsInput = Partial<
-  Record<keyof Omit<SkyParams, 'v'>, unknown>
+  Record<
+    keyof Omit<ChartParams, 'v'> | keyof Omit<PaintedParams, 'v'>,
+    unknown
+  >
 > & {v?: unknown};
 
-export type SkyValidation =
-  | {ok: true; params: SkyParams}
+export type SkyValidation<P extends SkyParams = SkyParams> =
+  | {ok: true; params: P}
   | {ok: false; error: string};
 
 export const SKY_TITLE_MAX = 40;
@@ -152,10 +211,10 @@ export function sanitizeText(value: unknown) {
 export function validateSkyParams(input: SkyParamsInput): SkyValidation {
   const versionText =
     input.v == null || input.v === '' ? '2' : String(input.v);
-  if (versionText !== '1' && versionText !== '2') {
+  if (!['1', '2', '3'].includes(versionText)) {
     return {ok: false, error: 'Unsupported personalisation version.'};
   }
-  const v: 1 | 2 = versionText === '1' ? 1 : 2;
+  const v = Number(versionText) as 1 | 2 | 3;
   const date = String(input.date ?? '');
   const match = date.match(DATE_RE);
   if (!match) return {ok: false, error: 'Choose a date.'};
@@ -223,6 +282,39 @@ export function validateSkyParams(input: SkyParamsInput): SkyValidation {
     };
   }
 
+  const moment: SkyMoment = {
+    date,
+    time,
+    lat: round4(lat),
+    lon: round4(lon),
+    tz,
+    place,
+    title,
+  };
+
+  if (v === 3) {
+    const land = String(input.land ?? '') as SkyLand;
+    if (!SKY_LAND_IDS.includes(land)) {
+      return {ok: false, error: 'Choose water or hills.'};
+    }
+    const facing = parseCoordinate(input.facing);
+    if (
+      facing === null ||
+      !Number.isInteger(facing) ||
+      facing < 0 ||
+      facing > 359
+    ) {
+      return {ok: false, error: 'Choose which way to look.'};
+    }
+    const people = String(input.people ?? '') as SkyPeople;
+    if (!SKY_PEOPLE_IDS.includes(people)) {
+      return {ok: false, error: 'Choose who is in the picture.'};
+    }
+    const marks = parseSkyMarks(input.marks);
+    if (!marks) return {ok: false, error: 'Unknown print detail.'};
+    return {ok: true, params: {v, ...moment, land, facing, people, marks}};
+  }
+
   const theme = String(input.theme ?? 'linen') as SkyThemeId;
   if (!SKY_THEME_IDS.includes(theme)) {
     return {ok: false, error: 'Unknown style.'};
@@ -244,20 +336,19 @@ export function validateSkyParams(input: SkyParamsInput): SkyValidation {
 
   return {
     ok: true,
-    params: {
-      v,
-      date,
-      time,
-      lat: round4(lat),
-      lon: round4(lon),
-      tz,
-      place,
-      title,
-      theme,
-      layout,
-      details,
-    },
+    params: {v, ...moment, theme, layout, details},
   };
+}
+
+/** The painted sky for whatever the customer has filled in so far. */
+export function validatePaintedParams(
+  input: Omit<SkyParamsInput, 'v'>,
+): SkyValidation<PaintedParams> {
+  const result = validateSkyParams({...input, v: 3});
+  if (!result.ok) return result;
+  return isPainted(result.params)
+    ? {ok: true, params: result.params}
+    : {ok: false, error: 'Unsupported personalisation version.'};
 }
 
 /**
@@ -275,8 +366,18 @@ export function canonicalSkyParams(p: SkyParams) {
     `tz=${encodeURIComponent(p.tz)}`,
     `place=${encodeURIComponent(p.place)}`,
     `title=${encodeURIComponent(p.title)}`,
-    `theme=${p.theme}`,
   ];
+  if (p.v === 3) {
+    const marks = SKY_MARK_IDS.filter((m) => p.marks.includes(m));
+    return [
+      ...base,
+      `land=${p.land}`,
+      `facing=${p.facing}`,
+      `people=${p.people}`,
+      `marks=${marks.length ? marks.join(',') : 'none'}`,
+    ].join('&');
+  }
+  base.push(`theme=${p.theme}`);
   if (p.v === 1) return base.join('&');
   // Re-sort into canonical order even if an in-memory object was built with
   // details out of order — a signed string can never come out unprintable.
@@ -302,6 +403,10 @@ export function parseCanonicalSkyParams(canonical: string): SkyValidation {
     theme: entries.get('theme'),
     layout: entries.get('layout'),
     details: entries.get('details'),
+    land: entries.get('land'),
+    facing: entries.get('facing'),
+    people: entries.get('people'),
+    marks: entries.get('marks'),
   });
 }
 
@@ -322,7 +427,7 @@ const MONTHS = [
   'December',
 ];
 
-export function formatSkyDate(p: Pick<SkyParams, 'date' | 'time'>) {
+export function formatSkyDate(p: Pick<SkyMoment, 'date' | 'time'>) {
   const [y, m, d] = p.date.split('-').map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}, ${p.time}`;
 }
@@ -339,7 +444,37 @@ export function formatCoordinates(lat: number, lon: number) {
  * sees confirmed.
  */
 export function toCartAttributes(p: SkyParams, sig?: string): CartAttribute[] {
-  const attrs: CartAttribute[] = [
+  const attrs = isPainted(p) ? paintedAttributes(p) : chartAttributes(p);
+  if (sig) attrs.push({key: '_sig', value: sig});
+  return attrs;
+}
+
+function paintedAttributes(p: PaintedParams): CartAttribute[] {
+  const marks = p.marks.length ? p.marks.join(',') : 'none';
+  return [
+    ...(p.title ? [{key: 'Title', value: p.title}] : []),
+    {key: 'Place', value: p.place},
+    {key: 'Date', value: formatSkyDate(p)},
+    {
+      key: 'Picture',
+      value: `${SKY_LAND_LABELS[p.land]}, looking ${compassWord(p.facing)}`,
+    },
+    {key: 'Figures', value: SKY_PEOPLE_LABELS[p.people]},
+    {key: '_v', value: '3'},
+    {key: '_date', value: p.date},
+    {key: '_time', value: p.time},
+    {key: '_lat', value: String(p.lat)},
+    {key: '_lon', value: String(p.lon)},
+    {key: '_tz', value: p.tz},
+    {key: '_land', value: p.land},
+    {key: '_facing', value: String(p.facing)},
+    {key: '_people', value: p.people},
+    {key: '_marks', value: marks},
+  ];
+}
+
+function chartAttributes(p: ChartParams): CartAttribute[] {
+  return [
     ...(p.title ? [{key: 'Title', value: p.title}] : []),
     {key: 'Style', value: SKY_THEME_LABELS[p.theme]},
     ...(p.v === 2 ? [{key: 'Layout', value: SKY_LAYOUT_LABELS[p.layout]}] : []),
@@ -367,8 +502,6 @@ export function toCartAttributes(p: SkyParams, sig?: string): CartAttribute[] {
         ]
       : []),
   ];
-  if (sig) attrs.push({key: '_sig', value: sig});
-  return attrs;
 }
 
 export type CartAttributesDecode =
@@ -383,7 +516,7 @@ export function fromCartAttributes(
 ): CartAttributesDecode {
   const map = new Map((attrs ?? []).map((a) => [a.key, a.value ?? '']));
   const version = map.get('_v');
-  if ((version !== '1' && version !== '2') || map.has('_kind')) {
+  if (!version || !['1', '2', '3'].includes(version) || map.has('_kind')) {
     return {ok: false, error: 'Not a sky line.'};
   }
   const result = validateSkyParams({
@@ -398,6 +531,10 @@ export function fromCartAttributes(
     place: map.get('Place'),
     title: map.get('Title') ?? '',
     theme: map.get('_theme'),
+    land: map.get('_land'),
+    facing: map.get('_facing'),
+    people: map.get('_people'),
+    marks: map.get('_marks'),
   });
   if (!result.ok) return result;
   return {ok: true, params: result.params, sig: map.get('_sig') ?? null};

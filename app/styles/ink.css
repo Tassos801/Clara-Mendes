@@ -1,0 +1,404 @@
+/* Brush and ink on every page but the landing page.
+
+   The finished page comes first: underlines, arrows and circles stand here as
+   they are when nothing moves. Then what waits to be drawn, only while
+   <html data-ink="draw"> (or "marks", where people buy) says so. The scripts
+   in app/lib/ink take that away piece by piece: `data-inked` is a piece that
+   is finished, `--drawn` is how far a line has come. The marks themselves
+   are in ink-marks.css. */
+
+@property --drawn { syntax: '<number>'; inherits: true; initial-value: 1; }
+@property --open { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+@property --turn { syntax: '<angle>'; inherits: false; initial-value: 360deg; }
+
+/* ── Underlines: a heading's italic words, as the brush leaves them ── */
+[data-look='shop'] main :is(h1, h2) i {
+  padding-bottom: 0.1em;
+  background: var(--ink-line, var(--ink-line-a-1)) no-repeat 0 100% / 100% 0.2em;
+}
+
+[data-look='shop'] main .sp-line h2 i { --ink-line: var(--ink-line-b-1); }
+[data-look='shop'] main .sp-line:nth-of-type(even) h2 i { --ink-line: var(--ink-line-c-1); }
+[data-look='shop'] main .sf-place:not(.sf-place--wall) h2 i { --ink-line: var(--ink-line-c-1); }
+[data-look='shop'] main :is(.sf-place--wall, .your-sky-closer) h2 i { --ink-line: var(--ink-line-paper); }
+
+/* ── Arrows ── */
+.ink-arrow {
+  display: inline-block;
+  flex: none;
+  width: 1.95em;
+  height: 1.06em;
+  background: currentcolor;
+  vertical-align: -0.16em;
+  -webkit-mask: var(--ink-arrow-1) center / contain no-repeat;
+  mask: var(--ink-arrow-1) center / contain no-repeat;
+}
+
+.ink-arrow--left { transform: scaleX(-1); }
+.ink-arrow--down { width: 1.06em; height: 1.95em; -webkit-mask: none; mask: none; background: none; position: relative; }
+
+/* A mask cannot be turned, so the arrow inside is. */
+.ink-arrow--down::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1.95em;
+  height: 1.06em;
+  background: currentcolor;
+  transform: translate(-50%, -50%) rotate(90deg);
+  -webkit-mask: var(--ink-arrow-1) center / contain no-repeat;
+  mask: var(--ink-arrow-1) center / contain no-repeat;
+}
+
+/* ── A tick: something is in the cart ── */
+.ink-tick {
+  display: inline-block;
+  width: 1.2em;
+  height: 1.02em;
+  background: currentcolor;
+  vertical-align: -0.1em;
+  -webkit-mask: var(--ink-tick-1) center / contain no-repeat;
+  mask: var(--ink-tick-1) center / contain no-repeat;
+}
+
+/* The landing page's cart keeps its own look. */
+.cart-drawer-count .ink-tick { display: none; }
+
+[data-look='shop'] .cart-drawer-count .ink-tick {
+  display: inline-block;
+  margin-left: 10px;
+  color: var(--sf-red);
+  font-size: 1.5rem;
+  vertical-align: -0.2em;
+}
+
+/* ── The price a page starts at, with a circle round it ── */
+/* On one line: Safari would break "from $28.00" inside the ring. */
+.ph .sf-plane--yellow > span + span { position: relative; margin-right: 8px; white-space: nowrap; }
+
+.ph .sf-plane--yellow > span + span::after {
+  content: '';
+  position: absolute;
+  inset: -9px -14px -9px;
+  background: var(--ink-circle-1) 0 0 / 100% 100% no-repeat;
+  -webkit-mask: conic-gradient(from 28deg, transparent calc(360deg - var(--turn)), #000 0);
+  mask: conic-gradient(from 28deg, transparent calc(360deg - var(--turn)), #000 0);
+  pointer-events: none;
+}
+
+/* A phone's plane is small: a tighter circle, and room for it. */
+@media screen and (max-width: 980px) {
+  .ph .sf-plane--yellow { gap: 0 15px; }
+  .ph .sf-plane--yellow > span + span { margin-right: 0; }
+  .ph .sf-plane--yellow > span + span::after { inset: -6px -10px; }
+}
+
+/* There the price goes under the count, and the circle between them. */
+@media screen and (max-width: 374px) {
+  .ph .sf-plane--yellow { gap: 5px 15px; }
+  .ph .sf-plane--yellow > span + span::after { inset: -3px -9px -4px; }
+}
+
+/* ── The sheet of paper a picture is drawn on (app/lib/ink/picture.ts) ── */
+[data-ink-picture] { isolation: isolate; }
+[data-ink-picture]:not(.sf-tile, .sf-picture, .ph-picture) { position: relative; display: block; }
+
+.ink-sheet {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 180ms ease;
+}
+
+.ink-sheet.is-lifted { opacity: 0; }
+
+/* A work in ink on the yellow plane; what the plane says stands beside it. */
+[data-ink-drawing] { position: relative; }
+
+.ink-on-plane {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  pointer-events: none;
+}
+
+@media screen and (max-width: 1100px) { .ink-on-plane { display: none; } }
+
+/* What a museum would hang beside the picture stays on top of the paper. */
+[data-ink-picture] > .sf-label { z-index: 2; }
+
+/* ── The long line down a page (app/lib/ink/thread.ts): behind everything ── */
+[data-ink-thread] { position: relative; isolation: isolate; }
+
+.ink-thread {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  pointer-events: none;
+  stroke: var(--sf-line);
+  stroke-linecap: round;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  /* A visitor who has seen the page finds it as they left it. */
+  [data-ink='done'] .sf-plane { animation: none; }
+
+  [data-ink] main :is(h1, h2) i { transition: background-size 460ms cubic-bezier(0.35, 0.05, 0.25, 1); }
+  /* Open, not `none`: from closed to none there is no way in between, and the
+     mark would be there all at once. */
+  [data-ink] .ink-arrow { clip-path: inset(-2px); transition: clip-path 300ms cubic-bezier(0.35, 0.05, 0.25, 1); }
+  [data-ink] .ph .sf-plane--yellow > span + span::after { transition: --turn 480ms cubic-bezier(0.45, 0.05, 0.3, 1) 320ms; }
+
+  /* ── Waiting for the brush ── */
+  :is([data-ink='draw'], [data-ink='marks']) main :is(h1, h2):not([data-inked]) i { background-size: 0% 0.2em; }
+  :is([data-ink='draw'], [data-ink='marks']) main .ink-arrow:not([data-inked]) { clip-path: inset(-2px 100% -2px -2px); }
+  :is([data-ink='draw'], [data-ink='marks']) main .ink-arrow--down:not([data-inked]) { clip-path: inset(-2px -2px 100% -2px); }
+  :is([data-ink='draw'], [data-ink='marks']) .ph .sf-plane--yellow:not([data-inked]) > span + span::after { --turn: 0deg; }
+
+  /* Paper over a picture until its canvas is there. */
+  [data-ink='draw'] [data-ink-picture]:not([data-inked])::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: var(--sf-ground);
+    pointer-events: none;
+  }
+
+  /* ── The top of a page draws itself from the first moment: its lines, then
+     its planes, while the paper and the words are simply there ── */
+  [data-ink='draw'] main :is(.ph-grid, .sf-open-grid) {
+    border-color: transparent;
+    background: linear-gradient(112deg, var(--sf-line) var(--open), transparent var(--open)) border-box;
+    animation: inkOpen 560ms cubic-bezier(0.4, 0.1, 0.3, 1) both;
+  }
+
+  [data-ink='draw'] main :is(.ph-grid, .sf-open-grid) > .sf-plane {
+    background: linear-gradient(105deg, var(--plane) var(--open), var(--sf-ground) var(--open));
+    animation: inkOpen 380ms cubic-bezier(0.35, 0.1, 0.25, 1) 300ms both;
+  }
+
+  [data-ink='draw'] main .sf-plane--yellow { --plane: var(--sf-yellow); }
+  [data-ink='draw'] main .sf-plane--blue { --plane: var(--sf-blue); }
+  [data-ink='draw'] main .sf-plane--red { --plane: var(--sf-red); }
+  [data-ink='draw'] main :is(.ph-grid, .sf-open-grid) > .sf-plane--blue { animation-delay: 400ms; }
+  [data-ink='draw'] main :is(.ph-grid, .sf-open-grid) > .sf-plane--red { animation-delay: 500ms; }
+
+  /* ── The logo, once in a visit: the black bars come down, the blocks open
+     out beside them. Its colours and its name are there from the start. ── */
+  [data-look='shop'] .brand-logo rect { transform-box: fill-box; }
+
+  [data-ink='draw'][data-ink-first] .site-header .brand-logo rect { animation: inkBlock 300ms cubic-bezier(0.35, 0.1, 0.25, 1) var(--wait) both; }
+  [data-look='shop'] .brand-logo rect:nth-of-type(1) { --from: scale(1, 0); --wait: 120ms; transform-origin: top; }
+  [data-look='shop'] .brand-logo rect:nth-of-type(2) { --from: scale(0, 1); --wait: 400ms; transform-origin: right; }
+  [data-look='shop'] .brand-logo rect:nth-of-type(3) { --from: scale(0, 1); --wait: 580ms; transform-origin: right; }
+  [data-look='shop'] .brand-logo rect:nth-of-type(4) { --from: scale(1, 0); --wait: 260ms; transform-origin: top; }
+  [data-look='shop'] .brand-logo rect:nth-of-type(5) { --from: scale(0, 1); --wait: 720ms; transform-origin: left; }
+  [data-look='shop'] .brand-logo rect:nth-of-type(6) { --from: scale(1, 0); --wait: 850ms; transform-origin: top; }
+
+  /* ── The foot of the page, when it is reached ── */
+  [data-ink='draw'] .site-footer {
+    background:
+      linear-gradient(112deg, var(--sf-line) var(--open), transparent var(--open)) content-box,
+      var(--sf-ground);
+    transition: --open 700ms cubic-bezier(0.4, 0.1, 0.3, 1);
+  }
+
+  [data-ink='draw'] .site-footer .brand-logo rect { transition: transform 300ms cubic-bezier(0.35, 0.1, 0.25, 1) var(--wait); }
+  [data-ink='draw'] .footer-brand { border-top-color: transparent; background-clip: padding-box; }
+  [data-ink='draw'] .footer-columns { border-top-color: transparent; background: transparent; }
+
+  [data-ink='draw'] .footer-columns::before,
+  [data-ink='draw'] .footer-columns::after {
+    background: linear-gradient(105deg, var(--plane) var(--open), var(--sf-ground) var(--open));
+    transition: --open 380ms cubic-bezier(0.35, 0.1, 0.25, 1) 500ms;
+  }
+
+  [data-ink='draw'] .footer-columns::before { --plane: var(--sf-yellow); }
+  [data-ink='draw'] .footer-columns::after { --plane: var(--sf-red); transition-delay: 660ms; }
+
+  [data-ink='draw'] .site-footer:not([data-inked]),
+  [data-ink='draw'] .site-footer:not([data-inked]) .footer-columns::before,
+  [data-ink='draw'] .site-footer:not([data-inked]) .footer-columns::after { --open: 0%; }
+
+  [data-ink='draw'] .site-footer:not([data-inked]) .brand-logo rect { transform: var(--from); }
+
+  /* ── The tick ── */
+  [data-look='shop'] .cart-drawer-count .ink-tick { animation: inkTick 420ms cubic-bezier(0.3, 0.1, 0.3, 1) 380ms both; }
+
+  /* ── Lines that follow the scroll ──
+     The lists are INK_LINES and INK_FRAMES in app/lib/ink/page.ts. */
+  [data-ink='draw'] main :is(
+    .sp-line, .sf-artists, .sf-place, .artists-group-title,
+    .sf-set, .sf-room, .sf-artists > ul, .sp-story, .sp-cells,
+    .artists-letter, .artists-clothing .artists-list, .clothing-lines-list,
+    .contact-channels, .gifts-christmas, .kot-ledger-list, .os-cells,
+    .os-close, .os-letter, .pastel-forms__product, .pastel-forms__series,
+    .policies-list, .search-artists ul, .your-sky-close,
+    .your-sky-closer, .your-sky-hours ul, .your-sky-occasions ul
+  ):not([data-inked]) {
+    --drawn: 0;
+    --front: calc(var(--drawn) * 100%);
+  }
+
+  /* One line, from the left; its tab comes down once the line is past it. */
+  [data-ink='draw'] main :is(.sp-line, .sf-artists, .artists-group-title):not([data-inked]) {
+    border-top-color: transparent;
+    background: linear-gradient(90deg, var(--sf-line) var(--front), transparent var(--front)) 0 0 / 100% var(--bar) no-repeat border-box;
+  }
+
+  [data-ink='draw'] main :is(.sp-line, .sf-artists, .artists-group-title):not([data-inked])::before,
+  [data-ink='draw'] main .sf-place:not([data-inked])::after {
+    clip-path: inset(0 0 calc(100% - clamp(0%, (var(--drawn) - 0.12) * 380%, 100%)) 0);
+  }
+
+  [data-ink='draw'] main .sf-place:not([data-inked])::before {
+    transform: scaleX(var(--drawn));
+    transform-origin: left;
+  }
+
+  /* A frame: the front runs slantwise, so lines across and lines down grow
+     together. The cells keep their paper and their words all the time. */
+  [data-ink='draw'] main :is(
+    .sf-set, .sf-room, .sf-artists > ul, .sp-story, .sp-cells,
+    .artists-letter, .artists-clothing .artists-list, .clothing-lines-list,
+    .contact-channels, .gifts-christmas, .kot-ledger-list, .os-cells,
+    .os-close, .os-letter, .pastel-forms__product, .pastel-forms__series,
+    .policies-list, .search-artists ul, .your-sky-close,
+    .your-sky-closer, .your-sky-hours ul, .your-sky-occasions ul
+  ):not([data-inked]) {
+    border-color: transparent;
+    background: linear-gradient(var(--slant, 112deg), var(--sf-line) var(--front), transparent var(--front)) border-box;
+  }
+
+  /* On a phone the letter is a tab under the line, with paper beside it. */
+  @media (max-width: 720px) {
+    [data-ink='draw'] main .artists-letter.artists-letter:has(> h2):not([data-inked]) {
+      background:
+        linear-gradient(var(--sf-ground) 0 0) 0 0 / 100% 40px no-repeat padding-box,
+        linear-gradient(112deg, var(--sf-line) var(--front), transparent var(--front)) border-box;
+    }
+  }
+
+  /* Black grounds inside a frame that is black already. */
+  [data-ink='draw'] main .artists-letter:not([data-inked]) > .artists-list,
+  [data-ink='draw'] main .kot-ledger-list:not([data-inked]) .kot-ledger-row { background: transparent; }
+
+  /* ── Planes of colour fill in behind the lines ── */
+  [data-ink='draw'] main :not([data-inked]) > :is(
+    .sf-room-copy, .os-letter-who, .artists-letter > h2, .gifts-christmas h2,
+    .pastel-forms__series > figcaption, .os-close > *, .your-sky-close > .sf-plane
+  ),
+  [data-ink='draw'] main ul:not([data-inked]) :is(
+    .sf-picture-links a, .os-cell-plane a, .kot-ledger-issue
+  ) {
+    --fill: clamp(0%, (var(--drawn) - 0.42) * 200%, 100%);
+    animation: none;
+    background: linear-gradient(105deg, var(--plane, var(--sf-yellow)) var(--fill), var(--sf-ground) var(--fill));
+  }
+
+  [data-ink='draw'] main :is(.gifts-christmas h2, .artists-letter > h2, .os-close > .os-close-contact) { --plane: var(--sf-red); }
+  [data-ink='draw'] main .artists-letter:nth-of-type(3n + 2) > h2 { --plane: var(--sf-yellow); }
+  [data-ink='draw'] main :is(.artists-letter:nth-of-type(3n) > h2, .os-cell-plane a, .sf-picture-links a + a, .your-sky-close > .sf-plane--blue) { --plane: var(--sf-blue); }
+  [data-ink='draw'] main .os-close > .os-close-shop { --plane: var(--sf-line); }
+
+  /* White words wait, dark, until their plane is behind them. */
+  [data-ink='draw'] main :not([data-inked]) > :is(
+    .gifts-christmas h2, .artists-letter:not(:nth-of-type(3n + 2)) > h2,
+    .os-close > .os-close-contact, .os-close > .os-close-shop, .your-sky-close > .sf-plane--blue
+  ),
+  [data-ink='draw'] main ul:not([data-inked]) :is(.os-cell-plane a, .sf-picture-links a + a) {
+    color: color-mix(in srgb, #fff clamp(0%, (var(--drawn) - 0.62) * 500%, 100%), var(--color-ink));
+  }
+}
+
+/* On paper a picture is whole, and nothing asks about cookies. */
+@media print {
+  .ink-sheet,
+  [data-look='shop'] body #shopify-pc__banner { display: none; }
+}
+
+/* High contrast takes every ground away; an arrow is its ground. */
+@media (forced-colors: active) {
+  .ink-arrow:not(.ink-arrow--down),
+  .ink-arrow--down::before,
+  .ink-tick {
+    background: LinkText;
+    forced-color-adjust: none;
+  }
+}
+
+/* ── Alive while it is pointed at ── */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  [data-look='shop'] main :is(h1, h2):hover i { animation: inkLine 420ms steps(1) infinite; }
+  [data-look='shop'] main .sp-line h2:hover i { animation-name: inkLineB; }
+  [data-look='shop'] main :is(.sp-line:nth-of-type(even), .sf-place:not(.sf-place--wall)) h2:hover i { animation-name: inkLineC; }
+  [data-look='shop'] main .sf-place--wall h2:hover i { animation: none; }
+
+  :is(a, button):hover .ink-arrow:not(.ink-arrow--down),
+  :is(a, button):hover .ink-arrow--down::before { animation: inkArrow 420ms steps(1) infinite; }
+
+  /* The logo's blocks sit a little askew, and never the same way twice. */
+  [data-look='shop'] .brand-mark:hover .brand-logo rect { animation: inkAskew 480ms steps(1) infinite; transform-origin: center; }
+  [data-look='shop'] .brand-mark:hover .brand-logo rect:nth-of-type(even) { animation-direction: reverse; }
+
+  .ph-grid:hover .sf-plane--yellow > span + span::after { animation: inkCircle 420ms steps(1) infinite; }
+
+  .sf-tile:hover .ink-sheet,
+  .sf-picture:hover .ink-sheet { transform: scale(1.035); transition: opacity 300ms ease, transform 900ms cubic-bezier(0.25, 1, 0.5, 1); }
+}
+
+/* Under a finger: there is no pointing, so for as long as it is down. */
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  :is(a, button):active .ink-arrow:not(.ink-arrow--down),
+  :is(a, button):active .ink-arrow--down::before { animation: inkArrow 420ms steps(1) infinite; }
+}
+
+@keyframes inkOpen { from { --open: 0%; } }
+
+@keyframes inkBlock { from { transform: var(--from); } }
+@keyframes inkTick {
+  from { clip-path: inset(-2px 100% -2px -2px); }
+  to { clip-path: inset(-2px); }
+}
+
+@keyframes inkAskew {
+  0% { transform: rotate(1.6deg); }
+  33% { transform: rotate(-1.3deg); }
+  66% { transform: rotate(0.5deg); }
+}
+
+@keyframes inkLine {
+  0% { background-image: var(--ink-line-a-2); }
+  33% { background-image: var(--ink-line-a-3); }
+  66% { background-image: var(--ink-line-a-1); }
+}
+
+@keyframes inkLineB {
+  0% { background-image: var(--ink-line-b-2); }
+  33% { background-image: var(--ink-line-b-3); }
+  66% { background-image: var(--ink-line-b-1); }
+}
+
+@keyframes inkLineC {
+  0% { background-image: var(--ink-line-c-2); }
+  33% { background-image: var(--ink-line-c-3); }
+  66% { background-image: var(--ink-line-c-1); }
+}
+
+@keyframes inkArrow {
+  0% { -webkit-mask-image: var(--ink-arrow-2); mask-image: var(--ink-arrow-2); translate: 2px 0; }
+  33% { -webkit-mask-image: var(--ink-arrow-3); mask-image: var(--ink-arrow-3); translate: 4px 0; }
+  66% { -webkit-mask-image: var(--ink-arrow-1); mask-image: var(--ink-arrow-1); translate: 3px 0; }
+}
+
+@keyframes inkCircle {
+  0% { background-image: var(--ink-circle-2); }
+  33% { background-image: var(--ink-circle-3); }
+  66% { background-image: var(--ink-circle-1); }
+}

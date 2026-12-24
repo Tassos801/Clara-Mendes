@@ -33,7 +33,8 @@ test('the price and the delivery facts are two planes side by side', () => {
     assert.match(planes, /className="product-availability-row"/);
   }
   assert.match(css, /\.pdp-planes > \.product-intro-price \{[^}]*background: var\(--sf-yellow\)/);
-  assert.match(css, /\.pdp \.product-availability-row \{[^}]*background: var\(--sf-blue\)/);
+  // The star map's studio shares it (app/components/SkyStudio.tsx).
+  assert.match(css, /:is\(\.pdp, \.your-sky-studio\) \.product-availability-row \{[^}]*background: var\(--sf-blue\)/);
 });
 
 test('the set and the details stand below the picture, across the page', () => {

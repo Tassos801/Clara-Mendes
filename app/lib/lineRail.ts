@@ -146,9 +146,9 @@ const PICTURES: Record<
   },
   'your-sky': {
     year: {
-      image: {src: '/images/line-rail/your-sky.jpg', width: 360, height: 450},
+      image: {src: '/images/line-rail/your-sky-painted.jpg', width: 360, height: 450},
     },
-    christmas: square('/images/line-rail/your-sky-christmas.jpg'),
+    christmas: square('/images/line-rail/your-sky-painted-christmas.jpg'),
   },
   // Anna Atkins's fern pot, one of the museum pots, all year and at
   // Christmas (11 Dec 2026), under two names.

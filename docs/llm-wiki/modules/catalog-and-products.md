@@ -215,35 +215,58 @@ Sources: `app/components/ClaraProductCard.tsx`,
 `app/routes/collections.all.tsx`, `app/routes/collections.$handle.tsx`,
 `app/routes/products.$handle.tsx`.
 
-## Your Sky Guided Configurator
+## Your Sky: the painted view
 
-The 2026-09-01 approved single-page refinement is implemented and locally
-verified. Your Sky now exposes Linen, Midnight Garden, and Quiet Form; shows the
-selected unframed, natural-frame, or black-frame presentation around the live
-artwork; and presents the product story and price before configuration on
-mobile. The place field is an accessible combobox with complete keyboard,
-empty, failure, retry, and clear states. A validated versioned draft survives
-same-tab navigation, and an explicit reset clears it.
+Since 2026-12-24 (owner's decision) Your Sky sells one thing: a painting of the
+real sky over a place at a minute, in brushstrokes that turn around its Moon,
+planets and bright stars. The buyer chooses place, date, hour and title, water
+or hills, who stands there (nobody, one person, two people, a family), the way
+the picture looks, and whether the constellations and the hour are shown. The
+round maps (Linen, Midnight Garden, Quiet Form; four layouts) are no longer
+sold. The six SKUs, prices, gift note and order route are as they were.
 
-The purchase flow follows Personalise, Size and finish, then Review and buy.
-The review repeats style, title, place, date/time, size, finish, and price.
-Add-to-cart remains unavailable until the current validated inputs match the
-latest successful render, so a stale or failed preview cannot be purchased.
-The signed cart normalizes the customer-visible Style label from the trusted
-theme identifier; its canonical signed fields and order pipeline are unchanged.
+**The engine** is `app/lib/sky/paint/`, plain functions the browser, the print
+route and Node share:
 
-Primary sources: `app/components/SkyConfigurator.tsx`,
-`app/lib/sky/configuratorState.ts`, `app/lib/sky/params.ts`,
-`app/lib/sky/products.ts`, `app/routes/products.$handle.tsx`, and
-`app/styles/app.css`. Behavioral contracts live in
-`scripts/skyConfigurator.node-test.mjs`, `scripts/skyParams.node-test.mjs`,
-`scripts/skyProducts.node-test.mjs`, and
-`docs/superpowers/specs/2026-09-01-your-sky-refinement-design.md`.
+- `composition.ts` places everything on a sheet 576 pt wide; `view.ts` is the
+  way it looks (`bestFacing` finds the light when the buyer hasn't chosen);
+  `colour.ts` holds the hours' palettes.
+- `painter.ts`, `land.ts`, `people.ts` lay some 75,000 marks through a
+  two-method `Surface` (`fill`, `line`). Sky, land and figures draw from
+  separate random streams, so the sky is the same whatever is under it. The
+  same choices always give the same marks: the print is the picture on screen.
+- `canvas.ts` (`Easel`) paints on the page over some 80 frames, at the pace the
+  device keeps; `underpaint.ts` is the flat picture shown while a slider moves;
+  `shrink.ts` makes small copies without grain; `pdf.server.ts` writes the
+  vector print file (4–5 MB, about 0.6 s).
+- `cartPicture.ts` paints the buyer's own sky beside its cart line once the
+  cart is on screen (`SkyCartPicture`). Shopify has one picture for all skies.
 
-The refinement is deployed in production at `/products/your-sky-star-map` from
-merge commit `300c87d` (PR #64). The six Shopify SKUs, prices, Prodigi mappings,
-PDF geometry, checkout integration, and First Light release state remain
-explicitly unchanged.
+**The studio** (`SkyConfigurator`, `SkyPainting`, `SkyTimeSlider`,
+`SkyTurnSlider`, `SkyStudio`): the picture and its two sliders stay in view on
+the left; Personalise, Your picture, Size and finish, Review and buy follow on
+the right. Dragging the picture sideways turns it. Add to cart waits until the
+picture on the easel is the one asked for (`skyPaintingKeys`,
+`getSkyPreviewStatus`). Drafts and share links are v3; a draft or link of a
+round map opens as a painting of the same moment. The star catalogue loads
+only when someone comes near the studio; until then the example is a file.
+
+**Pictures**: `npm run sky:feature:images` paints every picture of the page and
+the two menu tiles with the same engine (needs Google Chrome; about 15 s). Give
+a changed picture a new name when its content changes on purpose. The files
+named `-phone` are cuts for screens up to 720 px (`phone` in `featurePages.ts`);
+the script also hangs the two prints on Our Story's wall.
+
+**On a phone** the fields come first and the painting right under them, so that
+the sky changes in sight; on a wide screen the painting stands at the left
+(`grid-template-areas` in `app.css`). In the document the fields come first too.
+
+**Old orders**: `_v=1` and `_v=2` lines and tokens still verify, go to Prodigi
+and print with the round-map renderer (`scene.ts`, `layouts.ts`,
+`pdf.server.ts`, the plates in `public/sky/plates/`). Keep those files.
+
+Tests: `scripts/skyPainting.node-test.mjs`, `skyConfigurator`, `skyShare`,
+`skyParams`, `skyPdf` and the other `scripts/sky*.node-test.mjs`.
 
 ### Returns on personalised products
 

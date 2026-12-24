@@ -1,7 +1,9 @@
 import {Link, useLoaderData} from 'react-router';
 import type {Route} from './+types/policies.$handle';
 import {type Shop} from '@shopify/hydrogen/storefront-api-types';
+import {InkArrow} from '~/components/InkMark';
 import {JumpLink} from '~/components/JumpLink';
+import {WordsHead} from '~/components/PageHead';
 import {cleanStorefrontPolicy, type PolicyName} from '~/lib/policyContent';
 import {
   POLICY_META_DESCRIPTIONS,
@@ -10,11 +12,16 @@ import {
 import {withPolicySections} from '~/lib/policySections';
 import {buildSeoMeta, getCanonicalUrl} from '~/lib/seo';
 import {SUPPORT_EMAIL} from '~/lib/storefrontBasics';
+import plainPagesStyles from '~/styles/plain-pages.css?url';
 
 type SelectedPolicies = keyof Pick<
   Shop,
   'privacyPolicy' | 'shippingPolicy' | 'termsOfService' | 'refundPolicy'
 >;
+
+export const links: Route.LinksFunction = () => [
+  {rel: 'stylesheet', href: plainPagesStyles},
+];
 
 export const meta: Route.MetaFunction = ({data}) => {
   if (!data?.policy) return [{title: 'Policy | Clara Mendes'}];
@@ -72,40 +79,44 @@ export default function Policy() {
 
   return (
     <div className="policies-page policy-detail">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/policies">Policies</Link>
-        <span aria-hidden="true">/</span>
-        <span>{policy.title}</span>
-      </nav>
-
-      <header className="page-hero compact-hero policy-hero">
-        <p className="eyebrow">Policy</p>
-        <h1>{policy.title}</h1>
-      </header>
-
-      {sections.length > 0 ? (
-        <nav className="policy-toc" aria-labelledby="policy-toc-heading">
-          <p className="eyebrow" id="policy-toc-heading">
-            On this page
-          </p>
-          <ul>
-            {sections.map((section) => (
-              <li key={section.id}>
-                <JumpLink section={section.id}>{section.title}</JumpLink>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ) : null}
-
-      {/* Admin-authored HTML: hand-pasted <img> tags must use Shopify-hosted
-          URLs — other hosts are blocked by the img-src allowlist in app/lib/csp.ts. */}
-      <article
-        className="policy-body-content"
-        dangerouslySetInnerHTML={{__html: policy.body}}
+      <WordsHead
+        blue={{label: 'All policies', to: '/policies'}}
+        drawing="neo-deco"
+        name={policy.title}
+        trail={[
+          {label: 'Home', to: '/'},
+          {label: 'Policies', to: '/policies'},
+          {label: policy.title},
+        ]}
       />
 
-      <div className="policy-footer-nav">
+      <div
+        className={`policy-sheet${sections.length > 0 ? ' policy-sheet--toc' : ''}`}
+      >
+        {sections.length > 0 ? (
+          <nav className="policy-toc" aria-labelledby="policy-toc-heading">
+            <p className="policy-toc-title" id="policy-toc-heading">
+              On this page
+            </p>
+            <ul>
+              {sections.map((section) => (
+                <li key={section.id}>
+                  <JumpLink section={section.id}>{section.title}</JumpLink>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+
+        {/* Admin-authored HTML: hand-pasted <img> tags must use Shopify-hosted
+          URLs — other hosts are blocked by the img-src allowlist in app/lib/csp.ts. */}
+        <article
+          className="policy-body-content"
+          dangerouslySetInnerHTML={{__html: policy.body}}
+        />
+      </div>
+
+      <div className="sp-line policy-footer-nav">
         <p className="policy-help">
           Still have a question? Email{' '}
           <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and we&apos;ll
@@ -116,7 +127,7 @@ export default function Policy() {
             Back to the shop
           </Link>
           <Link to="/policies" className="text-link">
-            ← All policies
+            <InkArrow to="left" /> All policies
           </Link>
         </div>
       </div>

@@ -1,115 +1,113 @@
 /* ── Artists ──
    The artists index and each artist's shop: who they were, then every
    product we sell of their work, then where each work comes from. */
-.artists-page {
-  --artists-gutter: clamp(18px, 4vw, 70px);
-  /* To the screen edge: the gutter plus main's 1rem (reset.css). */
-  --artists-bleed: calc(var(--artists-gutter) + 1rem);
-  --artists-line: rgba(38, 35, 31, 0.14);
-  padding: calc(var(--header-height) + clamp(48px, 7vw, 104px))
-    var(--artists-gutter) clamp(64px, 9vw, 128px);
-}
-
-.artists-intro {
-  display: grid;
-  gap: 18px;
-  max-width: 760px;
-}
-
-.artists-intro .eyebrow {
-  color: var(--color-muted);
-  margin: 0;
-}
-
-.artists-intro h1,
-.artist-hero h1 {
-  font-family: var(--serif);
-  font-size: clamp(2.8rem, 6vw, 5.2rem);
-  font-weight: 400;
-  letter-spacing: -0.04em;
-  line-height: 0.98;
-  margin: 0;
-  text-wrap: balance;
-}
-
-.artists-intro p:not(.eyebrow) {
-  color: var(--color-muted);
-  font-size: var(--text-base);
-  line-height: 1.7;
-  margin: 0;
-  max-width: 56ch;
-}
 
 /* ── Index ──
    One row per artist: who they were and what we make of their work, beside
-   a few of their works hung bare at their own shapes (never cropped). */
-.artists-page:not(.artist-shop) {
-  padding-top: calc(var(--header-height) + clamp(36px, 5vw, 76px));
+   a few of their works hung bare at their own shapes (never cropped). Black
+   lines divide the rows, and each letter has a plane of its own. */
+.artists-page:not(.artist-shop) { padding-bottom: clamp(56px, 6vw, 96px); }
+
+/* "Museum works" and "Clothing inspired by": the page's two groups, each on
+   a black line with its tab (.sp-line in site-style.css). */
+.artists-group-title {
+  position: relative;
+  margin: clamp(40px, 4.4vw, 64px) var(--cv-gutter) 0;
+  padding: 32px 0 18px;
+  border-top: var(--bar) solid var(--sf-line);
+  color: var(--color-ink);
+  font: 400 clamp(1.9rem, 3vw, 2.7rem) / 1.06 var(--serif);
+  letter-spacing: -0.03em;
 }
+
+.artists-group-title::before {
+  content: '';
+  position: absolute;
+  top: calc(var(--bar) * -1);
+  left: 0;
+  box-sizing: content-box;
+  width: 74px;
+  height: 14px;
+  background: var(--tab, var(--sf-red));
+  border-right: var(--bar) solid var(--sf-line);
+  border-bottom: var(--bar) solid var(--sf-line);
+}
+
+.artists-clothing { --tab: var(--sf-blue); padding: 0; scroll-margin-top: calc(var(--header-height) + 6px); }
 
 .artists-letter {
-  margin-top: clamp(24px, 3vw, 40px);
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--line);
+  margin: 0 var(--cv-gutter);
+  padding: 0;
+  background: var(--sf-line);
+  border-top: var(--line) solid var(--sf-line);
 }
 
-/* "Museum works" and "Clothing inspired by": the page's two groups. */
-.artists-group-title {
-  border-top: 1px solid var(--color-line, #dcd9d0);
-  font-family: var(--serif);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  font-weight: 400;
-  margin: clamp(32px, 4vw, 56px) 0 0;
-  padding-top: clamp(18px, 2vw, 24px);
-}
-
-.artists-clothing > h2.artists-group-title {
-  color: var(--color-ink);
-  font-size: clamp(1.6rem, 2.6vw, 2.1rem);
-  font-style: normal;
-  margin: 0 0 4px;
-}
+.artists-letter:not(:has(> h2)) { grid-template-columns: minmax(0, 1fr); }
+.ph + .artists-letter { margin-top: clamp(28px, 3vw, 44px); }
 
 .artists-letter > h2 {
-  color: var(--color-muted);
-  font-family: var(--serif);
-  font-size: 1.4rem;
-  font-style: italic;
-  font-weight: 400;
-  margin: 0 0 12px;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  padding: 26px 0;
+  background: var(--sf-red);
+  color: #fff;
+  font: 400 1.9rem / 1.1 var(--serif);
 }
 
+.artists-letter:nth-of-type(3n + 2) > h2 { background: var(--sf-yellow); color: var(--sf-line); }
+.artists-letter:nth-of-type(3n) > h2 { background: var(--sf-blue); }
+
 .artists-list {
-  border-bottom: 1px solid var(--artists-line);
-  list-style: none;
+  display: grid;
+  gap: var(--line);
   margin: 0;
   padding: 0;
+  background: var(--sf-line);
+  list-style: none;
+}
+
+.artists-letter:last-child .artists-list,
+.artists-letter:has(+ .artists-clothing) .artists-list { border-bottom: var(--line) solid var(--sf-line); }
+
+.artists-clothing .artists-list {
+  margin: 0 var(--cv-gutter);
+  border-block: var(--line) solid var(--sf-line);
 }
 
 .artist-row {
   --wall-gap: clamp(12px, 1.6vw, 22px);
   /* Works never stand taller than this; shorter when the row is narrow. */
   --wall-max-height: 210px;
-  align-items: center;
-  border-top: 1px solid var(--artists-line);
-  display: grid;
-  gap: clamp(28px, 4vw, 64px);
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  padding: clamp(28px, 3.4vw, 46px) 0;
   position: relative;
+  display: grid;
+  margin: 0;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  align-items: center;
+  gap: clamp(28px, 4vw, 64px);
+  /* Covers the grid's black at the edge, a hairline at some zoom levels. */
+  box-shadow: 1px 0 0 var(--sf-ground);
+  padding: clamp(24px, 2.6vw, 38px) 0 clamp(24px, 2.6vw, 38px) clamp(20px, 2vw, 32px);
+  background: var(--sf-ground);
 }
+
+.artists-clothing .artist-row,
+.artists-letter:not(:has(> h2)) .artist-row { padding-left: 0; }
 
 .artist-row__copy {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   justify-items: start;
 }
 
 .artist-row__name {
-  font-family: var(--serif);
-  font-size: clamp(1.9rem, 3vw, 2.6rem);
-  font-weight: 400;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
   margin: 0;
+  color: var(--color-ink);
+  font: 400 clamp(1.8rem, 2.7vw, 2.45rem) / 1.05 var(--serif);
+  letter-spacing: -0.03em;
 }
 
 .artist-row__link {
@@ -117,67 +115,78 @@
   text-decoration: none;
 }
 
+/* The detail stands in for the hung works on a phone. Three classes, to
+   outrank the drawn pictures' own display in ink.css. */
+@media (min-width: 721px) {
+  .artists-page .artist-row .artist-row__detail { display: none; }
+}
+
 /* The whole row opens the shop. */
 .artist-row__link::after {
-  border-radius: 8px;
   content: '';
-  inset: 0;
   position: absolute;
+  inset: 0;
   z-index: 1;
 }
 
-.artist-row__link:focus-visible {
-  outline: none;
-}
+.artist-row__link:focus-visible { outline: none; }
 
 .artist-row__link:focus-visible::after {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 4px;
+  outline: 3px solid var(--sf-blue);
+  outline-offset: -3px;
+}
+
+.artist-row:hover .artist-row__name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+
+.artist-row__meta {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
 .artist-row__note {
-  color: var(--color-muted);
-  font-family: var(--serif);
-  font-size: var(--text-lg);
-  font-style: italic;
-  line-height: 1.55;
-  margin: 4px 0 0;
   max-width: 44ch;
+  margin: 4px 0 0;
+  color: var(--color-ink);
+  font: italic 400 var(--text-lg) / 1.45 var(--serif);
 }
 
 .artist-row__offer {
-  font-size: var(--text-base);
   margin: 6px 0 0;
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
 }
 
-.artist-row__offer strong {
-  font-weight: 600;
-}
+.artist-row__offer strong { font-weight: 600; }
 
 .artist-row__families {
+  max-width: 46ch;
+  margin: 0;
   color: var(--color-muted);
   font-size: var(--text-sm);
   line-height: 1.5;
-  margin: 0;
-  max-width: 46ch;
 }
 
 .artist-row__cta {
-  align-items: center;
-  border-bottom: 1px solid currentColor;
   display: inline-flex;
-  font-size: var(--text-xs);
-  font-weight: 700;
-  gap: 8px;
-  letter-spacing: 0.16em;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
   margin-top: 8px;
-  padding-bottom: 4px;
-  text-transform: uppercase;
+  padding: 0 16px;
+  background: var(--sf-line);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background 200ms ease;
 }
 
-.artist-row__cta span {
-  transition: transform 300ms cubic-bezier(0.25, 1, 0.5, 1);
-}
+.artist-row:hover .artist-row__cta { background: var(--sf-blue); }
 
 /* Each work's figure grows in proportion to its shape (set inline), so the
    images share one height and fill the column up to --wall-max-height.
@@ -202,12 +211,8 @@
 }
 
 .artist-row__wall img {
-  box-shadow:
-    0 1px 2px rgba(38, 35, 31, 0.1),
-    0 16px 30px -14px rgba(38, 35, 31, 0.42);
   display: block;
   height: auto;
-  transition: transform 700ms cubic-bezier(0.25, 1, 0.5, 1);
   width: 100%;
 }
 
@@ -224,18 +229,10 @@
   text-wrap: balance;
 }
 
-.artist-row:hover .artist-row__wall img {
-  transform: translateY(-4px);
-}
-
-.artist-row:hover .artist-row__cta span {
-  transform: translateX(4px);
-}
-
 /* Tablets and phones: the works above the words, across the full width. */
 @media (max-width: 900px) {
   .artist-row {
-    gap: 22px;
+    gap: 18px;
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -245,31 +242,121 @@
   }
 }
 
-/* Narrow phones: two works, so each stays large enough to read. */
-@media (max-width: 520px) {
-  .artist-row {
-    --wall-max-height: 190px;
+/* Phones: the letter is the tab that hangs from its line. */
+@media (max-width: 720px) {
+  .artists-group-title { padding: 26px 0 14px; }
+  .artists-group-title::before { width: 56px; height: 11px; }
+
+  /* All the letters share one black frame, like the names on the shop page:
+     an artist is a cell of it, the picture at the left and the words beside
+     it, so the whole list is a few screens long. */
+  .artists-letter {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-inline: var(--line) solid var(--sf-line);
   }
 
+  .artists-clothing .artists-list { border-inline: var(--line) solid var(--sf-line); }
+
+  /* The letter is a small plane in the corner of its first picture. */
+  .artists-letter > h2 {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    place-items: center;
+    width: 36px;
+    height: 34px;
+    padding: 0;
+    border-right: var(--line) solid var(--sf-line);
+    border-bottom: var(--line) solid var(--sf-line);
+    font-size: 1.15rem;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  .artist-row,
+  .artists-clothing .artist-row,
+  .artists-letter:not(:has(> h2)) .artist-row {
+    grid-template-columns: minmax(0, 41fr) minmax(0, 59fr);
+    align-items: stretch;
+    gap: var(--line);
+    min-height: 148px;
+    padding: 0;
+    background: var(--sf-line);
+    box-shadow: none;
+  }
+
+  .artist-row__copy {
+    align-content: center;
+    gap: 3px;
+    padding: 14px 12px 14px 13px;
+    background: var(--color-paper);
+    transition: background 160ms ease;
+  }
+
+  .artist-row:active .artist-row__copy { background: var(--sf-yellow); }
+
+  .artist-row__name { font-size: clamp(1.3rem, 6vw, 1.55rem); line-height: 1.08; }
+  .artist-row__meta { font-size: var(--text-xs); }
+  .artist-row__offer { margin-top: 5px; font-size: var(--text-sm); }
+  .artist-row__families { padding-right: 38px; font-size: var(--text-xs); line-height: 1.4; }
+
+  /* The note is on the artist's page; the whole cell is the button. */
+  .artist-row__note,
+  .artist-row__cta > span:first-child { display: none; }
+
+  .artist-row__cta,
+  .artist-row:hover .artist-row__cta {
+    position: absolute;
+    right: 12px;
+    bottom: 13px;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    background: none;
+    color: var(--color-ink);
+  }
+
+  .artist-row__detail,
   .artist-row__wall {
-    --wall-ratio: var(--wall-ratio-2);
-    --wall-count-gaps: var(--wall-count-gaps-2);
+    position: relative;
+    display: block;
+    order: -1;
+    justify-self: stretch;
+    width: auto;
+    overflow: hidden;
+    background: var(--color-tile);
   }
 
-  .artist-row__work:nth-child(n + 3) {
-    display: none;
+  .artist-row__detail ~ .artist-row__wall,
+  .artist-row__work:nth-child(n + 2),
+  .artist-row__work figcaption { display: none; }
+
+  /* Without a detail (clothing, a new artist) the first hung work fills it. */
+  .artist-row__work,
+  .artist-row__work > span { height: 100%; }
+
+  .artist-row__detail img,
+  .artist-row__wall img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto !important;
+    object-fit: cover;
   }
 }
 
-.artist-row__meta,
-.artist-hero__meta {
-  color: var(--color-muted);
-  font-size: var(--text-xs);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  line-height: 1.6;
-  margin: 0;
-  text-transform: uppercase;
+/* The narrowest phones: the words get more of the cell, so the price stays
+   on the line with the number of works. */
+@media (max-width: 360px) {
+  .artist-row,
+  .artists-clothing .artist-row,
+  .artists-letter:not(:has(> h2)) .artist-row { grid-template-columns: minmax(0, 34fr) minmax(0, 66fr); }
+  .artist-row__copy { padding-inline: 11px 10px; }
+  .artist-row__offer { font-size: 0.82rem; }
 }
 
 /* ── Artist shop ──
@@ -333,7 +420,7 @@
 /* Refine, sort and the grid */
 .artist-shop .artist-listing {
   padding: 0;
-  scroll-margin-top: calc(var(--header-height) + 2px);
+  scroll-margin-top: calc(var(--header-height) + 14px);
 }
 
 /* The types on the left; on the right one bar whose cells are divided by

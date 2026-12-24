@@ -6,59 +6,70 @@ import {
   useRef,
   useState,
 } from 'react';
-import {SkyLivePreview} from '~/components/SkyLivePreview';
+import {SkyPainting, SkyPaintingThumb} from '~/components/SkyPainting';
 import {SkyTimeSlider} from '~/components/SkyTimeSlider';
+import {SkyTurnSlider} from '~/components/SkyTurnSlider';
+import type {SkyPositions} from '~/lib/sky/astro';
 import {loadSkyCatalog, type SkyCatalog} from '~/lib/sky/catalog';
 import {
-  createSkyRenderKey,
+  buildSkyShareUrl,
+  DEFAULT_SKY_PICTURE,
   getSkyPreviewStatus,
   nextSkyPlaceIndex,
   nextSkyRequiredField,
-  parseSkyDraft,
-  serializeSkyDraft,
-  buildSkyShareUrl,
   normaliseSkyPreset,
+  parseSkyDraft,
   parseSkySearch,
+  serializeSkyDraft,
   SKY_DRAFT_STORAGE_KEY,
   SKY_PRESET_EVENT,
+  skyPaintingKeys,
+  type SkyPicture,
   type SkyPreviewStatus,
   type SkyRequiredField,
 } from '~/lib/sky/configuratorState';
+import {composePainting, positionsFor} from '~/lib/sky/paint/composition';
+import {describePainting} from '~/lib/sky/paint/describe';
+import {bestFacing, SUN_VISIBLE_ALTITUDE} from '~/lib/sky/paint/view';
 import {
-  parseSkyDetails,
+  formatSkyDate,
+  parseSkyMarks,
   SKY_DEFAULT_TIME,
-  SKY_DETAIL_IDS,
-  SKY_DETAIL_LABELS,
-  SKY_LAYOUT_IDS,
-  SKY_LAYOUT_LABELS,
+  SKY_LAND_IDS,
+  SKY_LAND_LABELS,
+  SKY_MARK_IDS,
+  SKY_MARK_LABELS,
   SKY_MAX_YEAR,
   SKY_MIN_YEAR,
-  SKY_THEME_IDS,
-  SKY_THEME_LABELS,
+  SKY_PEOPLE_IDS,
+  SKY_PEOPLE_LABELS,
   SKY_TITLE_MAX,
-  canonicalSkyParams,
   unprintableCharacters,
-  validateSkyParams,
-  type SkyDetail,
-  type SkyLayoutId,
-  type SkyParams,
-  type SkyThemeId,
+  validatePaintedParams,
+  type PaintedParams,
+  type SkyMark,
 } from '~/lib/sky/params';
 import type {PlaceResult} from '~/lib/sky/places.server';
 import {NO_PLACES_MESSAGE, placeDetails} from '~/lib/sky/placeDetails';
-import {describeSkyScene} from '~/lib/sky/describe';
 import {SKY_SIZES, type SkyFinish, type SkySizeKey} from '~/lib/sky/products';
-import {createSkySceneMemo} from '~/lib/sky/sceneMemo';
-import {SkySvg} from '~/lib/sky/svg';
-import {platePath, SKY_THEMES} from '~/lib/sky/themes';
 import {minutesToTime, timeToMinutes} from '~/lib/sky/timeSlider';
 import {skyTimeline} from '~/lib/sky/twilight';
 import {useReducedMotion} from '~/lib/useReducedMotion';
 
+/**
+ * What stands on the easel before they begin. The picture is a file
+ * (scripts/generate-your-sky-images.mjs), so the page needs no star
+ * catalogue until someone comes near the studio.
+ */
 const EXAMPLE = {
   date: '2019-06-14',
-  time: SKY_DEFAULT_TIME,
+  time: '22:40',
   title: 'The night we met',
+  facing: 170,
+  people: 'two' as const,
+  image: '/images/your-sky/example.w1016.jpg',
+  label:
+    'An example: the painted sky over Paris on 14 June 2019, with the Moon low over the water and two people watching it',
 };
 
 const EXAMPLE_PLACE: PlaceResult = {
@@ -71,9 +82,8 @@ const EXAMPLE_PLACE: PlaceResult = {
   label: 'Paris, France',
 };
 
-const DETAIL_HINTS: Record<SkyDetail, string> = {
-  names: 'Latin names of the constellations above the horizon',
-  grid: 'Altitude rings and compass spokes',
+const MARK_HINTS: Record<SkyMark, string> = {
+  lines: 'Fine lines that join the stars into their constellations',
   time: 'Adds the hour to the line under the title',
 };
 
@@ -82,7 +92,7 @@ const WALL_ROOM_SRC = '/images/backdrops/our-story-light.w2560.jpg';
 
 const PREVIEW_LABELS: Record<SkyPreviewStatus, string> = {
   example: 'Example',
-  updating: 'Updating',
+  updating: 'Painting',
   ready: 'Ready to print',
   error: 'Preview unavailable',
 };
@@ -104,7 +114,7 @@ function formatLatLon(place: PlaceResult) {
 
 export type SkyConfiguratorStatus = {
   nextRequired: SkyRequiredField;
-  params: SkyParams | null;
+  params: PaintedParams | null;
   preview: SkyPreviewStatus;
 };
 
@@ -148,12 +158,10 @@ function writeSessionDraft(value: string | null) {
 
 export function SkyConfigurator({
   finish,
-  initialTheme,
   size,
   onStatus,
 }: {
   finish: SkyFinish;
-  initialTheme: SkyThemeId;
   size: SkySizeKey;
   onStatus: (status: SkyConfiguratorStatus) => void;
 }) {
@@ -173,29 +181,47 @@ export function SkyConfigurator({
   const [typedTitle, setTitle] = useState('');
   // Pasted text can hold "é" as two characters, which would print apart.
   const title = typedTitle.normalize('NFC');
-  const [theme, setTheme] = useState(initialTheme);
-  const [layout, setLayout] = useState<SkyLayoutId>('classic');
-  const [details, setDetails] = useState<SkyDetail[]>([]);
-  const [scrubbing, setScrubbing] = useState(false);
+  const [picture, setPicture] = useState<SkyPicture>(DEFAULT_SKY_PICTURE);
+  const {land, people, facing: chosenFacing, marks} = picture;
+  const [slidingTime, setSlidingTime] = useState(false);
+  const [turning, setTurning] = useState(false);
+  const moving = slidingTime || turning;
   const reducedMotion = useReducedMotion();
-  const [sceneMemo] = useState(createSkySceneMemo);
   const [touched, setTouched] = useState(false);
   const [placeBlurred, setPlaceBlurred] = useState(false);
   const [dateBlurred, setDateBlurred] = useState(false);
   const [catalogAttempt, setCatalogAttempt] = useState(0);
   const [placesAttempt, setPlacesAttempt] = useState(0);
-  const [renderAttempt, setRenderAttempt] = useState(0);
   const [restored, setRestored] = useState(false);
   const [compactPreview, setCompactPreview] = useState(false);
   const [view, setView] = useState<'print' | 'wall'>('print');
   const [copied, setCopied] = useState(false);
+  const [near, setNear] = useState(false);
+  const [painted, setPainted] = useState<{
+    picture: string;
+    canvas: HTMLCanvasElement;
+  } | null>(null);
   const previewRef = useRef<HTMLElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const placesRequestRef = useRef(0);
   const listId = 'sky-place-results';
   const placeStatusId = 'sky-place-status';
 
+  // The star catalogue is only fetched by someone who comes to the studio.
   useEffect(() => {
+    const preview = previewRef.current;
+    if (!preview || near) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && setNear(true),
+      {rootMargin: '900px 0px'},
+    );
+    observer.observe(preview);
+    return () => observer.disconnect();
+  }, [near]);
+
+  const wantsCatalog = near || touched;
+  useEffect(() => {
+    if (!wantsCatalog) return;
     let alive = true;
     setCatalog(null);
     setCatalogFailed(false);
@@ -210,16 +236,16 @@ export function SkyConfigurator({
     return () => {
       alive = false;
     };
-  }, [catalogAttempt]);
+  }, [catalogAttempt, wantsCatalog]);
 
   useEffect(() => {
     const shared = parseSkySearch(window.location.search);
-    const restoredDraft = parseSkyDraft(readSessionDraft(), initialTheme);
+    const restoredDraft = parseSkyDraft(readSessionDraft());
     // A refresh, or Back from the cart, must keep what was changed since the
     // link was opened.
     // Asked once per visit: asking also marks the link as opened.
     linkOpenedRef.current ??= shared
-      ? linkAlreadyApplied(canonicalSkyParams(shared))
+      ? linkAlreadyApplied(window.location.search)
       : false;
     if (shared && !(linkOpenedRef.current && restoredDraft)) {
       const [name, ...rest] = shared.place.split(',');
@@ -236,9 +262,12 @@ export function SkyConfigurator({
       setDate(shared.date);
       setTime(shared.time);
       setTitle(shared.title);
-      setTheme(shared.theme);
-      setLayout(shared.layout);
-      setDetails(shared.details);
+      setPicture({
+        land: shared.land,
+        people: shared.people,
+        facing: shared.facing,
+        marks: shared.marks,
+      });
       setTouched(true);
       setRestored(true);
       return;
@@ -249,9 +278,12 @@ export function SkyConfigurator({
       setDate(restoredDraft.date);
       setTime(restoredDraft.time);
       setTitle(restoredDraft.title);
-      setTheme(restoredDraft.theme);
-      setLayout(restoredDraft.layout);
-      setDetails(restoredDraft.details);
+      setPicture({
+        land: restoredDraft.land,
+        people: restoredDraft.people,
+        facing: restoredDraft.facing,
+        marks: restoredDraft.marks,
+      });
       setTouched(
         Boolean(
           restoredDraft.place || restoredDraft.date || restoredDraft.title,
@@ -259,7 +291,7 @@ export function SkyConfigurator({
       );
     }
     setRestored(true);
-  }, [initialTheme]);
+  }, []);
 
   useEffect(() => {
     if (!restored) return;
@@ -268,17 +300,15 @@ export function SkyConfigurator({
       !date &&
       !title &&
       time === SKY_DEFAULT_TIME &&
-      theme === initialTheme &&
-      layout === 'classic' &&
-      details.length === 0
+      picture === DEFAULT_SKY_PICTURE
     ) {
       writeSessionDraft(null);
     } else {
       writeSessionDraft(
-        serializeSkyDraft({place, date, time, title, theme, layout, details}),
+        serializeSkyDraft({place, date, time, title, ...picture}),
       );
     }
-  }, [date, details, initialTheme, layout, place, restored, theme, time, title]);
+  }, [date, picture, place, restored, time, title]);
 
   useEffect(() => {
     function applyPreset(event: Event) {
@@ -286,6 +316,12 @@ export function SkyConfigurator({
       if (!preset) return;
       setTitle(preset.title);
       setTime(preset.time);
+      setPicture((current) => ({
+        ...current,
+        land: preset.land ?? current.land,
+        people: preset.people ?? current.people,
+        facing: null,
+      }));
       setTouched(true);
       window.setTimeout(() => {
         document.getElementById('sky-place')?.focus({preventScroll: true});
@@ -450,9 +486,7 @@ export function SkyConfigurator({
     setDate('');
     setTime(SKY_DEFAULT_TIME);
     setTitle('');
-    setTheme(initialTheme);
-    setLayout('classic');
-    setDetails([]);
+    setPicture(DEFAULT_SKY_PICTURE);
     setTouched(false);
     setPlaceBlurred(false);
     setDateBlurred(false);
@@ -483,83 +517,166 @@ export function SkyConfigurator({
     }
   }
 
-  const previewInput = useMemo(() => {
-    const previewPlace = place ?? EXAMPLE_PLACE;
-    return {
-      date: date || EXAMPLE.date,
-      time: time || SKY_DEFAULT_TIME,
-      lat: previewPlace.lat,
-      lon: previewPlace.lon,
-      tz: previewPlace.tz,
-      place: previewPlace.label,
-      title: touched ? title : EXAMPLE.title,
-      theme,
-      layout,
-      details,
-    };
-  }, [date, details, layout, place, theme, time, title, touched]);
-  const debouncedInput = useDebounced(previewInput, 150);
-  const previewValidation = useMemo(
-    () => validateSkyParams(debouncedInput),
-    [debouncedInput],
-  );
-  const rendered = useMemo(() => {
-    if (!catalog || !previewValidation.ok) {
-      return {kind: 'empty'} as const;
-    }
-    try {
-      return {
-        kind: 'ready',
-        attempt: renderAttempt,
-        key: createSkyRenderKey(previewValidation.params, size),
-        scene: sceneMemo({params: previewValidation.params, size, catalog}),
-      } as const;
-    } catch (error) {
-      console.error('Sky preview failed to render', error);
-      return {kind: 'error', attempt: renderAttempt} as const;
-    }
-  }, [catalog, previewValidation, renderAttempt, sceneMemo, size]);
+  // Until they touch something the easel shows the example as a file.
+  const pristine = !touched && !place && !date && picture === DEFAULT_SKY_PICTURE;
+  const example = pristine && time === SKY_DEFAULT_TIME;
+  const shownPlace = place ?? EXAMPLE_PLACE;
+  const shownDate = date || EXAMPLE.date;
+  const shownTime = example ? EXAMPLE.time : time || SKY_DEFAULT_TIME;
+  const {lat, lon, tz} = shownPlace;
 
-  // The undebounced current sky, for the sketch while the slider moves.
-  const live = useMemo(() => {
-    const validation = validateSkyParams(previewInput);
-    return validation.ok
-      ? {
-          params: validation.params,
-          key: createSkyRenderKey(validation.params, size),
-        }
-      : null;
-  }, [previewInput, size]);
+  // The moment, without its words: what the easel has to know.
+  const moment = useMemo(() => {
+    const result = validatePaintedParams({
+      date: shownDate,
+      time: shownTime,
+      lat,
+      lon,
+      tz,
+      place: 'here',
+      land: 'water',
+      people: 'none',
+      facing: 0,
+    });
+    return result.ok ? result.params : null;
+  }, [lat, lon, shownDate, shownTime, tz]);
+  const positions = useMemo<SkyPositions | null>(() => {
+    if (!catalog || !moment) return null;
+    try {
+      return positionsFor(moment, catalog);
+    } catch (error) {
+      console.error('Sky positions failed', error);
+      return null;
+    }
+  }, [catalog, moment]);
+
+  // Unless they turned, we look for them: anew for another place or date,
+  // and only when the view has clearly become worse for another hour.
+  const [automatic, setAutomatic] = useState<{
+    facing: number;
+    moment: PaintedParams | null;
+  }>({facing: EXAMPLE.facing, moment: null});
+  useEffect(() => {
+    if (!positions || !moment || slidingTime) return;
+    setAutomatic((before) => {
+      if (before.moment === moment) return before;
+      const same =
+        before.moment?.date === moment.date &&
+        before.moment.lat === moment.lat &&
+        before.moment.lon === moment.lon;
+      return {
+        facing: bestFacing(positions, same ? before.facing : null),
+        moment,
+      };
+    });
+  }, [moment, positions, slidingTime]);
+  const facing = example ? EXAMPLE.facing : (chosenFacing ?? automatic.facing);
+  const settled =
+    chosenFacing !== null || slidingTime || automatic.moment === moment;
+
+  const paintingParams = useMemo<PaintedParams | null>(
+    () =>
+      moment && {
+        ...moment,
+        land,
+        people: example ? EXAMPLE.people : people,
+        facing,
+        marks,
+      },
+    [example, facing, land, marks, moment, people],
+  );
+  const keys = useMemo(
+    () => paintingParams && skyPaintingKeys(paintingParams, size),
+    [paintingParams, size],
+  );
+  const painting = useMemo(() => {
+    if (!catalog || !positions || !paintingParams) return null;
+    try {
+      return composePainting({params: paintingParams, size, catalog, positions});
+    } catch (error) {
+      console.error('Sky painting failed', error);
+      return null;
+    }
+  }, [catalog, paintingParams, positions, size]);
+  const failed = Boolean(catalog && moment && !painting);
+
+  // The same sheet with the words on it, as they type them.
+  const sheetParams = useMemo<PaintedParams>(() => {
+    const words = {
+      place: shownPlace.label,
+      title: touched ? title : EXAMPLE.title,
+    };
+    return {
+      v: 3,
+      date: shownDate,
+      time: shownTime,
+      lat,
+      lon,
+      tz,
+      land,
+      people,
+      facing,
+      marks,
+      ...words,
+    };
+  }, [
+    facing,
+    land,
+    lat,
+    lon,
+    marks,
+    people,
+    shownDate,
+    shownPlace.label,
+    shownTime,
+    title,
+    touched,
+    tz,
+  ]);
   const timeline = useMemo(() => {
     try {
       return skyTimeline({
-        date: previewInput.date,
-        lat: previewInput.lat,
-        lon: previewInput.lon,
-        tz: previewInput.tz,
+        date: shownDate,
+        lat,
+        lon,
+        tz,
       });
     } catch {
       return null;
     }
-  }, [previewInput.date, previewInput.lat, previewInput.lon, previewInput.tz]);
+  }, [lat, lon, shownDate, tz]);
   const onSlide = useCallback(
     (minutes: number) => setTime(minutesToTime(minutes)),
     [],
   );
-  function toggleDetail(id: SkyDetail, on: boolean) {
-    setDetails(
-      (current) =>
-        parseSkyDetails(
-          on ? [...current, id] : current.filter((d) => d !== id),
-        ) ?? [],
-    );
+  const choose = useCallback((change: Partial<SkyPicture>) => {
+    setPicture((current) => ({...current, ...change}));
     setTouched(true);
+  }, []);
+  function toggleMark(id: SkyMark, on: boolean) {
+    choose({
+      marks:
+        parseSkyMarks(on ? [...marks, id] : marks.filter((m) => m !== id)) ?? [],
+    });
+  }
+  const onPainted = useCallback(
+    (key: string, canvas: HTMLCanvasElement) =>
+      setPainted({picture: key, canvas}),
+    [],
+  );
+  const turnedFrom = useRef<number | null>(null);
+  function turn(degrees: number, going: boolean) {
+    turnedFrom.current ??= facing;
+    const next = Math.round(turnedFrom.current + degrees);
+    choose({facing: ((next % 360) + 360) % 360});
+    setTurning(going);
+    if (!going) turnedFrom.current = null;
   }
 
   const purchasable = useMemo(
     () =>
       place && date
-        ? validateSkyParams({
+        ? validatePaintedParams({
             date,
             time,
             lat: place.lat,
@@ -567,23 +684,21 @@ export function SkyConfigurator({
             tz: place.tz,
             place: place.label,
             title,
-            theme,
-            layout,
-            details,
+            land,
+            people,
+            facing,
+            marks,
           })
         : null,
-    [date, details, layout, place, theme, time, title],
+    [date, facing, land, marks, people, place, time, title],
   );
   const purchasableParams = purchasable?.ok ? purchasable.params : null;
-  const currentRenderKey = purchasableParams
-    ? createSkyRenderKey(purchasableParams, size)
-    : null;
   const nextRequired = nextSkyRequiredField({place, date});
   const preview = getSkyPreviewStatus({
-    failed: catalogFailed || rendered.kind === 'error',
+    failed: catalogFailed || failed,
     hasRequired: nextRequired === null,
-    renderKey: currentRenderKey,
-    sceneKey: rendered.kind === 'ready' ? rendered.key : null,
+    wanted: purchasableParams && ((settled && keys?.picture) || 'pending'),
+    painted: painted?.picture ?? null,
   });
 
   const badTitleCharacter = unprintableCharacters(title)[0] ?? null;
@@ -591,7 +706,7 @@ export function SkyConfigurator({
     placeBlurred && !place ? 'Choose a place from the list.' : null;
   // A complete but invalid pair (for example a typed year outside the
   // supported range) can never render; say why under the field instead of
-  // leaving the preview on "Charting your sky…".
+  // leaving the preview on "Painting".
   const dateError =
     dateBlurred && !date
       ? 'Choose a date.'
@@ -634,152 +749,10 @@ export function SkyConfigurator({
 
   return (
     <div className="sky-configurator">
-      <section
-        aria-label="Your Sky artwork preview"
-        className="sky-preview"
-        ref={previewRef}
-        id="sky-preview"
-        tabIndex={-1}
-      >
-        <div className="sky-preview-toolbar">
-          <span
-            aria-live="polite"
-            className={`sky-preview-status is-${preview}`}
-          >
-            {PREVIEW_LABELS[preview]}
-          </span>
-          {readyParams ? (
-            <button
-              className="sky-inline-action"
-              onClick={copyShareLink}
-              type="button"
-            >
-              {copied ? 'Link copied' : 'Copy link'}
-            </button>
-          ) : null}
-          {catalogFailed || rendered.kind === 'error' ? (
-            <button
-              className="sky-inline-action"
-              onClick={() => {
-                if (catalogFailed) setCatalogAttempt((attempt) => attempt + 1);
-                if (rendered.kind === 'error') {
-                  setRenderAttempt((attempt) => attempt + 1);
-                }
-              }}
-              type="button"
-            >
-              Try again
-            </button>
-          ) : null}
-        </div>
-        {rendered.kind === 'ready' ? (
-          view === 'wall' ? (
-            <div className={`sky-wall sky-wall--${size} sky-wall--${finish}`}>
-              <img
-                alt=""
-                className="sky-wall-room"
-                decoding="async"
-                height={1714}
-                src={WALL_ROOM_SRC}
-                width={2560}
-              />
-              <div className="sky-wall-print">
-                <SkySvg
-                  className="sky-wall-svg"
-                  plateUrl={platePath(theme, 'preview')}
-                  scene={rendered.scene}
-                  theme={SKY_THEMES[theme]}
-                />
-              </div>
-              <p className="sky-wall-note">
-                {SKY_SIZES[size].label} · approximate scale
-              </p>
-            </div>
-          ) : (
-            <div className={`sky-preview-frame sky-preview-frame--${finish}`}>
-              <SkyLivePreview
-                catalog={catalog}
-                live={live}
-                plateUrl={platePath(theme, 'preview')}
-                reducedMotion={reducedMotion}
-                scene={rendered.scene}
-                sceneKey={rendered.key}
-                scrubbing={scrubbing}
-                size={size}
-                theme={SKY_THEMES[theme]}
-              />
-            </div>
-          )
-        ) : (
-          <div className="sky-preview-loading">
-            {preview === 'error' ? 'Preview unavailable' : 'Charting your sky…'}
-          </div>
-        )}
-        <SkyTimeSlider
-          minutes={timeToMinutes(time) ?? timeToMinutes(SKY_DEFAULT_TIME) ?? 1320}
-          onChange={onSlide}
-          onScrub={setScrubbing}
-          timeline={timeline}
-        />
-        {rendered.kind === 'ready' ? (
-          <div className="sky-preview-footer">
-            <p className="sky-preview-facts">
-              {describeSkyScene(rendered.scene)}
-            </p>
-            <div
-              aria-label="Preview view"
-              className="sky-view-toggle"
-              role="group"
-            >
-              <button
-                aria-pressed={view === 'print'}
-                onClick={() => setView('print')}
-                type="button"
-              >
-                Print
-              </button>
-              <button
-                aria-pressed={view === 'wall'}
-                onClick={() => setView('wall')}
-                type="button"
-              >
-                On the wall
-              </button>
-            </div>
-          </div>
-        ) : null}
-        {preview === 'example' ? (
-          <p className="sky-preview-hint">
-            Showing an example — add your place and date to see your sky.
-          </p>
-        ) : null}
-      </section>
-
-      {compactPreview ? (
-        <a
-          aria-label="Back to your preview"
-          className="sky-preview-strip"
-          href="#sky-preview"
-          onClick={(event) => {
-            event.preventDefault();
-            previewRef.current?.scrollIntoView({block: 'start'});
-          }}
-        >
-          <img alt="" src={platePath(theme, 'preview')} />
-          <span className="sky-preview-strip-text">
-            <span className={`sky-preview-status is-${preview}`}>
-              {PREVIEW_LABELS[preview]}
-            </span>
-            <span className="sky-preview-strip-summary">
-              {place ? place.label : 'Add your place and date'}
-            </span>
-          </span>
-          <span className="sky-preview-strip-cta">View</span>
-        </a>
-      ) : null}
-
+      {/* On a phone the picture is painted right under these fields; on a wide
+          screen the layout sets it at the left (app.css). */}
       <form
-        aria-label="Personalise your star map"
+        aria-label="Personalise your sky"
         className="sky-form"
         onSubmit={(event) => event.preventDefault()}
       >
@@ -964,99 +937,245 @@ export function SkyConfigurator({
 
         <div className="sky-form-footer">
           <p className="sky-form-note">
-            Leave the time at 22:00 for the evening sky, or set the exact local
-            hour. Stars are shown as they stood above the horizon, even by day.
+            By day the brightest stars are painted too, where they stood.
           </p>
-          <button
-            className="sky-reset-button"
-            onClick={resetConfigurator}
-            type="button"
-          >
-            Reset
-          </button>
+          {placeQuery || date || title || time !== SKY_DEFAULT_TIME ? (
+            <button
+              className="sky-reset-button"
+              onClick={resetConfigurator}
+              type="button"
+            >
+              Reset
+            </button>
+          ) : null}
         </div>
       </form>
 
+      <section
+        aria-label="Your Sky artwork preview"
+        className="sky-preview"
+        ref={previewRef}
+        id="sky-preview"
+        tabIndex={-1}
+      >
+        <div className="sky-preview-toolbar">
+          <span
+            aria-live="polite"
+            className={`sky-preview-status is-${preview}`}
+          >
+            {PREVIEW_LABELS[preview]}
+          </span>
+          <div
+            aria-label="Preview view"
+            className="sky-view-toggle"
+            role="group"
+          >
+            <button
+              aria-pressed={view === 'print'}
+              onClick={() => setView('print')}
+              type="button"
+            >
+              Print
+            </button>
+            <button
+              aria-pressed={view === 'wall'}
+              onClick={() => setView('wall')}
+              type="button"
+            >
+              On the wall
+            </button>
+          </div>
+          {catalogFailed ? (
+            <button
+              className="sky-inline-action"
+              onClick={() => setCatalogAttempt((attempt) => attempt + 1)}
+              type="button"
+            >
+              Try again
+            </button>
+          ) : null}
+        </div>
+        {/* One canvas for both views: hanging it on the wall is only CSS. */}
+        <div
+          className={
+            view === 'wall'
+              ? `sky-wall sky-wall--${size} sky-wall--${finish}`
+              : `sky-preview-frame sky-preview-frame--${finish}`
+          }
+        >
+          {view === 'wall' ? (
+            <img
+              alt=""
+              className="sky-wall-room"
+              decoding="async"
+              height={1714}
+              key="room"
+              src={WALL_ROOM_SRC}
+              width={2560}
+            />
+          ) : null}
+          <div className="sky-print" key="print">
+            <SkyPainting
+              example={EXAMPLE.image}
+              hung={
+                view === 'wall' && painted?.picture === keys?.picture
+                  ? (painted?.picture ?? null)
+                  : null
+              }
+              keys={keys}
+              label={
+                painting && !example
+                  ? `${sheetParams.place}, ${formatSkyDate(sheetParams)}. ${describePainting(painting)}`
+                  : EXAMPLE.label
+              }
+              moving={moving}
+              onPainted={onPainted}
+              onTurn={turn}
+              painting={example ? null : painting}
+              params={sheetParams}
+              reducedMotion={reducedMotion}
+              size={size}
+            />
+          </div>
+          {view === 'wall' ? (
+            <p className="sky-wall-note" key="note">
+              {SKY_SIZES[size].label} · approximate scale
+            </p>
+          ) : null}
+        </div>
+        <div className="sky-preview-controls">
+          <SkyTimeSlider
+            minutes={timeToMinutes(shownTime) ?? 1320}
+            onChange={onSlide}
+            onScrub={setSlidingTime}
+            timeline={timeline}
+          />
+          <SkyTurnSlider
+            automatic={example || chosenFacing === null}
+            facing={facing}
+            moon={bearingOf(positions?.moon, 0)}
+            onAutomatic={() => choose({facing: null})}
+            onChange={(next) => choose({facing: next})}
+            onScrub={setTurning}
+            sun={bearingOf(positions?.sun, SUN_VISIBLE_ALTITUDE)}
+          />
+        </div>
+        {painting && !example ? (
+          <div className="sky-preview-footer">
+            <p className="sky-preview-facts">{describePainting(painting)}</p>
+            {readyParams ? (
+              <button
+                className="sky-inline-action"
+                onClick={copyShareLink}
+                type="button"
+              >
+                {copied ? 'Link copied' : 'Copy link'}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {preview === 'example' ? (
+          <p className="sky-preview-hint">
+            This is an example. Add your place and date, and yours is painted
+            here.
+          </p>
+        ) : null}
+      </section>
+
+      {compactPreview ? (
+        <a
+          aria-label="Back to your preview"
+          className="sky-preview-strip"
+          href="#sky-preview"
+          onClick={(event) => {
+            event.preventDefault();
+            previewRef.current?.scrollIntoView({block: 'start'});
+          }}
+        >
+          <SkyPaintingThumb
+            example={EXAMPLE.image}
+            painting={painting}
+            source={example ? null : (painted?.canvas ?? null)}
+            version={painted?.picture ?? null}
+          />
+          <span className="sky-preview-strip-text">
+            <span className={`sky-preview-status is-${preview}`}>
+              {PREVIEW_LABELS[preview]}
+            </span>
+            <span className="sky-preview-strip-summary">
+              {place ? place.label : 'Add your place and date'}
+            </span>
+          </span>
+          <span className="sky-preview-strip-cta">View</span>
+        </a>
+      ) : null}
+
       <fieldset
-        aria-label="Choose the style, layout and details"
+        aria-label="Choose what is in the picture"
         className="sky-theme-picker"
       >
         <legend>
-          <span>2</span> Style
+          <span>2</span> Your picture
         </legend>
-        <p className="sky-option-label" id="sky-colour-label">Colour</p>
-        <div aria-labelledby="sky-colour-label" className="sky-theme-options" role="group">
-          {SKY_THEME_IDS.map((id) => (
-            <button
-              aria-pressed={theme === id}
-              className={theme === id ? 'is-selected' : ''}
-              key={id}
-              onClick={() => {
-                setTheme(id);
-                setTouched(true);
-              }}
-              type="button"
-            >
-              <img
-                alt=""
-                aria-hidden="true"
-                height={300}
-                loading="lazy"
-                src={`/images/your-sky/swatch-${layout}-${id}.w240.jpg`}
-                width={240}
-              />
-              <span>{SKY_THEME_LABELS[id]}</span>
-            </button>
-          ))}
-        </div>
-        <p className="sky-option-label" id="sky-layout-label">Layout</p>
+        <p className="sky-option-label" id="sky-land-label">
+          Under the sky
+        </p>
         <div
-          aria-labelledby="sky-layout-label"
-          className="sky-theme-options sky-layout-options"
+          aria-labelledby="sky-land-label"
+          className="sky-theme-options sky-land-options"
           role="group"
         >
-          {SKY_LAYOUT_IDS.map((id) => (
-            <button
-              aria-pressed={layout === id}
-              className={layout === id ? 'is-selected' : ''}
+          {SKY_LAND_IDS.map((id) => (
+            <PictureChoice
+              chosen={land === id}
+              image={`/images/your-sky/pick-${id}.w480.jpg`}
               key={id}
-              onClick={() => {
-                setLayout(id);
-                setTouched(true);
-              }}
-              type="button"
-            >
-              <img
-                alt=""
-                aria-hidden="true"
-                height={300}
-                loading="lazy"
-                src={`/images/your-sky/swatch-${id}-${theme}.w240.jpg`}
-                width={240}
-              />
-              <span>{SKY_LAYOUT_LABELS[id]}</span>
-            </button>
+              label={SKY_LAND_LABELS[id]}
+              onChoose={() => choose({land: id})}
+              size={[480, 270]}
+            />
           ))}
         </div>
-        <p className="sky-option-label" id="sky-details-label">Details</p>
+        <p className="sky-option-label" id="sky-people-label">
+          Who is there
+        </p>
+        <div
+          aria-labelledby="sky-people-label"
+          className="sky-theme-options sky-people-options"
+          role="group"
+        >
+          {SKY_PEOPLE_IDS.map((id) => (
+            <PictureChoice
+              chosen={people === id}
+              image={`/images/your-sky/pick-${id}.w300.jpg`}
+              key={id}
+              label={SKY_PEOPLE_LABELS[id]}
+              onChoose={() => choose({people: id})}
+              size={[300, 300]}
+            />
+          ))}
+        </div>
+        <p className="sky-option-label" id="sky-details-label">
+          Details
+        </p>
         <div
           aria-labelledby="sky-details-label"
           className="sky-detail-switches"
           role="group"
         >
-          {SKY_DETAIL_IDS.map((id) => (
+          {SKY_MARK_IDS.map((id) => (
             <label className="sky-switch" key={id}>
               <input
                 aria-describedby={`sky-detail-hint-${id}`}
-                checked={details.includes(id)}
-                onChange={(event) => toggleDetail(id, event.target.checked)}
+                checked={marks.includes(id)}
+                onChange={(event) => toggleMark(id, event.target.checked)}
                 role="switch"
                 type="checkbox"
               />
               <span aria-hidden="true" className="sky-switch-track" />
               <span className="sky-switch-text">
-                {SKY_DETAIL_LABELS[id]}
-                <small id={`sky-detail-hint-${id}`}>{DETAIL_HINTS[id]}</small>
+                {SKY_MARK_LABELS[id]}
+                <small id={`sky-detail-hint-${id}`}>{MARK_HINTS[id]}</small>
               </span>
             </label>
           ))}
@@ -1064,4 +1183,45 @@ export function SkyConfigurator({
       </fieldset>
     </div>
   );
+}
+
+function PictureChoice({
+  chosen,
+  image,
+  label,
+  onChoose,
+  size: [width, height],
+}: {
+  chosen: boolean;
+  image: string;
+  label: string;
+  onChoose: () => void;
+  size: [number, number];
+}) {
+  return (
+    <button
+      aria-pressed={chosen}
+      className={chosen ? 'is-selected' : ''}
+      onClick={onChoose}
+      type="button"
+    >
+      <img
+        alt=""
+        height={height}
+        loading="lazy"
+        src={image}
+        style={{aspectRatio: `${width} / ${height}`}}
+        width={width}
+      />
+      <span>{label}</span>
+    </button>
+  );
+}
+
+/** Whole-degree bearing of a body that is up, or null. */
+function bearingOf(
+  body: {alt: number; az: number} | undefined,
+  lowest: number,
+) {
+  return body && body.alt > lowest ? Math.round(body.az) % 360 : null;
 }

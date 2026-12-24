@@ -1,5 +1,6 @@
 /**
- * Print file: a vector PDF at the exact sheet size (Prodigi processes PDFs
+ * Print file of a round star chart (v1 and v2 orders; painted skies are in
+ * paint/pdf.server.ts): a vector PDF at the exact sheet size (Prodigi processes PDFs
  * at received size). Background plate as an embedded JPEG, everything else
  * as vector marks and fully embedded EB Garamond. Small enough to render
  * inside an Oxygen worker on every fetch. Layer order and every constant
@@ -54,7 +55,7 @@ function hex(color: string): RGB {
 }
 
 /** Text centred on x with manual tracking (pdf-lib has no letter-spacing). */
-function drawTracked(
+export function drawTracked(
   page: PDFPage,
   text: string,
   {

@@ -1,5 +1,9 @@
 # Your Sky — release runbook
 
+**2026-12-24: the painted view replaces the round maps.** See "Painted view"
+at the end. Sections about layouts, colours and swatches describe the maps that
+are no longer sold; old orders for them still print.
+
 **Progress 2026-08-31:** §2 done for BOTH products — `your-sky-star-map`
 and `first-light-birth-poster` created by CSV import exactly per the
 tables below (verified in admin: exact handles, options, 12 SKUs, prices,
@@ -278,7 +282,8 @@ shown to the customer as `Layout` and `Details`. Both are inside the signed
 canonical string, so the webhook, the Prodigi order and the print token
 carry them unchanged. `_v=1` lines and print tokens still verify and render
 as Classic with no details. Print render budget: < 2 s for 20×24 Compass
-with every detail (`node scripts/time-sky-pdf.mjs`; ~0.3 s locally).
+with every detail (~0.3 s locally; `scripts/time-sky-pdf.mjs` now times the
+painting).
 
 **Fix forward only.** Once a v2 order exists, reverting the v2 engine makes
 that order unprintable (the old decoder answers "Not a sky line." at the
@@ -311,17 +316,36 @@ as the signed v2 `layout` / `details` params, in session drafts (value
   day above −0.833°, civil to −6°, nautical to −12°, astronomical to −18°.
   The caption's "dark" is below −12°. Skipped spring-forward hours stay flat
   so clock-change days report real times.
-- **Living preview:** while the slider moves, a canvas sketch of the disc
-  (`app/lib/sky/sketch.ts`, the scene recomputed per frame) covers the exact
-  SVG; the SVG catches up 150 ms after the last move and the sketch fades.
-  Colour, layout, detail, place and date changes crossfade (a cloned SVG fades
-  out on top); title edits update in place. Reduced motion: instant swaps,
-  no sketch. A text-only edit reuses the scene's layers (`sceneMemo.ts`) and
-  the SVG's memoised layers skip the ~5,000 map elements.
-- **Swatches:** `public/images/your-sky/swatch-{layout}-{colour}.webp` (12)
-  serve both pickers. Regenerate with `node scripts/generate-your-sky-images.mjs`
-  and commit only the swatch changes unless the hero/occasion images changed
-  on purpose.
-- **Refactor guard:** `node scripts/sky-svg-fingerprint.mjs` prints one hash
-  over 48 renders; run it before and after any change to `svg.tsx` that
-  should not change the artwork.
+The rest of the 2026-09 designer (SVG preview, crossfades, swatches) was
+removed with the round maps on 2026-12-24; it is in git before that date.
+
+## Painted view (2026-12-24)
+
+New lines are `_v=3` with `_land` (`water|hills`), `_facing` (whole degrees
+from north), `_people` (`none|one|two|family`) and `_marks` (a subset of
+`lines,time`, or `none`), shown to the buyer as `Picture` and `Figures`. All
+of it is inside the signed canonical string. `_v=1` and `_v=2` lines and print
+tokens keep working and print as before (26 sample files were byte for byte
+the same on the day of the change).
+
+**Fix forward only**, as for v2: once a v3 order exists, a deploy without the
+painting engine cannot print it. For the same reason a change to the engine
+changes what an unprinted order prints; the 24-hour hold is the window. Don't
+reorder `SKY_MARK_IDS`, and don't rename land or people.
+
+Budget: under 2 s and 8 MB for 20×24 (0.55 s and 4.4 MB on the owner's Mac;
+the local worker answers in 0.7 s).
+
+- One print file: `node scripts/sky-render-local.mjs --date … --land hills
+  --people family --size 20x24` (`--theme linen` for a round map).
+- Links to a deployed print route: `scripts/sky-print-link.mjs`.
+- The cart on a local copy needs any `SKY_SIGNING_SECRET`; a made-up one in the
+  gitignored `output/dev/vite.local.config.ts` is enough.
+
+After going live, with the owner's yes (live store):
+
+1. Shopify Admin: replace the product's pictures and description; checkout,
+   order emails and Google Shopping still show the round map.
+2. Open one deployed print link of each size and look at the file.
+3. The first real order is the first paper proof: ask for a photo or order a
+   sample.

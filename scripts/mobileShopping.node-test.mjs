@@ -26,6 +26,7 @@ import {
   describeOptionValues,
   findVariantForOption,
   selectedOptionsSummary,
+  selectionOnTheWay,
 } from '../app/lib/variantOptions.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -374,7 +375,7 @@ test('a museum phone case uses the same picker and never guesses a model', () =>
 
 test('phone shop toolbar scrolls away and the grid keeps two columns', () => {
   const source = read('app/routes/collections.all.tsx');
-  const phone = source.slice(source.indexOf('/* ── Mobile: compact hero'));
+  const phone = source.slice(source.indexOf('/* ── Mobile: scrolling category chips'));
   assert.match(phone, /\.cv-toolbar \{[^}]*position: relative;/s);
   assert.match(phone, /\.cv-type-tabs \{[^}]*overflow-x: auto;/s);
   assert.ok(
@@ -450,4 +451,80 @@ test('the empty cart links to the Black Friday edit only while the week runs', (
   const main = read('app/components/CartMain.tsx');
   assert.match(main, /isBlackFridayWeek\(new Date\(\)\) \?/);
   assert.match(main, /to=\{BLACK_FRIDAY_PATH\}/);
+});
+
+test('a second tap keeps a choice that is still loading', () => {
+  const variants = ['8 × 10 in', '20 × 24 in'].flatMap((size) =>
+    ['Unframed', 'Black frame'].map((finish) => ({
+      availableForSale: true,
+      price: eur(`${size.length}${finish.length}.00`),
+      selectedOptions: [
+        {name: 'Size', value: size},
+        {name: 'Finish', value: finish},
+      ],
+    })),
+  );
+  const options = [
+    {name: 'Size', optionValues: [{name: '8 × 10 in'}, {name: '20 × 24 in'}]},
+    {name: 'Finish', optionValues: [{name: 'Unframed'}, {name: 'Black frame'}]},
+  ];
+  const selectedMap = new Map([
+    ['Size', '8 × 10 in'],
+    ['Finish', 'Unframed'],
+  ]);
+  const black = (pendingSearch) =>
+    describeOptionValues({
+      nextMap: selectionOnTheWay(selectedMap, options, pendingSearch),
+      option: options[1],
+      selectedMap,
+      variants,
+    }).values;
+  const search = new URLSearchParams({Size: '20 × 24 in', Finish: 'Unframed'});
+  const during = black(`?${search}`);
+  assert.deepEqual(during[1].targetOptions, variants[3].selectedOptions);
+  // What is marked and priced is still what is loaded, so it is what the
+  // button would add.
+  assert.equal(during[0].selected, true);
+  assert.equal(during[1].price, variants[1].price);
+  assert.deepEqual(black(null)[1].targetOptions, variants[1].selectedOptions);
+  assert.deepEqual(
+    black('?Size=99')[1].targetOptions,
+    variants[1].selectedOptions,
+  );
+});
+
+test('a phone sees the work itself, and nothing hides the end of a page', () => {
+  const productCss = read('app/styles/product-page.css');
+  // The buy bar stays to the very end, so the footer's last links end above it.
+  assert.match(
+    productCss,
+    /body:has\(\.sticky-atc-bar\) \.site-footer \{ padding-bottom: calc\(82px \+ env\(safe-area-inset-bottom, 0px\)\); \}/,
+  );
+  // One step closer for every size of a print, so the sizes still compare.
+  assert.match(
+    productCss,
+    /\.product-gallery-slide img\[src\*='-room-sofa-'\] \{ transform: scale\(1\.5\);/,
+  );
+  // The set's list wears the shop's own arrow: its own rule sets no background.
+  const choice = read('app/components/HomeSetPurchase.tsx').match(
+    /\.home-set-choice select \{[^}]*\}/,
+  )[0];
+  assert.doesNotMatch(choice, /(?:background|border)[a-z-]*:/);
+  // Safari broke "from $28.00" in two inside its ring.
+  assert.match(
+    read('app/styles/ink.css'),
+    /\.ph \.sf-plane--yellow > span \+ span \{[^}]*white-space: nowrap;/,
+  );
+  // The pictures cut for phones are there, in both widths.
+  for (const file of [
+    'your-sky/framed-print-phone',
+    'your-sky/closeup-phone',
+    'our-story/wall-phone',
+  ])
+    for (const width of [720, 1080])
+      assert.ok(
+        readFileSync(path.join(ROOT, `public/images/${file}.w${width}.jpg`))
+          .length < 200_000,
+        `${file} ${width}`,
+      );
 });

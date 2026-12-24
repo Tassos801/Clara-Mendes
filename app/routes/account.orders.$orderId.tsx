@@ -1,4 +1,4 @@
-import {Link, redirect, useLoaderData} from 'react-router';
+import {redirect, useLoaderData} from 'react-router';
 import type {Route} from './+types/account.orders.$orderId';
 import {CUSTOMER_ORDER_QUERY} from '~/graphql/customer-account/CustomerOrderQuery';
 
@@ -31,32 +31,35 @@ export async function loader({context, params}: Route.LoaderArgs) {
   return {order: data.order};
 }
 
+/** Shopify's names for how far a parcel is, in the shop's own words. */
+const STATUS_NAMES: Record<string, string | undefined> = {
+  CANCELLED: 'Cancelled',
+  SUCCESS: 'Dispatched',
+};
+
 export default function AccountOrder() {
   const {order} = useLoaderData<typeof loader>();
-  const fulfillmentStatus = order.fulfillments.nodes[0]?.status ?? 'Pending';
+  const fulfillmentStatus =
+    STATUS_NAMES[order.fulfillments.nodes[0]?.status ?? ''] ?? 'Pending';
 
   return (
-    <section className="account-order" aria-labelledby="account-order-title">
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link to="/account">Account</Link>
-        <span aria-hidden="true">/</span>
-        <span>{order.name}</span>
-      </nav>
-
-      <div className="section-heading-row">
-        <div>
-          <p className="eyebrow">Order</p>
-          <h2 id="account-order-title">{order.name}</h2>
-          {order.processedAt ? (
-            <p className="small-muted">
-              Placed{' '}
-              {new Intl.DateTimeFormat('en-GB', {
-                dateStyle: 'long',
-                timeZone: 'UTC',
-              }).format(new Date(order.processedAt))}
-            </p>
-          ) : null}
-        </div>
+    <section
+      className="sp-line account-order"
+      aria-labelledby="account-order-title"
+    >
+      <div className="sp-line-head">
+        <h2 id="account-order-title">
+          Order <i>{order.name}</i>
+        </h2>
+        {order.processedAt ? (
+          <p>
+            Placed{' '}
+            {new Intl.DateTimeFormat('en-GB', {
+              dateStyle: 'long',
+              timeZone: 'UTC',
+            }).format(new Date(order.processedAt))}
+          </p>
+        ) : null}
         {order.statusPageUrl ? (
           <a className="text-link" href={order.statusPageUrl}>
             View order status

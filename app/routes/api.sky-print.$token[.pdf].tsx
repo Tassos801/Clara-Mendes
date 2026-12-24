@@ -1,10 +1,13 @@
 import type {Route} from './+types/api.sky-print.$token[.pdf]';
-import {loadSkyCatalog} from '~/lib/sky/catalog';
+import {loadSkyCatalog, type SkyCatalog} from '~/lib/sky/catalog';
 import {
   fontsUnavailableResponse,
   loadSkyFontsOrNull,
 } from '~/lib/sky/fonts.server';
-import {renderSkyPdf} from '~/lib/sky/pdf.server';
+import {composePainting} from '~/lib/sky/paint/composition';
+import {renderPaintingPdf} from '~/lib/sky/paint/pdf.server';
+import {isPainted, type ChartParams} from '~/lib/sky/params';
+import {renderSkyPdf, type SkyFonts} from '~/lib/sky/pdf.server';
 import type {SkySizeKey} from '~/lib/sky/products';
 import {computeSky} from '~/lib/sky/scene';
 import {decodeSkyToken} from '~/lib/sky/sign.server';
@@ -50,30 +53,22 @@ export async function loader({params, request, context}: Route.LoaderArgs) {
   const url = new URL(request.url);
   const size: SkySizeKey =
     url.searchParams.get('size') === '20x24' ? '20x24' : '8x10';
-  const theme = SKY_THEMES[decoded.params.theme];
-
-  const [catalog, fonts, plate] = await Promise.all([
+  const {params: sky} = decoded;
+  const [catalog, fonts] = await Promise.all([
     loadSkyCatalog(),
     loadSkyFontsOrNull(url, 'sky-print'),
-    loadPlate(url, platePath(theme.id, size)),
   ]);
   if (!fonts) return fontsUnavailableResponse();
-  // Every theme ships a plate, so a missing one is a transient fetch
-  // failure. Answer 503 so Prodigi retries rather than printing a paid order
-  // on a flat background that the customer never saw in the preview.
-  if (!plate)
-    return new Response('Plate temporarily unavailable', {
-      status: 503,
-      headers: {'Retry-After': '60'},
-    });
-  const scene = computeSky({params: decoded.params, size, catalog});
-  const pdf = await renderSkyPdf({
-    scene,
-    theme,
-    fonts,
-    plate,
-    createdAt: new Date(`${decoded.params.date}T00:00:00Z`),
-  });
+  const createdAt = new Date(`${sky.date}T00:00:00Z`);
+  const pdf = isPainted(sky)
+    ? await renderPaintingPdf({
+        painting: composePainting({params: sky, size, catalog}),
+        size,
+        fonts,
+        createdAt,
+      })
+    : await renderChart({params: sky, size, catalog, fonts, createdAt, url});
+  if (pdf instanceof Response) return pdf;
 
   return new Response(new Blob([pdf as BlobPart], {type: 'application/pdf'}), {
     headers: {
@@ -83,4 +78,34 @@ export async function loader({params, request, context}: Route.LoaderArgs) {
       'X-Robots-Tag': 'noindex',
     },
   });
+}
+
+/** Round star charts are no longer sold; orders made for one still print. */
+async function renderChart({
+  params,
+  size,
+  catalog,
+  fonts,
+  createdAt,
+  url,
+}: {
+  params: ChartParams;
+  size: SkySizeKey;
+  catalog: SkyCatalog;
+  fonts: SkyFonts;
+  createdAt: Date;
+  url: URL;
+}) {
+  const theme = SKY_THEMES[params.theme];
+  const plate = await loadPlate(url, platePath(theme.id, size));
+  // Every theme ships a plate, so a missing one is a transient fetch
+  // failure. Answer 503 so Prodigi retries rather than printing a paid order
+  // on a flat background that the customer never saw in the preview.
+  if (!plate)
+    return new Response('Plate temporarily unavailable', {
+      status: 503,
+      headers: {'Retry-After': '60'},
+    });
+  const scene = computeSky({params, size, catalog});
+  return renderSkyPdf({scene, theme, fonts, plate, createdAt});
 }

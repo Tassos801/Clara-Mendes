@@ -3,7 +3,6 @@
 // fixture. The route supplies the storefront call and the parsed URL options.
 import {PERSONALISED_RELEASE_FLAGS} from './catalogFilters.ts';
 import type {FeaturePage} from './featurePages.ts';
-import {DEFAULT_SKY_THEME} from './sky/themes.ts';
 import {STOREFRONT_ORIGIN} from './storefrontBasics.ts';
 
 export type SelectedOption = {name: string; value: string};
@@ -47,6 +46,5 @@ export async function loadFeaturePage<TProduct>({
   return {
     product,
     seoUrl: new URL(page.path, STOREFRONT_ORIGIN).toString(),
-    skyTheme: DEFAULT_SKY_THEME,
   };
 }

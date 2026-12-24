@@ -65,6 +65,28 @@ export function findVariantForOption<V extends OptionVariant>({
 }
 
 /**
+ * The selection the next tap builds on: what is loaded, with a choice that is
+ * still on its way laid over it. Without it, a second tap on a slow
+ * connection undoes the first (20 × 24, then Black, gave 8 × 10 in black).
+ */
+export function selectionOnTheWay(
+  selectedMap: Map<string, string>,
+  options: readonly PickerOption[],
+  pendingSearch: string | null,
+): Map<string, string> {
+  if (!pendingSearch) return selectedMap;
+  const pending = new URLSearchParams(pendingSearch);
+  const next = new Map(selectedMap);
+  for (const option of options) {
+    const value = pending.get(option.name);
+    if (value && option.optionValues.some(({name}) => name === value)) {
+      next.set(option.name, value);
+    }
+  }
+  return next;
+}
+
+/**
  * The values to render for one option. `showPrices` is true only when the
  * values lead to different prices, so a picker never repeats one price on
  * every chip.
@@ -72,10 +94,14 @@ export function findVariantForOption<V extends OptionVariant>({
 export function describeOptionValues<V extends OptionVariant>({
   option,
   selectedMap,
+  nextMap = selectedMap,
   variants,
 }: {
   option: PickerOption;
+  /** What is loaded: decides what is marked as chosen, sold out and priced. */
   selectedMap: Map<string, string>;
+  /** What the links build on (`selectionOnTheWay`). */
+  nextMap?: Map<string, string>;
   variants: readonly V[];
 }): {showPrices: boolean; values: PickerValue[]} {
   const values = option.optionValues.map((value) => {
@@ -85,6 +111,15 @@ export function describeOptionValues<V extends OptionVariant>({
       selectedMap,
       variants,
     });
+    const target =
+      nextMap === selectedMap
+        ? variant
+        : findVariantForOption({
+            optionName: option.name,
+            optionValue: value.name,
+            selectedMap: nextMap,
+            variants,
+          });
     return {
       available: variant ? variant.availableForSale : null,
       id: value.id || value.name,
@@ -94,8 +129,8 @@ export function describeOptionValues<V extends OptionVariant>({
       ),
       price: variant?.price ?? null,
       selected: selectedMap.get(option.name) === value.name,
-      targetOptions: variant
-        ? variant.selectedOptions
+      targetOptions: target
+        ? target.selectedOptions
         : [{name: option.name, value: value.name}],
     };
   });
