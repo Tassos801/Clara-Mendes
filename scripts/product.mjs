@@ -79,6 +79,7 @@ import {
   checkCloudprinterPrintPdf,
 } from './lib/art-product-assets.mjs';
 import {createFamilySteps} from './lib/art-product-steps.mjs';
+import {scriptVisitorHeaders} from './lib/script-visitor.mjs';
 import {
   ART_CATALOG_PATH,
   familiesForStep,
@@ -102,7 +103,16 @@ const option = (name) => {
   return index >= 0 ? rest[index + 1] : undefined;
 };
 const optionValues = new Set(
-  ['only', 'size', 'origin', 'family', 'printful', 'files', 'cloudprinter', 'print-dir']
+  [
+    'only',
+    'size',
+    'origin',
+    'family',
+    'printful',
+    'files',
+    'cloudprinter',
+    'print-dir',
+  ]
     .map((name) => option(name))
     .filter(Boolean),
 );
@@ -1674,6 +1684,7 @@ async function storefront(query, variables) {
           env,
           'PUBLIC_STOREFRONT_API_TOKEN',
         ),
+        ...scriptVisitorHeaders(),
       },
       method: 'POST',
     },
@@ -1734,8 +1745,9 @@ async function addToCart(merchandiseId) {
  * in that country with a country-only delivery address, as
  * scripts/build-shipping-fees.mjs quotes (cart `delivery.addresses` needs
  * Storefront API 2025-01 or later; `storefront()` uses 2026-04 unless the
- * env pins another). No checkout, no order; Shopify counts the cart as a
- * visit that added to cart, so callers space new carts 20 s apart.
+ * env pins another). No checkout, no order; the whole run is one bot session in
+ * Shopify's reports (scripts/lib/script-visitor.mjs). Callers space new
+ * carts 20 s apart: a burst gets the IP throttled.
  */
 async function quoteCart(merchandiseId, country) {
   const data = await storefront(

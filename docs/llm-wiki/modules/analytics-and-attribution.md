@@ -9,7 +9,8 @@ attributes.
 Sources: `app/root.tsx`, `app/components/GoogleCommerceAnalytics.tsx`,
 `app/components/MetaPixelAnalytics.tsx`,
 `app/components/MarketingAttribution.tsx`, `app/lib/marketingAttribution.ts`,
-`app/routes/cart.tsx`.
+`app/lib/landingCampaign.ts`, `app/lib/marketingCartAttach.server.ts`,
+`app/routes/cart.tsx`, `app/routes/api.cart-attribution.tsx`.
 
 ## Shopify Analytics
 
@@ -41,6 +42,24 @@ selectors on `#shopify-pc__banner`): up to 640 px wide it is a compact
 bottom sheet (about 180 px at 390 × 844) with Accept and Decline the same
 size and style; at every width it sits under the cart drawer while the drawer
 is open. Its wording is set in Shopify admin; consent logic is unchanged.
+
+A visitor who declined sees no banner on the next visit and sends no page
+view. That is correct, not a fault. React errors #418 and #423 appear when
+something outside the shop adds an element to the page before React starts
+(an extension, or the overlay of an automated browser). Tried on the live
+site on 2026-12-29 in Chromium and WebKit: a clean browser shows no error,
+and with the errors the banner and the page view still work.
+
+### Accept on a later page
+
+Shopify's page view reads the campaign from the address bar and is sent only
+after Accept. A visitor who accepted on the second page was therefore reported
+as direct (live site, 2026-12-29). Now the tagged landing address is kept in
+memory for the length of the page load, never stored or sent before consent.
+On Accept, `restoreLandingCampaign` puts the tags back in the address before
+the first page view goes out: UTM tags need analytics consent, click ids need
+marketing consent. Decline forgets them. A visitor who reloads that later page
+before Accept still loses them.
 
 ## Ad Platform Events
 
@@ -88,6 +107,16 @@ The attribution snapshot is stored in local storage and passed through hidden
 cart form input. The cart action merges sanitized attribution into cart
 attributes.
 
+- A campaign counts for 90 days, the click window of the Google Ads action
+  "Purchase (click import)". After that a direct visit is direct again.
+- `session_id` changes after 30 idle minutes, as Shopify's sessions do.
+- A reload with the same tags keeps the first landing time, and an older tab
+  does not replace a later click from another tab.
+- A cart filled before Accept gets the campaign afterwards through
+  `/api/cart-attribution`. It leaves other cart attributes as they are and
+  never replaces a campaign already on the cart. Withdrawing consent removes
+  the campaign again.
+
 ## Shopping sessions and shipping checks
 
 Use the following ShopifyQL reports together for the last 30 complete
@@ -114,6 +143,12 @@ view alone cannot identify automation. Keep this report to catch missing
 tracking and checkout traffic too. Both queries are read-only and leave
 Shopify's raw records and the shipping verification schedule unchanged.
 
+Since 2026-12-29 every script that makes carts sends `scriptVisitorHeaders()`
+(`scripts/lib/script-visitor.mjs`): one visitor per run, named as a bot, so
+Shopify counts a run as one bot session. Before that, each cart call was a new
+"human" session with a cart addition. Sessions recorded earlier stay as they
+are, so keep the page-view filter for any period that includes them.
+
 ```shopifyql
 FROM sessions
   SHOW sessions, pageviews, sessions_with_cart_additions,
@@ -123,6 +158,12 @@ FROM sessions
   SINCE -30d UNTIL yesterday
   ORDER BY sessions DESC
 ```
+
+Saved in Shopify Admin, Analytics, Reports (2026-12-29):
+
+- "Shopping funnel by source · Human visits with page views · 30 days"
+- "Google Display · Campaign and placement matches · 7 days"
+- "Tracking checks · Sessions without page views · 30 days"
 
 ## Launch Measurement Gate
 

@@ -4,9 +4,10 @@
  * when sending it twice cannot change the store twice.
  *
  * A quote run creates a cart per country and swaps its line through every
- * product; Shopify analytics counts each cart as a visit that added to cart.
- * Without a retry, one DNS failure halfway ends the run and throws away
- * every cart already quoted (2026-11-12: five carts, no result).
+ * product. Shopify analytics counts the run as one bot session
+ * (scripts/lib/script-visitor.mjs). Without a retry, one DNS failure halfway
+ * ends the run and throws away every cart already quoted (2026-11-12: five
+ * carts, no result).
  *
  * - A failure before the request reached Shopify (DNS, refused or timed-out
  *   connection) is always sent again: nothing happened on the store.
@@ -17,6 +18,8 @@
  * - GraphQL errors and other HTTP answers (a 429 or 430 throttle among
  *   them: sending more only prolongs it) are never sent again.
  */
+
+import {scriptVisitorHeaders} from './script-visitor.mjs';
 
 // Codes undici reports when the request never reached the server.
 export const NOT_SENT_CODES = new Set([
@@ -57,6 +60,7 @@ export async function storefrontRequest(
         headers: {
           'Content-Type': 'application/json',
           'X-Shopify-Storefront-Access-Token': token,
+          ...scriptVisitorHeaders(),
         },
         body: JSON.stringify({query, variables}),
       });
