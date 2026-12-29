@@ -221,6 +221,7 @@ const MONTHS =
  * so captions and artist pages tidy it here: one circa form ("c."), the
  * British day-month order, and no calendar-cycle prefix.
  * "ca. 1830–32" → "c. 1830–32", "c 1936" → "c. 1936",
+ * "about 1673–1674" → "c. 1673–1674", "c. 1660 - c. 1679" → "c. 1660–1679",
  * "snake year 1857" → "1857", "January 18, 1911" → "18 January 1911",
  * "Early 20th century" → "early 20th century", "Early 1830s" → "early 1830s".
  */
@@ -230,7 +231,9 @@ export function displayArtworkDate(date: string | null | undefined) {
   if (!date) return date === '' ? '' : null;
   return date
     .trim()
-    .replace(/^(?:ca\.?|c\.?|circa)\s*(?=\d)/i, 'c. ')
+    .replace(/^(?:about|ca\.?|c\.?|circa)\s*(?=\d)/i, 'c. ')
+    // The Rijksmuseum repeats the circa: "c. 1660 - c. 1679".
+    .replace(/^(c\. \d{4}) - c\. (\d{4})$/, '$1–$2')
     .replace(/^[a-z]+ year (?=\d{4}\b)/i, '')
     // A work dated by century ("Early 20th century") or by decade ("early
     // 1830s") reads on after the artist's name in a caption, so its first

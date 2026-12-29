@@ -2725,9 +2725,9 @@
       "slug": "museum-masterpieces",
       "title": "Museum Masterpieces",
       "kind": "museum",
-      "note": "Paintings by Van Gogh, Monet, Klimt, Vermeer, Renoir and Degas, Hokusai’s Red Fuji, and William Morris patterns, from museum open-access collections",
+      "note": "Paintings by Vincent van Gogh, Claude Monet, Paul Gauguin and others, Dutch flower pictures, Japanese prints, and William Morris patterns, from museum open-access collections",
       "skuCode": "MM",
-      "collectionCopy": "Part of Museum Masterpieces, a Clara Mendes selection of pictures from Vermeer to Klimt, and William Morris patterns, from museum open-access collections, each reproduced whole.",
+      "collectionCopy": "Part of Museum Masterpieces, a Clara Mendes selection of pictures from the Dutch Golden Age to the 1920s, and William Morris patterns, from museum open-access collections, each reproduced whole.",
       "seoSuffix": "A museum masterpiece reproduced whole from a public-domain museum original.",
       "publications": [
         "Clara Mendes",
@@ -4736,6 +4736,688 @@
             "nativeHeight": 2791,
             "nativeWidth": 4467,
             "sourceSha256": "19446de1264012270b994501d2fa49d2528466a79d6bbae3aed3339f53f6fe73"
+          }
+        },
+        {
+          "slug": "the-pink-cloud",
+          "title": "The Pink Cloud",
+          "sequence": 33,
+          "artworkId": "cma-2020.106",
+          "orientation": "landscape",
+          "description": "A pink and orange cloud glows over the sea at sunset, above blue cypresses and a green garden, in separate touches of paint: Henri-Edmond Cross painted it about 1896.",
+          "alt": "Henri-Edmond Cross’s The Pink Cloud: a pink and orange cloud over a calm sea, with blue cypresses and a green garden below.",
+          "palette": "Coral pink, orange, mint, violet, deep green",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "The Pink Cloud print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "the-pink-cloud-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "The Pink Cloud print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "the-pink-cloud-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "The Pink Cloud print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "the-pink-cloud-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "The Pink Cloud print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "the-pink-cloud-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 10162,
+            "nativeWidth": 11431,
+            "sourceSha256": "13cbad8b6eb9fd9af91d714fcb0fa6c259807858afc733fe9e3a7d461d8b6d27"
+          }
+        },
+        {
+          "slug": "fight-between-a-tiger-and-a-buffalo",
+          "title": "Fight Between a Tiger and a Buffalo",
+          "sequence": 35,
+          "artworkId": "cma-1949.186",
+          "orientation": "landscape",
+          "description": "A tiger seizes a buffalo deep in a jungle of giant leaves, hanging bananas and oranges: Henri Rousseau painted it in 1908.",
+          "alt": "Henri Rousseau’s Fight Between a Tiger and a Buffalo: a tiger and a buffalo in a jungle of giant leaves, bananas and oranges.",
+          "palette": "Jungle green, banana yellow, orange, rust, pale blue",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Fight Between a Tiger and a Buffalo print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "fight-between-a-tiger-and-a-buffalo-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Fight Between a Tiger and a Buffalo print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "fight-between-a-tiger-and-a-buffalo-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Fight Between a Tiger and a Buffalo print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "fight-between-a-tiger-and-a-buffalo-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Fight Between a Tiger and a Buffalo print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "fight-between-a-tiger-and-a-buffalo-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 11202,
+            "nativeWidth": 12503,
+            "sourceSha256": "f4eaeb6d8eb62eb8a74b6b56cdb241f9706221e57ecf270e7c511bb2c98388f7"
+          }
+        },
+        {
+          "slug": "tahitian-landscape",
+          "title": "Tahitian Landscape",
+          "sequence": 36,
+          "artworkId": "mia-10435",
+          "orientation": "landscape",
+          "description": "A pink path crosses a golden field towards palms and a red-brown mountain, with one small figure walking away: Paul Gauguin painted it in 1891.",
+          "alt": "Paul Gauguin’s Tahitian Landscape: a pink path through a golden field, palms and a red-brown mountain under a blue sky.",
+          "palette": "Golden yellow, rust red, violet, palm green, sky blue",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Tahitian Landscape print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "tahitian-landscape-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Tahitian Landscape print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "tahitian-landscape-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Tahitian Landscape print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "tahitian-landscape-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Tahitian Landscape print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "tahitian-landscape-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 5052,
+            "nativeWidth": 6832,
+            "sourceSha256": "d7b96969db7e5a1eb42bdf9c736a792d643c568a76c8b11a7bb235719900d52d"
+          }
+        },
+        {
+          "slug": "still-life-with-flowers-and-a-watch",
+          "title": "Still Life with Flowers and a Watch",
+          "sequence": 37,
+          "artworkId": "rijks-SK-A-268",
+          "orientation": "portrait",
+          "description": "Scarlet poppies, tulips, an iris, roses and small insects against a dark ground, with a gold watch on a blue ribbon: Abraham Mignon painted them between about 1660 and 1679.",
+          "alt": "Abraham Mignon’s Still Life with Flowers and a Watch: scarlet poppies, tulips and roses on a dark ground, with a gold watch on a blue ribbon.",
+          "palette": "Near black, scarlet, white, rose pink, ribbon blue",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Still Life with Flowers and a Watch print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "still-life-with-flowers-and-a-watch-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Still Life with Flowers and a Watch print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "still-life-with-flowers-and-a-watch-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Still Life with Flowers and a Watch print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "still-life-with-flowers-and-a-watch-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Still Life with Flowers and a Watch print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "still-life-with-flowers-and-a-watch-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7326,
+            "nativeWidth": 5766,
+            "sourceSha256": "e970113103ac52a2b23a05906d8055fa11a1f2a13da7add6eed570185945674c"
+          }
+        },
+        {
+          "slug": "glass-vase-with-flowers-and-fruit",
+          "title": "Glass Vase with Flowers and Fruit",
+          "sequence": 38,
+          "artworkId": "getty-2026.10",
+          "orientation": "portrait",
+          "description": "A sunflower tops a bouquet of tulips, peonies and an iris in a glass vase, with fruit and butterflies on the stone ledge: Jan Davidsz. de Heem painted it about 1673–74.",
+          "alt": "Jan Davidsz. de Heem’s Glass Vase with Flowers and Fruit: a sunflower, striped tulips, peonies and an iris in a glass vase on a dark ground.",
+          "palette": "Near black, sunflower yellow, scarlet, rose pink, bright blue",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Glass Vase with Flowers and Fruit print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "glass-vase-with-flowers-and-fruit-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Glass Vase with Flowers and Fruit print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "glass-vase-with-flowers-and-fruit-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Glass Vase with Flowers and Fruit print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "glass-vase-with-flowers-and-fruit-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Glass Vase with Flowers and Fruit print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "glass-vase-with-flowers-and-fruit-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 20434,
+            "nativeWidth": 15654,
+            "sourceSha256": "8bbe8461a2d2ca9002db467dba50f79ddd0e8d009e6ada5ae25fd41d8a4d9b50"
+          }
+        },
+        {
+          "slug": "still-life-with-flowers-and-fruit",
+          "title": "Still Life with Flowers and Fruit",
+          "sequence": 39,
+          "artworkId": "rijks-SK-C-155",
+          "orientation": "portrait",
+          "description": "Grapes, peaches, a cut melon and a pomegranate on a stone ledge, with a red poppy, white blooms and a butterfly above: Jan van Huysum painted them about 1728.",
+          "alt": "Jan van Huysum’s Still Life with Flowers and Fruit: grapes, peaches and a cut melon on a ledge, with a red poppy and white blooms above.",
+          "palette": "Warm gold, sea green, poppy red, peach, grape blue",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Still Life with Flowers and Fruit print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "still-life-with-flowers-and-fruit-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Still Life with Flowers and Fruit print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "still-life-with-flowers-and-fruit-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Still Life with Flowers and Fruit print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "still-life-with-flowers-and-fruit-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Still Life with Flowers and Fruit print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "still-life-with-flowers-and-fruit-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 6068,
+            "nativeWidth": 4770,
+            "sourceSha256": "639b1a8ac18a8fab54b25d13548662101c46217f25cf404686e1f78bc6a5e26d"
+          }
+        },
+        {
+          "slug": "egret-in-rain",
+          "title": "Egret in Rain",
+          "sequence": 40,
+          "artworkId": "mia-80155",
+          "orientation": "portrait",
+          "description": "A white egret stands on one leg in the rain against a black ground: a colour woodblock print by Ohara Koson, 1928.",
+          "alt": "Ohara Koson’s Egret in Rain: one white egret standing on one leg against black, with fine lines of rain.",
+          "palette": "Black, warm white, grey-green, seal red",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Egret in Rain print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "egret-in-rain-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Egret in Rain print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "egret-in-rain-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Egret in Rain print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "egret-in-rain-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Egret in Rain print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "egret-in-rain-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7833,
+            "nativeWidth": 5385,
+            "sourceSha256": "6351955dbbb5e793c5d6913f3bd44de6d31e716ef6c871a1892f320f161b92d6"
+          }
+        },
+        {
+          "slug": "kumoi-cherry-trees",
+          "title": "Kumoi Cherry Trees",
+          "sequence": 41,
+          "artworkId": "mia-34778",
+          "orientation": "landscape",
+          "description": "Two women stand under a weeping cherry in blossom, with a pale moon behind the branches: a colour woodblock print by Yoshida Hiroshi, 1926.",
+          "alt": "Yoshida Hiroshi’s Kumoi Cherry Trees: two women under a weeping cherry in pink blossom, with a pale moon behind the branches.",
+          "palette": "Blossom pink, dusk blue, moon yellow, dark olive",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Kumoi Cherry Trees print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "kumoi-cherry-trees-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Kumoi Cherry Trees print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "kumoi-cherry-trees-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Kumoi Cherry Trees print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "kumoi-cherry-trees-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Kumoi Cherry Trees print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "kumoi-cherry-trees-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7760,
+            "nativeWidth": 9922,
+            "sourceSha256": "486884fa75383e9ead0c4f15d34f52d5dc5ac0454c38dd89c199023f7e5d0f85"
+          }
+        },
+        {
+          "slug": "swallows-and-wisteria",
+          "title": "Swallows and Wisteria",
+          "sequence": 42,
+          "artworkId": "mia-119238",
+          "orientation": "portrait",
+          "description": "Two swallows perch among hanging clusters of lilac wisteria on a warm buff ground: a colour woodblock print by Ohara Koson, 1926.",
+          "alt": "Ohara Koson’s Swallows and Wisteria: two swallows among hanging clusters of lilac wisteria on a warm buff ground.",
+          "palette": "Lilac, violet, teal green, buff, coral",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Swallows and Wisteria print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "swallows-and-wisteria-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Swallows and Wisteria print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "swallows-and-wisteria-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Swallows and Wisteria print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "swallows-and-wisteria-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Swallows and Wisteria print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "swallows-and-wisteria-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7867,
+            "nativeWidth": 5368,
+            "sourceSha256": "3b0f4784513586813f83d335c390ef1aeed71444386f65ccbfc7ce7b4d67a567"
+          }
+        },
+        {
+          "slug": "garden-in-provence",
+          "title": "Garden in Provence",
+          "sequence": 43,
+          "artworkId": "mia-124666",
+          "orientation": "landscape",
+          "description": "Silver-green trees, a winding path and pink and cream blossom in front of a pink house: Armand Guillaumin painted this garden in Provence about 1920.",
+          "alt": "Armand Guillaumin’s Garden in Provence: silver-green trees and pink and cream blossom, with a pink house and a pale sky behind.",
+          "palette": "Teal, emerald, lime, peach pink, cream",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Garden in Provence print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "garden-in-provence-living-room.png",
+              "placement": {
+                "left": 380,
+                "top": 410,
+                "width": 320,
+                "height": 256
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Garden in Provence print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "garden-in-provence-bedroom.png",
+              "placement": {
+                "left": 400,
+                "top": 407,
+                "width": 280,
+                "height": 224
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Garden in Provence print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "garden-in-provence-study.png",
+              "placement": {
+                "left": 415,
+                "top": 526,
+                "width": 250,
+                "height": 200
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Garden in Provence print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "garden-in-provence-wide-interior.png",
+              "placement": {
+                "left": 480,
+                "top": 600,
+                "width": 200,
+                "height": 160
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 7244,
+            "nativeWidth": 8834,
+            "sourceSha256": "7bcb8306f831a7996d376ffca0b7bd064511b887d41aecc90cabfee058550376"
+          }
+        },
+        {
+          "slug": "five-angora-rabbits",
+          "title": "Five Angora Rabbits",
+          "sequence": 44,
+          "artworkId": "mia-146810",
+          "orientation": "portrait",
+          "description": "Five white angora rabbits rest against a black ground: a lithograph by Theo van Hoytema, 1898.",
+          "alt": "Theo van Hoytema’s Five Angora Rabbits: five white rabbits, one above another, on a black ground.",
+          "palette": "Black, warm white, soft grey",
+          "rooms": [
+            {
+              "key": "living-room",
+              "alt": "Five Angora Rabbits print above a low walnut sideboard in a bright, white-walled living room.",
+              "backgroundFile": "five-angora-rabbits-living-room.png",
+              "placement": {
+                "left": 420,
+                "top": 354,
+                "width": 240,
+                "height": 300
+              }
+            },
+            {
+              "key": "bedroom",
+              "alt": "Five Angora Rabbits print above a linen-covered bed in a calm, pale bedroom.",
+              "backgroundFile": "five-angora-rabbits-bedroom.png",
+              "placement": {
+                "left": 430,
+                "top": 259,
+                "width": 220,
+                "height": 275
+              }
+            },
+            {
+              "key": "study",
+              "alt": "Five Angora Rabbits print above an oak desk with a black steel lamp in a pared-back study.",
+              "backgroundFile": "five-angora-rabbits-study.png",
+              "placement": {
+                "left": 440,
+                "top": 488,
+                "width": 200,
+                "height": 250
+              }
+            },
+            {
+              "key": "wide-interior",
+              "alt": "Five Angora Rabbits print shown at scale in a wide, airy interior with concrete floors.",
+              "backgroundFile": "five-angora-rabbits-wide-interior.png",
+              "placement": {
+                "left": 460,
+                "top": 570,
+                "width": 160,
+                "height": 200
+              }
+            }
+          ],
+          "released": false,
+          "source": {
+            "nativeHeight": 12319,
+            "nativeWidth": 10028,
+            "sourceSha256": "d4b4ab20f874a691888963111e243e521a773d45b29f46edbddd5192a1b75c1f"
           }
         }
       ]

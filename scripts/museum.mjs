@@ -42,7 +42,6 @@ import {
 import path from 'node:path';
 import {Readable, Transform} from 'node:stream';
 import {pipeline} from 'node:stream/promises';
-import sharp from 'sharp';
 import {
   artworkId,
   findArtist,
@@ -69,6 +68,7 @@ import {
   jpegDimensions,
   servedImageIssues,
 } from './lib/museum-record.mjs';
+import {openOriginal} from './lib/museum-originals.mjs';
 import {museumSourceFor, parseArtworkRef} from './lib/museum-sources.mjs';
 import {
   CATALOG_PATH,
@@ -838,7 +838,7 @@ async function downloadOriginal(url, id, source) {
     throw error;
   }
   renameSync(partial, file);
-  const metadata = await sharp(file).metadata();
+  const metadata = await openOriginal(file).metadata();
   // EXIF orientations 5–8 swap the displayed width and height.
   const swapped = (metadata.orientation ?? 1) >= 5;
   return {

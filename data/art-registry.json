@@ -468,7 +468,7 @@
         "http://vocab.getty.edu/page/ulan/500001807",
         "https://www.wikidata.org/wiki/Q264269"
       ],
-      "curatorNote": "New Zealand, a fern Anna Atkins printed as a cyanotype around 1853–54, is white on deep Prussian blue: the shape of the plant itself, left on the paper where the light could not reach. Plant pots show a band of the work, wrapped all the way round.",
+      "curatorNote": "New Zealand, a fern Anna Atkins printed as a cyanotype around 1853–54, is white on deep Prussian blue: the shape of the plant itself, left on the paper where the light could not reach. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
         "approved": true,
         "at": "2026-12-11T07:50:52.778Z",
@@ -505,7 +505,7 @@
         "http://vocab.getty.edu/page/ulan/500007292",
         "https://www.wikidata.org/wiki/Q154349"
       ],
-      "curatorNote": "Vase of Flowers, a pastel of 1916, is one of the bouquets Redon drew in the last year of his life: red, pink, purple and black blooms on a saffron ground. Plant pots show a band of the work, wrapped all the way round.",
+      "curatorNote": "Vase of Flowers, a pastel of 1916, is one of the bouquets Redon drew in the last year of his life: red, pink, purple and black blooms on a saffron ground. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
         "approved": true,
         "at": "2026-12-11T07:50:53.624Z",
@@ -618,7 +618,7 @@
         "http://vocab.getty.edu/page/ulan/500478711",
         "https://www.wikidata.org/wiki/Q6358490"
       ],
-      "curatorNote": "Wisteria and Hydrangea are double pages from Momoyogusa (Flowers of a Hundred Worlds), printed in 1909–10 in flat colour with gold and silver. Plant pots show a band of each work, wrapped all the way round.",
+      "curatorNote": "Wisteria and Hydrangea are double pages from Momoyogusa (Flowers of a Hundred Worlds), printed in 1909–10 in flat colour with gold and silver. Throw blankets, cushions and mugs keep the full composition of Hydrangea as the museum photographed it, set on a plain off-white mount. Plant pots show a band of each work, wrapped all the way round.",
       "approval": {
         "approved": true,
         "at": "2026-12-11T07:50:56.163Z",
@@ -657,7 +657,7 @@
         "http://vocab.getty.edu/page/ulan/500121066",
         "https://www.wikidata.org/wiki/Q3469342"
       ],
-      "curatorNote": "Paulownias and Chrysanthemums, a two-panel screen in ink and colour on gilded paper from the early 1800s, is at the Cleveland Museum of Art: white and yellow chrysanthemums by a deep blue stream. Plant pots show a band of the work, wrapped all the way round.",
+      "curatorNote": "Paulownias and Chrysanthemums, a two-panel screen in ink and colour on gilded paper from the early 1800s, is at the Cleveland Museum of Art: white and yellow chrysanthemums by a deep blue stream. Throw blankets and mugs keep the full composition as the museum photographed it, set on a plain off-white mount. The cushion runs edge to edge. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
         "approved": true,
         "at": "2026-12-11T07:50:57.041Z",
@@ -694,7 +694,7 @@
         "http://vocab.getty.edu/page/ulan/500333428",
         "https://www.wikidata.org/wiki/Q28921809"
       ],
-      "curatorNote": "Peony is a Kate Faulkner pattern for Morris & Co., here printed on cotton in 1920: peach peonies with slate-blue and green leaves on cream. Plant pots show a band of the work, wrapped all the way round.",
+      "curatorNote": "Peony is a Kate Faulkner pattern for Morris & Co., here printed on cotton in 1920: peach peonies with slate-blue and green leaves on cream. On throw blankets, cushions and mugs the pattern is cut edge to edge and shows a part of the cloth. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
         "approved": true,
         "at": "2026-12-11T07:50:57.898Z",
@@ -731,7 +731,7 @@
         "http://vocab.getty.edu/page/ulan/500075853",
         "https://www.wikidata.org/wiki/Q52305886"
       ],
-      "curatorNote": "Cloth with Floral Sea Design, a roller-printed silk of 1894, carries cream and yellow chrysanthemums on waves of deep blue. Plant pots show a band of the work, wrapped all the way round.",
+      "curatorNote": "Cloth with Floral Sea Design, a roller-printed silk of 1894, carries cream and yellow chrysanthemums on waves of deep blue. On throw blankets, cushions and mugs the pattern is cut edge to edge and shows a part of the cloth. Plant pots show a band of the work, wrapped all the way round.",
       "approval": {
         "approved": true,
         "at": "2026-12-11T07:50:58.772Z",
@@ -816,6 +816,385 @@
         "country": "Austria",
         "era": "Early 20th century",
         "movement": "Wiener Werkstätte"
+      }
+    },
+    {
+      "id": "henri-edmond-cross",
+      "slug": "henri-edmond-cross",
+      "name": "Henri-Edmond Cross",
+      "sortName": "Cross, Henri-Edmond",
+      "aliases": [
+        "Cross",
+        "Henri Edmond Cross",
+        "Henri-Edmond Cross"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1856",
+        "year": 1856
+      },
+      "died": {
+        "display": "1910",
+        "year": 1910
+      },
+      "nationality": "French",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q555224",
+      "bio": "Henri-Edmond Cross (1856–1910) was a French painter, draughtsman and lithographer, born in Douai. He belonged to the Neo-Impressionists and worked in pointillism, building a picture from separate touches of colour. He died at Le Lavandou.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500014010",
+        "https://www.wikidata.org/wiki/Q555224"
+      ],
+      "curatorNote": "The Pink Cloud, painted about 1896, builds a sunset from separate touches of paint: a pink and orange cloud over the sea, with a pair of blue cypresses in front. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:36.249Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "France",
+        "era": "Late 19th century",
+        "movement": "Neo-Impressionism"
+      }
+    },
+    {
+      "id": "henri-rousseau",
+      "slug": "henri-rousseau",
+      "name": "Henri Rousseau",
+      "sortName": "Rousseau, Henri",
+      "aliases": [
+        "Rousseau",
+        "Le Douanier Rousseau",
+        "Henri Rousseau"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1844",
+        "year": 1844
+      },
+      "died": {
+        "display": "1910",
+        "year": 1910
+      },
+      "nationality": "French",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q156386",
+      "bio": "Henri Rousseau (1844–1910) was a French painter, born in Laval. He was known as le Douanier, the customs officer, after his regular job, and had no training as an artist. His paintings, among them The Dream and The Sleeping Gypsy, were later admired by Picasso and the Surrealists.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500115462",
+        "https://www.wikidata.org/wiki/Q156386"
+      ],
+      "curatorNote": "Fight Between a Tiger and a Buffalo, painted in 1908, hides a tiger and its prey in a jungle of giant leaves, hanging bananas and oranges. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:36.534Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "France",
+        "era": "Late 19th century",
+        "movement": "Naïve art"
+      }
+    },
+    {
+      "id": "paul-gauguin",
+      "slug": "paul-gauguin",
+      "name": "Paul Gauguin",
+      "sortName": "Gauguin, Paul",
+      "aliases": [
+        "Gauguin",
+        "Paul Gauguin"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1848",
+        "year": 1848
+      },
+      "died": {
+        "display": "1903",
+        "year": 1903
+      },
+      "nationality": "French",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q37693",
+      "bio": "Paul Gauguin (1848–1903) was a French painter, printmaker and sculptor, born in Paris. He is one of the leading Post-Impressionists, known for his expressive colour. He worked in Pont-Aven, Arles and Tahiti, and died in the Marquesas Islands.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500011421",
+        "https://www.wikidata.org/wiki/Q37693"
+      ],
+      "curatorNote": "Tahitian Landscape, painted in 1891, leads a pink path through a golden field to palm trees and a red-brown mountain. Cushions and blankets keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:36.830Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "France",
+        "era": "Late 19th century",
+        "movement": "Post-Impressionism"
+      }
+    },
+    {
+      "id": "abraham-mignon",
+      "slug": "abraham-mignon",
+      "name": "Abraham Mignon",
+      "sortName": "Mignon, Abraham",
+      "aliases": [
+        "Mignon",
+        "Abraham Mignon"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1640",
+        "year": 1640
+      },
+      "died": {
+        "display": "1679",
+        "year": 1679
+      },
+      "nationality": "German",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q330400",
+      "bio": "Abraham Mignon (1640–1679) was a German-Dutch painter of still lifes, born in Frankfurt. Flowers and fruit were his subjects.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500028257",
+        "https://www.wikidata.org/wiki/Q330400"
+      ],
+      "curatorNote": "Still Life with Flowers and a Watch sets scarlet poppies, striped tulips, an iris and white and pink roses against a dark ground, with a gold watch on a blue ribbon below. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:37.128Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "Germany",
+        "era": "17th century",
+        "movement": "Flower still life"
+      }
+    },
+    {
+      "id": "jan-davidsz-de-heem",
+      "slug": "jan-davidsz-de-heem",
+      "name": "Jan Davidsz. de Heem",
+      "sortName": "Heem, Jan Davidsz. de",
+      "aliases": [
+        "De Heem",
+        "Jan de Heem",
+        "Jan Davidsz de Heem",
+        "Jan Davidsz. de Heem"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1606",
+        "year": 1606
+      },
+      "died": {
+        "display": "1684",
+        "year": 1684
+      },
+      "nationality": "Dutch",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q454656",
+      "bio": "Jan Davidsz. de Heem (1606–1684) was a Dutch painter, born in Utrecht. He worked in Leiden, Utrecht and Antwerp, where he died. He painted fruit, flowers and vanitas pictures, and became best known for his rich, ornate still lifes.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500029732",
+        "https://www.wikidata.org/wiki/Q454656"
+      ],
+      "curatorNote": "Glass Vase with Flowers and Fruit, painted about 1673–74, crowns a bouquet of tulips, peonies and an iris with a sunflower; butterflies, a dragonfly and ripe fruit are set around it. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:37.456Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "Netherlands",
+        "era": "Dutch Golden Age",
+        "movement": "Flower still life"
+      }
+    },
+    {
+      "id": "jan-van-huysum",
+      "slug": "jan-van-huysum",
+      "name": "Jan van Huysum",
+      "sortName": "Huysum, Jan van",
+      "aliases": [
+        "Van Huysum",
+        "Jan van Huijsum",
+        "Jan van Huysum"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1682",
+        "year": 1682
+      },
+      "died": {
+        "display": "1749",
+        "year": 1749
+      },
+      "nationality": "Dutch",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q527869",
+      "bio": "Jan van Huysum (1682–1749) was a Dutch painter and draughtsman, who was born, worked and died in Amsterdam. He is known for detailed still lifes of flowers and fruit in a classical vase on a stone ledge, so exact that they show the veins of single petals, dew drops and insects.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500001494",
+        "https://www.wikidata.org/wiki/Q527869"
+      ],
+      "curatorNote": "Still Life with Flowers and Fruit, painted about 1728, heaps grapes, peaches, a cut melon and a pomegranate on a stone ledge, with a red poppy and white blooms above. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:37.839Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "Netherlands",
+        "era": "18th century",
+        "movement": "Flower still life"
+      }
+    },
+    {
+      "id": "ohara-koson",
+      "slug": "ohara-koson",
+      "name": "Ohara Koson",
+      "sortName": "Ohara Koson",
+      "aliases": [
+        "Koson",
+        "Ohara Shoson",
+        "Ohara Shōson",
+        "Ohara Koson"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1877",
+        "year": 1877
+      },
+      "died": {
+        "display": "1945",
+        "year": 1945
+      },
+      "nationality": "Japanese",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q2585236",
+      "bio": "Ohara Koson (1877–1945) was a Japanese painter and printmaker, born in Kanazawa. He was a pupil of the painter Suzuki Kason, and died in Tokyo. Museums also record him under the name Ohara Shoson.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500331236",
+        "https://www.wikidata.org/wiki/Q2585236"
+      ],
+      "curatorNote": "Egret in Rain (1928) sets one white egret against black, crossed by fine lines of rain; Swallows and Wisteria (1926) perches two swallows among hanging lilac flowers. Both are colour woodblock prints. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:38.143Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "Japan",
+        "era": "Early 20th century",
+        "movement": "Nihonga"
+      }
+    },
+    {
+      "id": "yoshida-hiroshi",
+      "slug": "yoshida-hiroshi",
+      "name": "Yoshida Hiroshi",
+      "sortName": "Yoshida Hiroshi",
+      "aliases": [
+        "Hiroshi Yoshida",
+        "Yoshida Hiroshi (self-published)",
+        "Yoshida Hiroshi"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1876",
+        "year": 1876
+      },
+      "died": {
+        "display": "1950",
+        "year": 1950
+      },
+      "nationality": "Japanese",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q2916723",
+      "bio": "Yoshida Hiroshi (1876–1950) was a Japanese painter and woodblock printmaker, born in Kurume. He trained with the painters Tamura Soryu and Koyama Shotaro, and is one of the artists of the shin-hanga (“new prints”) movement.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500341679",
+        "https://www.wikidata.org/wiki/Q2916723"
+      ],
+      "curatorNote": "Kumoi Cherry Trees, a colour woodblock print of 1926, shows two women under a weeping cherry in blossom, with a pale moon behind the branches. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:38.444Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "Japan",
+        "era": "Early 20th century",
+        "movement": "Shin-hanga"
+      }
+    },
+    {
+      "id": "armand-guillaumin",
+      "slug": "armand-guillaumin",
+      "name": "Armand Guillaumin",
+      "sortName": "Guillaumin, Armand",
+      "aliases": [
+        "Guillaumin",
+        "Armand Guillaumin"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1841",
+        "year": 1841
+      },
+      "died": {
+        "display": "1927",
+        "year": 1927
+      },
+      "nationality": "French",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q436844",
+      "bio": "Armand Guillaumin (1841–1927) was a French painter and etcher, born in Paris. He was one of the Impressionists and painted above all landscapes. He died at Orly.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500003107",
+        "https://www.wikidata.org/wiki/Q436844"
+      ],
+      "curatorNote": "Garden in Provence, painted about 1920, looks over silver-green trees and pink and cream blossom to a pink house at the edge of the garden. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, except a narrow strip cut from each side of the blanket, which runs edge to edge; cushions and mugs are set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:38.746Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "France",
+        "era": "Early 20th century",
+        "movement": "Impressionism"
+      }
+    },
+    {
+      "id": "theo-van-hoytema",
+      "slug": "theo-van-hoytema",
+      "name": "Theo van Hoytema",
+      "sortName": "Hoytema, Theo van",
+      "aliases": [
+        "Hoytema",
+        "Theodoor van Hoytema",
+        "Theo van Hoytema"
+      ],
+      "kind": "historical",
+      "born": {
+        "display": "1863",
+        "year": 1863
+      },
+      "died": {
+        "display": "1917",
+        "year": 1917
+      },
+      "nationality": "Dutch",
+      "lifeDatesSource": "https://www.wikidata.org/wiki/Q2634884",
+      "bio": "Theo van Hoytema (1863–1917) was a Dutch printmaker, painter and draughtsman, born in The Hague, where he also died. His works include Hoe de vogels aan een koning kwamen (How the birds got a king) and Two Arabian Vultures.",
+      "bioSources": [
+        "http://vocab.getty.edu/page/ulan/500015654",
+        "https://www.wikidata.org/wiki/Q2634884"
+      ],
+      "curatorNote": "Five Angora Rabbits, a lithograph of 1898, groups five white rabbits on a black ground. Throw blankets, cushions and mugs keep the full composition as the museum photographed it, set on a plain off-white mount.",
+      "approval": {
+        "approved": true,
+        "at": "2026-12-29T14:22:39.041Z",
+        "by": "Tassos"
+      },
+      "tags": {
+        "country": "Netherlands",
+        "era": "Late 19th century",
+        "movement": "Printmaking"
       }
     }
   ],
@@ -3759,6 +4138,567 @@
           "by": "Tassos",
           "at": "2026-12-11T07:51:33.802Z",
           "note": "Owner, pots-builder session, 11 Dec 2026: \"approve\", in reply to the 12-pot approval page (the museum full file, kept by sha256; no mount tabs, labels or damage in the printed part)."
+        }
+      }
+    },
+    {
+      "id": "cma-2020.106",
+      "artistId": "henri-edmond-cross",
+      "title": "The Pink Cloud",
+      "shortTitle": "The Pink Cloud",
+      "date": "c. 1896",
+      "medium": "Oil on canvas",
+      "dimensions": "Unframed: 54.6 x 61 cm (21 1/2 x 24 in.); Framed: 78.9 x 86 x 8.9 cm (31 1/16 x 33 7/8 x 3 1/2 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "2020.106",
+        "accessionNumber": "2020.106",
+        "objectUrl": "https://clevelandart.org/art/2020.106",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/2020.106",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/2020.106/2020.106_full.tif",
+        "artistDisplayName": "Henri-Edmond Cross",
+        "artistPrefix": "",
+        "creditLine": "Nancy F. and Joseph P. Keithley Collection Gift",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-2020.106.json",
+        "fetchedAt": "2026-12-29T10:09:46.319Z",
+        "metadataSha256": "f952e350e5e2d53e267d51dae0d36e1d9767fb2c282f530a99c2ecb6fa4c43a1"
+      },
+      "original": {
+        "fileName": "cma-2020.106.tif",
+        "sha256": "13cbad8b6eb9fd9af91d714fcb0fa6c259807858afc733fe9e3a7d461d8b6d27",
+        "bytes": 348505440,
+        "contentType": "image/tiff",
+        "width": 11431,
+        "height": 10162
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:39.348Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:39.644Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "cma-1949.186",
+      "artistId": "henri-rousseau",
+      "title": "Fight Between a Tiger and a Buffalo",
+      "shortTitle": "Fight Between a Tiger and a Buffalo",
+      "date": "1908",
+      "medium": "Oil on fabric",
+      "dimensions": "Framed: 183 x 203 x 4.5 cm (72 1/16 x 79 15/16 x 1 3/4 in.); Unframed: 170 x 189.5 cm (66 15/16 x 74 5/8 in.)",
+      "source": {
+        "museum": "cma",
+        "institution": "The Cleveland Museum of Art",
+        "objectId": "1949.186",
+        "accessionNumber": "1949.186",
+        "objectUrl": "https://clevelandart.org/art/1949.186",
+        "apiUrl": "https://openaccess-api.clevelandart.org/api/artworks/1949.186",
+        "imageUrl": "https://openaccess-cdn.clevelandart.org/1949.186/1949.186_full.tif",
+        "artistDisplayName": "Henri Rousseau",
+        "artistPrefix": "",
+        "creditLine": "Gift of the Hanna Fund",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: The Cleveland Museum of Art Open Access (CC0)",
+          "evidenceUrl": "https://www.clevelandart.org/open-access"
+        },
+        "evidenceFile": "data/museum-evidence/cma-1949.186.json",
+        "fetchedAt": "2026-12-29T10:11:33.774Z",
+        "metadataSha256": "702aefc657ce0e004498a46bca4844d6d3abd23c7cbefefd9d88e5c2c666483f"
+      },
+      "original": {
+        "fileName": "cma-1949.186.tif",
+        "sha256": "f4eaeb6d8eb62eb8a74b6b56cdb241f9706221e57ecf270e7c511bb2c98388f7",
+        "bytes": 420198508,
+        "contentType": "image/tiff",
+        "width": 12503,
+        "height": 11202
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:39.925Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:40.212Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "mia-10435",
+      "artistId": "paul-gauguin",
+      "title": "Tahitian Landscape",
+      "shortTitle": "Tahitian Landscape",
+      "date": "1891",
+      "medium": "Oil on canvas",
+      "dimensions": "26 3/4 x 36 3/8 in. (67.95 x 92.39 cm) (canvas)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "10435",
+        "accessionNumber": "49.10",
+        "objectUrl": "https://collections.artsmia.org/art/10435",
+        "apiUrl": "https://search.artsmia.org/id/10435",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/010000/400/30/10435/mia_5013840_full.jpg",
+        "artistDisplayName": "Paul Gauguin",
+        "artistPrefix": "",
+        "creditLine": "The Julius C. Eliel Memorial Fund",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-10435.json",
+        "fetchedAt": "2026-12-29T10:12:15.312Z",
+        "metadataSha256": "644052a460db9bf54dd21c5b23de389845d5d3f2004b9bbbf7fd6a2492149b8f"
+      },
+      "original": {
+        "fileName": "mia-10435.jpg",
+        "sha256": "d7b96969db7e5a1eb42bdf9c736a792d643c568a76c8b11a7bb235719900d52d",
+        "bytes": 8279451,
+        "contentType": "image/jpeg",
+        "width": 6832,
+        "height": 5052
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:40.515Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:40.783Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "rijks-SK-A-268",
+      "artistId": "abraham-mignon",
+      "title": "Still Life with Flowers and a Watch",
+      "shortTitle": "Still Life with Flowers and a Watch",
+      "date": "c. 1660 - c. 1679",
+      "medium": "Oil on canvas",
+      "dimensions": "depth 8 cm",
+      "source": {
+        "museum": "rijks",
+        "institution": "Rijksmuseum",
+        "objectId": "SK-A-268",
+        "accessionNumber": "SK-A-268",
+        "objectUrl": "https://www.rijksmuseum.nl/en/collection/SK-A-268",
+        "apiUrl": "https://id.rijksmuseum.nl/20027070",
+        "imageUrl": "https://iiif.micr.io/ssuFP/full/max/0/default.jpg",
+        "artistDisplayName": "Abraham Mignon",
+        "artistPrefix": "",
+        "creditLine": "Dupper Wzn. Bequest, Dordrecht",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Rijksmuseum open data (Public Domain Mark / CC0)",
+          "evidenceUrl": "https://data.rijksmuseum.nl/policy/information-and-data-policy"
+        },
+        "evidenceFile": "data/museum-evidence/rijks-SK-A-268.json",
+        "fetchedAt": "2026-12-29T10:12:20.933Z",
+        "metadataSha256": "fdef15f77c015a7889e1d2652bd00a93a0e4a0af1125adab0e140516297b1c7d"
+      },
+      "original": {
+        "fileName": "rijks-SK-A-268.jpg",
+        "sha256": "e970113103ac52a2b23a05906d8055fa11a1f2a13da7add6eed570185945674c",
+        "bytes": 6828459,
+        "contentType": "image/jpeg",
+        "width": 5766,
+        "height": 7326
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:41.099Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:41.383Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "getty-2026.10",
+      "artistId": "jan-davidsz-de-heem",
+      "title": "Glass Vase with Flowers and Fruit",
+      "shortTitle": "Glass Vase with Flowers and Fruit",
+      "date": "about 1673–1674",
+      "medium": "Oil on canvas",
+      "dimensions": "Unframed: 87.3 × 67.2 cm (34 3/8 × 26 7/16 in.)",
+      "source": {
+        "museum": "getty",
+        "institution": "The J. Paul Getty Museum",
+        "objectId": "2026.10",
+        "accessionNumber": "2026.10",
+        "objectUrl": "https://www.getty.edu/art/collection/object/29Y70F",
+        "apiUrl": "https://data.getty.edu/museum/collection/object/ec57a496-da0e-4643-bc4a-8985fbd7f8cb",
+        "imageUrl": "https://media.getty.edu/iiif/image/70c596e7-ef41-429e-a8c5-b19f887f9000/full/max/0/default.jpg",
+        "artistDisplayName": "Jan Davidsz. de Heem",
+        "artistPrefix": "",
+        "creditLine": "The J. Paul Getty Museum, Los Angeles",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Getty Open Content Program (CC0)",
+          "evidenceUrl": "https://www.getty.edu/projects/open-content-program/"
+        },
+        "evidenceFile": "data/museum-evidence/getty-2026.10.json",
+        "fetchedAt": "2026-12-29T10:12:27.366Z",
+        "metadataSha256": "554c0bdf3a0b812ea9b7f277a4bb2443ccccf7363caf12bf46b03cfb7b99f917"
+      },
+      "original": {
+        "fileName": "getty-2026.10.jpg",
+        "sha256": "8bbe8461a2d2ca9002db467dba50f79ddd0e8d009e6ada5ae25fd41d8a4d9b50",
+        "bytes": 46029311,
+        "contentType": "image/jpeg",
+        "width": 15654,
+        "height": 20434
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:41.683Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:41.988Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "rijks-SK-C-155",
+      "artistId": "jan-van-huysum",
+      "title": "Still Life with Flowers and Fruit",
+      "shortTitle": "Still Life with Flowers and Fruit",
+      "date": "c. 1728",
+      "medium": "Oil on panel",
+      "dimensions": "height 66.5 cm x width 52 cm",
+      "source": {
+        "museum": "rijks",
+        "institution": "Rijksmuseum",
+        "objectId": "SK-C-155",
+        "accessionNumber": "SK-C-155",
+        "objectUrl": "https://www.rijksmuseum.nl/en/collection/SK-C-155",
+        "apiUrl": "https://id.rijksmuseum.nl/200109397",
+        "imageUrl": "https://iiif.micr.io/bTUZL/full/max/0/default.jpg",
+        "artistDisplayName": "Jan van Huysum",
+        "artistPrefix": "",
+        "creditLine": "On loan from the City of Amsterdam (A. van der Hoop Bequest)",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Rijksmuseum open data (Public Domain Mark / CC0)",
+          "evidenceUrl": "https://data.rijksmuseum.nl/policy/information-and-data-policy"
+        },
+        "evidenceFile": "data/museum-evidence/rijks-SK-C-155.json",
+        "fetchedAt": "2026-12-29T10:12:47.900Z",
+        "metadataSha256": "e5569eeb55f99aaffd98b6d9db0573c6d4aab311e8afe4b2c29693f273bf7021"
+      },
+      "original": {
+        "fileName": "rijks-SK-C-155.jpg",
+        "sha256": "639b1a8ac18a8fab54b25d13548662101c46217f25cf404686e1f78bc6a5e26d",
+        "bytes": 6729990,
+        "contentType": "image/jpeg",
+        "width": 4770,
+        "height": 6068
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:42.282Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:42.579Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "mia-80155",
+      "artistId": "ohara-koson",
+      "title": "Egret in Rain",
+      "shortTitle": "Egret in Rain",
+      "date": "1928",
+      "medium": "Woodblock print, ink and color on paper with embossing",
+      "dimensions": "14 5/16 × 9 5/16 in. (36.4 × 23.7 cm) (image)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "80155",
+        "accessionNumber": "51.40.5",
+        "objectUrl": "https://collections.artsmia.org/art/80155",
+        "apiUrl": "https://search.artsmia.org/id/80155",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/080000/100/50/80155/mia_7004358_full.jpg",
+        "artistDisplayName": "Ohara Shōson",
+        "artistPrefix": "",
+        "creditLine": "The Margaret McMillan Webber Estate",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-80155.json",
+        "fetchedAt": "2026-12-29T10:12:52.086Z",
+        "metadataSha256": "f95fc3a66312359faef3455299027b7080cb2d0dcdad82ec51036b6622a59ab1"
+      },
+      "original": {
+        "fileName": "mia-80155.jpg",
+        "sha256": "6351955dbbb5e793c5d6913f3bd44de6d31e716ef6c871a1892f320f161b92d6",
+        "bytes": 7538273,
+        "contentType": "image/jpeg",
+        "width": 5385,
+        "height": 7833
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:42.867Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:43.164Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "mia-34778",
+      "artistId": "yoshida-hiroshi",
+      "title": "Kumoi Cherry Trees",
+      "shortTitle": "Kumoi Cherry Trees",
+      "date": "1926",
+      "medium": "Woodblock print, ink and color on paper",
+      "dimensions": "23 1/16 x 29 3/16 in. (58.5 x 74.2 cm) (sheet)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "34778",
+        "accessionNumber": "96.146.271",
+        "objectUrl": "https://collections.artsmia.org/art/34778",
+        "apiUrl": "https://search.artsmia.org/id/34778",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/034000/700/70/34778/mia_7001945_full.jpg",
+        "artistDisplayName": "Yoshida Hiroshi (self-published)",
+        "artistPrefix": "",
+        "creditLine": "Bequest of Louis W. Hill, Jr.",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-34778.json",
+        "fetchedAt": "2026-12-29T10:12:56.761Z",
+        "metadataSha256": "06ae4d2084c23ec3b078d468176b92174faa4356ecb980bbd2f1a359bad9300a"
+      },
+      "original": {
+        "fileName": "mia-34778.jpg",
+        "sha256": "486884fa75383e9ead0c4f15d34f52d5dc5ac0454c38dd89c199023f7e5d0f85",
+        "bytes": 20652816,
+        "contentType": "image/jpeg",
+        "width": 9922,
+        "height": 7760
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:43.451Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:43.749Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "mia-146810",
+      "artistId": "theo-van-hoytema",
+      "title": "Vijf Angorakonijnen (Five Angora Rabbits)",
+      "shortTitle": "Five Angora Rabbits",
+      "date": "1898",
+      "medium": "Lithograph with embossing on Chine collé",
+      "dimensions": "17 1/8 × 13 1/2 in. (43.5 × 34.3 cm) (sheet)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "146810",
+        "accessionNumber": "2024.8.2",
+        "objectUrl": "https://collections.artsmia.org/art/146810",
+        "apiUrl": "https://search.artsmia.org/id/146810",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/146000/800/10/146810/mia_9001917_full.jpg",
+        "artistDisplayName": "Theo van Hoytema",
+        "artistPrefix": "",
+        "creditLine": "The Plautz Family Endowment",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-146810.json",
+        "fetchedAt": "2026-12-29T10:13:08.439Z",
+        "metadataSha256": "fd9051bde609a14e8be8cf0528f268486fe0f0b7a8756cb28dee07ba810c030f"
+      },
+      "original": {
+        "fileName": "mia-146810.jpg",
+        "sha256": "d4b4ab20f874a691888963111e243e521a773d45b29f46edbddd5192a1b75c1f",
+        "bytes": 89616311,
+        "contentType": "image/jpeg",
+        "width": 10028,
+        "height": 12319
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:45.201Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:45.488Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "mia-119238",
+      "artistId": "ohara-koson",
+      "title": "Swallows and Wisteria",
+      "shortTitle": "Swallows and Wisteria",
+      "date": "1926",
+      "medium": "Woodblock print, ink and color on paper",
+      "dimensions": "14 1/8 × 9 7/16 in. (35.88 × 23.97 cm) (image)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "119238",
+        "accessionNumber": "2014.41.4",
+        "objectUrl": "https://collections.artsmia.org/art/119238",
+        "apiUrl": "https://search.artsmia.org/id/119238",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/119000/200/30/119238/mia_7004359_full.jpg",
+        "artistDisplayName": "Ohara Shōson",
+        "artistPrefix": "",
+        "creditLine": "Gift of Gary L. Gliem",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-119238.json",
+        "fetchedAt": "2026-12-29T10:13:36.999Z",
+        "metadataSha256": "d4c01e7ef7094649b28f726b18d68151d71ffaacfdb7d997ddb801e61161e241"
+      },
+      "original": {
+        "fileName": "mia-119238.jpg",
+        "sha256": "3b0f4784513586813f83d335c390ef1aeed71444386f65ccbfc7ce7b4d67a567",
+        "bytes": 9311296,
+        "contentType": "image/jpeg",
+        "width": 5368,
+        "height": 7867
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:44.035Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:44.336Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        }
+      }
+    },
+    {
+      "id": "mia-124666",
+      "artistId": "armand-guillaumin",
+      "title": "Garden in Provence (Le Jardin Provençal)",
+      "shortTitle": "Garden in Provence",
+      "date": "c. 1920",
+      "medium": "Oil on canvas",
+      "dimensions": "23 1/4 × 28 5/8 in. (59.06 × 72.71 cm) (sight)",
+      "source": {
+        "museum": "mia",
+        "institution": "Minneapolis Institute of Art",
+        "objectId": "124666",
+        "accessionNumber": "2016.33.9",
+        "objectUrl": "https://collections.artsmia.org/art/124666",
+        "apiUrl": "https://search.artsmia.org/id/124666",
+        "imageUrl": "https://img.artsmia.org/web_objects_cache/124000/600/60/124666/mia_8004517_full.jpg",
+        "artistDisplayName": "Armand Guillaumin",
+        "artistPrefix": "",
+        "creditLine": "Bequest of Bruce B. Dayton",
+        "rights": {
+          "publicDomain": true,
+          "designation": "Public domain: Minneapolis Institute of Art (Public Domain Mark)",
+          "evidenceUrl": "https://new.artsmia.org/copyright-and-image-access"
+        },
+        "evidenceFile": "data/museum-evidence/mia-124666.json",
+        "fetchedAt": "2026-12-29T10:16:40.557Z",
+        "metadataSha256": "6c42f51e019477ae65328ede32b759d00cdf7ec05e67dd59949cf7edce23a787"
+      },
+      "original": {
+        "fileName": "mia-124666.jpg",
+        "sha256": "7bcb8306f831a7996d376ffca0b7bd064511b887d41aecc90cabfee058550376",
+        "bytes": 16491957,
+        "contentType": "image/jpeg",
+        "width": 8834,
+        "height": 7244
+      },
+      "reviews": {
+        "rights": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:44.633Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
+        },
+        "master": {
+          "status": "cleared",
+          "by": "Tassos",
+          "at": "2026-12-29T14:22:44.905Z",
+          "note": "Owner approved in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"); the board showed the flat preview and a room photo of every product."
         }
       }
     }

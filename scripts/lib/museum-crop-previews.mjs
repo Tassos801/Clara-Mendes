@@ -5,6 +5,7 @@ import {mkdirSync} from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import {CROP_SHAPES, SHAPES, cropPlan} from '../../app/lib/museumCrops.ts';
+import {openOriginal} from './museum-originals.mjs';
 
 const COLOURS = {
   canvas: '#e07b00',
@@ -31,7 +32,7 @@ function svg(width, height, body) {
 
 /** The master image (original less trim) as a sharp instance source. */
 async function masterBuffer(originalPath, trim, size) {
-  return sharp(originalPath)
+  return openOriginal(originalPath)
     .extract({
       height: size.height,
       left: trim?.left ?? 0,
@@ -43,7 +44,7 @@ async function masterBuffer(originalPath, trim, size) {
 }
 
 async function cropImage(master, box, height) {
-  return sharp(master).extract(box).resize({height}).toBuffer();
+  return openOriginal(master).extract(box).resize({height}).toBuffer();
 }
 
 /** A crop rendered as its product, `height` px tall, with its numbers. */
@@ -134,7 +135,7 @@ export async function renderCropPreviews({
     // The work with every crop outlined.
     const overviewHeight = 820;
     const scale = overviewHeight / plan.size.height;
-    const overview = await sharp(master)
+    const overview = await openOriginal(master)
       .resize({height: overviewHeight})
       .toBuffer();
     const {width: overviewWidth} = await sharp(overview).metadata();

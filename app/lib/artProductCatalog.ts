@@ -270,6 +270,13 @@ const COVER_REPRODUCTION =
   'Printed from a public-domain museum image. The pattern runs edge to edge across the print: it is cropped to the part of the cloth or wallpaper sheet that fits the product, and nothing is redrawn or filled in.';
 
 /**
+ * The same, for a picture that fills the product's shape with no margin
+ * (isEdgeProduct): a sliver of its longer side is cut off, nothing is added.
+ */
+const EDGE_REPRODUCTION =
+  'Printed from a public-domain museum image. The picture runs edge to edge: a narrow strip is cut from its longer side to fit the product, and nothing is redrawn or filled in.';
+
+/**
  * The same, for an edition file with words set on the work (editionFiles):
  * only the lettering differs from the plain product's file.
  */
@@ -1383,9 +1390,10 @@ export type ArtFamilyProduct = {
   /**
    * Only in the browser's copy of the catalog, which has no file records
    * (artProductCatalogForBrowser): 'cover' when isCoverProduct says so of
-   * the whole record. The data file never carries it.
+   * the whole record, 'edge' when isEdgeProduct does. The data file never
+   * carries it.
    */
-  fit?: 'cover';
+  fit?: 'cover' | 'edge';
   handle: string;
   orientation: 'landscape' | 'portrait';
   /** The print-catalog print (slug) the product is derived from. */
@@ -1870,6 +1878,9 @@ export function familySourceSignature(
         ? [trim.left, trim.top, trim.right, trim.bottom]
         : [0, 0, 0, 0],
       area: crops.crops[scanId]?.area ?? null,
+      ...(crops.crops[scanId]?.straighten
+        ? {straighten: crops.crops[scanId].straighten}
+        : {}),
       // Only families whose preview changed carry it, so the others'
       // recorded signatures stay as they are.
       ...(spec.previewRenderer ? {preview: spec.previewRenderer} : {}),
@@ -2317,11 +2328,30 @@ export function reproductionSentence(
 export function isCoverProduct(
   product: Partial<Pick<ArtFamilyProduct, 'assets' | 'fit'>>,
 ): boolean {
-  if (!product.assets) return product.fit === 'cover';
+  return hasFit(product, 'cover');
+}
+
+/**
+ * Whether a product's supplied files show a picture edge to edge, trimmed to
+ * the product's shape instead of given a very thin margin (`fit: edge` in
+ * the files' own log). It is not a pattern, so the cover copy is not true of
+ * it, and neither is "the work itself is unchanged".
+ */
+export function isEdgeProduct(
+  product: Partial<Pick<ArtFamilyProduct, 'assets' | 'fit'>>,
+): boolean {
+  return hasFit(product, 'edge');
+}
+
+function hasFit(
+  product: Partial<Pick<ArtFamilyProduct, 'assets' | 'fit'>>,
+  fit: 'cover' | 'edge',
+) {
+  if (!product.assets) return product.fit === fit;
   const files = Object.values(product.assets.files ?? {});
   return (
     files.length > 0 &&
-    files.every((file) => file.provenance?.aiFill?.fit === 'cover')
+    files.every((file) => file.provenance?.aiFill?.fit === fit)
   );
 }
 
@@ -2363,6 +2393,7 @@ export function familyReproduction(
     FAMILY_SPECS[product.family].ownReproduction
   )
     return FAMILY_SPECS[product.family].reproduction;
+  if (isEdgeProduct(product)) return EDGE_REPRODUCTION;
   return isCoverProduct(product)
     ? COVER_REPRODUCTION
     : FAMILY_SPECS[product.family].reproduction;

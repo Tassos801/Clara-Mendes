@@ -302,6 +302,7 @@ export const ARTIST_DETAILS: readonly string[] = [
   'kandinsky',
   'mondrian',
   'monet',
+  'ohara-koson',
   'renoir',
   'van-gogh',
   'william-morris',
