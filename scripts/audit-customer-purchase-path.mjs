@@ -6,6 +6,7 @@ import {
   getRequiredEnv,
   normalizeShopDomain,
 } from './lib/env.mjs';
+import {scriptVisitorHeaders} from './lib/script-visitor.mjs';
 
 const handle =
   process.argv
@@ -212,6 +213,7 @@ async function storefrontRequest(query, variables) {
     headers: {
       'Content-Type': 'application/json',
       'X-Shopify-Storefront-Access-Token': token,
+      ...scriptVisitorHeaders(),
     },
     body: JSON.stringify({query, variables}),
   });

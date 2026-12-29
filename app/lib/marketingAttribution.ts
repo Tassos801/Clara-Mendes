@@ -7,7 +7,16 @@ const ATTRIBUTION_STORAGE_KEY = 'clara.marketingAttribution.v1';
 const MAX_ATTRIBUTE_VALUE_LENGTH = 240;
 const MAX_STORED_JSON_LENGTH = 3000;
 
-const UTM_PARAMS = [
+/**
+ * How long a campaign counts for a later visit: the click window of the
+ * Google Ads action "Purchase (click import)" (90 days). A click id older
+ * than that can no longer be matched, and a direct visit is direct again.
+ */
+export const CAMPAIGN_MAX_AGE_MS = 90 * 24 * 60 * 60 * 1000;
+/** Idle time after which the next page starts a new session, as Shopify's. */
+export const SESSION_IDLE_MS = 30 * 60 * 1000;
+
+export const UTM_PARAMS = [
   'utm_source',
   'utm_medium',
   'utm_campaign',
@@ -25,7 +34,7 @@ const CLICK_ID_PARAMS = [
   'msclkid',
 ] as const;
 
-const ATTRIBUTION_PARAMS = [...UTM_PARAMS, ...CLICK_ID_PARAMS] as const;
+export const ATTRIBUTION_PARAMS = [...UTM_PARAMS, ...CLICK_ID_PARAMS] as const;
 export const MARKETING_CART_ATTRIBUTE_KEYS = [
   ...UTM_PARAMS,
   ...CLICK_ID_PARAMS,
@@ -53,6 +62,8 @@ export type MarketingTouch = Partial<Record<AttributionParam, string>> & {
 export type MarketingAttributionSnapshot = {
   version: 1;
   session_id: string;
+  /** When this was last written; missing in records before 2026-12-29. */
+  seen_at?: string;
   current_page: string;
   first_touch: MarketingTouch;
   last_touch: MarketingTouch;
@@ -63,6 +74,28 @@ export type CartAttributeInput = {
   value: string;
 };
 
+/**
+ * The tagged address this page load opened on. Kept in memory only, never on
+ * the device and never sent, so it needs no consent: a visitor who accepts on
+ * the second page would otherwise have lost the campaign that brought them.
+ * It ends with the page, or when the visitor declines.
+ */
+let landingCampaign: MarketingTouch | null = null;
+
+export function rememberLandingCampaign() {
+  if (typeof window === 'undefined') return;
+  const touch = createTouchFromWindow();
+  if (hasAttributionSignal(touch)) landingCampaign = touch;
+}
+
+export function forgetLandingCampaign() {
+  landingCampaign = null;
+}
+
+export function landingCampaignUrl() {
+  return landingCampaign ? landingCampaign.landing_page : null;
+}
+
 export function captureMarketingAttribution(marketingAllowed: boolean) {
   if (typeof window === 'undefined') return null;
 
@@ -71,18 +104,30 @@ export function captureMarketingAttribution(marketingAllowed: boolean) {
     return null;
   }
 
+  const now = Date.now();
   const stored = getStoredMarketingAttribution();
-  const currentTouch = createTouchFromWindow();
-  const hasPaidSignal = hasAttributionSignal(currentTouch);
-  const firstTouch = stored?.first_touch ?? currentTouch;
-  const lastTouch = hasPaidSignal
-    ? currentTouch
-    : (stored?.last_touch ?? currentTouch);
+  const sameSession = isWithin(stored?.seen_at, SESSION_IDLE_MS, now);
+  const storedFirst = freshTouch(stored?.first_touch, now);
+  const storedLast = freshTouch(stored?.last_touch, now);
+
+  // The landing address wins over the current one: after a late Accept the
+  // same tags stand in the address of another page (landingCampaign.ts).
+  const currentTouch = landingCampaign ?? createTouchFromWindow();
+  const isNewCampaign =
+    hasAttributionSignal(currentTouch) &&
+    (!storedLast ||
+      // Not when another tab has stored a later click since, and not when a
+      // reload shows the same tags again.
+      (Date.parse(currentTouch.captured_at) >
+        Date.parse(storedLast.captured_at) &&
+        !(sameSession && sameCampaign(storedLast, currentTouch))));
+  const lastTouch = isNewCampaign ? currentTouch : (storedLast ?? currentTouch);
   const snapshot: MarketingAttributionSnapshot = {
     version: 1,
-    session_id: stored?.session_id ?? createSessionId(),
+    session_id: (sameSession && stored?.session_id) || createSessionId(),
+    seen_at: new Date(now).toISOString(),
     current_page: safePageUrl(window.location.href),
-    first_touch: firstTouch,
+    first_touch: storedFirst ?? storedLast ?? currentTouch,
     last_touch: lastTouch,
   };
 
@@ -253,6 +298,37 @@ export function hasMarketingCartAttributes(
   );
 }
 
+type AttributableCart = {
+  attributes?: Array<{key?: string | null; value?: string | null}>;
+  id?: string;
+  totalQuantity?: number;
+};
+
+/**
+ * What to write on a cart that was filled before the visitor accepted, or ''
+ * when there is nothing to do. Adding a piece writes the campaign on the cart
+ * by itself; this is only for a visitor who adds first and accepts later,
+ * whose order would otherwise carry no click id.
+ */
+export function marketingAttributionToAttach({
+  cart,
+  consent,
+  readSnapshot = getStoredMarketingAttribution,
+}: {
+  cart: AttributableCart | null | undefined;
+  consent: MarketingConsentState;
+  readSnapshot?: () => MarketingAttributionSnapshot | null;
+}) {
+  if (consent !== 'granted' || !cart?.id || !cart.totalQuantity) return '';
+  if (hasMarketingCartAttributes(cart.attributes)) return '';
+
+  const snapshot = readSnapshot();
+  if (!snapshot?.last_touch || snapshot.last_touch.source === 'direct') {
+    return '';
+  }
+  return serializeMarketingAttribution(snapshot);
+}
+
 export function cartAttributesSignature(
   attributes: Array<{key?: string | null; value?: string | null}> = [],
 ) {
@@ -344,6 +420,20 @@ function writeStoredAttribution(snapshot: MarketingAttributionSnapshot) {
 
 function hasAttributionSignal(touch: MarketingTouch) {
   return ATTRIBUTION_PARAMS.some((param) => Boolean(touch[param]));
+}
+
+function sameCampaign(one: MarketingTouch, other: MarketingTouch) {
+  return ATTRIBUTION_PARAMS.every((param) => one[param] === other[param]);
+}
+
+function isWithin(time: string | undefined, span: number, now: number) {
+  return time !== undefined && now - Date.parse(time) <= span;
+}
+
+function freshTouch(touch: MarketingTouch | undefined, now: number) {
+  return touch && isWithin(touch.captured_at, CAMPAIGN_MAX_AGE_MS, now)
+    ? touch
+    : undefined;
 }
 
 function inferSource(params: URLSearchParams, referrer: string) {

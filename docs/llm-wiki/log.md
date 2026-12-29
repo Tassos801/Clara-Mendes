@@ -5197,3 +5197,22 @@ the owner asked to fix both.
 - Your Sky's pictures, alt texts and description in Shopify Admin were replaced
   the same day, with the owner's yes. Still open: opening a painted print file
   on the live server, and a paper proof.
+
+## [2026-12-29] fix | Campaigns lost before Accept, and script runs counted as shoppers
+
+The owner asked to fix the tracking faults found in the review of 2026-12-29.
+
+- A visitor who accepted cookies on the second page reached Shopify's reports as
+  direct, and the store's own record lost the campaign too. The landing tags now
+  wait in memory and go back into the address when the visitor accepts. Nothing
+  is stored or sent before that, and Decline forgets them.
+- A cart filled before Accept now gets the campaign and click id afterwards.
+- A campaign counts for 90 days, and a new session starts after 30 idle minutes.
+  Before, a visitor kept the first campaign and session id for good.
+- Every script that makes carts now names itself as one bot visitor per run. One
+  shipping fee run had shown as 1,500 human sessions with a cart addition.
+- The React errors in the review came from an element that the test browser added
+  to the page. A clean Chromium and WebKit show none on the live site, so
+  nothing in the shop changed for them.
+- Owed: a check on the live site after the deploy, and a look at Shopify's
+  sessions after the next scheduled shipping fee run (1 January).

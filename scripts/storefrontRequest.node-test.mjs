@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
+import {scriptVisitorHeaders} from './lib/script-visitor.mjs';
 import {
   RETRIES,
   RETRY_WAIT_MS,
@@ -154,4 +155,38 @@ test('the fee script marks only its cart create as not repeatable', async () => 
   assert.equal(source.match(/repeatable: false/g)?.length, 1);
   const create = source.match(/storefront\(\s*CREATE,[\s\S]*?\)\.cartCreate/);
   assert.match(create?.[0] ?? '', /\{repeatable: false, label: /);
+});
+
+test('one run is one bot visitor to Shopify, not one person per request', async () => {
+  // Without an id Shopify opened a session for each cart call: 1,500 for the
+  // run of 2026-12-02, all of them "added to cart".
+  const sent = [];
+  const fetch = async (_url, init) => {
+    sent.push(new Headers(init.headers));
+    return OK();
+  };
+  await send(fetch).result;
+  await send(fetch, {repeatable: true}).result;
+  for (const name of ['X-Shopify-UniqueToken', 'X-Shopify-VisitToken']) {
+    assert.match(sent[0].get(name), /^[0-9a-f-]{36}$/, name);
+    assert.equal(sent[0].get(name), sent[1].get(name), name);
+  }
+  // Shopify sorts sessions into human and bot by this name.
+  assert.match(sent[0].get('User-Agent'), /bot/);
+  assert.equal(sent[0].get('X-Shopify-Storefront-Access-Token'), 'token');
+});
+
+test('every script that makes a cart sends the visitor id', async () => {
+  const {readFile, readdir} = await import('node:fs/promises');
+  const folder = new URL('./', import.meta.url);
+  const makers = [];
+  for (const name of await readdir(folder)) {
+    if (!name.endsWith('.mjs') || name.endsWith('.node-test.mjs')) continue;
+    const source = await readFile(new URL(name, folder), 'utf8');
+    if (!/\bcart(Create|Lines\w+)\(/.test(source)) continue;
+    makers.push(name);
+    assert.match(source, /script-visitor\.mjs|storefront-request\.mjs/, name);
+  }
+  assert.ok(makers.includes('build-shipping-fees.mjs'), makers.join());
+  assert.ok(scriptVisitorHeaders()['X-Shopify-VisitToken']);
 });
