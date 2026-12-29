@@ -595,7 +595,7 @@
     },
     {
       "slug": "museum-masterpieces",
-      "copy": "Part of Museum Masterpieces, a Clara Mendes selection of pictures from Vermeer to Klimt, and William Morris patterns, from museum open-access collections.",
+      "copy": "Part of Museum Masterpieces, a Clara Mendes selection of pictures from the Dutch Golden Age to the 1920s, and William Morris patterns, from museum open-access collections.",
       "suppliedFiles": "museum/seven-products-mm",
       "suppliedApprovals": {
         "getty-90.PA.20": {
@@ -736,6 +736,78 @@
               "by": "Tassos",
               "minPpi": 65,
               "note": "Owner accepted this supplied blanket file below 150 ppi in chat on 2026-12-02 (\"Approve, release\"), told that the Willow Bough, Trellis and Sunflowers blankets are at 55-65 ppi (this file 65.0 ppi)."
+            },
+            "mia-99168": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 71,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 71.8 ppi and that no sample was printed."
+            },
+            "cma-1958.46": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 125,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 125.5 ppi and that no sample was printed."
+            },
+            "cma-1988.23.2.13": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 119,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 119.8 ppi and that no sample was printed."
+            },
+            "cma-1964.386": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 147,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 147.6 ppi and that no sample was printed."
+            },
+            "cma-1950.348": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 104,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 104.9 ppi and that no sample was printed."
+            },
+            "mia-10435": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 110,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 110.7 ppi and that no sample was printed."
+            },
+            "rijks-SK-A-268": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 121,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 121.6 ppi and that no sample was printed."
+            },
+            "rijks-SK-C-155": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 100,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 100.7 ppi and that no sample was printed."
+            },
+            "mia-80155": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 117,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 117.5 ppi and that no sample was printed."
+            },
+            "mia-34778": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 149,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 149 ppi and that no sample was printed."
+            },
+            "mia-119238": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 116,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 116.9 ppi and that no sample was printed."
+            },
+            "mia-124666": {
+              "at": "2026-12-29",
+              "by": "Tassos",
+              "minPpi": 144,
+              "note": "Owner accepted this blanket file below 150 ppi in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"), told that this file is 144.4 ppi and that no sample was printed."
             }
           }
         },
@@ -13031,6 +13103,790 @@
       }
     },
     {
+      "handle": "new-zealand-fern-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "new-zealand-fern",
+      "artworkId": "mia-99168",
+      "title": "New Zealand Fern Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-21-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b9eb47d3e884d6193b90a53afd54ac334387ed8ca6d15b740bfd4a76ca3adc2e","printfulSyncProductId":"513851349","printfulSyncVariantId":"5749790446","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1231.7,
+        "preparedAt": "2026-12-29T10:30:11.513Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/new-zealand-fern-mug.webp",
+          "sha256": "2493009b49fee7f9ab6212c1375c4f8fab88cfb4458c2d7e467536e947c0db0c",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/mia-99168/mia-99168-mug-11oz.jpg",
+          "sha256": "b9eb47d3e884d6193b90a53afd54ac334387ed8ca6d15b740bfd4a76ca3adc2e",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/mia-99168/mia-99168-mug-11oz.jpg",
+            "ppi": 1231.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[11085,4311],"block_positions":[[1229,0],[6771,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/mia-99168/mug.png","masterSha256":"2a2cfd489cce61f56d0ae6baa98d080f45c6a42b16a943074297335b1ff8a21c","rotated90":false},
+            "sha256": "b9eb47d3e884d6193b90a53afd54ac334387ed8ca6d15b740bfd4a76ca3adc2e",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"580c80abc584b95f2d64ef618cf1a58ee2459f105e75c9b314ceabe798c31921\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514342125902",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456051335502"
+        }
+      }
+    },
+    {
+      "handle": "vase-of-flowers-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "vase-of-flowers",
+      "artworkId": "cma-1958.46",
+      "title": "Vase of Flowers Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-22-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8d044ba38bbe802ffb1f3a25a5f2865239bfb2a35c53eddd114aa971b45e1242","printfulSyncProductId":"513851351","printfulSyncVariantId":"5749790480","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2151.7,
+        "preparedAt": "2026-12-29T10:30:12.069Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/vase-of-flowers-mug.webp",
+          "sha256": "d0bb840a770b4f14d07fb93fe5b37cfb15a38b1a39997d1f1624fb8f3f52b375",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-mug-11oz.jpg",
+          "sha256": "8d044ba38bbe802ffb1f3a25a5f2865239bfb2a35c53eddd114aa971b45e1242",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-mug-11oz.jpg",
+            "ppi": 2151.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[19365,7531],"block_positions":[[2503,0],[12186,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-1958.46/mug.png","masterSha256":"74d39ca2e8c93a9add4ca6f4edfded56a2ef95e48a7676f17e546d311ea2c2b9","rotated90":false},
+            "sha256": "8d044ba38bbe802ffb1f3a25a5f2865239bfb2a35c53eddd114aa971b45e1242",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"7a297a54db1f10841488f8b5c856460a3990cb0356261d4848fa8a56211832e9\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.016,\"top\":0.011,\"right\":0.982,\"bottom\":0.989}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514342355278",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456051990862"
+        }
+      }
+    },
+    {
+      "handle": "hydrangea-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "hydrangea",
+      "artworkId": "cma-1988.23.2.13",
+      "title": "Hydrangea Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-27-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"7a7b90887f11479ea4be46c5e47bab2d4dc232767ebabd68f3abeeab4c813655","printfulSyncProductId":"513851360","printfulSyncVariantId":"5749790509","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1379.1,
+        "preparedAt": "2026-12-29T12:11:25.998Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/hydrangea-mug.webp",
+          "sha256": "ea1fbc4a8c9543c17d2edc65a72e9285abb52eed81b30b07a08747f3259a4b31",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-mug-11oz.jpg",
+          "sha256": "7a7b90887f11479ea4be46c5e47bab2d4dc232767ebabd68f3abeeab4c813655",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-mug-11oz.jpg",
+            "ppi": 1379.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[12412,4827],"block_positions":[[2613,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-1988.23.2.13/mug.png","masterSha256":"676d5657c649fc57f473b6764e0d28e767b442f627aa5aff338e5696e5c00653","rotated90":false},
+            "sha256": "7a7b90887f11479ea4be46c5e47bab2d4dc232767ebabd68f3abeeab4c813655",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"c1104fd3a58cbccc7f65a85008224bf44311b0a896fbf9a9b2dae10ee5bd351b\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.017,\"top\":0.013,\"right\":0.983,\"bottom\":0.986}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514342551886",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456052580686"
+        }
+      }
+    },
+    {
+      "handle": "paulownias-and-chrysanthemums-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "paulownias-and-chrysanthemums",
+      "artworkId": "cma-1964.386",
+      "title": "Paulownias and Chrysanthemums Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-28-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6f9557f754a55f7c149f37be6ac829558a6c781fb512f2c48b63a3ce161b0f8a","printfulSyncProductId":"513851364","printfulSyncVariantId":"5749790516","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2108.3,
+        "preparedAt": "2026-12-29T10:30:13.259Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/paulownias-and-chrysanthemums-mug.webp",
+          "sha256": "3339eb5abc067f02134540aabf341942e5386c580d4e2b46581e318e8434a471",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-mug-11oz.jpg",
+          "sha256": "6f9557f754a55f7c149f37be6ac829558a6c781fb512f2c48b63a3ce161b0f8a",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-mug-11oz.jpg",
+            "ppi": 2108.3,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[18975,7379],"block_positions":[[5735,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-1964.386/mug.png","masterSha256":"528aa3e6248af31965036226700bd11d2290f50ed2a5d237ad12eb72a0ee7f15","rotated90":false},
+            "sha256": "6f9557f754a55f7c149f37be6ac829558a6c781fb512f2c48b63a3ce161b0f8a",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"e5b0c1edd550398265ef18fa5fb970db8374b85964a54beba48b8cdc89e4aeee\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.048,\"top\":0.046,\"right\":0.947,\"bottom\":0.967}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514342814030",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456053465422"
+        }
+      }
+    },
+    {
+      "handle": "peony-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "peony",
+      "artworkId": "cma-1937.700",
+      "title": "Peony Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-29-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"c2ba0077a7f5a14ce5ff0566c6b8a61e5e58cd3d0a613ae5eb17a185b96350ff","printfulSyncProductId":"513851366","printfulSyncVariantId":"5749790523","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1350,
+        "preparedAt": "2026-12-29T10:30:14.027Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/peony-mug.webp",
+          "sha256": "7e60b3de0a245e07d007e7d9a4a47b7625f7f9afce06571c170571ce26dc6b1e",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-mug-11oz.jpg",
+          "sha256": "c2ba0077a7f5a14ce5ff0566c6b8a61e5e58cd3d0a613ae5eb17a185b96350ff",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-mug-11oz.jpg",
+            "ppi": 1350,
+            "provenance": {"aiFill":{"status":"ok","note":"pattern cover crop, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[12150,4725],"block_positions":[[0,-3099]],"crop_box":[0,3099,12150,7824],"crop_box_original":[529,3438,12679,8163],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-1937.700/mug.png","masterSha256":"289792c845e966b5d79a585c7c85be1714d1c005753815743bc49f26c5d6814e","rotated90":false},
+            "sha256": "c2ba0077a7f5a14ce5ff0566c6b8a61e5e58cd3d0a613ae5eb17a185b96350ff",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"33d43141ccfeb801c09589e0e03228aa6f29784988fba73f27f089621c33a622\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.04,\"top\":0.029,\"right\":0.958,\"bottom\":0.964}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514343076174",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456054317390"
+        }
+      }
+    },
+    {
+      "handle": "floral-sea-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "floral-sea",
+      "artworkId": "cma-1950.348",
+      "title": "Floral Sea Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-30-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"90e5114f2a44ea81b5810fc92890dce9ef56ccaec0b7d903b3928ef55b0dce32","printfulSyncProductId":"513851376","printfulSyncVariantId":"5749790586","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 582.8,
+        "preparedAt": "2026-12-29T10:30:14.658Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/floral-sea-mug.webp",
+          "sha256": "8a3bda69a50322fc0e4743142b2a03be190f0c6b27baee7ce950eb274bf84d00",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-mug-11oz.jpg",
+          "sha256": "90e5114f2a44ea81b5810fc92890dce9ef56ccaec0b7d903b3928ef55b0dce32",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-mug-11oz.jpg",
+            "ppi": 582.8,
+            "provenance": {"aiFill":{"status":"ok","note":"pattern cover crop, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[5245,2040],"block_positions":[[0,-2375]],"crop_box":[0,2375,5245,4415],"crop_box_original":[282,2676,5527,4716],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-1950.348/mug.png","masterSha256":"b10e2e9841d10b3b688e9723e79d07709cca1965b5e46360aa398bf415fc92b3","rotated90":false},
+            "sha256": "90e5114f2a44ea81b5810fc92890dce9ef56ccaec0b7d903b3928ef55b0dce32",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"591aec1617ecd164722f042da9b1585a6bb45a32a4878fcf3fbe583542fe19cc\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05,\"top\":0.04,\"right\":0.979,\"bottom\":0.941}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514343305550",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456055136590"
+        }
+      }
+    },
+    {
+      "handle": "the-pink-cloud-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "the-pink-cloud",
+      "artworkId": "cma-2020.106",
+      "title": "The Pink Cloud Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-33-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"2d8d40444ea42c74090c6c5f348fa5689ea76f40258699bbe303495bb7e70c6b","printfulSyncProductId":"513851378","printfulSyncVariantId":"5749790588","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2281.1,
+        "preparedAt": "2026-12-29T10:30:15.249Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/the-pink-cloud-mug.webp",
+          "sha256": "b45b9c6c71b24ef0cf71d79a55bde1b388a13c8ae7c95789625b4db6af1acd63",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-2020.106/cma-2020.106-mug-11oz.jpg",
+          "sha256": "2d8d40444ea42c74090c6c5f348fa5689ea76f40258699bbe303495bb7e70c6b",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-2020.106/cma-2020.106-mug-11oz.jpg",
+            "ppi": 2281.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[20530,7984],"block_positions":[[5765,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-2020.106/mug.png","masterSha256":"86a689e3a0750851c51960d9c8b25fe084553bf04d7c7e42a9ed0710d5b94762","rotated90":false},
+            "sha256": "2d8d40444ea42c74090c6c5f348fa5689ea76f40258699bbe303495bb7e70c6b",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"13cbad8b6eb9fd9af91d714fcb0fa6c259807858afc733fe9e3a7d461d8b6d27\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00087,\"top\":0.00098,\"right\":0.99764,\"bottom\":0.99567}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514343502158",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456056021326"
+        }
+      }
+    },
+    {
+      "handle": "fight-between-a-tiger-and-a-buffalo-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "fight-between-a-tiger-and-a-buffalo",
+      "artworkId": "cma-1949.186",
+      "title": "Fight Between a Tiger and a Buffalo Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-35-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"33c357df5e8931a237bc93736530cf0a0e93f7b5e5ff4e50955bbb779b3d6cdd","printfulSyncProductId":"513851384","printfulSyncVariantId":"5749790681","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2305.7,
+        "preparedAt": "2026-12-29T10:30:16.318Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/fight-between-a-tiger-and-a-buffalo-mug.webp",
+          "sha256": "65961af7460bd0b4d49a5a3d7cac7f09f33975f3c242b9d62b0709b949074197",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/cma-1949.186/cma-1949.186-mug-11oz.jpg",
+          "sha256": "33c357df5e8931a237bc93736530cf0a0e93f7b5e5ff4e50955bbb779b3d6cdd",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/cma-1949.186/cma-1949.186-mug-11oz.jpg",
+            "ppi": 2305.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[20751,8070],"block_positions":[[5875,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/cma-1949.186/mug.png","masterSha256":"a1c70944fdd175810be48941d7c742114483960227b3a7d580d946e8a9c7b742","rotated90":false},
+            "sha256": "33c357df5e8931a237bc93736530cf0a0e93f7b5e5ff4e50955bbb779b3d6cdd",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"f4eaeb6d8eb62eb8a74b6b56cdb241f9706221e57ecf270e7c511bb2c98388f7\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00368,\"top\":0.00268,\"right\":0.99704,\"bottom\":0.99679}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514343665998",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456056742222"
+        }
+      }
+    },
+    {
+      "handle": "still-life-with-flowers-and-a-watch-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "still-life-with-flowers-and-a-watch",
+      "artworkId": "rijks-SK-A-268",
+      "title": "Still Life with Flowers and a Watch Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-37-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"226aaccea7e3ed6522d7366f94b587609afdcbce7b6ad414c0a6b8a9d2bd478c","printfulSyncProductId":"513851385","printfulSyncVariantId":"5749790695","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2085.1,
+        "preparedAt": "2026-12-29T10:30:17.471Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/still-life-with-flowers-and-a-watch-mug.webp",
+          "sha256": "7c77dfacfa3858f18b19318558e9e3528cc7156f6b30cc9f3ffa440720af8d48",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/rijks-SK-A-268/rijks-SK-A-268-mug-11oz.jpg",
+          "sha256": "226aaccea7e3ed6522d7366f94b587609afdcbce7b6ad414c0a6b8a9d2bd478c",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/rijks-SK-A-268/rijks-SK-A-268-mug-11oz.jpg",
+            "ppi": 2085.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[18766,7298],"block_positions":[[1820,0],[11204,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/rijks-SK-A-268/mug.png","masterSha256":"49242de34b319df4fedb5fe82d6df1f10d6c0bccdf60489d84bd304175dce513","rotated90":false},
+            "sha256": "226aaccea7e3ed6522d7366f94b587609afdcbce7b6ad414c0a6b8a9d2bd478c",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"e970113103ac52a2b23a05906d8055fa11a1f2a13da7add6eed570185945674c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00208,\"top\":0.00191,\"right\":0.99792,\"bottom\":0.99809}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514343764302",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456057233742"
+        }
+      }
+    },
+    {
+      "handle": "glass-vase-with-flowers-and-fruit-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "glass-vase-with-flowers-and-fruit",
+      "artworkId": "getty-2026.10",
+      "title": "Glass Vase with Flowers and Fruit Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-38-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"0b117bc0049eb45598e4754182a64efd375c358a66276cf195b1e917e63974d2","printfulSyncProductId":"513851391","printfulSyncVariantId":"5749790725","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2571.4,
+        "preparedAt": "2026-12-29T10:30:17.980Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/glass-vase-with-flowers-and-fruit-mug.webp",
+          "sha256": "c43357fc5406d75bb31be8154c0a7defdc2e639cc932534a12dd1fd25c72c234",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/getty-2026.10/getty-2026.10-mug-11oz.jpg",
+          "sha256": "0b117bc0049eb45598e4754182a64efd375c358a66276cf195b1e917e63974d2",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/getty-2026.10/getty-2026.10-mug-11oz.jpg",
+            "ppi": 2571.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[23143,9000],"block_positions":[[2344,0],[13915,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/getty-2026.10/mug.png","masterSha256":"bc3d126c0813bf3ed10ad9bbcd5a00238ef47d56fa6da212e1930aa28ba24626","rotated90":false},
+            "sha256": "0b117bc0049eb45598e4754182a64efd375c358a66276cf195b1e917e63974d2",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"8bbe8461a2d2ca9002db467dba50f79ddd0e8d009e6ada5ae25fd41d8a4d9b50\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.01086,\"top\":0.01052,\"right\":0.98633,\"bottom\":0.98757}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514343895374",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456057954638"
+        }
+      }
+    },
+    {
+      "handle": "still-life-with-flowers-and-fruit-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "still-life-with-flowers-and-fruit",
+      "artworkId": "rijks-SK-C-155",
+      "title": "Still Life with Flowers and Fruit Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-39-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"95cce6988efe92e72e44fb464330c7de9a7d8cb5b176a2fad5ebb5ca1008ce97","printfulSyncProductId":"513851394","printfulSyncVariantId":"5749790740","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1726.3,
+        "preparedAt": "2026-12-29T10:30:18.517Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/still-life-with-flowers-and-fruit-mug.webp",
+          "sha256": "cb2067525848db4cd83d8171e06ce107abfbf6306307949c1f38064ff4584799",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/rijks-SK-C-155/rijks-SK-C-155-mug-11oz.jpg",
+          "sha256": "95cce6988efe92e72e44fb464330c7de9a7d8cb5b176a2fad5ebb5ca1008ce97",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/rijks-SK-C-155/rijks-SK-C-155-mug-11oz.jpg",
+            "ppi": 1726.3,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[15537,6042],"block_positions":[[1528,0],[9297,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/rijks-SK-C-155/mug.png","masterSha256":"ed3f4fdae40308b727016920fb3cc7122d6bfd45ca9756b43e5722b062f3074f","rotated90":false},
+            "sha256": "95cce6988efe92e72e44fb464330c7de9a7d8cb5b176a2fad5ebb5ca1008ce97",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"639b1a8ac18a8fab54b25d13548662101c46217f25cf404686e1f78bc6a5e26d\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00503,\"top\":0.00231,\"right\":0.99287,\"bottom\":0.99802}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514344026446",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456058478926"
+        }
+      }
+    },
+    {
+      "handle": "egret-in-rain-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "egret-in-rain",
+      "artworkId": "mia-80155",
+      "title": "Egret in Rain Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-40-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"473e10d28c55899520028618b4462b00b565b132fdf31e7486f90bcef59eb18e","printfulSyncProductId":"513851397","printfulSyncVariantId":"5749790743","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2014.3,
+        "preparedAt": "2026-12-29T10:30:19.119Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/egret-in-rain-mug.webp",
+          "sha256": "f858b1553df0a8450bef5848d4ee88cbcf3b63861417653987d4e3e86afdd3db",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/mia-80155/mia-80155-mug-11oz.jpg",
+          "sha256": "473e10d28c55899520028618b4462b00b565b132fdf31e7486f90bcef59eb18e",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/mia-80155/mia-80155-mug-11oz.jpg",
+            "ppi": 2014.3,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[18129,7050],"block_positions":[[2237,0],[11302,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/mia-80155/mug.png","masterSha256":"d93b07acab79f337f90a86ea4960584e84f3fd543de9d64125808ba5beb524d0","rotated90":false},
+            "sha256": "473e10d28c55899520028618b4462b00b565b132fdf31e7486f90bcef59eb18e",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"6351955dbbb5e793c5d6913f3bd44de6d31e716ef6c871a1892f320f161b92d6\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.07948,\"top\":0.05796,\"right\":0.93185,\"bottom\":0.958}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514344124750",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456059887950"
+        }
+      }
+    },
+    {
+      "handle": "kumoi-cherry-trees-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "kumoi-cherry-trees",
+      "artworkId": "mia-34778",
+      "title": "Kumoi Cherry Trees Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-41-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"442c2bb0e44b0c4046f981b2fd859c3af3cf4b6f688309839900cb1b2cb69769","printfulSyncProductId":"513851399","printfulSyncVariantId":"5749790746","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 1942.9,
+        "preparedAt": "2026-12-29T10:30:19.707Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/kumoi-cherry-trees-mug.webp",
+          "sha256": "b4bba0b6fa0571864cc838c10881ffa412a5c1666572a174fbe4a325aaffd70e",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/mia-34778/mia-34778-mug-11oz.jpg",
+          "sha256": "442c2bb0e44b0c4046f981b2fd859c3af3cf4b6f688309839900cb1b2cb69769",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/mia-34778/mia-34778-mug-11oz.jpg",
+            "ppi": 1942.9,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[17486,6800],"block_positions":[[4273,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/mia-34778/mug.png","masterSha256":"290e191fe3f530396ece0a78e3397d03039b04b4d89f954f365f4953c1014a67","rotated90":false},
+            "sha256": "442c2bb0e44b0c4046f981b2fd859c3af3cf4b6f688309839900cb1b2cb69769",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"486884fa75383e9ead0c4f15d34f52d5dc5ac0454c38dd89c199023f7e5d0f85\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05039,\"top\":0.07216,\"right\":0.95142,\"bottom\":0.94845}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514344223054",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456060641614"
+        }
+      }
+    },
+    {
+      "handle": "swallows-and-wisteria-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "swallows-and-wisteria",
+      "artworkId": "mia-119238",
+      "title": "Swallows and Wisteria Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-42-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"91cfccb80944357f824006b7c0d6444e9f1c8b7fe5539d7521b4d7af868e7075","printfulSyncProductId":"513851401","printfulSyncVariantId":"5749790756","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2003.4,
+        "preparedAt": "2026-12-29T10:30:20.259Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/swallows-and-wisteria-mug.webp",
+          "sha256": "86f56cfa7cc466cbc00c7a3dcc307fc8e41bb3ba618522d377708ea97b4137e5",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/mia-119238/mia-119238-mug-11oz.jpg",
+          "sha256": "91cfccb80944357f824006b7c0d6444e9f1c8b7fe5539d7521b4d7af868e7075",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/mia-119238/mia-119238-mug-11oz.jpg",
+            "ppi": 2003.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[18031,7012],"block_positions":[[2205,0],[11220,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/mia-119238/mug.png","masterSha256":"59f7d8f2b225d18527962cf0ba834f83978c855bbb2dcfb3eb820b9f5979c8c0","rotated90":false},
+            "sha256": "91cfccb80944357f824006b7c0d6444e9f1c8b7fe5539d7521b4d7af868e7075",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"3b0f4784513586813f83d335c390ef1aeed71444386f65ccbfc7ce7b4d67a567\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.07191,\"top\":0.06712,\"right\":0.92996,\"bottom\":0.95843}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514344321358",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456061133134"
+        }
+      }
+    },
+    {
+      "handle": "garden-in-provence-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "garden-in-provence",
+      "artworkId": "mia-124666",
+      "title": "Garden in Provence Mug",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-43-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8949a587c7088000d7c2273263965add7e98df079da64d0f12ec8a3967da7e7f","printfulSyncProductId":"513851405","printfulSyncVariantId":"5749790769","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2062.3,
+        "preparedAt": "2026-12-29T10:30:20.959Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/garden-in-provence-mug.webp",
+          "sha256": "fa712fe18a2b2d640be81a150d7efd10e4c9a5781d230590f132b4be10bdee36",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/mia-124666/mia-124666-mug-11oz.jpg",
+          "sha256": "8949a587c7088000d7c2273263965add7e98df079da64d0f12ec8a3967da7e7f",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/mia-124666/mia-124666-mug-11oz.jpg",
+            "ppi": 2062.3,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[18561,7218],"block_positions":[[4877,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/mia-124666/mug.png","masterSha256":"54d68ca48e668abe9245b998eb81ff8d7aa9bfbcf05b3f6a7e01a13eda3fa298","rotated90":false},
+            "sha256": "8949a587c7088000d7c2273263965add7e98df079da64d0f12ec8a3967da7e7f",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"7bcb8306f831a7996d376ffca0b7bd064511b887d41aecc90cabfee058550376\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00158,\"top\":0.00193,\"right\":0.99842,\"bottom\":0.99834}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514344452430",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456063394126"
+        }
+      }
+    },
+    {
+      "handle": "five-angora-rabbits-mug",
+      "family": "printful-mug",
+      "collection": "museum-masterpieces",
+      "print": "five-angora-rabbits",
+      "artworkId": "mia-146810",
+      "title": "Five Angora Rabbits Mug",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"11oz","option":"11 oz","sku":"CM-MM-44-MUG11-PF","priceEUR":"24.99","providerSku":"1320","file":"mug-11oz","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3723d5e24ef43e612f743ebeef763e77425464fac6e2dbf3ebae32c45953162a","printfulSyncProductId":"513851411","printfulSyncVariantId":"5749790818","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 2571.4,
+        "preparedAt": "2026-12-29T12:18:30.876Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/printful-mug/web/five-angora-rabbits-mug.webp",
+          "sha256": "57bd00d26601c89b49eaa774da255a4f564679bdad0f6f9e7c8ad8c9b68b883b",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 300,
+          "height": 1050,
+          "path": "museum/seven-products-mm/products/mia-146810/mia-146810-mug-11oz.jpg",
+          "sha256": "3723d5e24ef43e612f743ebeef763e77425464fac6e2dbf3ebae32c45953162a",
+          "width": 2700
+        },
+        "files": {
+          "mug-11oz": {
+            "dpi": 300,
+            "height": 1050,
+            "path": "museum/seven-products-mm/products/mia-146810/mia-146810-mug-11oz.jpg",
+            "ppi": 2571.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged; the tilted photograph was first turned straight in one resampling step","map_mode":"none (no AI)","canvas":[23143,9000],"block_positions":[[2237,0],[13809,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235],"straighten":{"degrees":0.65,"box":{"left":1050,"top":990,"right":9148,"bottom":11259},"method":"The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted."}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 19 / White Glossy Mug 11 oz (variant 1320)","master":"museum/seven-products-mm/masters/mia-146810/mug.png","masterSha256":"aa3b4466875eb8b289448b196de51e45386a35401d91262f4f5651e13b0f13f1","rotated90":false},
+            "sha256": "3723d5e24ef43e612f743ebeef763e77425464fac6e2dbf3ebae32c45953162a",
+            "width": 2700
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"printful-mug\",\"supplied\":[\"mug-11oz\"],\"source\":\"d4b4ab20f874a691888963111e243e521a773d45b29f46edbddd5192a1b75c1f\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.09896,\"top\":0.07674,\"right\":0.91807,\"bottom\":0.91773},\"straighten\":{\"degrees\":0.65,\"box\":{\"left\":1050,\"top\":990,\"right\":9148,\"bottom\":11259},\"method\":\"The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted.\"}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514344649038",
+        "variantIds": {
+          "11oz": "gid://shopify/ProductVariant/62456068407630"
+        }
+      }
+    },
+    {
       "handle": "irises-cushion",
       "family": "cushion",
       "collection": "museum-masterpieces",
@@ -14131,6 +14987,941 @@
       }
     },
     {
+      "handle": "new-zealand-fern-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "new-zealand-fern",
+      "artworkId": "mia-99168",
+      "title": "New Zealand Fern Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-21-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"e4d5d456d056876b29f228ce02ca623327d980f396f3fd0370e1f0d6a0fd69f6","printfulSyncProductId":"513851234","printfulSyncVariantId":"5749789488","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-21-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"e4d5d456d056876b29f228ce02ca623327d980f396f3fd0370e1f0d6a0fd69f6","printfulSyncProductId":"513851234","printfulSyncVariantId":"5749789489","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-21-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"e4d5d456d056876b29f228ce02ca623327d980f396f3fd0370e1f0d6a0fd69f6","printfulSyncProductId":"513851234","printfulSyncVariantId":"5749789490","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-21-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"e4d5d456d056876b29f228ce02ca623327d980f396f3fd0370e1f0d6a0fd69f6","printfulSyncProductId":"513851234","printfulSyncVariantId":"5749789491","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 196,
+        "preparedAt": "2026-12-29T10:30:22.286Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/new-zealand-fern-cushion.webp",
+          "sha256": "86a9afa3fc43e3db44833ae0839b4abbf08afa8d5376a6bed44ebf4440a9a60f",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-99168/mia-99168-cushion-22.jpg",
+          "sha256": "e4d5d456d056876b29f228ce02ca623327d980f396f3fd0370e1f0d6a0fd69f6",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-99168/mia-99168-cushion-22.jpg",
+            "ppi": 196,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[4311,4311],"block_positions":[[613,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-99168/square.png","masterSha256":"f1f776f0562d68ba956d1503aefbadf70ef25df8bbba3667d7539ea22546a882","rotated90":false},
+            "sha256": "e4d5d456d056876b29f228ce02ca623327d980f396f3fd0370e1f0d6a0fd69f6",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"580c80abc584b95f2d64ef618cf1a58ee2459f105e75c9b314ceabe798c31921\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":1}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514337341774",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456024760654",
+          "18-insert": "gid://shopify/ProductVariant/62456024793422",
+          "22-cover": "gid://shopify/ProductVariant/62456024826190",
+          "22-insert": "gid://shopify/ProductVariant/62456024858958"
+        }
+      }
+    },
+    {
+      "handle": "vase-of-flowers-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "vase-of-flowers",
+      "artworkId": "cma-1958.46",
+      "title": "Vase of Flowers Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-22-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1e6675bb4fd30e0d09d02e290bf6522327b9623502cc3e9b9f1bf9f85aeda29d","printfulSyncProductId":"513851240","printfulSyncVariantId":"5749789533","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-22-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1e6675bb4fd30e0d09d02e290bf6522327b9623502cc3e9b9f1bf9f85aeda29d","printfulSyncProductId":"513851240","printfulSyncVariantId":"5749789534","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-22-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1e6675bb4fd30e0d09d02e290bf6522327b9623502cc3e9b9f1bf9f85aeda29d","printfulSyncProductId":"513851240","printfulSyncVariantId":"5749789535","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-22-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"1e6675bb4fd30e0d09d02e290bf6522327b9623502cc3e9b9f1bf9f85aeda29d","printfulSyncProductId":"513851240","printfulSyncVariantId":"5749789536","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 342.3,
+        "preparedAt": "2026-12-29T10:30:22.975Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/vase-of-flowers-cushion.webp",
+          "sha256": "82748f0f9029c3670ae216e9dc846f22c3e49d5d298e620f258f01a1d40c65ae",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-cushion-22.jpg",
+          "sha256": "1e6675bb4fd30e0d09d02e290bf6522327b9623502cc3e9b9f1bf9f85aeda29d",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-cushion-22.jpg",
+            "ppi": 342.3,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7531,7531],"block_positions":[[1427,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-1958.46/square.png","masterSha256":"9eca00562b1658ed06f96b13f9640851c28aab9c352aeae175f2309de3c7161a","rotated90":false},
+            "sha256": "1e6675bb4fd30e0d09d02e290bf6522327b9623502cc3e9b9f1bf9f85aeda29d",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"7a297a54db1f10841488f8b5c856460a3990cb0356261d4848fa8a56211832e9\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.016,\"top\":0.011,\"right\":0.982,\"bottom\":0.989}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514337505614",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456025710926",
+          "18-insert": "gid://shopify/ProductVariant/62456025743694",
+          "22-cover": "gid://shopify/ProductVariant/62456025776462",
+          "22-insert": "gid://shopify/ProductVariant/62456025809230"
+        }
+      }
+    },
+    {
+      "handle": "hydrangea-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "hydrangea",
+      "artworkId": "cma-1988.23.2.13",
+      "title": "Hydrangea Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-27-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bd87241080adb8145e6bdd1ccbc3af31148403a2acb1668eeb8fae20e0a40ebf","printfulSyncProductId":"513851242","printfulSyncVariantId":"5749789538","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-27-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bd87241080adb8145e6bdd1ccbc3af31148403a2acb1668eeb8fae20e0a40ebf","printfulSyncProductId":"513851242","printfulSyncVariantId":"5749789539","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-27-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bd87241080adb8145e6bdd1ccbc3af31148403a2acb1668eeb8fae20e0a40ebf","printfulSyncProductId":"513851242","printfulSyncVariantId":"5749789540","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-27-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bd87241080adb8145e6bdd1ccbc3af31148403a2acb1668eeb8fae20e0a40ebf","printfulSyncProductId":"513851242","printfulSyncVariantId":"5749789541","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 326.6,
+        "preparedAt": "2026-12-29T12:11:27.533Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/hydrangea-cushion.webp",
+          "sha256": "4e840438871b7246a381c9811636d4f78a0e26c9ed29e82120e5b64f6f0663bf",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-cushion-22.jpg",
+          "sha256": "bd87241080adb8145e6bdd1ccbc3af31148403a2acb1668eeb8fae20e0a40ebf",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-cushion-22.jpg",
+            "ppi": 326.6,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7185,7185],"block_positions":[[0,1179]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-1988.23.2.13/square.png","masterSha256":"34ba23e31721b5d700feecce36525a433df967eb3d806867acc52f122ffe6011","rotated90":false},
+            "sha256": "bd87241080adb8145e6bdd1ccbc3af31148403a2acb1668eeb8fae20e0a40ebf",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"c1104fd3a58cbccc7f65a85008224bf44311b0a896fbf9a9b2dae10ee5bd351b\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.017,\"top\":0.013,\"right\":0.983,\"bottom\":0.986}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514337603918",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456026366286",
+          "18-insert": "gid://shopify/ProductVariant/62456026399054",
+          "22-cover": "gid://shopify/ProductVariant/62456026431822",
+          "22-insert": "gid://shopify/ProductVariant/62456026464590"
+        }
+      }
+    },
+    {
+      "handle": "paulownias-and-chrysanthemums-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "paulownias-and-chrysanthemums",
+      "artworkId": "cma-1964.386",
+      "title": "Paulownias and Chrysanthemums Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-28-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"d9d958bb221acfe3bd09c43a66867e83a2f1a91b9f20205a7040dbef1ec19a23","printfulSyncProductId":"513851245","printfulSyncVariantId":"5749789549","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-28-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"d9d958bb221acfe3bd09c43a66867e83a2f1a91b9f20205a7040dbef1ec19a23","printfulSyncProductId":"513851245","printfulSyncVariantId":"5749789550","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-28-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"d9d958bb221acfe3bd09c43a66867e83a2f1a91b9f20205a7040dbef1ec19a23","printfulSyncProductId":"513851245","printfulSyncVariantId":"5749789551","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-28-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"d9d958bb221acfe3bd09c43a66867e83a2f1a91b9f20205a7040dbef1ec19a23","printfulSyncProductId":"513851245","printfulSyncVariantId":"5749789552","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 335.4,
+        "preparedAt": "2026-12-29T12:11:28.661Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/paulownias-and-chrysanthemums-cushion.webp",
+          "sha256": "8e66a9a0bb20b47ed864f60c8610df4a4c69117a67553aa2c493bba1b0298bd3",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-cushion-22.jpg",
+          "sha256": "d9d958bb221acfe3bd09c43a66867e83a2f1a91b9f20205a7040dbef1ec19a23",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-cushion-22.jpg",
+            "ppi": 335.4,
+            "provenance": {"aiFill":{"status":"ok","note":"picture edge to edge, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"edge","canvas":[7379,7379],"block_positions":[[-62,0]],"crop_box":[62,0,7441,7379],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-1964.386/square.png","masterSha256":"95fc078896986aff3007fe3d420e37b3242174713bd0aa71f3e9ac5b3cf7f03a","rotated90":false},
+            "sha256": "d9d958bb221acfe3bd09c43a66867e83a2f1a91b9f20205a7040dbef1ec19a23",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"e5b0c1edd550398265ef18fa5fb970db8374b85964a54beba48b8cdc89e4aeee\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.048,\"top\":0.046,\"right\":0.947,\"bottom\":0.967}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514337734990",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456027021646",
+          "18-insert": "gid://shopify/ProductVariant/62456027054414",
+          "22-cover": "gid://shopify/ProductVariant/62456027087182",
+          "22-insert": "gid://shopify/ProductVariant/62456027119950"
+        }
+      }
+    },
+    {
+      "handle": "peony-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "peony",
+      "artworkId": "cma-1937.700",
+      "title": "Peony Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-29-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"89ab7aab9bae1acad4a830887840a723405ad95230271bd0c51dbd32c1daffb2","printfulSyncProductId":"513851254","printfulSyncVariantId":"5749789622","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-29-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"89ab7aab9bae1acad4a830887840a723405ad95230271bd0c51dbd32c1daffb2","printfulSyncProductId":"513851254","printfulSyncVariantId":"5749789623","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-29-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"89ab7aab9bae1acad4a830887840a723405ad95230271bd0c51dbd32c1daffb2","printfulSyncProductId":"513851254","printfulSyncVariantId":"5749789624","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-29-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"89ab7aab9bae1acad4a830887840a723405ad95230271bd0c51dbd32c1daffb2","printfulSyncProductId":"513851254","printfulSyncVariantId":"5749789625","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 496.5,
+        "preparedAt": "2026-12-29T10:30:25.461Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/peony-cushion.webp",
+          "sha256": "025bfb4b33b6116ed24712de49096f92d7aaa0760d04c8a060fb5fb18392a901",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-cushion-22.jpg",
+          "sha256": "89ab7aab9bae1acad4a830887840a723405ad95230271bd0c51dbd32c1daffb2",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-cushion-22.jpg",
+            "ppi": 496.5,
+            "provenance": {"aiFill":{"status":"ok","note":"pattern cover crop, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[10924,10924],"block_positions":[[-613,0]],"crop_box":[613,0,11537,10924],"crop_box_original":[1142,339,12066,11263],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-1937.700/square.png","masterSha256":"3ee64c1d17c00728182895a93e9fdeedf1cddfde395727a07968d3f48f37f930","rotated90":false},
+            "sha256": "89ab7aab9bae1acad4a830887840a723405ad95230271bd0c51dbd32c1daffb2",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"33d43141ccfeb801c09589e0e03228aa6f29784988fba73f27f089621c33a622\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.04,\"top\":0.029,\"right\":0.958,\"bottom\":0.964}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514337833294",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456027677006",
+          "18-insert": "gid://shopify/ProductVariant/62456027709774",
+          "22-cover": "gid://shopify/ProductVariant/62456027742542",
+          "22-insert": "gid://shopify/ProductVariant/62456027775310"
+        }
+      }
+    },
+    {
+      "handle": "floral-sea-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "floral-sea",
+      "artworkId": "cma-1950.348",
+      "title": "Floral Sea Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-30-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6060866dd67e90b9fbc321fd1dcfff558de360282404531ec9ea3715cd96a65f","printfulSyncProductId":"513851260","printfulSyncVariantId":"5749789653","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-30-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6060866dd67e90b9fbc321fd1dcfff558de360282404531ec9ea3715cd96a65f","printfulSyncProductId":"513851260","printfulSyncVariantId":"5749789654","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-30-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6060866dd67e90b9fbc321fd1dcfff558de360282404531ec9ea3715cd96a65f","printfulSyncProductId":"513851260","printfulSyncVariantId":"5749789655","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-30-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6060866dd67e90b9fbc321fd1dcfff558de360282404531ec9ea3715cd96a65f","printfulSyncProductId":"513851260","printfulSyncVariantId":"5749789656","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 238.4,
+        "preparedAt": "2026-12-29T10:30:26.375Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/floral-sea-cushion.webp",
+          "sha256": "4a6e9291300a78c6df395de5e63a1e5e69bf633c3ea78e5cfc5ee5a1685bea46",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-cushion-22.jpg",
+          "sha256": "6060866dd67e90b9fbc321fd1dcfff558de360282404531ec9ea3715cd96a65f",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-cushion-22.jpg",
+            "ppi": 238.4,
+            "provenance": {"aiFill":{"status":"ok","note":"pattern cover crop, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[5245,5245],"block_positions":[[0,-772]],"crop_box":[0,772,5245,6017],"crop_box_original":[282,1073,5527,6318],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-1950.348/square.png","masterSha256":"20aff9fb6506d404b5c283d86a73705f7f7e15909a0953afab5c06a7fc6cc235","rotated90":false},
+            "sha256": "6060866dd67e90b9fbc321fd1dcfff558de360282404531ec9ea3715cd96a65f",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"591aec1617ecd164722f042da9b1585a6bb45a32a4878fcf3fbe583542fe19cc\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05,\"top\":0.04,\"right\":0.979,\"bottom\":0.941}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514337997134",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456028627278",
+          "18-insert": "gid://shopify/ProductVariant/62456028660046",
+          "22-cover": "gid://shopify/ProductVariant/62456028692814",
+          "22-insert": "gid://shopify/ProductVariant/62456028725582"
+        }
+      }
+    },
+    {
+      "handle": "the-pink-cloud-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "the-pink-cloud",
+      "artworkId": "cma-2020.106",
+      "title": "The Pink Cloud Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-33-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"414f12ef0a44d7f8ea312bcbfa21e56bb200c7d133fa111a4dad0ce15fb074bc","printfulSyncProductId":"513851279","printfulSyncVariantId":"5749789821","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-33-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"414f12ef0a44d7f8ea312bcbfa21e56bb200c7d133fa111a4dad0ce15fb074bc","printfulSyncProductId":"513851279","printfulSyncVariantId":"5749789822","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-33-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"414f12ef0a44d7f8ea312bcbfa21e56bb200c7d133fa111a4dad0ce15fb074bc","printfulSyncProductId":"513851279","printfulSyncVariantId":"5749789823","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-33-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"414f12ef0a44d7f8ea312bcbfa21e56bb200c7d133fa111a4dad0ce15fb074bc","printfulSyncProductId":"513851279","printfulSyncVariantId":"5749789824","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 409.1,
+        "preparedAt": "2026-12-29T10:30:27.183Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/the-pink-cloud-cushion.webp",
+          "sha256": "15c7f857b2f5fddc7b85fcb62688f796594c008f54cb1d529d3d44d50f28f505",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-2020.106/cma-2020.106-cushion-22.jpg",
+          "sha256": "414f12ef0a44d7f8ea312bcbfa21e56bb200c7d133fa111a4dad0ce15fb074bc",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-2020.106/cma-2020.106-cushion-22.jpg",
+            "ppi": 409.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[9000,9000],"block_positions":[[0,508]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-2020.106/square.png","masterSha256":"527cdce5f8f0596ae051dcf6a0038a9f6d2b8768e16eb9b7f5f36af6309a93f3","rotated90":false},
+            "sha256": "414f12ef0a44d7f8ea312bcbfa21e56bb200c7d133fa111a4dad0ce15fb074bc",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"13cbad8b6eb9fd9af91d714fcb0fa6c259807858afc733fe9e3a7d461d8b6d27\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00087,\"top\":0.00098,\"right\":0.99764,\"bottom\":0.99567}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514338128206",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456029446478",
+          "18-insert": "gid://shopify/ProductVariant/62456029479246",
+          "22-cover": "gid://shopify/ProductVariant/62456029512014",
+          "22-insert": "gid://shopify/ProductVariant/62456029544782"
+        }
+      }
+    },
+    {
+      "handle": "fight-between-a-tiger-and-a-buffalo-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "fight-between-a-tiger-and-a-buffalo",
+      "artworkId": "cma-1949.186",
+      "title": "Fight Between a Tiger and a Buffalo Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-35-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dc11ab2041d1b6631575c0cfd7c2bc8eda546797a4189d686d432cb51726885f","printfulSyncProductId":"513851282","printfulSyncVariantId":"5749789830","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-35-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dc11ab2041d1b6631575c0cfd7c2bc8eda546797a4189d686d432cb51726885f","printfulSyncProductId":"513851282","printfulSyncVariantId":"5749789831","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-35-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dc11ab2041d1b6631575c0cfd7c2bc8eda546797a4189d686d432cb51726885f","printfulSyncProductId":"513851282","printfulSyncVariantId":"5749789832","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-35-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"dc11ab2041d1b6631575c0cfd7c2bc8eda546797a4189d686d432cb51726885f","printfulSyncProductId":"513851282","printfulSyncVariantId":"5749789833","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 409.1,
+        "preparedAt": "2026-12-29T10:30:28.611Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/fight-between-a-tiger-and-a-buffalo-cushion.webp",
+          "sha256": "6d24d3990028c94a814c47369e2e44692b56e1af74d5bc5150f9c439ff70f66c",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/cma-1949.186/cma-1949.186-cushion-22.jpg",
+          "sha256": "dc11ab2041d1b6631575c0cfd7c2bc8eda546797a4189d686d432cb51726885f",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/cma-1949.186/cma-1949.186-cushion-22.jpg",
+            "ppi": 409.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[9000,9000],"block_positions":[[0,465]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/cma-1949.186/square.png","masterSha256":"08347ac1cb4324668e4c6efc67124441e87cccfaffa7b23910325c6e13b0ee38","rotated90":false},
+            "sha256": "dc11ab2041d1b6631575c0cfd7c2bc8eda546797a4189d686d432cb51726885f",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"f4eaeb6d8eb62eb8a74b6b56cdb241f9706221e57ecf270e7c511bb2c98388f7\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00368,\"top\":0.00268,\"right\":0.99704,\"bottom\":0.99679}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514338324814",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456030167374",
+          "18-insert": "gid://shopify/ProductVariant/62456030200142",
+          "22-cover": "gid://shopify/ProductVariant/62456030232910",
+          "22-insert": "gid://shopify/ProductVariant/62456030265678"
+        }
+      }
+    },
+    {
+      "handle": "tahitian-landscape-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "tahitian-landscape",
+      "artworkId": "mia-10435",
+      "title": "Tahitian Landscape Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-36-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8d377288f870f558a86407d3a8c3acb46899103e742cf857c7e9563ac25bb086","printfulSyncProductId":"513851286","printfulSyncVariantId":"5749789837","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-36-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8d377288f870f558a86407d3a8c3acb46899103e742cf857c7e9563ac25bb086","printfulSyncProductId":"513851286","printfulSyncVariantId":"5749789838","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-36-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8d377288f870f558a86407d3a8c3acb46899103e742cf857c7e9563ac25bb086","printfulSyncProductId":"513851286","printfulSyncVariantId":"5749789839","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-36-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8d377288f870f558a86407d3a8c3acb46899103e742cf857c7e9563ac25bb086","printfulSyncProductId":"513851286","printfulSyncVariantId":"5749789840","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 302,
+        "preparedAt": "2026-12-29T10:30:29.307Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/tahitian-landscape-cushion.webp",
+          "sha256": "cc5828c8c83c012894804c036e069a657f2b544f5924c3090b0dbfbfd01920d9",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-10435/mia-10435-cushion-22.jpg",
+          "sha256": "8d377288f870f558a86407d3a8c3acb46899103e742cf857c7e9563ac25bb086",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-10435/mia-10435-cushion-22.jpg",
+            "ppi": 302,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[6643,6643],"block_positions":[[0,890]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-10435/square.png","masterSha256":"a780cf0daa3d250c79645dfc685d138f1ff4d3bcad08e1fc07c6d5acdcaf0311","rotated90":false},
+            "sha256": "8d377288f870f558a86407d3a8c3acb46899103e742cf857c7e9563ac25bb086",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"d7b96969db7e5a1eb42bdf9c736a792d643c568a76c8b11a7bb235719900d52d\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.0142,\"top\":0.01821,\"right\":0.98653,\"bottom\":0.9806}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514338554190",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456031117646",
+          "18-insert": "gid://shopify/ProductVariant/62456031150414",
+          "22-cover": "gid://shopify/ProductVariant/62456031183182",
+          "22-insert": "gid://shopify/ProductVariant/62456031215950"
+        }
+      }
+    },
+    {
+      "handle": "still-life-with-flowers-and-a-watch-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "still-life-with-flowers-and-a-watch",
+      "artworkId": "rijks-SK-A-268",
+      "title": "Still Life with Flowers and a Watch Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-37-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"238d8c16cef270807eb82998674fa62a68a3a9fcbaa77fa0860ab05a191d9a1b","printfulSyncProductId":"513851293","printfulSyncVariantId":"5749789901","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-37-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"238d8c16cef270807eb82998674fa62a68a3a9fcbaa77fa0860ab05a191d9a1b","printfulSyncProductId":"513851293","printfulSyncVariantId":"5749789902","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-37-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"238d8c16cef270807eb82998674fa62a68a3a9fcbaa77fa0860ab05a191d9a1b","printfulSyncProductId":"513851293","printfulSyncVariantId":"5749789903","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-37-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"238d8c16cef270807eb82998674fa62a68a3a9fcbaa77fa0860ab05a191d9a1b","printfulSyncProductId":"513851293","printfulSyncVariantId":"5749789904","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 331.7,
+        "preparedAt": "2026-12-29T10:30:30.009Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/still-life-with-flowers-and-a-watch-cushion.webp",
+          "sha256": "5e3ba842746d34bdd575a333360c80234ded01f851c0e0b4242bc2256243970f",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/rijks-SK-A-268/rijks-SK-A-268-cushion-22.jpg",
+          "sha256": "238d8c16cef270807eb82998674fa62a68a3a9fcbaa77fa0860ab05a191d9a1b",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/rijks-SK-A-268/rijks-SK-A-268-cushion-22.jpg",
+            "ppi": 331.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7298,7298],"block_positions":[[778,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/rijks-SK-A-268/square.png","masterSha256":"39f8e611a615f23b7bf3be296f9cb9753aa46f9e754da4a37c5b76ddf9e71a4c","rotated90":false},
+            "sha256": "238d8c16cef270807eb82998674fa62a68a3a9fcbaa77fa0860ab05a191d9a1b",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"e970113103ac52a2b23a05906d8055fa11a1f2a13da7add6eed570185945674c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00208,\"top\":0.00191,\"right\":0.99792,\"bottom\":0.99809}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514338750798",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456031838542",
+          "18-insert": "gid://shopify/ProductVariant/62456031871310",
+          "22-cover": "gid://shopify/ProductVariant/62456031904078",
+          "22-insert": "gid://shopify/ProductVariant/62456031936846"
+        }
+      }
+    },
+    {
+      "handle": "glass-vase-with-flowers-and-fruit-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "glass-vase-with-flowers-and-fruit",
+      "artworkId": "getty-2026.10",
+      "title": "Glass Vase with Flowers and Fruit Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-38-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"733ff2eaf340257030e8a039221e72456489904a1f82320e5c823ebe3348942c","printfulSyncProductId":"513851295","printfulSyncVariantId":"5749789918","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-38-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"733ff2eaf340257030e8a039221e72456489904a1f82320e5c823ebe3348942c","printfulSyncProductId":"513851295","printfulSyncVariantId":"5749789919","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-38-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"733ff2eaf340257030e8a039221e72456489904a1f82320e5c823ebe3348942c","printfulSyncProductId":"513851295","printfulSyncVariantId":"5749789920","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-38-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"733ff2eaf340257030e8a039221e72456489904a1f82320e5c823ebe3348942c","printfulSyncProductId":"513851295","printfulSyncVariantId":"5749789921","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 409.1,
+        "preparedAt": "2026-12-29T10:30:30.700Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/glass-vase-with-flowers-and-fruit-cushion.webp",
+          "sha256": "ecc27eab5f2955dc53d8e6d162e9a7c6513ba822208929c4747fd3143d1ebefe",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/getty-2026.10/getty-2026.10-cushion-22.jpg",
+          "sha256": "733ff2eaf340257030e8a039221e72456489904a1f82320e5c823ebe3348942c",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/getty-2026.10/getty-2026.10-cushion-22.jpg",
+            "ppi": 409.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[9000,9000],"block_positions":[[1058,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/getty-2026.10/square.png","masterSha256":"e3d92281b5731565a47d780a042cf4da2564cfdf53ccfb5e9f6f764a35825700","rotated90":false},
+            "sha256": "733ff2eaf340257030e8a039221e72456489904a1f82320e5c823ebe3348942c",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"8bbe8461a2d2ca9002db467dba50f79ddd0e8d009e6ada5ae25fd41d8a4d9b50\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.01086,\"top\":0.01052,\"right\":0.98633,\"bottom\":0.98757}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514339012942",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456032788814",
+          "18-insert": "gid://shopify/ProductVariant/62456032821582",
+          "22-cover": "gid://shopify/ProductVariant/62456032854350",
+          "22-insert": "gid://shopify/ProductVariant/62456032887118"
+        }
+      }
+    },
+    {
+      "handle": "still-life-with-flowers-and-fruit-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "still-life-with-flowers-and-fruit",
+      "artworkId": "rijks-SK-C-155",
+      "title": "Still Life with Flowers and Fruit Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-39-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"540ce67fc3a7891410dcd80567f3743183f9f9be998b20008af5df816d1c3958","printfulSyncProductId":"513851299","printfulSyncVariantId":"5749789936","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-39-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"540ce67fc3a7891410dcd80567f3743183f9f9be998b20008af5df816d1c3958","printfulSyncProductId":"513851299","printfulSyncVariantId":"5749789937","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-39-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"540ce67fc3a7891410dcd80567f3743183f9f9be998b20008af5df816d1c3958","printfulSyncProductId":"513851299","printfulSyncVariantId":"5749789938","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-39-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"540ce67fc3a7891410dcd80567f3743183f9f9be998b20008af5df816d1c3958","printfulSyncProductId":"513851299","printfulSyncVariantId":"5749789939","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 274.6,
+        "preparedAt": "2026-12-29T10:30:31.455Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/still-life-with-flowers-and-fruit-cushion.webp",
+          "sha256": "c13df66ed43f2da414e6a3e667b575cc164ec41efb5e988d192f05ed835c2d94",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/rijks-SK-C-155/rijks-SK-C-155-cushion-22.jpg",
+          "sha256": "540ce67fc3a7891410dcd80567f3743183f9f9be998b20008af5df816d1c3958",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/rijks-SK-C-155/rijks-SK-C-155-cushion-22.jpg",
+            "ppi": 274.6,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[6042,6042],"block_positions":[[665,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/rijks-SK-C-155/square.png","masterSha256":"1a7502127eecf87f33b12bcb81f5760e15ee223a920eec55e4031c16d34ce8a6","rotated90":false},
+            "sha256": "540ce67fc3a7891410dcd80567f3743183f9f9be998b20008af5df816d1c3958",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"639b1a8ac18a8fab54b25d13548662101c46217f25cf404686e1f78bc6a5e26d\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00503,\"top\":0.00231,\"right\":0.99287,\"bottom\":0.99802}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514339307854",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456033575246",
+          "18-insert": "gid://shopify/ProductVariant/62456033608014",
+          "22-cover": "gid://shopify/ProductVariant/62456033640782",
+          "22-insert": "gid://shopify/ProductVariant/62456033673550"
+        }
+      }
+    },
+    {
+      "handle": "egret-in-rain-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "egret-in-rain",
+      "artworkId": "mia-80155",
+      "title": "Egret in Rain Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-40-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3ecc5ada0c33b486511bf7f74653039091a149dc7cc27b8f9ada08569c8afc27","printfulSyncProductId":"513851300","printfulSyncVariantId":"5749789940","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-40-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3ecc5ada0c33b486511bf7f74653039091a149dc7cc27b8f9ada08569c8afc27","printfulSyncProductId":"513851300","printfulSyncVariantId":"5749789941","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-40-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3ecc5ada0c33b486511bf7f74653039091a149dc7cc27b8f9ada08569c8afc27","printfulSyncProductId":"513851300","printfulSyncVariantId":"5749789942","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-40-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3ecc5ada0c33b486511bf7f74653039091a149dc7cc27b8f9ada08569c8afc27","printfulSyncProductId":"513851300","printfulSyncVariantId":"5749789943","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 320.5,
+        "preparedAt": "2026-12-29T10:30:32.098Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/egret-in-rain-cushion.webp",
+          "sha256": "0f792711d1128aa4cf9c830dc4af4f3abf9cf1228f51509f097ee9aa38cec778",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-80155/mia-80155-cushion-22.jpg",
+          "sha256": "3ecc5ada0c33b486511bf7f74653039091a149dc7cc27b8f9ada08569c8afc27",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-80155/mia-80155-cushion-22.jpg",
+            "ppi": 320.5,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7050,7050],"block_positions":[[1230,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-80155/square.png","masterSha256":"7a7aabab84ebb19fa966c9854ec255a19f7f35525126e9e8cd615076d28b7a90","rotated90":false},
+            "sha256": "3ecc5ada0c33b486511bf7f74653039091a149dc7cc27b8f9ada08569c8afc27",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"6351955dbbb5e793c5d6913f3bd44de6d31e716ef6c871a1892f320f161b92d6\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.07948,\"top\":0.05796,\"right\":0.93185,\"bottom\":0.958}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514339471694",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456033837390",
+          "18-insert": "gid://shopify/ProductVariant/62456033870158",
+          "22-cover": "gid://shopify/ProductVariant/62456033902926",
+          "22-insert": "gid://shopify/ProductVariant/62456033935694"
+        }
+      }
+    },
+    {
+      "handle": "kumoi-cherry-trees-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "kumoi-cherry-trees",
+      "artworkId": "mia-34778",
+      "title": "Kumoi Cherry Trees Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-41-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3577b5cea9281b9613483f41abaa2bce5f9b7b9d311d811b3687ac63f6453e70","printfulSyncProductId":"513851319","printfulSyncVariantId":"5749790122","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-41-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3577b5cea9281b9613483f41abaa2bce5f9b7b9d311d811b3687ac63f6453e70","printfulSyncProductId":"513851319","printfulSyncVariantId":"5749790123","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-41-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3577b5cea9281b9613483f41abaa2bce5f9b7b9d311d811b3687ac63f6453e70","printfulSyncProductId":"513851319","printfulSyncVariantId":"5749790124","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-41-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"3577b5cea9281b9613483f41abaa2bce5f9b7b9d311d811b3687ac63f6453e70","printfulSyncProductId":"513851319","printfulSyncVariantId":"5749790125","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 406.4,
+        "preparedAt": "2026-12-29T10:30:32.887Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/kumoi-cherry-trees-cushion.webp",
+          "sha256": "35e7565fb9f60605392e41d7c49464b9ceed3a9a0adfc24811c9131d4dee3bb9",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-34778/mia-34778-cushion-22.jpg",
+          "sha256": "3577b5cea9281b9613483f41abaa2bce5f9b7b9d311d811b3687ac63f6453e70",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-34778/mia-34778-cushion-22.jpg",
+            "ppi": 406.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[8940,8940],"block_positions":[[0,1070]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-34778/square.png","masterSha256":"a78fbbd03b91751d4fe3bbc771f0d3569c071c3a977c095d97678c71a0d55c8f","rotated90":false},
+            "sha256": "3577b5cea9281b9613483f41abaa2bce5f9b7b9d311d811b3687ac63f6453e70",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"486884fa75383e9ead0c4f15d34f52d5dc5ac0454c38dd89c199023f7e5d0f85\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05039,\"top\":0.07216,\"right\":0.95142,\"bottom\":0.94845}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514339668302",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456034132302",
+          "18-insert": "gid://shopify/ProductVariant/62456034165070",
+          "22-cover": "gid://shopify/ProductVariant/62456034197838",
+          "22-insert": "gid://shopify/ProductVariant/62456034230606"
+        }
+      }
+    },
+    {
+      "handle": "swallows-and-wisteria-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "swallows-and-wisteria",
+      "artworkId": "mia-119238",
+      "title": "Swallows and Wisteria Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-42-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6cc8b966a0d1f11d38742546daeccd3ce6e97a6c141bc83bd6d6ed1757b7f01a","printfulSyncProductId":"513851321","printfulSyncVariantId":"5749790127","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-42-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6cc8b966a0d1f11d38742546daeccd3ce6e97a6c141bc83bd6d6ed1757b7f01a","printfulSyncProductId":"513851321","printfulSyncVariantId":"5749790128","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-42-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6cc8b966a0d1f11d38742546daeccd3ce6e97a6c141bc83bd6d6ed1757b7f01a","printfulSyncProductId":"513851321","printfulSyncVariantId":"5749790129","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-42-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"6cc8b966a0d1f11d38742546daeccd3ce6e97a6c141bc83bd6d6ed1757b7f01a","printfulSyncProductId":"513851321","printfulSyncVariantId":"5749790130","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 318.7,
+        "preparedAt": "2026-12-29T10:30:33.648Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/swallows-and-wisteria-cushion.webp",
+          "sha256": "df468b85f3fcfda35a81bb73a1ff39a4bc44999c9adb8c51bf70b8cef91a03ec",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-119238/mia-119238-cushion-22.jpg",
+          "sha256": "6cc8b966a0d1f11d38742546daeccd3ce6e97a6c141bc83bd6d6ed1757b7f01a",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-119238/mia-119238-cushion-22.jpg",
+            "ppi": 318.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7012,7012],"block_positions":[[1203,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-119238/square.png","masterSha256":"d7850db639cdacc0f549a4d5a0c6ac591619bcc4b9d762ceec6ecef44d70b336","rotated90":false},
+            "sha256": "6cc8b966a0d1f11d38742546daeccd3ce6e97a6c141bc83bd6d6ed1757b7f01a",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"3b0f4784513586813f83d335c390ef1aeed71444386f65ccbfc7ce7b4d67a567\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.07191,\"top\":0.06712,\"right\":0.92996,\"bottom\":0.95843}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514339864910",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456034853198",
+          "18-insert": "gid://shopify/ProductVariant/62456034885966",
+          "22-cover": "gid://shopify/ProductVariant/62456034918734",
+          "22-insert": "gid://shopify/ProductVariant/62456034951502"
+        }
+      }
+    },
+    {
+      "handle": "garden-in-provence-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "garden-in-provence",
+      "artworkId": "mia-124666",
+      "title": "Garden in Provence Cushion",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-43-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"c8d4e61034d037c5c589a47a898e0430934636c7c3026191b330b8ca1cab151f","printfulSyncProductId":"513851322","printfulSyncVariantId":"5749790131","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-43-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"c8d4e61034d037c5c589a47a898e0430934636c7c3026191b330b8ca1cab151f","printfulSyncProductId":"513851322","printfulSyncVariantId":"5749790132","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-43-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"c8d4e61034d037c5c589a47a898e0430934636c7c3026191b330b8ca1cab151f","printfulSyncProductId":"513851322","printfulSyncVariantId":"5749790133","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-43-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"c8d4e61034d037c5c589a47a898e0430934636c7c3026191b330b8ca1cab151f","printfulSyncProductId":"513851322","printfulSyncVariantId":"5749790134","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 400.3,
+        "preparedAt": "2026-12-29T10:30:34.507Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/garden-in-provence-cushion.webp",
+          "sha256": "d8ae819e024b7f38a18f8d9dbaef3868f5a23feb184cd025a94d03610e9d8985",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-124666/mia-124666-cushion-22.jpg",
+          "sha256": "c8d4e61034d037c5c589a47a898e0430934636c7c3026191b330b8ca1cab151f",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-124666/mia-124666-cushion-22.jpg",
+            "ppi": 400.3,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[8806,8806],"block_positions":[[0,794]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-124666/square.png","masterSha256":"775720cac76b5469c49b324b46ad713fc6307f0129c73462f45aeacbaea2ebe8","rotated90":false},
+            "sha256": "c8d4e61034d037c5c589a47a898e0430934636c7c3026191b330b8ca1cab151f",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"7bcb8306f831a7996d376ffca0b7bd064511b887d41aecc90cabfee058550376\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00158,\"top\":0.00193,\"right\":0.99842,\"bottom\":0.99834}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514340192590",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456036229454",
+          "18-insert": "gid://shopify/ProductVariant/62456036262222",
+          "22-cover": "gid://shopify/ProductVariant/62456036294990",
+          "22-insert": "gid://shopify/ProductVariant/62456036327758"
+        }
+      }
+    },
+    {
+      "handle": "five-angora-rabbits-cushion",
+      "family": "cushion",
+      "collection": "museum-masterpieces",
+      "print": "five-angora-rabbits",
+      "artworkId": "mia-146810",
+      "title": "Five Angora Rabbits Cushion",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"18-cover","option":"18 × 18 in / Cover only","sku":"CM-MM-44-CUSH18-C","priceEUR":"44.99","providerSku":"9516","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"a890e4a73a8f1612f5bc3bc6a698221087b0fa7de66508322a7bd2526923e86d","printfulSyncProductId":"513851323","printfulSyncVariantId":"5749790135","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"18-insert","option":"18 × 18 in / With insert","sku":"CM-MM-44-CUSH18-I","priceEUR":"64.99","providerSku":"9515","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"a890e4a73a8f1612f5bc3bc6a698221087b0fa7de66508322a7bd2526923e86d","printfulSyncProductId":"513851323","printfulSyncVariantId":"5749790137","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-cover","option":"22 × 22 in / Cover only","sku":"CM-MM-44-CUSH22-C","priceEUR":"49.99","providerSku":"11078","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"a890e4a73a8f1612f5bc3bc6a698221087b0fa7de66508322a7bd2526923e86d","printfulSyncProductId":"513851323","printfulSyncVariantId":"5749790139","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}},
+        {"key":"22-insert","option":"22 × 22 in / With insert","sku":"CM-MM-44-CUSH22-I","priceEUR":"69.99","providerSku":"11077","file":"cushion-22","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"a890e4a73a8f1612f5bc3bc6a698221087b0fa7de66508322a7bd2526923e86d","printfulSyncProductId":"513851323","printfulSyncVariantId":"5749790141","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 409.1,
+        "preparedAt": "2026-12-29T12:18:31.819Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/cushion/web/five-angora-rabbits-cushion.webp",
+          "sha256": "9f6b75c09b0d97fb9c5824aa322214737f20a5c305971d60f424fd88a4895d5f",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 3300,
+          "path": "museum/seven-products-mm/products/mia-146810/mia-146810-cushion-22.jpg",
+          "sha256": "a890e4a73a8f1612f5bc3bc6a698221087b0fa7de66508322a7bd2526923e86d",
+          "width": 3300
+        },
+        "files": {
+          "cushion-22": {
+            "dpi": 150,
+            "height": 3300,
+            "path": "museum/seven-products-mm/products/mia-146810/mia-146810-cushion-22.jpg",
+            "ppi": 409.1,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged; the tilted photograph was first turned straight in one resampling step","map_mode":"none (no AI)","canvas":[9000,9000],"block_positions":[[951,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235],"straighten":{"degrees":0.65,"box":{"left":1050,"top":990,"right":9148,"bottom":11259},"method":"The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted."}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 214/215 / Premium Pillow + Case 18\" and 22\"","master":"museum/seven-products-mm/masters/mia-146810/square.png","masterSha256":"4eb9ebc6ae7f8531ec2b6f9ecaf3a2e55eec3beeb586457ffde9ce68548cf262","rotated90":false},
+            "sha256": "a890e4a73a8f1612f5bc3bc6a698221087b0fa7de66508322a7bd2526923e86d",
+            "width": 3300
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"cushion\",\"supplied\":[\"cushion-22\"],\"source\":\"d4b4ab20f874a691888963111e243e521a773d45b29f46edbddd5192a1b75c1f\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.09896,\"top\":0.07674,\"right\":0.91807,\"bottom\":0.91773},\"straighten\":{\"degrees\":0.65,\"box\":{\"left\":1050,\"top\":990,\"right\":9148,\"bottom\":11259},\"method\":\"The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted.\"}}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514340421966",
+        "variantIds": {
+          "18-cover": "gid://shopify/ProductVariant/62456037146958",
+          "18-insert": "gid://shopify/ProductVariant/62456037179726",
+          "22-cover": "gid://shopify/ProductVariant/62456037212494",
+          "22-insert": "gid://shopify/ProductVariant/62456037245262"
+        }
+      }
+    },
+    {
       "handle": "irises-blanket",
       "family": "blanket",
       "collection": "museum-masterpieces",
@@ -15107,6 +16898,839 @@
         "productId": "gid://shopify/Product/16309796012366",
         "variantIds": {
           "50x60": "gid://shopify/ProductVariant/61891638722894"
+        }
+      }
+    },
+    {
+      "handle": "new-zealand-fern-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "new-zealand-fern",
+      "artworkId": "mia-99168",
+      "title": "New Zealand Fern Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-21-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"2f8a8a4093de1f5ebbec03cb29da378a08213401b728c9f8426b2bb0a995a766","printfulSyncProductId":"513851123","printfulSyncVariantId":"5749788730","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 71.8,
+        "preparedAt": "2026-12-29T10:30:36.319Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/new-zealand-fern-blanket.webp",
+          "sha256": "c929ea9659108a9c3ba20fd5ab0d5409ec6b39874370c9a65c0e0405394bdd85",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-99168/mia-99168-blanket-50x60.jpg",
+          "sha256": "2f8a8a4093de1f5ebbec03cb29da378a08213401b728c9f8426b2bb0a995a766",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-99168/mia-99168-blanket-50x60.jpg",
+            "ppi": 71.8,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[3592,4311],"block_positions":[[253,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-99168/blanket.png","masterSha256":"acc195fc2037ffb0aa1d8773748a8dda2cda7558c63c1f8a7e20ceb8260dc7e3","rotated90":false},
+            "sha256": "2f8a8a4093de1f5ebbec03cb29da378a08213401b728c9f8426b2bb0a995a766",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"580c80abc584b95f2d64ef618cf1a58ee2459f105e75c9b314ceabe798c31921\",\"trim\":[0,0,0,0],\"area\":{\"left\":0,\"top\":0,\"right\":1,\"bottom\":1},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514334720334",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456005624142"
+        }
+      }
+    },
+    {
+      "handle": "vase-of-flowers-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "vase-of-flowers",
+      "artworkId": "cma-1958.46",
+      "title": "Vase of Flowers Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-22-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"fa34aedad25de06e4ee0844f0113e4d6d1d8d26fe88f59f03e9e8e79d7c6d269","printfulSyncProductId":"513851127","printfulSyncVariantId":"5749788765","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 125.5,
+        "preparedAt": "2026-12-29T10:30:37.124Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/vase-of-flowers-blanket.webp",
+          "sha256": "16d8234791a28f24b9f9e2e256e07b6e0e7aab2f574b1419de49d4bb024a3d18",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-blanket-50x60.jpg",
+          "sha256": "fa34aedad25de06e4ee0844f0113e4d6d1d8d26fe88f59f03e9e8e79d7c6d269",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-1958.46/cma-1958.46-blanket-50x60.jpg",
+            "ppi": 125.5,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[6276,7531],"block_positions":[[800,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-1958.46/blanket.png","masterSha256":"206ac60b2871defce563384a2ee8ccbd804920ba61049dc3715fc2ca9f9d0712","rotated90":false},
+            "sha256": "fa34aedad25de06e4ee0844f0113e4d6d1d8d26fe88f59f03e9e8e79d7c6d269",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"7a297a54db1f10841488f8b5c856460a3990cb0356261d4848fa8a56211832e9\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.016,\"top\":0.011,\"right\":0.982,\"bottom\":0.989},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514334851406",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456006345038"
+        }
+      }
+    },
+    {
+      "handle": "hydrangea-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "hydrangea",
+      "artworkId": "cma-1988.23.2.13",
+      "title": "Hydrangea Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-27-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"d32578aa8db0b001fa885f77d5ad62c741f2b7de524f21a46012335c9c741240","printfulSyncProductId":"513851133","printfulSyncVariantId":"5749788831","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 119.8,
+        "preparedAt": "2026-12-29T12:11:34.611Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/hydrangea-blanket.webp",
+          "sha256": "a260b70c34a6daf0a08286bedcc7537821c91198989d603e23f77d0332b14633",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-blanket-50x60.jpg",
+          "sha256": "d32578aa8db0b001fa885f77d5ad62c741f2b7de524f21a46012335c9c741240",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-1988.23.2.13/cma-1988.23.2.13-blanket-50x60.jpg",
+            "ppi": 119.8,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7185,5988],"block_positions":[[0,580]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-1988.23.2.13/blanket.png","masterSha256":"05cc837675b43d3132aedc3a65e0a620950676971f98744c53f775b33948dcc4","rotated90":true},
+            "sha256": "d32578aa8db0b001fa885f77d5ad62c741f2b7de524f21a46012335c9c741240",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"c1104fd3a58cbccc7f65a85008224bf44311b0a896fbf9a9b2dae10ee5bd351b\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.017,\"top\":0.013,\"right\":0.983,\"bottom\":0.986},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514334949710",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456006771022"
+        }
+      }
+    },
+    {
+      "handle": "paulownias-and-chrysanthemums-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "paulownias-and-chrysanthemums",
+      "artworkId": "cma-1964.386",
+      "title": "Paulownias and Chrysanthemums Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-28-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"817ee94ce839aa5705d7673c77925df50eedb2cd340f8f279199ea8b1a8a1dd9","printfulSyncProductId":"513851136","printfulSyncVariantId":"5749788836","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 147.6,
+        "preparedAt": "2026-12-29T10:30:46.377Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/paulownias-and-chrysanthemums-blanket.webp",
+          "sha256": "1e5e31b3f349b014afd2fa134338d71f5fe2d47b9a1e4e6763617ddb55f206ec",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-blanket-50x60.jpg",
+          "sha256": "817ee94ce839aa5705d7673c77925df50eedb2cd340f8f279199ea8b1a8a1dd9",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-1964.386/cma-1964.386-blanket-50x60.jpg",
+            "ppi": 147.6,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[8855,7379],"block_positions":[[675,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-1964.386/blanket.png","masterSha256":"a6c6c6c8b79357c90b3dcaac3891f106ca66299b29cddbd12087c8dcce30e537","rotated90":true},
+            "sha256": "817ee94ce839aa5705d7673c77925df50eedb2cd340f8f279199ea8b1a8a1dd9",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"e5b0c1edd550398265ef18fa5fb970db8374b85964a54beba48b8cdc89e4aeee\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.048,\"top\":0.046,\"right\":0.947,\"bottom\":0.967},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335080782",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456007786830"
+        }
+      }
+    },
+    {
+      "handle": "peony-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "peony",
+      "artworkId": "cma-1937.700",
+      "title": "Peony Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-29-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"5260fc54b0e53d69987d20a30811f6de4ce316e5957727de55d63775fb22d587","printfulSyncProductId":"513851141","printfulSyncVariantId":"5749788841","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 202.5,
+        "preparedAt": "2026-12-29T10:30:53.009Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/peony-blanket.webp",
+          "sha256": "42b894773d27541db2c27f356340771fdc59bc6fb76e04b5000c54ff75a1c46d",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-blanket-50x60.jpg",
+          "sha256": "5260fc54b0e53d69987d20a30811f6de4ce316e5957727de55d63775fb22d587",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-1937.700/cma-1937.700-blanket-50x60.jpg",
+            "ppi": 202.5,
+            "provenance": {"aiFill":{"status":"ok","note":"pattern cover crop, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[12150,10125],"block_positions":[[0,-399]],"crop_box":[0,399,12150,10524],"crop_box_original":[529,738,12679,10863],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-1937.700/blanket.png","masterSha256":"b0af683150103e9590d7f9fbf99ac68db437cc6689b1bf7ac7b90566dcc10c21","rotated90":true},
+            "sha256": "5260fc54b0e53d69987d20a30811f6de4ce316e5957727de55d63775fb22d587",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"33d43141ccfeb801c09589e0e03228aa6f29784988fba73f27f089621c33a622\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.04,\"top\":0.029,\"right\":0.958,\"bottom\":0.964},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335179086",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456009326926"
+        }
+      }
+    },
+    {
+      "handle": "floral-sea-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "floral-sea",
+      "artworkId": "cma-1950.348",
+      "title": "Floral Sea Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-30-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"2d50d0edf45e13b285f0176c857c11c52588e7d8760f9b4c191f76c9f79b08a3","printfulSyncProductId":"513851142","printfulSyncVariantId":"5749788850","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 104.9,
+        "preparedAt": "2026-12-29T10:30:54.085Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/floral-sea-blanket.webp",
+          "sha256": "077e3daae429a2096fff2ac7286255231db4b41ec89de53aae9893d7c5f6b2d9",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-blanket-50x60.jpg",
+          "sha256": "2d50d0edf45e13b285f0176c857c11c52588e7d8760f9b4c191f76c9f79b08a3",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-1950.348/cma-1950.348-blanket-50x60.jpg",
+            "ppi": 104.9,
+            "provenance": {"aiFill":{"status":"ok","note":"pattern cover crop, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"cover","canvas":[5245,6294],"block_positions":[[0,-248]],"crop_box":[0,248,5245,6542],"crop_box_original":[282,549,5527,6843],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-1950.348/blanket.png","masterSha256":"9e3f715bf76f6243a2780bd73f1a08f1420c39c40d72311d321ba56f5f1dcc79","rotated90":false},
+            "sha256": "2d50d0edf45e13b285f0176c857c11c52588e7d8760f9b4c191f76c9f79b08a3",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"591aec1617ecd164722f042da9b1585a6bb45a32a4878fcf3fbe583542fe19cc\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05,\"top\":0.04,\"right\":0.979,\"bottom\":0.941},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335277390",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456010146126"
+        }
+      }
+    },
+    {
+      "handle": "the-pink-cloud-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "the-pink-cloud",
+      "artworkId": "cma-2020.106",
+      "title": "The Pink Cloud Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-33-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"8d8fd8b3fffb18543b6d795366f82270e90b45b8cae9aec92cdd8c7b1666b4aa","printfulSyncProductId":"513851146","printfulSyncVariantId":"5749788858","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 159.7,
+        "preparedAt": "2026-12-29T10:30:59.723Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/the-pink-cloud-blanket.webp",
+          "sha256": "f4c7e8217d995be79753f69e0b37140e913bfb53ad014be22d5a0ca5c72a853a",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-2020.106/cma-2020.106-blanket-50x60.jpg",
+          "sha256": "8d8fd8b3fffb18543b6d795366f82270e90b45b8cae9aec92cdd8c7b1666b4aa",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-2020.106/cma-2020.106-blanket-50x60.jpg",
+            "ppi": 159.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[9581,7984],"block_positions":[[290,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-2020.106/blanket.png","masterSha256":"1e514e951f784f99bff641b2efc95245fdb724dc01e60aa05f6862180212024f","rotated90":true},
+            "sha256": "8d8fd8b3fffb18543b6d795366f82270e90b45b8cae9aec92cdd8c7b1666b4aa",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"13cbad8b6eb9fd9af91d714fcb0fa6c259807858afc733fe9e3a7d461d8b6d27\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00087,\"top\":0.00098,\"right\":0.99764,\"bottom\":0.99567},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335408462",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456010965326"
+        }
+      }
+    },
+    {
+      "handle": "fight-between-a-tiger-and-a-buffalo-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "fight-between-a-tiger-and-a-buffalo",
+      "artworkId": "cma-1949.186",
+      "title": "Fight Between a Tiger and a Buffalo Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-35-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b441e191993c556ac6fd6685e59d6fcab3da16738d7fbd4df211ba68ed7f8262","printfulSyncProductId":"513851149","printfulSyncVariantId":"5749788887","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 161.4,
+        "preparedAt": "2026-12-29T10:31:09.496Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/fight-between-a-tiger-and-a-buffalo-blanket.webp",
+          "sha256": "76186bbd9aebd480931545a8d507f1f28d4b5ac3f2d392c11f9404357fb71795",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/cma-1949.186/cma-1949.186-blanket-50x60.jpg",
+          "sha256": "b441e191993c556ac6fd6685e59d6fcab3da16738d7fbd4df211ba68ed7f8262",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/cma-1949.186/cma-1949.186-blanket-50x60.jpg",
+            "ppi": 161.4,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[9684,8070],"block_positions":[[342,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/cma-1949.186/blanket.png","masterSha256":"3da7cbc60880855791fb7dac2591ba381a5dc5821b9438503255b800c35a5efa","rotated90":true},
+            "sha256": "b441e191993c556ac6fd6685e59d6fcab3da16738d7fbd4df211ba68ed7f8262",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"f4eaeb6d8eb62eb8a74b6b56cdb241f9706221e57ecf270e7c511bb2c98388f7\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00368,\"top\":0.00268,\"right\":0.99704,\"bottom\":0.99679},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335539534",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456011522382"
+        }
+      }
+    },
+    {
+      "handle": "tahitian-landscape-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "tahitian-landscape",
+      "artworkId": "mia-10435",
+      "title": "Tahitian Landscape Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-36-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"15668015480b79b43f85906a8031dee5786f317f429846f2b34dd702071c79d8","printfulSyncProductId":"513851153","printfulSyncVariantId":"5749788972","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 110.7,
+        "preparedAt": "2026-12-29T10:31:14.664Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/tahitian-landscape-blanket.webp",
+          "sha256": "ef1cf8758c121cbf2fa6dba2c5a3b7ff28c9e21aae0aae6f19cb0a3f589f9450",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-10435/mia-10435-blanket-50x60.jpg",
+          "sha256": "15668015480b79b43f85906a8031dee5786f317f429846f2b34dd702071c79d8",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-10435/mia-10435-blanket-50x60.jpg",
+            "ppi": 110.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[6643,5536],"block_positions":[[0,337]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-10435/blanket.png","masterSha256":"d930e2adf1aacfd6bcb7c3265172293c9e2f54f6ae27622fcd7ecd96db5a00b7","rotated90":true},
+            "sha256": "15668015480b79b43f85906a8031dee5786f317f429846f2b34dd702071c79d8",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"d7b96969db7e5a1eb42bdf9c736a792d643c568a76c8b11a7bb235719900d52d\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.0142,\"top\":0.01821,\"right\":0.98653,\"bottom\":0.9806},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335670606",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456012243278"
+        }
+      }
+    },
+    {
+      "handle": "still-life-with-flowers-and-a-watch-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "still-life-with-flowers-and-a-watch",
+      "artworkId": "rijks-SK-A-268",
+      "title": "Still Life with Flowers and a Watch Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-37-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"ad40fa328040494eb342cc951f45f0e009d996fcd8e6adbdb7049dac1bae7781","printfulSyncProductId":"513851155","printfulSyncVariantId":"5749788979","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 121.6,
+        "preparedAt": "2026-12-29T10:31:15.562Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/still-life-with-flowers-and-a-watch-blanket.webp",
+          "sha256": "a6089d5984f92efc202e67afa41719877cca1823e2c431f5c3a46fbcb50cba88",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/rijks-SK-A-268/rijks-SK-A-268-blanket-50x60.jpg",
+          "sha256": "ad40fa328040494eb342cc951f45f0e009d996fcd8e6adbdb7049dac1bae7781",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/rijks-SK-A-268/rijks-SK-A-268-blanket-50x60.jpg",
+            "ppi": 121.6,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[6082,7298],"block_positions":[[170,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/rijks-SK-A-268/blanket.png","masterSha256":"adfb89938c3947208d91b08c6772c87290dacc3d9bbba1209140531eabae8be0","rotated90":false},
+            "sha256": "ad40fa328040494eb342cc951f45f0e009d996fcd8e6adbdb7049dac1bae7781",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"e970113103ac52a2b23a05906d8055fa11a1f2a13da7add6eed570185945674c\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00208,\"top\":0.00191,\"right\":0.99792,\"bottom\":0.99809},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335768910",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456012669262"
+        }
+      }
+    },
+    {
+      "handle": "glass-vase-with-flowers-and-fruit-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "glass-vase-with-flowers-and-fruit",
+      "artworkId": "getty-2026.10",
+      "title": "Glass Vase with Flowers and Fruit Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-38-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"ad0ea4fe8ac263429458156a006709570a248734eec7ddfdfa0a3d11f8853b40","printfulSyncProductId":"513851156","printfulSyncVariantId":"5749788980","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 150,
+        "preparedAt": "2026-12-29T10:31:16.437Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/glass-vase-with-flowers-and-fruit-blanket.webp",
+          "sha256": "fdb54376d961e615d25a1a31be06a9d9c0cb11a6c5dfa9b858f322de8eb29fa3",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/getty-2026.10/getty-2026.10-blanket-50x60.jpg",
+          "sha256": "ad0ea4fe8ac263429458156a006709570a248734eec7ddfdfa0a3d11f8853b40",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/getty-2026.10/getty-2026.10-blanket-50x60.jpg",
+            "ppi": 150,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[7500,9000],"block_positions":[[308,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/getty-2026.10/blanket.png","masterSha256":"07021d948c55944256154b30b7fabed880629f09c843833869c13cf289f4c337","rotated90":false},
+            "sha256": "ad0ea4fe8ac263429458156a006709570a248734eec7ddfdfa0a3d11f8853b40",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"8bbe8461a2d2ca9002db467dba50f79ddd0e8d009e6ada5ae25fd41d8a4d9b50\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.01086,\"top\":0.01052,\"right\":0.98633,\"bottom\":0.98757},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514335899982",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456013128014"
+        }
+      }
+    },
+    {
+      "handle": "still-life-with-flowers-and-fruit-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "still-life-with-flowers-and-fruit",
+      "artworkId": "rijks-SK-C-155",
+      "title": "Still Life with Flowers and Fruit Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-39-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"564be3d35318de9d7663024a0a9fe953db8048ba69d380e3ad3e72674e208496","printfulSyncProductId":"513851157","printfulSyncVariantId":"5749788981","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 100.7,
+        "preparedAt": "2026-12-29T10:31:17.450Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/still-life-with-flowers-and-fruit-blanket.webp",
+          "sha256": "48dcd3daf19f8dd1c0510b035d53e805c46751495fb8d4ffc42b77d93cbdfd27",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/rijks-SK-C-155/rijks-SK-C-155-blanket-50x60.jpg",
+          "sha256": "564be3d35318de9d7663024a0a9fe953db8048ba69d380e3ad3e72674e208496",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/rijks-SK-C-155/rijks-SK-C-155-blanket-50x60.jpg",
+            "ppi": 100.7,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[5035,6042],"block_positions":[[161,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/rijks-SK-C-155/blanket.png","masterSha256":"cc5ad7e862513781a37f67db63b78016fc9c06e24178bddb670b969a29f4e671","rotated90":false},
+            "sha256": "564be3d35318de9d7663024a0a9fe953db8048ba69d380e3ad3e72674e208496",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"639b1a8ac18a8fab54b25d13548662101c46217f25cf404686e1f78bc6a5e26d\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00503,\"top\":0.00231,\"right\":0.99287,\"bottom\":0.99802},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514336031054",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456013750606"
+        }
+      }
+    },
+    {
+      "handle": "egret-in-rain-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "egret-in-rain",
+      "artworkId": "mia-80155",
+      "title": "Egret in Rain Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-40-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"17a551fdb020ae991dee323feb0557a11793d1ead0d27c54dcfafbcd1ef69998","printfulSyncProductId":"513851161","printfulSyncVariantId":"5749789035","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 117.5,
+        "preparedAt": "2026-12-29T10:31:18.354Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/egret-in-rain-blanket.webp",
+          "sha256": "6877ebd759f288893a63e4f63d0998be0a8163e31b416e68b2b6c7196327f2b7",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-80155/mia-80155-blanket-50x60.jpg",
+          "sha256": "17a551fdb020ae991dee323feb0557a11793d1ead0d27c54dcfafbcd1ef69998",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-80155/mia-80155-blanket-50x60.jpg",
+            "ppi": 117.5,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[5875,7050],"block_positions":[[642,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-80155/blanket.png","masterSha256":"8cc8fa7aec95b720fab0bc2476465048d3dafe88b42f45684449eecbb67051fd","rotated90":false},
+            "sha256": "17a551fdb020ae991dee323feb0557a11793d1ead0d27c54dcfafbcd1ef69998",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"6351955dbbb5e793c5d6913f3bd44de6d31e716ef6c871a1892f320f161b92d6\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.07948,\"top\":0.05796,\"right\":0.93185,\"bottom\":0.958},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514336129358",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456014176590"
+        }
+      }
+    },
+    {
+      "handle": "kumoi-cherry-trees-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "kumoi-cherry-trees",
+      "artworkId": "mia-34778",
+      "title": "Kumoi Cherry Trees Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-41-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"936a0f5591411e8176346d0c0eed624ecbe30158d8b37d8bdcca5c80979e6b9e","printfulSyncProductId":"513851165","printfulSyncVariantId":"5749789042","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 149,
+        "preparedAt": "2026-12-29T10:31:23.801Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/kumoi-cherry-trees-blanket.webp",
+          "sha256": "5fc984ba9dc3a16001739588d2ee90fda5bbee46ac6f0a2bcdec95443cb64338",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-34778/mia-34778-blanket-50x60.jpg",
+          "sha256": "936a0f5591411e8176346d0c0eed624ecbe30158d8b37d8bdcca5c80979e6b9e",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-34778/mia-34778-blanket-50x60.jpg",
+            "ppi": 149,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[8940,7450],"block_positions":[[0,325]],"block_identical":true,"fill_sides":{"top":"paper","bottom":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-34778/blanket.png","masterSha256":"6d3f4683682906eb4a42b55267300b9a989b758fad5659107623d76e17050d5b","rotated90":true},
+            "sha256": "936a0f5591411e8176346d0c0eed624ecbe30158d8b37d8bdcca5c80979e6b9e",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"486884fa75383e9ead0c4f15d34f52d5dc5ac0454c38dd89c199023f7e5d0f85\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.05039,\"top\":0.07216,\"right\":0.95142,\"bottom\":0.94845},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514336293198",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456015192398"
+        }
+      }
+    },
+    {
+      "handle": "swallows-and-wisteria-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "swallows-and-wisteria",
+      "artworkId": "mia-119238",
+      "title": "Swallows and Wisteria Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-42-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"b41d2e3f7b0c5798a7a5d01c3e068e1cf3cc6292bc317a991d2a1f52dcba9e78","printfulSyncProductId":"513851167","printfulSyncVariantId":"5749789044","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 116.9,
+        "preparedAt": "2026-12-29T10:31:24.670Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/swallows-and-wisteria-blanket.webp",
+          "sha256": "8c616ad07ef1aad7734ed5474351954d1077ca0831fd7de01f87cb453ba87bf5",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-119238/mia-119238-blanket-50x60.jpg",
+          "sha256": "b41d2e3f7b0c5798a7a5d01c3e068e1cf3cc6292bc317a991d2a1f52dcba9e78",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-119238/mia-119238-blanket-50x60.jpg",
+            "ppi": 116.9,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged","map_mode":"none (no AI)","canvas":[5843,7012],"block_positions":[[618,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235]},"aspectTrimPercent":0.01,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-119238/blanket.png","masterSha256":"867c00cb547581800e1c4d0af207a730de91277dadd375f29b18224206d47900","rotated90":false},
+            "sha256": "b41d2e3f7b0c5798a7a5d01c3e068e1cf3cc6292bc317a991d2a1f52dcba9e78",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"3b0f4784513586813f83d335c390ef1aeed71444386f65ccbfc7ce7b4d67a567\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.07191,\"top\":0.06712,\"right\":0.92996,\"bottom\":0.95843},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514336391502",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456015683918"
+        }
+      }
+    },
+    {
+      "handle": "garden-in-provence-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "garden-in-provence",
+      "artworkId": "mia-124666",
+      "title": "Garden in Provence Throw Blanket",
+      "orientation": "landscape",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-43-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"bcdfef34464c75cebf5a794caf8a083073f86de4d3aca75d6eab3921da31e8b4","printfulSyncProductId":"513851169","printfulSyncVariantId":"5749789061","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 144.4,
+        "preparedAt": "2026-12-29T13:39:20.111Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/garden-in-provence-blanket.webp",
+          "sha256": "66919c24a5dba65faf3e83b5a5a7b5c9c2fc74fe1f1805c8241681d585fe6f10",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-124666/mia-124666-blanket-50x60.jpg",
+          "sha256": "bcdfef34464c75cebf5a794caf8a083073f86de4d3aca75d6eab3921da31e8b4",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-124666/mia-124666-blanket-50x60.jpg",
+            "ppi": 144.4,
+            "provenance": {"aiFill":{"status":"ok","note":"picture edge to edge, no mount, no AI; the largest centred crop of the printed block in the shape's ratio, cut and not redrawn","map_mode":"none (no AI)","fit":"edge","canvas":[8662,7218],"block_positions":[[-72,0]],"crop_box":[72,0,8734,7218],"block_identical":true,"fill_sides":{},"paper_rgb":null},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-124666/blanket.png","masterSha256":"67c30e94a7fb402ac02038ce5f216b5f514f00215f9268f0a98e3b284ebb5a3f","rotated90":true},
+            "sha256": "bcdfef34464c75cebf5a794caf8a083073f86de4d3aca75d6eab3921da31e8b4",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"7bcb8306f831a7996d376ffca0b7bd064511b887d41aecc90cabfee058550376\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.00158,\"top\":0.00193,\"right\":0.99842,\"bottom\":0.99834},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514336489806",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456016109902"
+        }
+      }
+    },
+    {
+      "handle": "five-angora-rabbits-blanket",
+      "family": "blanket",
+      "collection": "museum-masterpieces",
+      "print": "five-angora-rabbits",
+      "artworkId": "mia-146810",
+      "title": "Five Angora Rabbits Throw Blanket",
+      "orientation": "portrait",
+      "released": true,
+      "variants": [
+        {"key":"50x60","option":"50 × 60 in","sku":"CM-MM-44-BLANKET50X60","priceEUR":"64.99","providerSku":"10986","file":"blanket-50x60","inventory":{"policy":"DENY","quantity":0,"tracked":false},"mapping":{"assetSha256":"647fdd09876f13b0905b78497958a423143c2844d49a9a73329517caedcbe5f2","printfulSyncProductId":"513851172","printfulSyncVariantId":"5749789068","verified":true,"verifiedAt":"2026-12-29","note":"Printful file matched by md5"}}
+      ],
+      "assets": {
+        "box": null,
+        "ppi": 150,
+        "preparedAt": "2026-12-29T12:18:33.103Z",
+        "preview": {
+          "height": 2000,
+          "path": "museum-masterpieces/blanket/web/five-angora-rabbits-blanket.webp",
+          "sha256": "80a28d84b6dd7245de5d502ff27a83907402a6a8a75d008d402cbf4b6dbb92d9",
+          "width": 1600
+        },
+        "print": {
+          "dpi": 150,
+          "height": 9000,
+          "path": "museum/seven-products-mm/products/mia-146810/mia-146810-blanket-50x60.jpg",
+          "sha256": "647fdd09876f13b0905b78497958a423143c2844d49a9a73329517caedcbe5f2",
+          "width": 7500
+        },
+        "files": {
+          "blanket-50x60": {
+            "dpi": 150,
+            "height": 9000,
+            "path": "museum/seven-products-mm/products/mia-146810/mia-146810-blanket-50x60.jpg",
+            "ppi": 150,
+            "provenance": {"aiFill":{"status":"ok","note":"plain off-white mount, no AI; the work pasted back unchanged; the tilted photograph was first turned straight in one resampling step","map_mode":"none (no AI)","canvas":[7500,9000],"block_positions":[[201,0]],"block_identical":true,"fill_sides":{"left":"paper","right":"paper"},"paper_rgb":[242,240,235],"straighten":{"degrees":0.65,"box":{"left":1050,"top":990,"right":9148,"bottom":11259},"method":"The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted."}},"aspectTrimPercent":0,"hangerStripMm":0,"manifestSku":"Printful 395 / Throw Blanket 50x60 (variant 10986)","master":"museum/seven-products-mm/masters/mia-146810/blanket.png","masterSha256":"b364f2be30f0b89937f57b78ed6e6c1262840d63cfce0bda80410e4aa22b34ee","rotated90":false},
+            "sha256": "647fdd09876f13b0905b78497958a423143c2844d49a9a73329517caedcbe5f2",
+            "width": 7500
+          }
+        },
+        "sourceSignature": "{\"renderer\":1,\"family\":\"blanket\",\"supplied\":[\"blanket-50x60\"],\"source\":\"d4b4ab20f874a691888963111e243e521a773d45b29f46edbddd5192a1b75c1f\",\"trim\":[0,0,0,0],\"area\":{\"left\":0.09896,\"top\":0.07674,\"right\":0.91807,\"bottom\":0.91773},\"straighten\":{\"degrees\":0.65,\"box\":{\"left\":1050,\"top\":990,\"right\":9148,\"bottom\":11259},\"method\":\"The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted.\"},\"preview\":2}"
+      },
+      "shopify": {
+        "productId": "gid://shopify/Product/16514336653646",
+        "variantIds": {
+          "50x60": "gid://shopify/ProductVariant/62456016863566"
         }
       }
     },

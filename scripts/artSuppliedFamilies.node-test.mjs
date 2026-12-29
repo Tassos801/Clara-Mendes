@@ -1014,3 +1014,23 @@ test('a cover product, a pattern cut edge to edge, never claims the whole work o
     /the-great-wave-off-kanagawa-mug: fit is read from the files' own logs/,
   );
 });
+
+test('a picture printed edge to edge claims neither a pattern, a margin nor an unchanged work', () => {
+  const catalog = family.ART_PRODUCT_CATALOG;
+  const handle = 'paulownias-and-chrysanthemums-cushion';
+  const product = catalog.products.find((entry) => entry.handle === handle);
+  assert.equal(family.isEdgeProduct(product), true);
+  assert.equal(family.isCoverProduct(product), false);
+  const slim = artProductCatalogForBrowser(catalog);
+  assert.equal(slim.products.find((entry) => entry.handle === handle).fit, 'edge');
+  for (const source of [catalog, slim]) {
+    const text = family.reproductionSentence(handle, source);
+    assert.match(text, /picture runs edge to edge/);
+    assert.doesNotMatch(text, /pattern|margin|unchanged|wallpaper/);
+  }
+  // Its blanket and mug keep the margin and the family's own copy.
+  for (const kind of ['blanket', 'mug']) {
+    const other = `paulownias-and-chrysanthemums-${kind}`;
+    assert.match(family.reproductionSentence(other, slim), /plain margin/);
+  }
+});

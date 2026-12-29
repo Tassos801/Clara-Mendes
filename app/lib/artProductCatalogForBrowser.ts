@@ -22,16 +22,11 @@ export function artProductCatalogForBrowser(
       artworkId: product.artworkId,
       collection: product.collection,
       family: product.family,
-      // The one fact kept of the file records: a pattern cut edge to edge is
-      // described differently (isCoverProduct reads `fit` where a product
-      // has no assets). The same rule as there, written out so this module
+      // The one fact kept of the file records: a pattern or a picture cut
+      // edge to edge is described differently (isCoverProduct and
+      // isEdgeProduct read `fit` where a product has no assets). The same rule as there, written out so this module
       // stays free of the catalog for vite.config.ts.
-      ...(Object.values(product.assets?.files ?? {}).length > 0 &&
-      Object.values(product.assets?.files ?? {}).every(
-        (file) => file.provenance?.aiFill?.fit === 'cover',
-      )
-        ? {fit: 'cover'}
-        : {}),
+      ...sharedFit(Object.values(product.assets?.files ?? {})),
       handle: product.handle,
       orientation: product.orientation,
       print: product.print,
@@ -40,6 +35,16 @@ export function artProductCatalogForBrowser(
       variants: product.variants.map(({option}) => ({option})),
     })),
   } as unknown as ArtProductCatalog;
+}
+
+function sharedFit(
+  files: {provenance?: {aiFill?: Record<string, unknown>}}[],
+) {
+  const fit = files[0]?.provenance?.aiFill?.fit;
+  return (fit === 'cover' || fit === 'edge') &&
+    files.every((file) => file.provenance?.aiFill?.fit === fit)
+    ? {fit}
+    : {};
 }
 
 const CATALOG_FILE = '/data/art-product-catalog.json';

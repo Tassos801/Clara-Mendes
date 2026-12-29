@@ -17,6 +17,7 @@ import path from 'node:path';
 import {PDFArray, PDFDict, PDFDocument, PDFName, PDFRawStream} from 'pdf-lib';
 import sharp from 'sharp';
 import {caseMasks, renderPreview} from '../generate-tough-case-assets.mjs';
+import {openOriginal} from './museum-originals.mjs';
 import {REPO_ROOT} from './product-pipeline.mjs';
 import {editionDifference} from './art-product-pipeline.mjs';
 import {PUZZLE_1000} from '../../app/lib/artProductCatalog.ts';
@@ -157,7 +158,7 @@ export async function checkCloudprinterBoxPdf({pdfPath, sheetMm}) {
 
 /** The approved crop, cut from the original once (no intermediate). */
 function cropped(plan) {
-  return sharp(plan.source.file).extract(plan.extract);
+  return openOriginal(plan.source.file).extract(plan.extract);
 }
 
 async function jpeg(pipeline, dpi, {quality = 95, mozjpeg = false} = {}) {

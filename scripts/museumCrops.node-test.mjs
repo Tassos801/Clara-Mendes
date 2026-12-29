@@ -182,3 +182,26 @@ test('the crop validator refuses unsafe data', () => {
     /needs at least one shape/,
   );
 });
+
+test('a straightened crop and a web picture of the printed area are recorded, work by work', () => {
+  const data = structuredClone(crops.MUSEUM_CROPS);
+  const {straighten} = data.crops['mia-146810'];
+  assert.ok(straighten.degrees > 0 && straighten.degrees < 1);
+  straighten.degrees = 5;
+  data.crops['mia-80155'].webPicture = 'sheet';
+  assert.match(crops.validateMuseumCrops(data).join('\n'), /mia-146810: straighten needs/);
+  assert.match(crops.validateMuseumCrops(data).join('\n'), /mia-80155: webPicture can only/);
+
+  // Without the record the web pictures show the whole master, as before.
+  assert.equal(crops.webPictureBox(SIZE, spec()), null);
+  assert.equal(crops.webPictureBox(SIZE, undefined), null);
+  assert.deepEqual(
+    crops.webPictureBox(SIZE, spec({webPicture: 'printed-area'})),
+    {height: 2400, left: 80, top: 50, width: 3840},
+  );
+  // A straightened work's picture is cut from the turned photograph.
+  assert.deepEqual(
+    crops.webPictureBox(SIZE, crops.MUSEUM_CROPS.crops['mia-146810']),
+    {degrees: 0.65, height: 10269, left: 1050, top: 990, width: 8098},
+  );
+});

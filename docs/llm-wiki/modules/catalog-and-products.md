@@ -1175,3 +1175,30 @@ photo rules in `scripts/blanketPreview.node-test.mjs`.
   found". Pick it from the image library once it appears there.
 - `scripts/artPlantPots.node-test.mjs` holds each pot's listing id and
   checks its mapping is on the approved file's sha256.
+
+## 2026-12-29 - Ten new artists, and 17 museum works on blankets, cushions and mugs
+
+- Seventeen Museum Masterpieces works as `blanket`, `cushion` and
+  `printful-mug`: 50 products (17, 17 and 16; 101 variants), all made by
+  Printful at the prices of the other works. Eleven works are new to the
+  collection. The other six had only a plant pot: New Zealand Fern, Vase of
+  Flowers, Hydrangea, Paulownias and Chrysanthemums, Peony and Floral Sea.
+- Ten artists are new to the shop: Henri-Edmond Cross, Henri Rousseau, Paul
+  Gauguin, Abraham Mignon, Jan Davidsz. de Heem, Jan van Huysum, Ohara Koson
+  (two works), Yoshida Hiroshi, Armand Guillaumin and Theo van Hoytema. Paul
+  Gauguin's Tahitian Landscape has no mug.
+- **Edge to edge without a repeat.** A picture can print edge to edge on one
+  shape (`fit: 'edge'` in the file's provenance): the Paulownias cushion and
+  the Garden in Provence blanket. `isEdgeProduct`
+  (`app/lib/artProductCatalog.ts`) gives them their own sentence on the page.
+- **Straightening.** `straighten` in `data/museum-crops.json` (degrees, box,
+  method) turns and cuts a photograph that was taken at a slight angle. Used
+  for Five Angora Rabbits, 0.65 degrees.
+- **Web pictures.** `webPicture: 'printed-area'` in the same file shows the
+  printed area on the site instead of the whole sheet (`webPictureBox`,
+  `app/lib/museumCrops.ts`).
+- **Resolution.** Twelve of the blankets are below 150 ppi (71.8 to 149).
+  Each has the owner's exception in the catalog.
+- Each new artist has a page picture (`scripts/build-page-heads.mjs`). With
+  six products Ohara Koson is among the eight artists of the shop page and
+  has a tile there; Pierre-Auguste Renoir's tile stays on file.

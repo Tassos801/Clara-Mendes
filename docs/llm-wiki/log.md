@@ -5216,3 +5216,27 @@ The owner asked to fix the tracking faults found in the review of 2026-12-29.
   nothing in the shop changed for them.
 - Owed: a check on the live site after the deploy, and a look at Shopify's
   sessions after the next scheduled shipping fee run (1 January).
+
+## [2026-12-29] catalog | Ten new artists, and 17 museum works on blankets, cushions and mugs
+
+Seventeen museum works as a throw blanket, a cushion and a mug, made by
+Printful: 50 products in Museum Masterpieces, 10 artists new to the shop. The
+owner approved them on 2026-12-29 in chat: "Take your advice" on the four
+questions of the approval board, then "i aprove start writing", then
+"release".
+
+- Six of the works were on sale as plant pots. His approval of 11 December
+  covered the pots only; this one covers their blankets, cushions and mugs.
+- One painter was left out for a trade mark on the name. Paul
+  Gauguin has no mug.
+- Twelve blankets print below 150 ppi. The owner accepted each of them.
+- No printed sample was ordered.
+- Pipeline, edge fit: a picture can print edge to edge on one shape, without
+  the thin mount.
+- Pipeline, straighten: a photograph taken at a slight angle is turned and
+  cut in one step.
+- Pipeline, webPicture: the pictures on the site can show the printed area
+  instead of the whole sheet.
+- The ten artists have a picture at the top of their page, and Ohara Koson
+  has a tile on the shop page, in the place of Pierre-Auguste Renoir.
+- Module: [catalog-and-products.md](modules/catalog-and-products.md).

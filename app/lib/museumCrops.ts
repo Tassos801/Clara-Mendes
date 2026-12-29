@@ -81,6 +81,15 @@ export type ArtworkCrops = {
   approval: {approved: boolean; at?: string; by?: string; note?: string};
   area: CropArea;
   chosen: {at: string; by: string; note?: string};
+  /**
+   * A tilted photograph turned straight for the supplied files
+   * (build_supplied.py): the picture's clockwise tilt, and the printed box in
+   * pixels of the original turned back by it about its centre. The files are
+   * cut from this box; `area` is then the upright box round it.
+   */
+  straighten?: {box: CropArea; degrees: number; method: string};
+  /** The web pictures show the printed area, not the whole sheet. */
+  webPicture?: 'printed-area';
 } & Partial<Record<CropShape, CropSpec>>;
 
 export type MuseumCrops = {
@@ -127,6 +136,27 @@ function areaBox(size: {height: number; width: number}, area: CropArea) {
     left,
     top,
     width: Math.round(area.right * size.width) - left,
+  };
+}
+
+/**
+ * The part of the master a work's web pictures show, in pixels, when its
+ * record asks for the printed area; null shows the whole master. A
+ * straightened work's box lies in the picture turned back by `degrees`.
+ */
+export function webPictureBox(
+  size: {height: number; width: number},
+  crops: ArtworkCrops | undefined,
+): (PixelBox & {degrees?: number}) | null {
+  if (crops?.webPicture !== 'printed-area') return null;
+  if (!crops.straighten) return areaBox(size, crops.area);
+  const {box, degrees} = crops.straighten;
+  return {
+    degrees,
+    height: box.bottom - box.top,
+    left: box.left,
+    top: box.top,
+    width: box.right - box.left,
   };
 }
 
@@ -292,6 +322,22 @@ export function validateMuseumCrops(
       problems.push(
         `${at}: area must be fractions with right > left and bottom > top, at least half the sheet`,
       );
+    const {straighten} = crops;
+    if (
+      straighten &&
+      (!(Math.abs(straighten.degrees) > 0 && Math.abs(straighten.degrees) < 2) ||
+        !(straighten.box?.right > straighten.box?.left) ||
+        !(straighten.box?.bottom > straighten.box?.top) ||
+        !straighten.method?.trim())
+    )
+      problems.push(
+        `${at}: straighten needs an angle under 2 degrees, a box and its method`,
+      );
+    if (
+      crops.webPicture !== undefined &&
+      crops.webPicture !== 'printed-area'
+    )
+      problems.push(`${at}: webPicture can only be 'printed-area'`);
     if (!artworkCropShapes(crops).length)
       problems.push(`${at}: needs at least one shape`);
     for (const shape of artworkCropShapes(crops)) {

@@ -8,6 +8,9 @@ test('museum dates show one circa form and British day-month order', () => {
   assert.equal(displayArtworkDate('c 1936'), 'c. 1936');
   assert.equal(displayArtworkDate('c. 1907'), 'c. 1907');
   assert.equal(displayArtworkDate('c. 1915–26'), 'c. 1915–26');
+  // The Getty's and the Rijksmuseum's own forms.
+  assert.equal(displayArtworkDate('about 1673–1674'), 'c. 1673–1674');
+  assert.equal(displayArtworkDate('c. 1660 - c. 1679'), 'c. 1660–1679');
   assert.equal(displayArtworkDate('snake year 1857'), '1857');
   assert.equal(displayArtworkDate('January 18, 1911'), '18 January 1911');
   assert.equal(displayArtworkDate('1858'), '1858');

@@ -1037,6 +1037,274 @@
         "at": "2026-12-11",
         "note": "Owner approved the crop in the pots-builder session on 2026-12-11: \"approve\", in reply to the 12-pot approval page (https://claude.ai/artifact/AZGaQ3UobZ8tvkUf8ba7QR), which showed this crop on the whole work."
       }
+    },
+    "cma-2020.106": {
+      "area": {
+        "left": 0.00087,
+        "top": 0.00098,
+        "right": 0.99764,
+        "bottom": 0.99567
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is cut just inside the edges of the canvas: it leaves out a thin strip of bare canvas on the right and at the bottom. The signature is inside. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\")."
+      }
+    },
+    "cma-1949.186": {
+      "area": {
+        "left": 0.00368,
+        "top": 0.00268,
+        "right": 0.99704,
+        "bottom": 0.99679
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is cut just inside the edges of the canvas: it leaves out the worn brown strip at the left and dark lines at the other edges. The signature is inside. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\")."
+      }
+    },
+    "mia-10435": {
+      "area": {
+        "left": 0.0142,
+        "top": 0.01821,
+        "right": 0.98653,
+        "bottom": 0.9806
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the painted picture only: it leaves out the black background of the photograph and the brown edge round the canvas. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"). The printed area leaves out the edge of the frame. No mug is made of this work."
+      },
+      "webPicture": "printed-area"
+    },
+    "rijks-SK-A-268": {
+      "area": {
+        "left": 0.00208,
+        "top": 0.00191,
+        "right": 0.99792,
+        "bottom": 0.99809
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the whole painting, less a hairline at the edges. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\")."
+      }
+    },
+    "getty-2026.10": {
+      "area": {
+        "left": 0.01086,
+        "top": 0.01052,
+        "right": 0.98633,
+        "bottom": 0.98757
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is cut inside the worn, flaked edges of the canvas and the black background of the photograph; the cut takes only dark ground, no flower. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\")."
+      }
+    },
+    "rijks-SK-C-155": {
+      "area": {
+        "left": 0.00503,
+        "top": 0.00231,
+        "right": 0.99287,
+        "bottom": 0.99802
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the whole painting, less a hairline at the edges that leaves out worn paint at the lower right. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\")."
+      }
+    },
+    "mia-80155": {
+      "area": {
+        "left": 0.07948,
+        "top": 0.05796,
+        "right": 0.93185,
+        "bottom": 0.958
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the black picture only: the paper margin and the publisher’s seal in the left margin stay outside. The artist’s signature and red seal are inside. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"). The printed area leaves out the publisher's seal in the margin."
+      },
+      "webPicture": "printed-area"
+    },
+    "mia-34778": {
+      "area": {
+        "left": 0.05039,
+        "top": 0.07216,
+        "right": 0.95142,
+        "bottom": 0.94845
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the picture inside its printed border line: the border line, the paper margin with its writing, the pencil title and signature, the tape and the backing stay outside. The printed signature and seals in the picture are inside. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"). The printed area leaves out the sheet margin."
+      },
+      "webPicture": "printed-area"
+    },
+    "mia-119238": {
+      "area": {
+        "left": 0.07191,
+        "top": 0.06712,
+        "right": 0.92996,
+        "bottom": 0.95843
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the picture only: the paper margin and the publisher’s seal in the right margin stay outside. The cut takes the tips of a few leaves that run into the margin, no bird or flower. The artist’s signature and red seal are inside. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"). The printed area leaves out the publisher's seal in the margin."
+      },
+      "webPicture": "printed-area"
+    },
+    "mia-124666": {
+      "area": {
+        "left": 0.00158,
+        "top": 0.00193,
+        "right": 0.99842,
+        "bottom": 0.99834
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed area is the whole painting, less a hairline at the edges. The signature is inside. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"). The blanket runs edge to edge, with a narrow strip cut from each side; cushion and mug keep the whole picture on a mount."
+      }
+    },
+    "mia-146810": {
+      "area": {
+        "left": 0.09896,
+        "top": 0.07674,
+        "right": 0.91807,
+        "bottom": 0.91773
+      },
+      "straighten": {
+        "degrees": 0.65,
+        "box": {
+          "left": 1050,
+          "top": 990,
+          "right": 9148,
+          "bottom": 11259
+        },
+        "method": "The picture sits tilted clockwise in the photograph. 0.65 degrees is the angle of the straight line that touches the picture’s lower edge at its two highest places (x about 3475 and 6100 to 7500); a line fitted through most of that edge gives 0.50. The box is read from the original in one bicubic step that turns and scales together; no pixel is filled in or painted."
+      },
+      "canvas": {
+        "cx": 0.5,
+        "cy": 0.5
+      },
+      "chosen": {
+        "by": "Claude Code (AI-chosen framing)",
+        "at": "2026-12-29",
+        "note": "The printed picture is cut from the straightened photograph (see straighten): black picture only, with the whole signature; the paper margin, stamp and pencil note stay outside. The area is only the upright box round that tilted cut, so review sheets drawn from it show a little paper at the edges. The canvas framing is listed only because every entry needs one shape; no canvas product is planned."
+      },
+      "approval": {
+        "approved": true,
+        "by": "Tassos",
+        "at": "2026-12-29",
+        "note": "Owner approved the printed area as this entry describes it and as the approval board showed it, in chat on 2026-12-29 (\"Take your advice\" on the four questions of the approval board, then \"i aprove start writing\" and then \"release\"). The museum photograph is turned straight by 0.65 degrees; nothing is painted in."
+      },
+      "webPicture": "printed-area"
     }
   }
 }

@@ -40,6 +40,7 @@ import {
   validatePrintCatalog,
 } from '../app/lib/printCatalog.ts';
 import {masterSize} from '../app/lib/artRegistry.ts';
+import {MUSEUM_CROPS, webPictureBox} from '../app/lib/museumCrops.ts';
 import {validateArtistLinks} from '../app/lib/artistShops.ts';
 import {mutationErrors, resolveAdminClient} from './lib/admin.mjs';
 import {getRequiredEnv, loadLocalEnv, normalizeShopDomain} from './lib/env.mjs';
@@ -1340,6 +1341,10 @@ function museumPreparePlan(collection, print) {
   const layouts = printVariants(collection, print).map((variant) =>
     borderedLayout(master, variant.size),
   );
+  const webBox = webPictureBox(master, MUSEUM_CROPS.crops[artwork.id]);
+  const webLayout = webBox
+    ? borderedLayout(webBox, printVariants(collection, print)[0].size)
+    : layouts[0];
   return {
     slug: print.slug,
     layout: 'bordered',
@@ -1358,8 +1363,9 @@ function museumPreparePlan(collection, print) {
       : {}),
     web: {
       background: WEB_PAPER_BACKGROUND,
-      image: layouts[0].image,
-      paper: layouts[0].paper,
+      image: webLayout.image,
+      paper: webLayout.paper,
+      ...(webBox ? {crop: webBox} : {}),
     },
     sizes: layouts.map((layout) => ({
       key: layout.size,

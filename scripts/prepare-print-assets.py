@@ -14,6 +14,7 @@ mount tabs off the photograph; the boxes are planned for the trimmed size.
 import argparse
 import hashlib
 import json
+import math
 from io import BytesIO
 from pathlib import Path
 
@@ -71,6 +72,26 @@ def bordered(rgb: Image.Image, paper: dict, box: dict) -> Image.Image:
     art = rgb.resize((box["width"], box["height"]), Image.Resampling.LANCZOS)
     canvas.paste(art, (box["left"], box["top"]))
     return canvas
+
+
+def straightened(rgb: Image.Image, box: dict) -> Image.Image:
+    """The box of a tilted photograph turned back about its centre, as
+    build_supplied.py cuts it. Every pixel comes from inside the photograph."""
+    c, s = math.cos(math.radians(box["degrees"])), math.sin(math.radians(box["degrees"]))
+    mx, my = rgb.width / 2, rgb.height / 2
+
+    def at(x: float, y: float) -> tuple[float, float]:
+        return ((x - mx) * c - (y - my) * s + mx, (x - mx) * s + (y - my) * c + my)
+
+    left, top = box["left"], box["top"]
+    for corner in ((left, top), (left + box["width"], top), (left, top + box["height"]),
+                   (left + box["width"], top + box["height"])):
+        x, y = at(*corner)
+        if not (0 <= x <= rgb.width and 0 <= y <= rgb.height):
+            raise SystemExit("the straightened box leaves the photograph")
+    x, y = at(left, top)
+    return rgb.transform((box["width"], box["height"]), Image.Transform.AFFINE,
+                         (c, -s, x, s, c, y), Image.Resampling.BICUBIC)
 
 
 def web_paper(rgb: Image.Image, web: dict) -> Image.Image:
@@ -145,12 +166,21 @@ def main() -> None:
                 native = rgb.size
 
             web = web_dir / (item["slug"] + ".webp")
-            web_image = (web_paper(rgb, item["web"]) if is_bordered
+            # A web picture that shows the printed area only (webPicture in
+            # data/museum-crops.json); the print files keep the whole master.
+            web_rgb = rgb
+            box = item["web"].get("crop") if is_bordered else None
+            if box and box.get("degrees"):
+                web_rgb = straightened(rgb, box)
+            elif box:
+                web_rgb = rgb.crop((box["left"], box["top"],
+                                    box["left"] + box["width"], box["top"] + box["height"]))
+            web_image = (web_paper(web_rgb, item["web"]) if is_bordered
                          else ImageOps.fit(rgb, WEB_SIZE, method=Image.Resampling.LANCZOS))
             web_image.save(web, "WEBP", quality=90, method=6, icc_profile=icc)
             sheet_path = None
             if is_bordered:
-                sheet = bordered(rgb, item["web"]["paper"], item["web"]["image"])
+                sheet = bordered(web_rgb, item["web"]["paper"], item["web"]["image"])
                 scale = SHEET_LONG_SIDE / max(sheet.size)
                 sheet_path = web_dir / (item["slug"] + ".sheet.webp")
                 sheet.resize((round(sheet.width * scale), round(sheet.height * scale)),
