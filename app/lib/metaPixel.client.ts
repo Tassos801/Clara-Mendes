@@ -1,6 +1,7 @@
 import {normalizeMetaPixelIds} from './metaPixel.ts';
 
 type Fbq = ((...args: unknown[]) => void) & {
+  allowDuplicatePageViews?: boolean;
   callMethod?: (...args: unknown[]) => void;
   disablePushState?: boolean;
   loaded?: boolean;
@@ -69,6 +70,10 @@ export function initializeMetaPixels(
   // pushState/replaceState; MetaPixelAnalytics already tracks PageView on
   // Hydrogen's PAGE_VIEWED, so it stays the single owner of page views.
   win.fbq.disablePushState = true;
+  // It also drops every PageView after a pixel's first one, until the page is
+  // loaded again; in this shop a visitor moves on without a load. The views
+  // are already counted once each (`lastViews` in MetaPixelAnalytics).
+  win.fbq.allowDuplicatePageViews = true;
   for (const id of ids) win.fbq('init', id);
   return true;
 }
