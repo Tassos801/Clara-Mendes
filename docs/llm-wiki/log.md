@@ -5270,5 +5270,8 @@ Follow-up of issue #310 and of the two points #308 left open.
   2021 that it fetches a picture only after a pixel event or an ad
   recommendation for the item, not after an upload:
   https://developers.facebook.com/blog/post/2021/01/05/product-catalog-image-fetching-logic/
+- Price of the 17 new blankets: the owner decided on 31 December to keep
+  EUR 64.99, with no reduced price. The older blankets of the same price stay
+  at EUR 51.99 with EUR 64.99 crossed out. The difference is intended.
 - Owed: another look at both, and Shopify's session count after the shipping
   fee run of 1 January.
