@@ -10,7 +10,8 @@ import {inkTracing, traceInk} from '../app/lib/ink/trace.ts';
 import {INK_BOOT_SCRIPT, inkModeFor, inkPageName} from '../app/lib/ink/view.ts';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const read = (file) => readFileSync(path.join(ROOT, file), 'utf8');
+const readText = (file) => readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+const read = (file) => readText(path.join(ROOT, file));
 const inkCss = read('app/styles/ink.css').replace(/\/\*[\s\S]*?\*\//g, '');
 
 /** The two parts of an address that count. */
@@ -159,7 +160,7 @@ test('the marks file is what its script writes', () => {
   try {
     const out = path.join(folder, 'ink-marks.css');
     execFileSync(process.execPath, [path.join(ROOT, 'scripts/build-ink-marks.mjs'), out]);
-    assert.equal(readFileSync(out, 'utf8'), read('app/styles/ink-marks.css'));
+    assert.equal(readText(out), read('app/styles/ink-marks.css'));
   } finally {
     rmSync(folder, {force: true, recursive: true});
   }
