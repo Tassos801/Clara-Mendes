@@ -5240,3 +5240,38 @@ questions of the approval board, then "i aprove start writing", then
 - The ten artists have a picture at the top of their page, and Ohara Koson
   has a tile on the shop page, in the place of Pierre-Auguste Renoir.
 - Module: [catalog-and-products.md](modules/catalog-and-products.md).
+
+## [2026-12-31] check | The release of 29 December on the live site, and a late Accept
+
+Follow-up of issue #310 and of the two points #308 left open.
+
+- The 50 new pages: each shows exactly its own flat view and its own room
+  photo, with matching alt text. All 100 pictures load and were looked at one
+  by one. `verify` passed again, 280 of 280.
+- 375 px wide: one artist page, a blanket, a cushion, a mug, the cart drawer
+  and the cart page. No sideways scroll and nothing cut off. A cart with one
+  of each showed EUR 121.50 with EUR 13.47 taken off.
+- Late Accept, in a clean Chromium: nothing is stored or sent before the
+  answer. After Accept on the second page, both of Shopify's page-view
+  requests and the cart carry the campaign. After Decline nothing is sent.
+- Feeds: the EU, US and Meta country feeds each list the 101 variants of the
+  50 products, with no broken picture and no empty required field.
+- `scripts/ink.node-test.mjs` reads its files without regard to line endings,
+  as other tests do, so "the marks file is what its script writes" no longer
+  fails on Windows.
+- Merchant Center, read on 31 December: all 202 items approved (101 variants
+  in the EU feed, 101 in the US feed). Four US items show one dollar less
+  there than the shop and the feed do: the mugs CM-MM-29 and CM-MM-44, and two
+  22 inch cushion covers.
+- Meta catalog, read on 31 December: all 50 products arrived and the upload
+  had no errors. 3 are eligible; 47 are "Not eligible" with "No image has been
+  fetched yet". Your Sky still shows its old picture there ("Image URLs
+  changed. Awaiting re-fetch"). The pictures answer normally. Meta wrote in
+  2021 that it fetches a picture only after a pixel event or an ad
+  recommendation for the item, not after an upload:
+  https://developers.facebook.com/blog/post/2021/01/05/product-catalog-image-fetching-logic/
+- Price of the 17 new blankets: the owner decided on 31 December to keep
+  EUR 64.99, with no reduced price. The older blankets of the same price stay
+  at EUR 51.99 with EUR 64.99 crossed out. The difference is intended.
+- Owed: another look at both, and Shopify's session count after the shipping
+  fee run of 1 January.
