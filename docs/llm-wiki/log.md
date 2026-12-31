@@ -2560,7 +2560,7 @@ A six-area audit of `main` and its fixes, merged from `claude/fix-cart`,
   the visitor's region matches the pinned market's
   (`christmasRegionForVisitor`). No known fee for the visitor: no fee line.
 - Product JSON-LD states no `shippingDetails` where no static rate is known
-  (US market, Printful pieces, our own founding prints): Google requires
+  (US market, Printful pieces): Google requires
   `shippingRate` in a block. Fixed-rate EU lines keep rated blocks; fees and
   windows for the rest are in the Merchant Center feeds.
 - Museum dates display through `displayArtworkDate` (c., British day-month
@@ -5275,3 +5275,28 @@ Follow-up of issue #310 and of the two points #308 left open.
   at EUR 51.99 with EUR 64.99 crossed out. The difference is intended.
 - Owed: another look at both, and Shopify's session count after the shipping
   fee run of 1 January.
+
+## [2026-12-31] fix | Meta heard of the first page of a visit only
+
+Found while running the checks still open in issue #202, on the live shop in a
+clean Chromium with Meta and Google out of reach.
+
+- `MetaPixelAnalytics` called PageView once on every page, as it should, but
+  fbevents.js (2.9.451) sent only the first one after each full page load. It
+  keeps one PageView per pixel unless `fbq.allowDuplicatePageViews` is true,
+  and a visitor moves through this shop without a full load. ViewContent and
+  AddToCart were not affected. PageView counts in Events Manager from before
+  this fix are therefore too low, and will rise without more visitors.
+- `initializeMetaPixels` now sets the flag. With the live bundle changed in
+  the same way: one PageView per pixel on each of three pages, one ViewContent
+  on the product page. A variant pick, sort or filter is still not a new view
+  (`isRepeatedView` goes by path).
+- Same run: nothing from Meta or Google before the answer, no request stopped
+  by the content security policy, no page error. An order discount code in the
+  cart shows its own row and an estimated total (EUR 24.99, minus 2.49, 22.50).
+- "Load more" in the shop answers in about 0.1 s once warm. Its queries use
+  Hydrogen's default cache, so no longer cache was added.
+- Corrected the entry of 15 November on `shippingDetails`: our own founding
+  prints do have EU rates.
+
+See [Analytics and attribution](modules/analytics-and-attribution.md).

@@ -133,6 +133,8 @@ test('loading adds fbevents.js once and queues init, events and consent', () => 
   // Client navigations are counted once, by MetaPixelAnalytics, not again
   // by fbevents.js's own history listener.
   assert.equal(runtime.window.fbq.disablePushState, true);
+  // Without this fbevents.js sends the first PageView only.
+  assert.equal(runtime.window.fbq.allowDuplicatePageViews, true);
 
   assert.equal(trackMetaEvent('PageView', undefined, runtime), true);
   assert.equal(

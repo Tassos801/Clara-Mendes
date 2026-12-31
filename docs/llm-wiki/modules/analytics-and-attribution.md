@@ -81,7 +81,9 @@ the id of the Merchant Center and Meta catalogs).
   journey. Nothing loads before marketing consent; accepting later
   loads it and sends a PageView; withdrawing sends `consent revoke`. Hydrogen
   also re-sends the current page's views after Accept, so the consent
-  listener and the PAGE_VIEWED subscriber share one repeat-view map. Events:
+  listener and the PAGE_VIEWED subscriber share one repeat-view map.
+  `fbq.allowDuplicatePageViews` must stay on: without it fbevents.js sends
+  one PageView per pixel until the next full page load. Events:
   PageView, ViewContent and AddToCart with `content_ids` = SKUs. Single-item
   events carry the catalog product title and type as `content_name` and
   `content_category` when present (`app/lib/metaPixel.ts`). Purchase
